@@ -1,1 +1,4 @@
 tests/baseline/*.json -text
+tests/golden/*.in -text
+tests/golden/*.out -text
+tests/golden/cases.json -text

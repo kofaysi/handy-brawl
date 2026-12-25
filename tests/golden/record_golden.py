@@ -1,0 +1,60 @@
+"""Record the golden transcripts of play_a_game.py: tests/golden/<case>.in and <case>.out.
+
+    .venv/Scripts/python tests/golden/record_golden.py [--rebuild-cases]
+
+cases.json (name, stdin) is the input. --rebuild-cases first regenerates it from simulate.py and the
+baseline. Re-recording on purpose is only for a deliberate change of the output (Task 9).
+"""
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+sys.path[:0] = [ROOT, os.path.dirname(HERE)]  # simulate, golden.replay
+
+import simulate  # noqa: E402
+from golden.replay import run_play_a_game, stdin_for  # noqa: E402
+
+START_HASH = '1A6A2A7A3A8A4A9A5A'  # the deck saved within play_a_game.py
+STUCK_HASH = '2A4A5A6A1A9A7A3A8A'  # see tests/test_play_a_game_stuck.py
+BASELINE = os.path.join(ROOT, 'tests', 'baseline', 'sim-seed2026-active.json')
+CASES = os.path.join(HERE, 'cases.json')
+
+
+def build_cases():
+    loss = simulate.run(7, 1, 'first', 200, hashes=[START_HASH], progress=False)[0]
+    with open(BASELINE, encoding='utf-8') as f:
+        win = next(g for g in json.load(f)['games'] if g['outcome'] == 'win')
+    stuck = simulate.run(2, 1, 'active', 200, hashes=[STUCK_HASH], progress=False)[0]
+    assert stuck['outcome'] == 'stuck'
+    bad = simulate.run(7, 1, 'active', 200, hashes=['1A6A2A7A3A8A4A9A5A'], progress=False)[0]
+    bad_stdin = 'y\n1A1A\nxyz\n1 6 2 7 3 8 4 9 5\n' + stdin_for(bad).split('\n', 1)[1]
+    return [
+        {'name': 'loss', 'stdin': stdin_for(loss)},
+        {'name': 'win', 'stdin': stdin_for(win, win['start'])},
+        {'name': 'stuck', 'stdin': stdin_for(stuck, STUCK_HASH)},
+        {'name': 'bad_input', 'stdin': bad_stdin},
+    ]
+
+
+def write_bytes(path, text):
+    with open(path, 'wb') as f:  # binary: no newline translation
+        f.write(text.encode('utf-8'))
+
+
+def main():
+    if '--rebuild-cases' in sys.argv or not os.path.exists(CASES):
+        write_bytes(CASES, json.dumps(build_cases(), indent=2, ensure_ascii=False) + '\n')
+    with open(CASES, encoding='utf-8', newline='') as f:
+        cases = json.load(f)
+    for case in cases:
+        code, out, err = run_play_a_game(case['stdin'])
+        assert code == 0, f"{case['name']}: exit {code}\n{err}"
+        write_bytes(os.path.join(HERE, case['name'] + '.in'), case['stdin'])
+        write_bytes(os.path.join(HERE, case['name'] + '.out'), out)
+        print(f"{case['name']}: {len(out)} chars")
+
+
+if __name__ == '__main__':
+    main()
