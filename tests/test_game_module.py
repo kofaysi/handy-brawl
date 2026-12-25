@@ -4,7 +4,7 @@ import game
 import simulate
 
 HASH = '1A6A2A7A3A8A4A9A5A'
-STUCK_HASH = '2A4A5A6A1A9A7A3A8A'
+STUCK_HASH = '4A7A3A1A6A2A5A9A8A'
 
 
 def first_candidate(menu):

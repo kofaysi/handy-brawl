@@ -1,6 +1,6 @@
 # Baseline of the engine behaviour
 
-Recorded with `simulate.py` at engine commit `90993d8` (Python 3.14.6), seed 2026, 50 random decks
+Recorded with `simulate.py` at engine commit `c1921e3` (Python 3.14.6), seed 2026, 50 random decks
 (shuffles of the cards 1-9), policies `first`, `last`, `active`, `random`, at most 200 turns per game.
 
 The baseline records **what the code does**, not what the rules say. It contains known quirks on purpose.

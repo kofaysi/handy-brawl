@@ -22,10 +22,10 @@ Status: `ok` = the code does what the book says (checked by reading and by a sma
 
 ## Summary
 
-| Table | ok | diff | intended | unclear | untested | rows |
-|---|---|---|---|---|---|---|
-| Rules (R) | 25 | 8 | 1 | 0 | 1 | 35 |
-| Card data (C) | 28 | 10 | 0 | 0 | 0 | 38 |
+| Table | ok | diff | fixed | intended | unclear | untested | rows |
+|---|---|---|---|---|---|---|---|
+| Rules (R) | 25 | 6 | 2 | 1 | 0 | 1 | 35 |
+| Card data (C) | 28 | 10 | 0 | 0 | 0 | 0 | 38 |
 
 Decisions (2026-12-25):
 
@@ -53,8 +53,8 @@ Planned fix groups, in this order:
 | R1 | Turn order: 1. resolve the top card, 2. move the top card to the bottom, 3. check the end of the game; repeat (p. 3). | `game.py:play` l.135-159 (`play_card`, `back_shift`, `get_status`) | `test_turn_resolves_top_card_then_moves_it_to_the_bottom` | ok | |
 | R2 | Setup: all cards in the start section (circle top right = A), shuffled; "if you want to make things easier, make sure that a HERO card is on top" (optional). The deck is not shuffled again and loops (p. 1). | `deck.py:normalize_hash` (default A), `deck.py:validate_hash`, `simulate.py` start deck; top card = index 0 | `test_setup_all_cards_in_section_a_in_given_order_and_loop` | ok | |
 | R3 | Hero: "may pick ANY ONE row of actions pointed by white stripe"; "icons in a row are activated one by one from left to right" (p. 3). | `handybrawl.py:play_card` l.804-848 | `test_hero_picks_any_one_row_and_does_its_actions_left_to_right` | ok | |
-| R4 | Hero: "Performing an action as the HERO is optional, unless an icon has an additional (!)" (p. 3). So each action can be skipped. | `handybrawl.py:play_card` l.808-822: decks before the last action are kept only as input; results without the last action are lost if the last action has any target. Trial: deck 5A 1A 6A 2A (row: quicken 2, hit 2) gives only "hit" and "quicken + hit"; "quicken only" is missing. The code has a todo about it (l.819-820). | planned | diff | bug. Hero may skip the last action of a row. Fix together with R5. |
-| R5 | Hero: a row may be chosen and only its mandatory rotate done; example: "Both of these actions are optional, but will result in rotating the card, which is mandatory" (p. 3). | `handybrawl.py:play_card` l.828-833: when some result changes other cards, results that change only the active card are removed. Trial: deck 1A 2A 6A has no "rotate only" result (1B 2A 6A). | planned | diff | bug. Hero may pick a row and do only its rotate. Fix together with R4. |
+| R4 | Hero: "Performing an action as the HERO is optional, unless an icon has an additional (!)" (p. 3). So each action can be skipped. | `handybrawl.py:play_card` l.808-822: decks before the last action are kept only as input; results without the last action are lost if the last action has any target. Trial: deck 5A 1A 6A 2A (row: quicken 2, hit 2) gives only "hit" and "quicken + hit"; "quicken only" is missing. The code has a todo about it (l.819-820). | `test_hero_may_skip_any_action_of_the_row_also_the_last_one` | fixed | bug. Hero may skip the last action of a row. Fix together with R5. |
+| R5 | Hero: a row may be chosen and only its mandatory rotate done; example: "Both of these actions are optional, but will result in rotating the card, which is mandatory" (p. 3). | `handybrawl.py:play_card` l.828-833: when some result changes other cards, results that change only the active card are removed. Trial: deck 1A 2A 6A has no "rotate only" result (1B 2A 6A). | `test_hero_may_do_only_the_mandatory_rotate_of_a_row` | fixed | bug. Hero may pick a row and do only its rotate. Fix together with R4. |
 | R6 | Hero: "Player may also not choose any row" (p. 3). | `handybrawl.py:play_card` l.855-857 (result with action `None`); `game.py:play` l.109-112 puts it first, index 0 | `test_hero_may_choose_no_row` | ok | |
 | R7 | Monster: "must pick the FIRST row ... which when resolved would change the state of any other card in the deck at least temporarily" (p. 3, also p. 4 example). Own rotation does not count. | `handybrawl.py:play_card` l.828-837 with `deck_changed` (compares cards 1..end, not the top card); `break` after the first changed row | `test_monster_takes_the_first_row_that_changes_another_card` | ok | |
 | R8 | Monster: "If none of the actions in a row would change anything in the game, do nothing and move to 2nd step" (p. 3). So no rotate either. | `handybrawl.py:play_card` l.839-844 keeps the rows that only rotate the monster; `game.py:play` l.115 skips index 0 ("do nothing") for the monster. Trial: deck 7A 6A 8A 9A 2C 1A (hit 4 has no target) is played as 7B (rotated). | planned | intended | intended. The row has a mandatory rotate, so the monster rotates even if nothing is damaged. Keep the code. |

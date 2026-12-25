@@ -4,7 +4,7 @@ import re
 import simulate
 from golden.replay import run_play_a_game, stdin_for
 
-STUCK_HASH = '2A4A5A6A1A9A7A3A8A'
+STUCK_HASH = '4A7A3A1A6A2A5A9A8A'
 SUMMARY = re.compile(r"start deck: \w+ length of game: \d+")
 
 
