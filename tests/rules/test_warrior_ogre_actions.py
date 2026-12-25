@@ -460,6 +460,56 @@ def test_delay_moves_up_to_x_places_but_not_past_the_bottom():
     assert moved == {'1B3A2A4A', '1B3A4A2A', '1B2A4A3A'}
 
 
+def test_delay_may_move_a_card_past_a_heavy_card_book_example():
+    # R27, p. 8 example: deck 1C 8A 7A 5A, 1C row 2 = delay 2. The highlighted card 8A is delayed
+    # 2 spaces past the heavy 7A: 1C 7A 5A 8A (the heavy card shifts up by one place).
+    outs = outcomes('1C8A7A5A')
+    assert '1C7A5A8A' in outs                 # the book result
+    assert '1C7A8A5A' in outs                 # 8A one place (still allowed)
+    # R26 still holds: the heavy 7A is never the target of the delay
+    assert '1C8A5A7A' not in outs             # 7A delayed one place
+    # 5A is at place 3 (the bottom): it can not be delayed (R30)
+    assert all(numbers(o)[0] == '1' for o in outs)
+    assert all(numbers(o).index('5') >= 2 for o in outs)
+
+
+def test_delay_near_a_heavy_card_keeps_every_distance_and_passes_it():
+    # R27, p. 7 (up to X spaces) and p. 8: deck 1A 2A 7A 3A 4A, 1A row 2 = delay 2, rotate.
+    outs = outcomes('1A2A7A3A4A')
+    assert '1B7A2A3A4A' in outs               # 2A one place, past the heavy 7A
+    assert '1B7A3A2A4A' in outs               # 2A two places, past 7A and 3A
+    assert '1B2A7A4A3A' in outs               # 3A one place (the bottom is the furthest)
+    assert '1B2A3A7A4A' not in outs           # 7A is not moved by the hero (R26)
+
+
+def test_quicken_passes_a_heavy_card_book_example():
+    # R27, p. 7 example: deck 5A 7A 8A 1C, 5A row 1 = quicken 2, hit 2. The highlighted card 1C (place 3)
+    # is quickened 2 spaces, past the heavy 7A, to place 1: 5A 1C 7A 8A.
+    outs = outcomes('5A7A8A1C')
+    assert '5A1C7A8A' in outs                 # the book result (two places, past the heavy 7A)
+    assert '5A7A1C8A' in outs                 # one place
+
+
+def test_quicken_keeps_every_distance_when_the_far_place_holds_a_heavy_card():
+    # R28, p. 7 (up to X spaces): deck 5B 7A 2A 3A, 5B row 2 = quicken 2, rotate (5B becomes 5A).
+    outs = outcomes('5B7A2A3A')
+    assert '5A7A3A2A' in outs                 # 3A one place
+    assert '5A3A7A2A' in outs                 # 3A two places, past the heavy 7A
+    assert '5A2A7A3A' in outs                 # 2A one place, past the heavy 7A
+    # never in front of the active card (R29)
+    assert all(numbers(o)[0] == '5' for o in outs)
+    assert all(numbers(o).index('5') == 0 for o in outs)
+
+
+def test_heavy_card_is_still_no_quicken_target_and_never_moves_by_itself():
+    # R26 together with R27/R28: deck 5A 1C 8A 7A, 5A row 1 = quicken 2. The heavy 7A (place 3) can not
+    # be chosen by the hero, so 7A never goes up one or two places.
+    outs = outcomes('5A1C8A7A')
+    assert '5A8A1C7A' in outs                 # 8A one place, past 1C (allowed)
+    assert '5A1C7A8A' not in outs             # 7A one place
+    assert '5A7A1C8A' not in outs             # 7A two places
+
+
 def test_pull_takes_the_furthest_card_in_range_and_skips_exhausted_heroes():
     # R31, p. 8: pull moves the furthest card in range X behind the active one; when pulling heroes,
     # do not target exhausted enemies.

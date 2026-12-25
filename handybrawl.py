@@ -166,9 +166,8 @@ def adjust_deck(d, p, t):
                         d_new = hit_card(d_new, j)
                         i_adjusted = j
                         d_adjusted = make_next(d_new)
+                    # A card may pass a heavy card (book p. 7 and 8 examples): no stop at a heavy card.
                     ds_new.append(d_new)
-                    if 'heavy' in cards[d.cards[j][0]][d.cards[j][1]][0].get('feature', {}):  # card j is heavy now
-                        break
     ds_new = get_unique_items(ds_new)
     return ds_new
 
