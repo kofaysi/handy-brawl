@@ -2,7 +2,7 @@ Do you wish to start a game with your own deck? ([Y]es/no) (In case of 'no', you
 
 This application is simulating the Handy Brawl game designed by Igor Zuber.
 A card overview is required to play the game properly.
-The cards design and available actions on sections are not displayed.
+The actions of the card that is played are shown before every menu (one line per row).
 Download the cards and the rules from the files section at https://boardgamegeek.com/boardgame/362692/handy-brawl.
 
 The hash for a deck is a string consisting of alternating integers and characters [A, B, C, D].
@@ -28,6 +28,10 @@ The action is described by card indexes (0, 1,...) and symbols at the and of the
 {'damage': '✱', 'rotate': '⟳', 'delay': '<-', 'quicken': '->', 'flip': '↩', 'shield': '⛨', 'dodge': 'X', 'revive': '+'}
       [34m 5A◼[0m [34m 3A◼[0m [32m 8A◼[0m [32m 6A◼[0m [34m 4A◼[0m [34m 2A◼[0m [32m 9A◼[0m [32m 7A◼[0m [34m 1A◼[0m 
 {'hero': 5.0, 'monster': 4.0}
+Playing 1A (warrior, healthy):
+  row 1:  ✱ hit 2 any
+  row 2:  <- delay 2 any    ⟳ rotate
+Menu:
   0 : [34m 5A◼[0m [34m 3A◼[0m [32m 8A◼[0m [32m 6A◼[0m [34m 4A◼[0m [34m 2A◼[0m [32m 9A◼[0m [32m 7A◼[0m [34m 1A◼[0m  (None)
   1 : [34m 5A◼[0m [34m 3A◼[0m [32m 8A◼[0m [32m 6A◼[0m [34m 4A◼[0m [34m 2A◼[0m [32m 9A◼[0m [32m 7D⬓[0m [34m 1A◼[0m  ( ✱ 1)
   2 : [34m 5A◼[0m [34m 3A◼[0m [32m 8A◼[0m [32m 6A◼[0m [34m 4A◼[0m [34m 2A◼[0m [32m 9D⬓[0m [32m 7A◼[0m [34m 1A◼[0m  ( ✱ 2)
@@ -46,21 +50,34 @@ The action is described by card indexes (0, 1,...) and symbols at the and of the
 Choose deck variant to play: The new deck to play is:
       [34m 1A◼[0m [34m 5A◼[0m [34m 3A◼[0m [32m 8A◼[0m [32m 6A◼[0m [34m 4A◼[0m [34m 2A◼[0m [32m 9A◼[0m [32m 7D⬓[0m 
 {'hero': 5.0, 'monster': 3.5}
-  1 : [34m 2A◼[0m [34m 1A◼[0m [34m 5A◼[0m [34m 3A◼[0m [32m 8A◼[0m [32m 6A◼[0m [34m 4B◼[0m [32m 9A◼[0m [32m 7D⬓[0m  (8<-2   ) ( ⟳ 2)
+Playing 7D (ogre, wounded):
+  row 1:  >> push 3 enemy    ✱ hit 5 enemy
+Menu:
+  1 : [34m 2A◼[0m [34m 1A◼[0m [34m 5A◼[0m [34m 3A◼[0m [32m 8A◼[0m [32m 6A◼[0m [34m 4B◼[0m [32m 9A◼[0m [32m 7D⬓[0m  (8<-2   ) (block ⟳ 2)
   2 : [34m 2A◼[0m [34m 1A◼[0m [34m 5A◼[0m [34m 3A◼[0m [32m 8A◼[0m [32m 6A◼[0m [34m 4C⬓[0m [32m 9A◼[0m [32m 7D⬓[0m  (8<-2   ) ( ✱ 2)
 Choose deck variant to play: The new deck to play is:
       [32m 7D⬓[0m [34m 2A◼[0m [34m 1A◼[0m [34m 5A◼[0m [34m 3A◼[0m [32m 8A◼[0m [32m 6A◼[0m [34m 4B◼[0m [32m 9A◼[0m 
 {'hero': 5.0, 'monster': 3.5}
+Playing 9A (ogre, healthy):
+  row 1:  >> push 3 enemy    >> push 3 enemy    ⟳ rotate
+Menu:
   1 : [34m 3A◼[0m [34m 4B◼[0m [32m 7D⬓[0m [34m 2A◼[0m [34m 1A◼[0m [34m 5A◼[0m [32m 8A◼[0m [32m 6A◼[0m [32m 9B◼[0m  (8<-1   ) (8<-3   ) ( ⟳ 0)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7D⬓[0m [34m 2A◼[0m [34m 1A◼[0m [34m 5A◼[0m [32m 8A◼[0m [32m 6A◼[0m 
 {'hero': 5.0, 'monster': 3.5}
+Playing 6A (ogre, healthy, block ⟳):
+  row 1:  << pull 5 enemy    ✱ hit 1 enemy
+Menu:
   1 : [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7D⬓[0m [34m 1A◼[0m [34m 5A◼[0m [32m 8A◼[0m [34m 2D⬓[0m [32m 6A◼[0m  (   4->1) ( ✱ 1)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 6A◼[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7D⬓[0m [34m 1A◼[0m [34m 5A◼[0m [32m 8A◼[0m [34m 2D⬓[0m 
 {'hero': 4.5, 'monster': 3.5}
+Playing 2D (warrior, wounded):
+  row 1:  + heal any (any distance)    + heal any (any distance)    ⟳ rotate
+  row 2:  <- delay 3 any
+Menu:
   0 : [32m 6A◼[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7D⬓[0m [34m 1A◼[0m [34m 5A◼[0m [32m 8A◼[0m [34m 2D⬓[0m  (None)
   1 : [32m 6A◼[0m [32m 9B◼[0m [34m 1A◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7D⬓[0m [34m 5A◼[0m [32m 8A◼[0m [34m 2D⬓[0m  (6<-3   )
   2 : [32m 6A◼[0m [32m 9B◼[0m [34m 3A◼[0m [34m 1A◼[0m [34m 4B◼[0m [32m 7D⬓[0m [34m 5A◼[0m [32m 8A◼[0m [34m 2D⬓[0m  (5<-3   )
@@ -85,11 +102,18 @@ The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 2D⬓[0m [32m 6A◼[0m [32m 9B◼[0m [34m 1A◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7D⬓[0m [34m 5A◼[0m [32m 8A◼[0m 
 {'hero': 4.5, 'monster': 3.5}
-  1 : [34m 2D⬓[0m [32m 6A◼[0m [32m 9B◼[0m [34m 1A◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7D⬓[0m [34m 5B◼[0m [32m 8B◼[0m  ( ⟳ 1) ( ⟳ 0)
+Playing 8A (ogre, healthy, block ⟳):
+  row 1:  ✱ hit 4 enemy    ⟳ rotate
+Menu:
+  1 : [34m 2D⬓[0m [32m 6A◼[0m [32m 9B◼[0m [34m 1A◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7D⬓[0m [34m 5B◼[0m [32m 8B◼[0m  (block ⟳ 1) ( ⟳ 0)
   2 : [34m 2D⬓[0m [32m 6A◼[0m [32m 9B◼[0m [34m 1A◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7D⬓[0m [34m 5C⬓[0m [32m 8B◼[0m  ( ✱ 1) ( ⟳ 0)
 Choose deck variant to play: The new deck to play is:
       [32m 8B◼[0m [34m 2D⬓[0m [32m 6A◼[0m [32m 9B◼[0m [34m 1A◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7D⬓[0m [34m 5B◼[0m 
 {'hero': 4.5, 'monster': 3.5}
+Playing 5B (warrior, healthy):
+  row 1:  ✱ hit 2 any    ⟳ rotate
+  row 2:  -> quicken 2 any    ⟳ rotate
+Menu:
   0 : [32m 8B◼[0m [34m 2D⬓[0m [32m 6A◼[0m [32m 9B◼[0m [34m 1A◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7D⬓[0m [34m 5B◼[0m  (None)
   1 : [32m 8B◼[0m [34m 2D⬓[0m [32m 6A◼[0m [32m 9B◼[0m [34m 1A◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7C◻[0m [34m 5A◼[0m  ( ✱ 1) ( ⟳ 0)
   2 : [32m 8B◼[0m [34m 2D⬓[0m [32m 6A◼[0m [34m 1A◼[0m [34m 3A◼[0m [32m 9B◼[0m [34m 4B◼[0m [32m 7D⬓[0m [34m 5A◼[0m  (   5->3) ( ⟳ 0)
@@ -108,16 +132,26 @@ Choose deck variant to play: The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 5A◼[0m [32m 8B◼[0m [34m 2D⬓[0m [32m 6A◼[0m [32m 9B◼[0m [34m 1A◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7C◻[0m 
 {'hero': 4.5, 'monster': 3.0}
+Playing 7C (ogre, exhausted):
+  row 1:  ✱ hit 5 enemy    << pull 4 ally
+Menu:
   1 : [34m 5A◼[0m [32m 8B◼[0m [34m 2D⬓[0m [32m 6A◼[0m [34m 1A◼[0m [34m 3A◼[0m [34m 4C⬓[0m [32m 9B◼[0m [32m 7C◻[0m  ( ✱ 1) (   4->1)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 7C◻[0m [34m 5A◼[0m [32m 8B◼[0m [34m 2D⬓[0m [32m 6A◼[0m [34m 1A◼[0m [34m 3A◼[0m [34m 4C⬓[0m [32m 9B◼[0m 
 {'hero': 4.0, 'monster': 3.0}
+Playing 9B (ogre, healthy, block ⟳):
+  row 1:  ✱ hit 5 enemy    ⟳ rotate
+Menu:
   1 : [32m 7C◻[0m [34m 5A◼[0m [32m 8B◼[0m [34m 2D⬓[0m [32m 6A◼[0m [34m 1A◼[0m [34m 3A◼[0m [34m 4D◻[0m [32m 9A◼[0m  ( ✱ 1) ( ⟳ 0)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 9A◼[0m [32m 7C◻[0m [34m 5A◼[0m [32m 8B◼[0m [34m 2D⬓[0m [32m 6A◼[0m [34m 1A◼[0m [34m 3A◼[0m [34m 4D◻[0m 
 {'hero': 3.5, 'monster': 3.0}
+Playing 4D (warrior, exhausted):
+  row 1:  ✱ hit 2 any
+  row 2:  + heal any (any distance)
+Menu:
   0 : [32m 9A◼[0m [32m 7C◻[0m [34m 5A◼[0m [32m 8B◼[0m [34m 2D⬓[0m [32m 6A◼[0m [34m 1A◼[0m [34m 3A◼[0m [34m 4D◻[0m  (None)
   1 : [32m 9A◼[0m [32m 7C◻[0m [34m 5A◼[0m [32m 8B◼[0m [34m 2A◼[0m [32m 6A◼[0m [34m 1A◼[0m [34m 3A◼[0m [34m 4D◻[0m  ( + 4)
   2 : [32m 9A◼[0m [32m 7C◻[0m [34m 5A◼[0m [32m 8B◼[0m [34m 2D⬓[0m [32m 6A◼[0m [34m 1A◼[0m [34m 3D⬓[0m [34m 4D◻[0m  ( ✱ 1)
@@ -125,6 +159,10 @@ The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 4D◻[0m [32m 9A◼[0m [32m 7C◻[0m [34m 5A◼[0m [32m 8B◼[0m [34m 2A◼[0m [32m 6A◼[0m [34m 1A◼[0m [34m 3A◼[0m 
 {'hero': 4.0, 'monster': 3.0}
+Playing 3A (warrior, healthy):
+  row 1:  -> quicken 2 any    ⟳ rotate
+  row 2:  <- delay 2 any    ⟳ rotate
+Menu:
   0 : [34m 4D◻[0m [32m 9A◼[0m [32m 7C◻[0m [34m 5A◼[0m [32m 8B◼[0m [34m 2A◼[0m [32m 6A◼[0m [34m 1A◼[0m [34m 3A◼[0m  (None)
   1 : [34m 4D◻[0m [32m 9A◼[0m [32m 7C◻[0m [34m 5A◼[0m [32m 8B◼[0m [34m 1A◼[0m [34m 2A◼[0m [32m 6A◼[0m [34m 3B◼[0m  (3<-1   ) ( ⟳ 0)
   2 : [34m 4D◻[0m [32m 9A◼[0m [32m 7C◻[0m [34m 5A◼[0m [32m 8B◼[0m [34m 2A◼[0m [34m 1A◼[0m [32m 6A◼[0m [34m 3B◼[0m  (   2->1) ( ⟳ 0)
@@ -147,11 +185,18 @@ Choose deck variant to play: The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 3B◼[0m [34m 4D◻[0m [32m 9A◼[0m [32m 7C◻[0m [34m 5A◼[0m [32m 8B◼[0m [34m 1A◼[0m [34m 2A◼[0m [32m 6A◼[0m 
 {'hero': 4.0, 'monster': 3.0}
-  1 : [34m 3B◼[0m [34m 4D◻[0m [32m 9A◼[0m [32m 7C◻[0m [32m 8B◼[0m [34m 1A◼[0m [34m 2A◼[0m [34m 5B◼[0m [32m 6A◼[0m  (   4->1) ( ⟳ 1)
+Playing 6A (ogre, healthy, block ⟳):
+  row 1:  << pull 5 enemy    ✱ hit 1 enemy
+Menu:
+  1 : [34m 3B◼[0m [34m 4D◻[0m [32m 9A◼[0m [32m 7C◻[0m [32m 8B◼[0m [34m 1A◼[0m [34m 2A◼[0m [34m 5B◼[0m [32m 6A◼[0m  (   4->1) (block ⟳ 1)
   2 : [34m 3B◼[0m [34m 4D◻[0m [32m 9A◼[0m [32m 7C◻[0m [32m 8B◼[0m [34m 1A◼[0m [34m 2A◼[0m [34m 5C⬓[0m [32m 6A◼[0m  (   4->1) ( ✱ 1)
 Choose deck variant to play: The new deck to play is:
       [32m 6A◼[0m [34m 3B◼[0m [34m 4D◻[0m [32m 9A◼[0m [32m 7C◻[0m [32m 8B◼[0m [34m 1A◼[0m [34m 2A◼[0m [34m 5B◼[0m 
 {'hero': 4.0, 'monster': 3.0}
+Playing 5B (warrior, healthy):
+  row 1:  ✱ hit 2 any    ⟳ rotate
+  row 2:  -> quicken 2 any    ⟳ rotate
+Menu:
   0 : [32m 6A◼[0m [34m 3B◼[0m [34m 4D◻[0m [32m 9A◼[0m [32m 7C◻[0m [32m 8B◼[0m [34m 1A◼[0m [34m 2A◼[0m [34m 5B◼[0m  (None)
   1 : [32m 6A◼[0m [34m 3B◼[0m [34m 4D◻[0m [32m 9A◼[0m [32m 8B◼[0m [34m 1A◼[0m [32m 7C◻[0m [34m 2A◼[0m [34m 5A◼[0m  (   4->2) ( ⟳ 0)
   2 : [32m 6A◼[0m [34m 3B◼[0m [34m 4D◻[0m [32m 7C◻[0m [32m 8B◼[0m [32m 9A◼[0m [34m 1A◼[0m [34m 2A◼[0m [34m 5A◼[0m  (   5->3) ( ⟳ 0)
@@ -170,6 +215,10 @@ Choose deck variant to play: The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 5A◼[0m [32m 6A◼[0m [34m 3B◼[0m [34m 4D◻[0m [32m 9A◼[0m [32m 8B◼[0m [34m 1A◼[0m [32m 7C◻[0m [34m 2A◼[0m 
 {'hero': 4.0, 'monster': 3.0}
+Playing 2A (warrior, healthy):
+  row 1:  ✱ hit 2 any    ⟳ rotate
+  row 2:  <- delay 2 any
+Menu:
   0 : [34m 5A◼[0m [32m 6A◼[0m [34m 3B◼[0m [34m 4D◻[0m [32m 9A◼[0m [32m 8B◼[0m [34m 1A◼[0m [32m 7C◻[0m [34m 2A◼[0m  (None)
   1 : [34m 5A◼[0m [32m 6A◼[0m [34m 3B◼[0m [34m 4D◻[0m [32m 9A◼[0m [32m 8B◼[0m [34m 1A◼[0m [32m 7C◻[0m [34m 2B◼[0m  ( ⟳ 0)
   2 : [34m 5A◼[0m [32m 6A◼[0m [34m 3B◼[0m [34m 4D◻[0m [34m 1A◼[0m [32m 9A◼[0m [32m 8B◼[0m [32m 7C◻[0m [34m 2A◼[0m  (4<-2   )
@@ -187,32 +236,45 @@ Choose deck variant to play: The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 2B◼[0m [34m 5A◼[0m [32m 6A◼[0m [34m 3B◼[0m [34m 4D◻[0m [32m 9A◼[0m [32m 8B◼[0m [34m 1A◼[0m [32m 7C◻[0m 
 {'hero': 4.0, 'monster': 3.0}
+Playing 7C (ogre, exhausted):
+  row 1:  ✱ hit 5 enemy    << pull 4 ally
+Menu:
   1 : [34m 2B◼[0m [34m 5A◼[0m [32m 6A◼[0m [34m 3B◼[0m [34m 4D◻[0m [32m 8B◼[0m [34m 1D⬓[0m [32m 9A◼[0m [32m 7C◻[0m  ( ✱ 1) (   3->1)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 7C◻[0m [34m 2B◼[0m [34m 5A◼[0m [32m 6A◼[0m [34m 3B◼[0m [34m 4D◻[0m [32m 8B◼[0m [34m 1D⬓[0m [32m 9A◼[0m 
 {'hero': 3.5, 'monster': 3.0}
+Playing 9A (ogre, healthy):
+  row 1:  >> push 3 enemy    >> push 3 enemy    ⟳ rotate
+Menu:
   1 : [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2B◼[0m [34m 5A◼[0m [32m 6A◼[0m [34m 3B◼[0m [32m 8B◼[0m [32m 9B◼[0m  (8<-1   ) (8<-2   ) ( ⟳ 0)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2B◼[0m [34m 5A◼[0m [32m 6A◼[0m [34m 3B◼[0m [32m 8B◼[0m 
 {'hero': 3.5, 'monster': 3.0}
-  1 : [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2B◼[0m [34m 5B◼[0m [32m 6A◼[0m [34m 3B◼[0m [32m 8A◼[0m  ( ⟳ 3) ( ⟳ 0)
-  2 : [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2A◼[0m [34m 5A◼[0m [32m 6A◼[0m [34m 3B◼[0m [32m 8A◼[0m  ( ⟳ 4) ( ⟳ 0)
+Playing 8B (ogre, healthy, heavy):
+  row 1:  + heal ally (any distance)    ⟳ rotate
+  row 2:  ✱ hit 5 enemy    ⟳ rotate
+Menu:
+  1 : [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2B◼[0m [34m 5B◼[0m [32m 6A◼[0m [34m 3B◼[0m [32m 8A◼[0m  (block ⟳ 3) ( ⟳ 0)
+  2 : [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2A◼[0m [34m 5A◼[0m [32m 6A◼[0m [34m 3B◼[0m [32m 8A◼[0m  (block ⟳ 4) ( ⟳ 0)
   3 : [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2B◼[0m [34m 5A◼[0m [32m 6A◼[0m [34m 3D⬓[0m [32m 8A◼[0m  ( ✱ 1) ( ⟳ 0)
 Choose deck variant to play: The new deck to play is:
       [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2B◼[0m [34m 5B◼[0m [32m 6A◼[0m [34m 3B◼[0m 
 {'hero': 3.5, 'monster': 3.0}
+Playing 3B (warrior, healthy):
+  row 1:  ✱ hit 4 any    ✱ hit 4 any    ⟳ rotate
+Menu:
   0 : [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2B◼[0m [34m 5B◼[0m [32m 6A◼[0m [34m 3B◼[0m  (None)
-  1 : [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2B◼[0m [34m 5B◼[0m [32m 6D⬓[0m [34m 3A◼[0m  ( ⟳ 1) ( ✱ 1) ( ⟳ 0)
-  2 : [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2B◼[0m [34m 5B◼[0m [32m 6B◼[0m [34m 3A◼[0m  ( ⟳ 1) ( ⟳ 0)
-  3 : [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2A◼[0m [34m 5B◼[0m [32m 6B◼[0m [34m 3A◼[0m  ( ⟳ 3) ( ⟳ 1) ( ⟳ 0)
+  1 : [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2B◼[0m [34m 5B◼[0m [32m 6D⬓[0m [34m 3A◼[0m  (block ⟳ 1) ( ✱ 1) ( ⟳ 0)
+  2 : [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2B◼[0m [34m 5B◼[0m [32m 6B◼[0m [34m 3A◼[0m  (block ⟳ 1) ( ⟳ 0)
+  3 : [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2A◼[0m [34m 5B◼[0m [32m 6B◼[0m [34m 3A◼[0m  (block ⟳ 3) (block ⟳ 1) ( ⟳ 0)
   4 : [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2B◼[0m [34m 5B◼[0m [32m 6A◼[0m [34m 3A◼[0m  ( ⟳ 0)
-  5 : [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2A◼[0m [34m 5B◼[0m [32m 6A◼[0m [34m 3A◼[0m  ( ⟳ 3) ( ⟳ 0)
-  6 : [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2B◼[0m [34m 5C⬓[0m [32m 6B◼[0m [34m 3A◼[0m  ( ⟳ 1) ( ✱ 2) ( ⟳ 0)
-  7 : [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2D⬓[0m [34m 5B◼[0m [32m 6B◼[0m [34m 3A◼[0m  ( ⟳ 1) ( ✱ 3) ( ⟳ 0)
+  5 : [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2A◼[0m [34m 5B◼[0m [32m 6A◼[0m [34m 3A◼[0m  (block ⟳ 3) ( ⟳ 0)
+  6 : [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2B◼[0m [34m 5C⬓[0m [32m 6B◼[0m [34m 3A◼[0m  (block ⟳ 1) ( ✱ 2) ( ⟳ 0)
+  7 : [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2D⬓[0m [34m 5B◼[0m [32m 6B◼[0m [34m 3A◼[0m  (block ⟳ 1) ( ✱ 3) ( ⟳ 0)
   8 : [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2B◼[0m [34m 5C⬓[0m [32m 6A◼[0m [34m 3A◼[0m  ( ✱ 2) ( ⟳ 0)
-  9 : [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2A◼[0m [34m 5C⬓[0m [32m 6A◼[0m [34m 3A◼[0m  ( ⟳ 3) ( ✱ 2) ( ⟳ 0)
+  9 : [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2A◼[0m [34m 5C⬓[0m [32m 6A◼[0m [34m 3A◼[0m  (block ⟳ 3) ( ✱ 2) ( ⟳ 0)
  10 : [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2D⬓[0m [34m 5B◼[0m [32m 6A◼[0m [34m 3A◼[0m  ( ✱ 3) ( ⟳ 0)
  11 : [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2B◼[0m [34m 5D◻[0m [32m 6A◼[0m [34m 3A◼[0m  ( ✱ 2) ( ✱ 2) ( ⟳ 0)
  12 : [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2D⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [34m 3A◼[0m  ( ✱ 3) ( ✱ 2) ( ⟳ 0)
@@ -220,11 +282,18 @@ Choose deck variant to play: The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 3A◼[0m [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2B◼[0m [34m 5B◼[0m [32m 6D⬓[0m 
 {'hero': 3.5, 'monster': 2.5}
-  1 : [34m 3A◼[0m [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2A◼[0m [34m 5C⬓[0m [32m 6C◻[0m  ( ⟳ 2) ( ✱ 1) ( ⟳ 0)
+Playing 6D (ogre, wounded, heavy, block (none)):
+  row 1:  ✱ hit inf enemy    ✱ hit inf enemy    ⟳ rotate
+Menu:
+  1 : [34m 3A◼[0m [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2A◼[0m [34m 5C⬓[0m [32m 6C◻[0m  (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
   2 : [34m 3A◼[0m [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2B◼[0m [34m 5D◻[0m [32m 6C◻[0m  ( ✱ 1) ( ✱ 1) ( ⟳ 0)
 Choose deck variant to play: The new deck to play is:
       [32m 6C◻[0m [34m 3A◼[0m [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2A◼[0m [34m 5C⬓[0m 
 {'hero': 3.0, 'monster': 2.0}
+Playing 5C (warrior, wounded):
+  row 1:  <- delay 3 any    ✱ hit 2 any    ✱ hit 2 any    ⟳ rotate
+  row 2:  -> quicken 2 any
+Menu:
   0 : [32m 6C◻[0m [34m 3A◼[0m [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 7C◻[0m [34m 2A◼[0m [34m 5C⬓[0m  (None)
   1 : [32m 6C◻[0m [34m 3A◼[0m [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [34m 2A◼[0m [32m 7C◻[0m [34m 5C⬓[0m  (   2->1)
   2 : [32m 6C◻[0m [34m 3A◼[0m [32m 8A◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 9B◼[0m [32m 7C◻[0m [34m 2A◼[0m [34m 5C⬓[0m  (   5->3)
@@ -303,16 +372,26 @@ Choose deck variant to play: The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 5C⬓[0m [32m 6C◻[0m [34m 3A◼[0m [32m 8A◼[0m [32m 9B◼[0m [34m 4D◻[0m [34m 1D⬓[0m [34m 2A◼[0m [32m 7C◻[0m 
 {'hero': 3.0, 'monster': 2.0}
+Playing 7C (ogre, exhausted):
+  row 1:  ✱ hit 5 enemy    << pull 4 ally
+Menu:
   1 : [34m 5C⬓[0m [32m 6C◻[0m [34m 3A◼[0m [32m 8A◼[0m [34m 4D◻[0m [34m 1D⬓[0m [34m 2D⬓[0m [32m 9B◼[0m [32m 7C◻[0m  ( ✱ 1) (   4->1)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 7C◻[0m [34m 5C⬓[0m [32m 6C◻[0m [34m 3A◼[0m [32m 8A◼[0m [34m 4D◻[0m [34m 1D⬓[0m [34m 2D⬓[0m [32m 9B◼[0m 
 {'hero': 2.5, 'monster': 2.0}
+Playing 9B (ogre, healthy, block ⟳):
+  row 1:  ✱ hit 5 enemy    ⟳ rotate
+Menu:
   1 : [32m 7C◻[0m [34m 5C⬓[0m [32m 6C◻[0m [34m 3A◼[0m [32m 8A◼[0m [34m 4D◻[0m [34m 1D⬓[0m [34m 2C◻[0m [32m 9A◼[0m  ( ✱ 1) ( ⟳ 0)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 9A◼[0m [32m 7C◻[0m [34m 5C⬓[0m [32m 6C◻[0m [34m 3A◼[0m [32m 8A◼[0m [34m 4D◻[0m [34m 1D⬓[0m [34m 2C◻[0m 
 {'hero': 2.0, 'monster': 2.0}
+Playing 2C (warrior, exhausted):
+  row 1:  -> quicken 2 any
+  row 2:  <- delay 2 any
+Menu:
   0 : [32m 9A◼[0m [32m 7C◻[0m [34m 5C⬓[0m [32m 6C◻[0m [34m 3A◼[0m [32m 8A◼[0m [34m 4D◻[0m [34m 1D⬓[0m [34m 2C◻[0m  (None)
   1 : [32m 9A◼[0m [32m 7C◻[0m [34m 5C⬓[0m [32m 6C◻[0m [34m 3A◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 8A◼[0m [34m 2C◻[0m  (   3->1)
   2 : [32m 9A◼[0m [32m 7C◻[0m [34m 5C⬓[0m [32m 6C◻[0m [34m 3A◼[0m [34m 1D⬓[0m [32m 8A◼[0m [34m 4D◻[0m [34m 2C◻[0m  (3<-1   )
@@ -336,11 +415,18 @@ The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 2C◻[0m [32m 9A◼[0m [32m 7C◻[0m [34m 5C⬓[0m [32m 6C◻[0m [34m 3A◼[0m [34m 4D◻[0m [34m 1D⬓[0m [32m 8A◼[0m 
 {'hero': 2.0, 'monster': 2.0}
+Playing 8A (ogre, healthy, block ⟳):
+  row 1:  ✱ hit 4 enemy    ⟳ rotate
+Menu:
   1 : [34m 2C◻[0m [32m 9A◼[0m [32m 7C◻[0m [34m 5C⬓[0m [32m 6C◻[0m [34m 3A◼[0m [34m 4D◻[0m [34m 1C◻[0m [32m 8B◼[0m  ( ✱ 1) ( ⟳ 0)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 8B◼[0m [34m 2C◻[0m [32m 9A◼[0m [32m 7C◻[0m [34m 5C⬓[0m [32m 6C◻[0m [34m 3A◼[0m [34m 4D◻[0m [34m 1C◻[0m 
 {'hero': 1.5, 'monster': 2.0}
+Playing 1C (warrior, exhausted):
+  row 1:  ✱ hit 2 any
+  row 2:  <- delay 2 any
+Menu:
   0 : [32m 8B◼[0m [34m 2C◻[0m [32m 9A◼[0m [32m 7C◻[0m [34m 5C⬓[0m [32m 6C◻[0m [34m 3A◼[0m [34m 4D◻[0m [34m 1C◻[0m  (None)
   1 : [32m 8B◼[0m [34m 2C◻[0m [32m 9A◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5C⬓[0m [32m 6C◻[0m [34m 4D◻[0m [34m 1C◻[0m  (4<-2   )
   2 : [32m 8B◼[0m [34m 2C◻[0m [32m 9A◼[0m [32m 7C◻[0m [34m 5C⬓[0m [34m 3A◼[0m [32m 6C◻[0m [34m 4D◻[0m [34m 1C◻[0m  (3<-2   )
@@ -359,17 +445,28 @@ The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 1C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 9A◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5C⬓[0m [32m 6C◻[0m [34m 4D◻[0m 
 {'hero': 1.5, 'monster': 2.0}
+Playing 4D (warrior, exhausted):
+  row 1:  ✱ hit 2 any
+  row 2:  + heal any (any distance)
+Menu:
   0 : [34m 1C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 9A◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5C⬓[0m [32m 6C◻[0m [34m 4D◻[0m  (None)
   1 : [34m 1C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 9A◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5A◼[0m [32m 6C◻[0m [34m 4D◻[0m  ( + 2)
   2 : [34m 1C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 9A◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5D◻[0m [32m 6C◻[0m [34m 4D◻[0m  ( ✱ 2)
 Choose deck variant to play: The new deck to play is:
       [34m 4D◻[0m [34m 1C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 9A◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5A◼[0m [32m 6C◻[0m 
 {'hero': 2.0, 'monster': 2.0}
-  1 : [34m 4D◻[0m [34m 1C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 9A◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5B◼[0m [32m 6C◻[0m  ( ⟳ 1)
+Playing 6C (ogre, exhausted):
+  row 1:  ✱ hit 5 enemy
+Menu:
+  1 : [34m 4D◻[0m [34m 1C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 9A◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5B◼[0m [32m 6C◻[0m  (block ⟳ 1)
   2 : [34m 4D◻[0m [34m 1C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 9A◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5C⬓[0m [32m 6C◻[0m  ( ✱ 1)
 Choose deck variant to play: The new deck to play is:
       [32m 6C◻[0m [34m 4D◻[0m [34m 1C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 9A◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5B◼[0m 
 {'hero': 2.0, 'monster': 2.0}
+Playing 5B (warrior, healthy):
+  row 1:  ✱ hit 2 any    ⟳ rotate
+  row 2:  -> quicken 2 any    ⟳ rotate
+Menu:
   0 : [32m 6C◻[0m [34m 4D◻[0m [34m 1C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 9A◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5B◼[0m  (None)
   1 : [32m 6C◻[0m [34m 4D◻[0m [34m 1C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 7C◻[0m [34m 3A◼[0m [32m 9A◼[0m [34m 5A◼[0m  (   3->1) ( ⟳ 0)
   2 : [32m 6C◻[0m [34m 4D◻[0m [34m 1C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 9A◼[0m [34m 3A◼[0m [32m 7C◻[0m [34m 5A◼[0m  (   2->1) ( ⟳ 0)
@@ -387,26 +484,43 @@ Choose deck variant to play: The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 5A◼[0m [32m 6C◻[0m [34m 4D◻[0m [34m 1C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 7C◻[0m [34m 3A◼[0m [32m 9A◼[0m 
 {'hero': 2.0, 'monster': 2.0}
+Playing 9A (ogre, healthy):
+  row 1:  >> push 3 enemy    >> push 3 enemy    ⟳ rotate
+Menu:
   1 : [34m 2C◻[0m [34m 3A◼[0m [34m 5A◼[0m [32m 6C◻[0m [34m 4D◻[0m [34m 1C◻[0m [32m 8B◼[0m [32m 7C◻[0m [32m 9B◼[0m  (8<-1   ) (8<-2   ) ( ⟳ 0)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 9B◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 5A◼[0m [32m 6C◻[0m [34m 4D◻[0m [34m 1C◻[0m [32m 8B◼[0m [32m 7C◻[0m 
 {'hero': 2.0, 'monster': 2.0}
-  1 : [32m 9B◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 5B◼[0m [34m 4D◻[0m [34m 1C◻[0m [32m 8B◼[0m [32m 6C◻[0m [32m 7C◻[0m  ( ⟳ 5) (   4->1)
+Playing 7C (ogre, exhausted):
+  row 1:  ✱ hit 5 enemy    << pull 4 ally
+Menu:
+  1 : [32m 9B◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 5B◼[0m [34m 4D◻[0m [34m 1C◻[0m [32m 8B◼[0m [32m 6C◻[0m [32m 7C◻[0m  (block ⟳ 5) (   4->1)
   2 : [32m 9B◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 5C⬓[0m [34m 4D◻[0m [34m 1C◻[0m [32m 8B◼[0m [32m 6C◻[0m [32m 7C◻[0m  ( ✱ 5) (   4->1)
 Choose deck variant to play: The new deck to play is:
       [32m 7C◻[0m [32m 9B◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 5B◼[0m [34m 4D◻[0m [34m 1C◻[0m [32m 8B◼[0m [32m 6C◻[0m 
 {'hero': 2.0, 'monster': 2.0}
+Playing 6C (ogre, exhausted):
+  row 1:  ✱ hit 5 enemy
+Menu:
   1 : [32m 7C◻[0m [32m 9B◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 5C⬓[0m [34m 4D◻[0m [34m 1C◻[0m [32m 8B◼[0m [32m 6C◻[0m  ( ✱ 4)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 6C◻[0m [32m 7C◻[0m [32m 9B◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 5C⬓[0m [34m 4D◻[0m [34m 1C◻[0m [32m 8B◼[0m 
 {'hero': 1.5, 'monster': 2.0}
+Playing 8B (ogre, healthy, heavy):
+  row 1:  + heal ally (any distance)    ⟳ rotate
+  row 2:  ✱ hit 5 enemy    ⟳ rotate
+Menu:
   1 : [32m 6C◻[0m [32m 7C◻[0m [32m 9B◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 5D◻[0m [34m 4D◻[0m [34m 1C◻[0m [32m 8A◼[0m  ( ✱ 3) ( ⟳ 0)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 8A◼[0m [32m 6C◻[0m [32m 7C◻[0m [32m 9B◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 5D◻[0m [34m 4D◻[0m [34m 1C◻[0m 
 {'hero': 1.0, 'monster': 2.0}
+Playing 1C (warrior, exhausted):
+  row 1:  ✱ hit 2 any
+  row 2:  <- delay 2 any
+Menu:
   0 : [32m 8A◼[0m [32m 6C◻[0m [32m 7C◻[0m [32m 9B◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 5D◻[0m [34m 4D◻[0m [34m 1C◻[0m  (None)
   1 : [32m 8A◼[0m [32m 6C◻[0m [32m 7C◻[0m [32m 9B◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m  (2<-1   )
   2 : [32m 8A◼[0m [32m 6C◻[0m [32m 7C◻[0m [32m 9B◼[0m [34m 2C◻[0m [34m 4D◻[0m [34m 3A◼[0m [34m 5D◻[0m [34m 1C◻[0m  (3<-1   )
@@ -424,12 +538,16 @@ The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 1C◻[0m [32m 8A◼[0m [32m 6C◻[0m [32m 7C◻[0m [32m 9B◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 4D◻[0m [34m 5D◻[0m 
 {'hero': 1.0, 'monster': 2.0}
+Playing 5D (warrior, exhausted):
+  row 1:  ✱ hit 4 any
+  row 2:  -> quicken 1 any
+Menu:
   0 : [34m 1C◻[0m [32m 8A◼[0m [32m 6C◻[0m [32m 7C◻[0m [32m 9B◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 4D◻[0m [34m 5D◻[0m  (None)
   1 : [34m 1C◻[0m [32m 8A◼[0m [32m 6C◻[0m [32m 7C◻[0m [34m 2C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4D◻[0m [34m 5D◻[0m  (   4->3)
   2 : [34m 1C◻[0m [32m 6C◻[0m [32m 8A◼[0m [32m 7C◻[0m [32m 9B◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 4D◻[0m [34m 5D◻[0m  (   7->6)
   3 : [32m 8A◼[0m [34m 1C◻[0m [32m 6C◻[0m [32m 7C◻[0m [32m 9B◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 4D◻[0m [34m 5D◻[0m  (   8->7)
   4 : [34m 1C◻[0m [32m 8A◼[0m [32m 7C◻[0m [32m 6C◻[0m [32m 9B◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 4D◻[0m [34m 5D◻[0m  (   6->5)
-  5 : [34m 1C◻[0m [32m 8A◼[0m [32m 6C◻[0m [32m 7C◻[0m [32m 9A◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 4D◻[0m [34m 5D◻[0m  ( ⟳ 4)
+  5 : [34m 1C◻[0m [32m 8A◼[0m [32m 6C◻[0m [32m 7C◻[0m [32m 9A◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 4D◻[0m [34m 5D◻[0m  (block ⟳ 4)
   6 : [34m 1C◻[0m [32m 8A◼[0m [32m 6C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 2C◻[0m [34m 3A◼[0m [34m 4D◻[0m [34m 5D◻[0m  (   5->4)
   7 : [34m 1C◻[0m [32m 8A◼[0m [32m 6C◻[0m [32m 7C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 2C◻[0m [34m 4D◻[0m [34m 5D◻[0m  (   3->2)
   8 : [34m 1C◻[0m [32m 8A◼[0m [32m 6C◻[0m [32m 7C◻[0m [32m 9B◼[0m [34m 2C◻[0m [34m 4D◻[0m [34m 3A◼[0m [34m 5D◻[0m  (   2->1)
@@ -437,12 +555,20 @@ Choose deck variant to play: The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 5D◻[0m [34m 1C◻[0m [32m 8A◼[0m [32m 6C◻[0m [32m 7C◻[0m [34m 2C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4D◻[0m 
 {'hero': 1.0, 'monster': 2.0}
+Playing 4D (warrior, exhausted):
+  row 1:  ✱ hit 2 any
+  row 2:  + heal any (any distance)
+Menu:
   0 : [34m 5D◻[0m [34m 1C◻[0m [32m 8A◼[0m [32m 6C◻[0m [32m 7C◻[0m [34m 2C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4D◻[0m  (None)
-  1 : [34m 5D◻[0m [34m 1C◻[0m [32m 8A◼[0m [32m 6C◻[0m [32m 7C◻[0m [34m 2C◻[0m [32m 9A◼[0m [34m 3A◼[0m [34m 4D◻[0m  ( ⟳ 2)
+  1 : [34m 5D◻[0m [34m 1C◻[0m [32m 8A◼[0m [32m 6C◻[0m [32m 7C◻[0m [34m 2C◻[0m [32m 9A◼[0m [34m 3A◼[0m [34m 4D◻[0m  (block ⟳ 2)
   2 : [34m 5D◻[0m [34m 1C◻[0m [32m 8A◼[0m [32m 6C◻[0m [32m 7C◻[0m [34m 2C◻[0m [32m 9B◼[0m [34m 3D⬓[0m [34m 4D◻[0m  ( ✱ 1)
 Choose deck variant to play: The new deck to play is:
       [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m [32m 8A◼[0m [32m 6C◻[0m [32m 7C◻[0m [34m 2C◻[0m [32m 9A◼[0m [34m 3A◼[0m 
 {'hero': 1.0, 'monster': 2.0}
+Playing 3A (warrior, healthy):
+  row 1:  -> quicken 2 any    ⟳ rotate
+  row 2:  <- delay 2 any    ⟳ rotate
+Menu:
   0 : [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m [32m 8A◼[0m [32m 6C◻[0m [32m 7C◻[0m [34m 2C◻[0m [32m 9A◼[0m [34m 3A◼[0m  (None)
   1 : [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m [32m 8A◼[0m [34m 2C◻[0m [32m 6C◻[0m [32m 7C◻[0m [32m 9A◼[0m [34m 3B◼[0m  (4<-2   ) ( ⟳ 0)
   2 : [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m [32m 8A◼[0m [32m 6C◻[0m [34m 2C◻[0m [32m 7C◻[0m [32m 9A◼[0m [34m 3B◼[0m  (   3->2) ( ⟳ 0)
@@ -467,26 +593,42 @@ Choose deck variant to play: The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 3B◼[0m [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m [32m 8A◼[0m [34m 2C◻[0m [32m 6C◻[0m [32m 7C◻[0m [32m 9A◼[0m 
 {'hero': 1.0, 'monster': 2.0}
+Playing 9A (ogre, healthy):
+  row 1:  >> push 3 enemy    >> push 3 enemy    ⟳ rotate
+Menu:
   1 : [34m 2C◻[0m [34m 3B◼[0m [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m [32m 8A◼[0m [32m 6C◻[0m [32m 7C◻[0m [32m 9B◼[0m  (8<-3   ) ( ⟳ 0)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 9B◼[0m [34m 2C◻[0m [34m 3B◼[0m [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m [32m 8A◼[0m [32m 6C◻[0m [32m 7C◻[0m 
 {'hero': 1.0, 'monster': 2.0}
+Playing 7C (ogre, exhausted):
+  row 1:  ✱ hit 5 enemy    << pull 4 ally
+Menu:
   1 : [32m 9B◼[0m [34m 2C◻[0m [34m 3B◼[0m [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m [32m 6C◻[0m [32m 8A◼[0m [32m 7C◻[0m  (   2->1)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 7C◻[0m [32m 9B◼[0m [34m 2C◻[0m [34m 3B◼[0m [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m [32m 6C◻[0m [32m 8A◼[0m 
 {'hero': 1.0, 'monster': 2.0}
+Playing 8A (ogre, healthy, block ⟳):
+  row 1:  ✱ hit 4 enemy    ⟳ rotate
+Menu:
   1 : [32m 7C◻[0m [32m 9B◼[0m [34m 2C◻[0m [34m 3B◼[0m [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m [32m 6C◻[0m [32m 8B◼[0m  ( ⟳ 0)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 8B◼[0m [32m 7C◻[0m [32m 9B◼[0m [34m 2C◻[0m [34m 3B◼[0m [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m [32m 6C◻[0m 
 {'hero': 1.0, 'monster': 2.0}
+Playing 6C (ogre, exhausted):
+  row 1:  ✱ hit 5 enemy
+Menu:
   1 : [32m 8B◼[0m [32m 7C◻[0m [32m 9B◼[0m [34m 2C◻[0m [34m 3D⬓[0m [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m [32m 6C◻[0m  ( ✱ 4)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 6C◻[0m [32m 8B◼[0m [32m 7C◻[0m [32m 9B◼[0m [34m 2C◻[0m [34m 3D⬓[0m [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m 
 {'hero': 0.5, 'monster': 2.0}
+Playing 1C (warrior, exhausted):
+  row 1:  ✱ hit 2 any
+  row 2:  <- delay 2 any
+Menu:
   0 : [32m 6C◻[0m [32m 8B◼[0m [32m 7C◻[0m [32m 9B◼[0m [34m 2C◻[0m [34m 3D⬓[0m [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m  (None)
   1 : [32m 6C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 7C◻[0m [32m 9B◼[0m [34m 3D⬓[0m [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m  (6<-4   )
   2 : [32m 6C◻[0m [32m 8B◼[0m [32m 7C◻[0m [34m 2C◻[0m [32m 9B◼[0m [34m 3D⬓[0m [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m  (5<-4   )
@@ -503,30 +645,45 @@ The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 1C◻[0m [32m 6C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 7C◻[0m [32m 9B◼[0m [34m 3D⬓[0m [34m 4D◻[0m [34m 5D◻[0m 
 {'hero': 0.5, 'monster': 2.0}
+Playing 5D (warrior, exhausted):
+  row 1:  ✱ hit 4 any
+  row 2:  -> quicken 1 any
+Menu:
   0 : [34m 1C◻[0m [32m 6C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 7C◻[0m [32m 9B◼[0m [34m 3D⬓[0m [34m 4D◻[0m [34m 5D◻[0m  (None)
   1 : [34m 1C◻[0m [32m 6C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 7C◻[0m [34m 3D⬓[0m [32m 9B◼[0m [34m 4D◻[0m [34m 5D◻[0m  (   3->2)
   2 : [32m 6C◻[0m [34m 1C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 7C◻[0m [32m 9B◼[0m [34m 3D⬓[0m [34m 4D◻[0m [34m 5D◻[0m  (   8->7)
   3 : [34m 1C◻[0m [32m 8B◼[0m [32m 6C◻[0m [34m 2C◻[0m [32m 7C◻[0m [32m 9B◼[0m [34m 3D⬓[0m [34m 4D◻[0m [34m 5D◻[0m  (   7->6)
   4 : [34m 1C◻[0m [32m 6C◻[0m [32m 8B◼[0m [32m 7C◻[0m [34m 2C◻[0m [32m 9B◼[0m [34m 3D⬓[0m [34m 4D◻[0m [34m 5D◻[0m  (   5->4)
-  5 : [34m 1C◻[0m [32m 6C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 7C◻[0m [32m 9A◼[0m [34m 3D⬓[0m [34m 4D◻[0m [34m 5D◻[0m  ( ⟳ 3)
+  5 : [34m 1C◻[0m [32m 6C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 7C◻[0m [32m 9A◼[0m [34m 3D⬓[0m [34m 4D◻[0m [34m 5D◻[0m  (block ⟳ 3)
   6 : [34m 1C◻[0m [32m 6C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3D⬓[0m [34m 4D◻[0m [34m 5D◻[0m  (   4->3)
   7 : [34m 1C◻[0m [32m 6C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 7C◻[0m [32m 9B◼[0m [34m 4D◻[0m [34m 3D⬓[0m [34m 5D◻[0m  (   2->1)
   8 : [34m 1C◻[0m [32m 6C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 7C◻[0m [32m 9B◼[0m [34m 3C◻[0m [34m 4D◻[0m [34m 5D◻[0m  ( ✱ 2)
 Choose deck variant to play: The new deck to play is:
       [34m 5D◻[0m [34m 1C◻[0m [32m 6C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 7C◻[0m [34m 3D⬓[0m [32m 9B◼[0m [34m 4D◻[0m 
 {'hero': 0.5, 'monster': 2.0}
+Playing 4D (warrior, exhausted):
+  row 1:  ✱ hit 2 any
+  row 2:  + heal any (any distance)
+Menu:
   0 : [34m 5D◻[0m [34m 1C◻[0m [32m 6C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 7C◻[0m [34m 3D⬓[0m [32m 9B◼[0m [34m 4D◻[0m  (None)
   1 : [34m 5D◻[0m [34m 1C◻[0m [32m 6C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 7C◻[0m [34m 3A◼[0m [32m 9B◼[0m [34m 4D◻[0m  ( + 2)
-  2 : [34m 5D◻[0m [34m 1C◻[0m [32m 6C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 7C◻[0m [34m 3D⬓[0m [32m 9A◼[0m [34m 4D◻[0m  ( ⟳ 1)
+  2 : [34m 5D◻[0m [34m 1C◻[0m [32m 6C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 7C◻[0m [34m 3D⬓[0m [32m 9A◼[0m [34m 4D◻[0m  (block ⟳ 1)
   3 : [34m 5D◻[0m [34m 1C◻[0m [32m 6C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 7C◻[0m [34m 3C◻[0m [32m 9B◼[0m [34m 4D◻[0m  ( ✱ 2)
 Choose deck variant to play: The new deck to play is:
       [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m [32m 6C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 7C◻[0m [34m 3A◼[0m [32m 9B◼[0m 
 {'hero': 1.0, 'monster': 2.0}
+Playing 9B (ogre, healthy, block ⟳):
+  row 1:  ✱ hit 5 enemy    ⟳ rotate
+Menu:
   1 : [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m [32m 6C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 7C◻[0m [34m 3D⬓[0m [32m 9A◼[0m  ( ✱ 1) ( ⟳ 0)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 9A◼[0m [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m [32m 6C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 7C◻[0m [34m 3D⬓[0m 
 {'hero': 0.5, 'monster': 2.0}
+Playing 3D (warrior, wounded):
+  row 1:  ✱ hit 4 any
+  row 2:  <- delay 1 any
+Menu:
   0 : [32m 9A◼[0m [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m [32m 6C◻[0m [32m 8B◼[0m [34m 2C◻[0m [32m 7C◻[0m [34m 3D⬓[0m  (None)
   1 : [32m 9A◼[0m [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m [32m 6C◻[0m [32m 8D⬓[0m [34m 2C◻[0m [32m 7C◻[0m [34m 3D⬓[0m  ( ✱ 3)
   2 : [32m 9A◼[0m [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m [32m 6C◻[0m [34m 2C◻[0m [32m 8B◼[0m [32m 7C◻[0m [34m 3D⬓[0m  (3<-2   )
@@ -538,16 +695,26 @@ The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 3D⬓[0m [32m 9A◼[0m [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m [32m 6C◻[0m [32m 8D⬓[0m [34m 2C◻[0m [32m 7C◻[0m 
 {'hero': 0.5, 'monster': 1.5}
+Playing 7C (ogre, exhausted):
+  row 1:  ✱ hit 5 enemy    << pull 4 ally
+Menu:
   1 : [34m 3D⬓[0m [32m 9A◼[0m [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m [32m 8D⬓[0m [34m 2C◻[0m [32m 6C◻[0m [32m 7C◻[0m  (   3->1)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 7C◻[0m [34m 3D⬓[0m [32m 9A◼[0m [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m [32m 8D⬓[0m [34m 2C◻[0m [32m 6C◻[0m 
 {'hero': 0.5, 'monster': 1.5}
+Playing 6C (ogre, exhausted):
+  row 1:  ✱ hit 5 enemy
+Menu:
   0 : [32m 7C◻[0m [34m 3D⬓[0m [32m 9A◼[0m [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m [32m 8D⬓[0m [34m 2C◻[0m [32m 6C◻[0m  (   3->1)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 6C◻[0m [32m 7C◻[0m [34m 3D⬓[0m [32m 9A◼[0m [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m [32m 8D⬓[0m [34m 2C◻[0m 
 {'hero': 0.5, 'monster': 1.5}
+Playing 2C (warrior, exhausted):
+  row 1:  -> quicken 2 any
+  row 2:  <- delay 2 any
+Menu:
   0 : [32m 6C◻[0m [32m 7C◻[0m [34m 3D⬓[0m [32m 9A◼[0m [34m 4D◻[0m [34m 5D◻[0m [34m 1C◻[0m [32m 8D⬓[0m [34m 2C◻[0m  (None)
   1 : [32m 6C◻[0m [32m 7C◻[0m [34m 3D⬓[0m [32m 9A◼[0m [34m 1C◻[0m [34m 4D◻[0m [34m 5D◻[0m [32m 8D⬓[0m [34m 2C◻[0m  (4<-2   )
   2 : [32m 6C◻[0m [32m 7C◻[0m [34m 3D⬓[0m [32m 9A◼[0m [34m 4D◻[0m [34m 1C◻[0m [34m 5D◻[0m [32m 8D⬓[0m [34m 2C◻[0m  (   3->2)
@@ -571,11 +738,18 @@ The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 2C◻[0m [32m 6C◻[0m [32m 7C◻[0m [34m 3D⬓[0m [32m 9A◼[0m [34m 1C◻[0m [34m 4D◻[0m [34m 5D◻[0m [32m 8D⬓[0m 
 {'hero': 0.5, 'monster': 1.5}
+Playing 8D (ogre, wounded):
+  row 1:  << pull 4 enemy    ✱ hit 1 enemy
+Menu:
   0 : [34m 2C◻[0m [32m 6C◻[0m [32m 7C◻[0m [34m 3D⬓[0m [32m 9A◼[0m [34m 1C◻[0m [34m 4D◻[0m [34m 5D◻[0m [32m 8D⬓[0m  (4<-2   )
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 8D⬓[0m [34m 2C◻[0m [32m 6C◻[0m [32m 7C◻[0m [34m 3D⬓[0m [32m 9A◼[0m [34m 1C◻[0m [34m 4D◻[0m [34m 5D◻[0m 
 {'hero': 0.5, 'monster': 1.5}
+Playing 5D (warrior, exhausted):
+  row 1:  ✱ hit 4 any
+  row 2:  -> quicken 1 any
+Menu:
   0 : [32m 8D⬓[0m [34m 2C◻[0m [32m 6C◻[0m [32m 7C◻[0m [34m 3D⬓[0m [32m 9A◼[0m [34m 1C◻[0m [34m 4D◻[0m [34m 5D◻[0m  (None)
   1 : [32m 8D⬓[0m [34m 2C◻[0m [32m 6C◻[0m [32m 7C◻[0m [34m 3D⬓[0m [32m 9D⬓[0m [34m 1C◻[0m [34m 4D◻[0m [34m 5D◻[0m  ( ✱ 3)
   2 : [32m 8D⬓[0m [34m 2C◻[0m [32m 6C◻[0m [32m 7C◻[0m [34m 3D⬓[0m [34m 1C◻[0m [32m 9A◼[0m [34m 4D◻[0m [34m 5D◻[0m  (   3->2)
@@ -589,6 +763,10 @@ The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 5D◻[0m [32m 8D⬓[0m [34m 2C◻[0m [32m 6C◻[0m [32m 7C◻[0m [34m 3D⬓[0m [32m 9D⬓[0m [34m 1C◻[0m [34m 4D◻[0m 
 {'hero': 0.5, 'monster': 1.0}
+Playing 4D (warrior, exhausted):
+  row 1:  ✱ hit 2 any
+  row 2:  + heal any (any distance)
+Menu:
   0 : [34m 5D◻[0m [32m 8D⬓[0m [34m 2C◻[0m [32m 6C◻[0m [32m 7C◻[0m [34m 3D⬓[0m [32m 9D⬓[0m [34m 1C◻[0m [34m 4D◻[0m  (None)
   1 : [34m 5D◻[0m [32m 8D⬓[0m [34m 2C◻[0m [32m 6C◻[0m [32m 7C◻[0m [34m 3A◼[0m [32m 9D⬓[0m [34m 1C◻[0m [34m 4D◻[0m  ( + 3)
   2 : [34m 5D◻[0m [32m 8D⬓[0m [34m 2C◻[0m [32m 6C◻[0m [32m 7C◻[0m [34m 3D⬓[0m [32m 9C◻[0m [34m 1C◻[0m [34m 4D◻[0m  ( ✱ 2)
@@ -597,6 +775,10 @@ Choose deck variant to play: The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 4D◻[0m [34m 5D◻[0m [32m 8D⬓[0m [34m 2C◻[0m [32m 6C◻[0m [32m 7C◻[0m [34m 3A◼[0m [32m 9D⬓[0m [34m 1C◻[0m 
 {'hero': 1.0, 'monster': 1.0}
+Playing 1C (warrior, exhausted):
+  row 1:  ✱ hit 2 any
+  row 2:  <- delay 2 any
+Menu:
   0 : [34m 4D◻[0m [34m 5D◻[0m [32m 8D⬓[0m [34m 2C◻[0m [32m 6C◻[0m [32m 7C◻[0m [34m 3A◼[0m [32m 9D⬓[0m [34m 1C◻[0m  (None)
   1 : [34m 4D◻[0m [34m 5D◻[0m [32m 8D⬓[0m [34m 2C◻[0m [32m 6C◻[0m [32m 7C◻[0m [34m 3A◼[0m [32m 9C◻[0m [34m 1C◻[0m  ( ✱ 1)
   2 : [34m 4D◻[0m [34m 5D◻[0m [32m 8D⬓[0m [34m 2C◻[0m [34m 3A◼[0m [32m 6C◻[0m [32m 7C◻[0m [32m 9D⬓[0m [34m 1C◻[0m  (4<-2   )
@@ -616,11 +798,18 @@ Choose deck variant to play: The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 1C◻[0m [34m 4D◻[0m [34m 5D◻[0m [32m 8D⬓[0m [34m 2C◻[0m [32m 6C◻[0m [32m 7C◻[0m [34m 3A◼[0m [32m 9C◻[0m 
 {'hero': 1.0, 'monster': 0.5}
+Playing 9C (ogre, exhausted, heavy):
+  row 1:  ✱ hit inf enemy
+Menu:
   1 : [34m 1C◻[0m [34m 4D◻[0m [34m 5D◻[0m [32m 8D⬓[0m [34m 2C◻[0m [32m 6C◻[0m [32m 7C◻[0m [34m 3D⬓[0m [32m 9C◻[0m  ( ✱ 1)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 9C◻[0m [34m 1C◻[0m [34m 4D◻[0m [34m 5D◻[0m [32m 8D⬓[0m [34m 2C◻[0m [32m 6C◻[0m [32m 7C◻[0m [34m 3D⬓[0m 
 {'hero': 0.5, 'monster': 0.5}
+Playing 3D (warrior, wounded):
+  row 1:  ✱ hit 4 any
+  row 2:  <- delay 1 any
+Menu:
   0 : [32m 9C◻[0m [34m 1C◻[0m [34m 4D◻[0m [34m 5D◻[0m [32m 8D⬓[0m [34m 2C◻[0m [32m 6C◻[0m [32m 7C◻[0m [34m 3D⬓[0m  (None)
   1 : [32m 9C◻[0m [34m 1C◻[0m [34m 4D◻[0m [34m 5D◻[0m [32m 8C◻[0m [34m 2C◻[0m [32m 6C◻[0m [32m 7C◻[0m [34m 3D⬓[0m  ( ✱ 4)
   2 : [32m 9C◻[0m [34m 1C◻[0m [34m 4D◻[0m [34m 5D◻[0m [34m 2C◻[0m [32m 8D⬓[0m [32m 6C◻[0m [32m 7C◻[0m [34m 3D⬓[0m  (4<-3   )

@@ -2,7 +2,7 @@ Do you wish to start a game with your own deck? ([Y]es/no) (In case of 'no', you
 
 This application is simulating the Handy Brawl game designed by Igor Zuber.
 A card overview is required to play the game properly.
-The cards design and available actions on sections are not displayed.
+The actions of the card that is played are shown before every menu (one line per row).
 Download the cards and the rules from the files section at https://boardgamegeek.com/boardgame/362692/handy-brawl.
 
 The hash for a deck is a string consisting of alternating integers and characters [A, B, C, D].
@@ -30,6 +30,10 @@ The action is described by card indexes (0, 1,...) and symbols at the and of the
 {'damage': '✱', 'rotate': '⟳', 'delay': '<-', 'quicken': '->', 'flip': '↩', 'shield': '⛨', 'dodge': 'X', 'revive': '+'}
       [34m 5A◼[0m [32m 9A◼[0m [34m 4A◼[0m [32m 8A◼[0m [34m 3A◼[0m [32m 7A◼[0m [34m 2A◼[0m [32m 6A◼[0m [34m 1A◼[0m 
 {'hero': 5.0, 'monster': 4.0}
+Playing 1A (warrior, healthy):
+  row 1:  ✱ hit 2 any
+  row 2:  <- delay 2 any    ⟳ rotate
+Menu:
   0 : [34m 5A◼[0m [32m 9A◼[0m [34m 4A◼[0m [32m 8A◼[0m [34m 3A◼[0m [32m 7A◼[0m [34m 2A◼[0m [32m 6A◼[0m [34m 1A◼[0m  (None)
   1 : [34m 5A◼[0m [32m 9A◼[0m [34m 4A◼[0m [32m 8A◼[0m [34m 2A◼[0m [34m 3A◼[0m [32m 7A◼[0m [32m 6A◼[0m [34m 1B◼[0m  (4<-2   ) ( ⟳ 0)
   2 : [34m 5A◼[0m [32m 9A◼[0m [34m 4A◼[0m [32m 8A◼[0m [34m 3A◼[0m [34m 2A◼[0m [32m 7A◼[0m [32m 6A◼[0m [34m 1B◼[0m  (3<-2   ) ( ⟳ 0)
@@ -43,16 +47,23 @@ The action is described by card indexes (0, 1,...) and symbols at the and of the
  10 : [34m 5A◼[0m [32m 9A◼[0m [32m 8A◼[0m [34m 4A◼[0m [34m 3A◼[0m [32m 7A◼[0m [34m 2A◼[0m [32m 6A◼[0m [34m 1B◼[0m  (6<-5   ) ( ⟳ 0)
  11 : [34m 5A◼[0m [32m 9A◼[0m [34m 4A◼[0m [32m 8A◼[0m [34m 3A◼[0m [32m 6A◼[0m [32m 7A◼[0m [34m 2A◼[0m [34m 1B◼[0m  (3<-1   ) ( ⟳ 0)
  12 : [34m 5A◼[0m [32m 9A◼[0m [34m 4A◼[0m [32m 8A◼[0m [34m 3A◼[0m [32m 7A◼[0m [32m 6A◼[0m [34m 2A◼[0m [34m 1B◼[0m  (2<-1   ) ( ⟳ 0)
- 13 : [34m 5A◼[0m [32m 9A◼[0m [34m 4A◼[0m [32m 8A◼[0m [34m 3A◼[0m [32m 7A◼[0m [34m 2A◼[0m [32m 6B◼[0m [34m 1A◼[0m  ( ⟳ 1)
+ 13 : [34m 5A◼[0m [32m 9A◼[0m [34m 4A◼[0m [32m 8A◼[0m [34m 3A◼[0m [32m 7A◼[0m [34m 2A◼[0m [32m 6B◼[0m [34m 1A◼[0m  (block ⟳ 1)
  14 : [34m 5A◼[0m [32m 9A◼[0m [34m 4A◼[0m [32m 8A◼[0m [34m 3A◼[0m [32m 7A◼[0m [34m 2D⬓[0m [32m 6A◼[0m [34m 1A◼[0m  ( ✱ 2)
 Choose deck variant to play: The new deck to play is:
       [34m 1B◼[0m [34m 5A◼[0m [32m 9A◼[0m [34m 4A◼[0m [32m 8A◼[0m [34m 2A◼[0m [34m 3A◼[0m [32m 7A◼[0m [32m 6A◼[0m 
 {'hero': 5.0, 'monster': 4.0}
-  1 : [34m 1B◼[0m [34m 5A◼[0m [32m 9A◼[0m [32m 8A◼[0m [34m 2A◼[0m [34m 3A◼[0m [32m 7A◼[0m [34m 4B◼[0m [32m 6A◼[0m  (   5->1) ( ⟳ 1)
+Playing 6A (ogre, healthy, block ⟳):
+  row 1:  << pull 5 enemy    ✱ hit 1 enemy
+Menu:
+  1 : [34m 1B◼[0m [34m 5A◼[0m [32m 9A◼[0m [32m 8A◼[0m [34m 2A◼[0m [34m 3A◼[0m [32m 7A◼[0m [34m 4B◼[0m [32m 6A◼[0m  (   5->1) (block ⟳ 1)
   2 : [34m 1B◼[0m [34m 5A◼[0m [32m 9A◼[0m [32m 8A◼[0m [34m 2A◼[0m [34m 3A◼[0m [32m 7A◼[0m [34m 4C⬓[0m [32m 6A◼[0m  (   5->1) ( ✱ 1)
 Choose deck variant to play: The new deck to play is:
       [32m 6A◼[0m [34m 1B◼[0m [34m 5A◼[0m [32m 9A◼[0m [32m 8A◼[0m [34m 2A◼[0m [34m 3A◼[0m [32m 7A◼[0m [34m 4B◼[0m 
 {'hero': 5.0, 'monster': 4.0}
+Playing 4B (warrior, healthy):
+  row 1:  ✱ hit 2 any
+  row 2:  <- delay 1 any    -> quicken 1 any    ⟳ rotate
+Menu:
   0 : [32m 6A◼[0m [34m 1B◼[0m [34m 5A◼[0m [32m 9A◼[0m [32m 8A◼[0m [34m 2A◼[0m [34m 3A◼[0m [32m 7A◼[0m [34m 4B◼[0m  (None)
   1 : [32m 6A◼[0m [34m 1B◼[0m [34m 5A◼[0m [32m 9A◼[0m [32m 8A◼[0m [34m 2A◼[0m [34m 3A◼[0m [32m 7D⬓[0m [34m 4B◼[0m  ( ✱ 1)
   2 : [32m 6A◼[0m [34m 1B◼[0m [34m 5A◼[0m [32m 9A◼[0m [34m 2A◼[0m [34m 3A◼[0m [32m 8A◼[0m [32m 7A◼[0m [34m 4A◼[0m  (4<-3   ) (   3->2) ( ⟳ 0)
@@ -93,14 +104,21 @@ Choose deck variant to play: The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 4B◼[0m [32m 6A◼[0m [34m 1B◼[0m [34m 5A◼[0m [32m 9A◼[0m [32m 8A◼[0m [34m 2A◼[0m [34m 3A◼[0m [32m 7D⬓[0m 
 {'hero': 5.0, 'monster': 3.5}
-  1 : [34m 3A◼[0m [34m 4B◼[0m [32m 6A◼[0m [34m 1B◼[0m [34m 5B◼[0m [32m 9A◼[0m [32m 8A◼[0m [34m 2A◼[0m [32m 7D⬓[0m  (8<-1   ) ( ⟳ 4)
-  2 : [34m 3A◼[0m [34m 4B◼[0m [32m 6A◼[0m [34m 1A◼[0m [34m 5A◼[0m [32m 9A◼[0m [32m 8A◼[0m [34m 2A◼[0m [32m 7D⬓[0m  (8<-1   ) ( ⟳ 5)
+Playing 7D (ogre, wounded):
+  row 1:  >> push 3 enemy    ✱ hit 5 enemy
+Menu:
+  1 : [34m 3A◼[0m [34m 4B◼[0m [32m 6A◼[0m [34m 1B◼[0m [34m 5B◼[0m [32m 9A◼[0m [32m 8A◼[0m [34m 2A◼[0m [32m 7D⬓[0m  (8<-1   ) (block ⟳ 4)
+  2 : [34m 3A◼[0m [34m 4B◼[0m [32m 6A◼[0m [34m 1A◼[0m [34m 5A◼[0m [32m 9A◼[0m [32m 8A◼[0m [34m 2A◼[0m [32m 7D⬓[0m  (8<-1   ) (block ⟳ 5)
   3 : [34m 3A◼[0m [34m 4B◼[0m [32m 6A◼[0m [34m 1B◼[0m [34m 5A◼[0m [32m 9A◼[0m [32m 8A◼[0m [34m 2D⬓[0m [32m 7D⬓[0m  (8<-1   ) ( ✱ 1)
 Choose deck variant to play: The new deck to play is:
       [32m 7D⬓[0m [34m 3A◼[0m [34m 4B◼[0m [32m 6A◼[0m [34m 1B◼[0m [34m 5B◼[0m [32m 9A◼[0m [32m 8A◼[0m [34m 2A◼[0m 
 {'hero': 5.0, 'monster': 3.5}
+Playing 2A (warrior, healthy):
+  row 1:  ✱ hit 2 any    ⟳ rotate
+  row 2:  <- delay 2 any
+Menu:
   0 : [32m 7D⬓[0m [34m 3A◼[0m [34m 4B◼[0m [32m 6A◼[0m [34m 1B◼[0m [34m 5B◼[0m [32m 9A◼[0m [32m 8A◼[0m [34m 2A◼[0m  (None)
-  1 : [32m 7D⬓[0m [34m 3A◼[0m [34m 4B◼[0m [32m 6A◼[0m [34m 1B◼[0m [34m 5B◼[0m [32m 9A◼[0m [32m 8B◼[0m [34m 2B◼[0m  ( ⟳ 1) ( ⟳ 0)
+  1 : [32m 7D⬓[0m [34m 3A◼[0m [34m 4B◼[0m [32m 6A◼[0m [34m 1B◼[0m [34m 5B◼[0m [32m 9A◼[0m [32m 8B◼[0m [34m 2B◼[0m  (block ⟳ 1) ( ⟳ 0)
   2 : [32m 7D⬓[0m [34m 3A◼[0m [34m 4B◼[0m [32m 6A◼[0m [34m 1B◼[0m [34m 5B◼[0m [32m 9A◼[0m [32m 8A◼[0m [34m 2B◼[0m  ( ⟳ 0)
   3 : [32m 7D⬓[0m [34m 3A◼[0m [34m 4B◼[0m [32m 6A◼[0m [34m 1B◼[0m [34m 5B◼[0m [32m 8A◼[0m [32m 9A◼[0m [34m 2A◼[0m  (2<-1   )
   4 : [32m 7D⬓[0m [34m 3A◼[0m [34m 4B◼[0m [32m 6A◼[0m [34m 1B◼[0m [32m 8A◼[0m [34m 5B◼[0m [32m 9A◼[0m [34m 2A◼[0m  (3<-1   )
@@ -118,21 +136,35 @@ Choose deck variant to play: The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 2B◼[0m [32m 7D⬓[0m [34m 3A◼[0m [34m 4B◼[0m [32m 6A◼[0m [34m 1B◼[0m [34m 5B◼[0m [32m 9A◼[0m [32m 8B◼[0m 
 {'hero': 5.0, 'monster': 3.5}
+Playing 8B (ogre, healthy, heavy):
+  row 1:  + heal ally (any distance)    ⟳ rotate
+  row 2:  ✱ hit 5 enemy    ⟳ rotate
+Menu:
   1 : [34m 2B◼[0m [32m 7A◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 6A◼[0m [34m 1B◼[0m [34m 5B◼[0m [32m 9A◼[0m [32m 8A◼[0m  ( + 7) ( ⟳ 0)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 8A◼[0m [34m 2B◼[0m [32m 7A◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 6A◼[0m [34m 1B◼[0m [34m 5B◼[0m [32m 9A◼[0m 
 {'hero': 5.0, 'monster': 4.0}
+Playing 9A (ogre, healthy):
+  row 1:  >> push 3 enemy    >> push 3 enemy    ⟳ rotate
+Menu:
   1 : [34m 1B◼[0m [34m 5B◼[0m [32m 8A◼[0m [34m 2B◼[0m [32m 7A◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 6A◼[0m [32m 9B◼[0m  (8<-1   ) (8<-1   ) ( ⟳ 0)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 9B◼[0m [34m 1B◼[0m [34m 5B◼[0m [32m 8A◼[0m [34m 2B◼[0m [32m 7A◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 6A◼[0m 
 {'hero': 5.0, 'monster': 4.0}
-  1 : [32m 9B◼[0m [34m 1B◼[0m [34m 5B◼[0m [32m 8A◼[0m [32m 7A◼[0m [34m 3A◼[0m [34m 4B◼[0m [34m 2A◼[0m [32m 6A◼[0m  (   4->1) ( ⟳ 1)
+Playing 6A (ogre, healthy, block ⟳):
+  row 1:  << pull 5 enemy    ✱ hit 1 enemy
+Menu:
+  1 : [32m 9B◼[0m [34m 1B◼[0m [34m 5B◼[0m [32m 8A◼[0m [32m 7A◼[0m [34m 3A◼[0m [34m 4B◼[0m [34m 2A◼[0m [32m 6A◼[0m  (   4->1) (block ⟳ 1)
   2 : [32m 9B◼[0m [34m 1B◼[0m [34m 5B◼[0m [32m 8A◼[0m [32m 7A◼[0m [34m 3A◼[0m [34m 4B◼[0m [34m 2D⬓[0m [32m 6A◼[0m  (   4->1) ( ✱ 1)
 Choose deck variant to play: The new deck to play is:
       [32m 6A◼[0m [32m 9B◼[0m [34m 1B◼[0m [34m 5B◼[0m [32m 8A◼[0m [32m 7A◼[0m [34m 3A◼[0m [34m 4B◼[0m [34m 2A◼[0m 
 {'hero': 5.0, 'monster': 4.0}
+Playing 2A (warrior, healthy):
+  row 1:  ✱ hit 2 any    ⟳ rotate
+  row 2:  <- delay 2 any
+Menu:
   0 : [32m 6A◼[0m [32m 9B◼[0m [34m 1B◼[0m [34m 5B◼[0m [32m 8A◼[0m [32m 7A◼[0m [34m 3A◼[0m [34m 4B◼[0m [34m 2A◼[0m  (None)
   1 : [32m 6A◼[0m [32m 9B◼[0m [34m 1B◼[0m [34m 5B◼[0m [32m 8A◼[0m [32m 7A◼[0m [34m 3A◼[0m [34m 4B◼[0m [34m 2B◼[0m  ( ⟳ 0)
   2 : [32m 6A◼[0m [32m 9B◼[0m [34m 1B◼[0m [34m 5B◼[0m [34m 3A◼[0m [32m 8A◼[0m [32m 7A◼[0m [34m 4B◼[0m [34m 2A◼[0m  (4<-2   )
@@ -151,6 +183,10 @@ Choose deck variant to play: The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 2B◼[0m [32m 6A◼[0m [32m 9B◼[0m [34m 1B◼[0m [34m 5B◼[0m [32m 8A◼[0m [32m 7A◼[0m [34m 3A◼[0m [34m 4B◼[0m 
 {'hero': 5.0, 'monster': 4.0}
+Playing 4B (warrior, healthy):
+  row 1:  ✱ hit 2 any
+  row 2:  <- delay 1 any    -> quicken 1 any    ⟳ rotate
+Menu:
   0 : [34m 2B◼[0m [32m 6A◼[0m [32m 9B◼[0m [34m 1B◼[0m [34m 5B◼[0m [32m 8A◼[0m [32m 7A◼[0m [34m 3A◼[0m [34m 4B◼[0m  (None)
   1 : [34m 2B◼[0m [32m 6A◼[0m [32m 9B◼[0m [34m 1B◼[0m [34m 5B◼[0m [32m 8A◼[0m [32m 7D⬓[0m [34m 3A◼[0m [34m 4B◼[0m  ( ✱ 2)
   2 : [34m 2B◼[0m [32m 6A◼[0m [32m 9B◼[0m [34m 1B◼[0m [34m 5B◼[0m [34m 3A◼[0m [32m 8A◼[0m [32m 7A◼[0m [34m 4A◼[0m  (2<-1   ) (   3->2) ( ⟳ 0)
@@ -190,6 +226,10 @@ Choose deck variant to play: The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 4B◼[0m [34m 2B◼[0m [32m 6A◼[0m [32m 9B◼[0m [34m 1B◼[0m [34m 5B◼[0m [32m 8A◼[0m [32m 7D⬓[0m [34m 3A◼[0m 
 {'hero': 5.0, 'monster': 3.5}
+Playing 3A (warrior, healthy):
+  row 1:  -> quicken 2 any    ⟳ rotate
+  row 2:  <- delay 2 any    ⟳ rotate
+Menu:
   0 : [34m 4B◼[0m [34m 2B◼[0m [32m 6A◼[0m [32m 9B◼[0m [34m 1B◼[0m [34m 5B◼[0m [32m 8A◼[0m [32m 7D⬓[0m [34m 3A◼[0m  (None)
   1 : [34m 4B◼[0m [34m 2B◼[0m [32m 6A◼[0m [32m 9B◼[0m [34m 1B◼[0m [34m 5B◼[0m [32m 7D⬓[0m [32m 8A◼[0m [34m 3B◼[0m  (   2->1) ( ⟳ 0)
   2 : [34m 4B◼[0m [34m 2B◼[0m [32m 6A◼[0m [32m 9B◼[0m [34m 1B◼[0m [32m 7D⬓[0m [34m 5B◼[0m [32m 8A◼[0m [34m 3B◼[0m  (3<-1   ) ( ⟳ 0)
@@ -214,16 +254,26 @@ Choose deck variant to play: The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 3B◼[0m [34m 4B◼[0m [34m 2B◼[0m [32m 6A◼[0m [32m 9B◼[0m [34m 1B◼[0m [34m 5B◼[0m [32m 7D⬓[0m [32m 8A◼[0m 
 {'hero': 5.0, 'monster': 3.5}
-  1 : [34m 3B◼[0m [34m 4B◼[0m [34m 2B◼[0m [32m 6A◼[0m [32m 9B◼[0m [34m 1A◼[0m [34m 5B◼[0m [32m 7D⬓[0m [32m 8B◼[0m  ( ⟳ 3) ( ⟳ 0)
+Playing 8A (ogre, healthy, block ⟳):
+  row 1:  ✱ hit 4 enemy    ⟳ rotate
+Menu:
+  1 : [34m 3B◼[0m [34m 4B◼[0m [34m 2B◼[0m [32m 6A◼[0m [32m 9B◼[0m [34m 1A◼[0m [34m 5B◼[0m [32m 7D⬓[0m [32m 8B◼[0m  (block ⟳ 3) ( ⟳ 0)
   2 : [34m 3B◼[0m [34m 4B◼[0m [34m 2B◼[0m [32m 6A◼[0m [32m 9B◼[0m [34m 1B◼[0m [34m 5C⬓[0m [32m 7D⬓[0m [32m 8B◼[0m  ( ✱ 2) ( ⟳ 0)
 Choose deck variant to play: The new deck to play is:
       [32m 8B◼[0m [34m 3B◼[0m [34m 4B◼[0m [34m 2B◼[0m [32m 6A◼[0m [32m 9B◼[0m [34m 1A◼[0m [34m 5B◼[0m [32m 7D⬓[0m 
 {'hero': 5.0, 'monster': 3.5}
-  1 : [34m 5B◼[0m [32m 8B◼[0m [34m 3B◼[0m [34m 4B◼[0m [34m 2A◼[0m [32m 6A◼[0m [32m 9B◼[0m [34m 1A◼[0m [32m 7D⬓[0m  (8<-1   ) ( ⟳ 4)
+Playing 7D (ogre, wounded):
+  row 1:  >> push 3 enemy    ✱ hit 5 enemy
+Menu:
+  1 : [34m 5B◼[0m [32m 8B◼[0m [34m 3B◼[0m [34m 4B◼[0m [34m 2A◼[0m [32m 6A◼[0m [32m 9B◼[0m [34m 1A◼[0m [32m 7D⬓[0m  (8<-1   ) (block ⟳ 4)
   2 : [34m 5B◼[0m [32m 8B◼[0m [34m 3B◼[0m [34m 4B◼[0m [34m 2B◼[0m [32m 6A◼[0m [32m 9B◼[0m [34m 1D⬓[0m [32m 7D⬓[0m  (8<-1   ) ( ✱ 1)
 Choose deck variant to play: The new deck to play is:
       [32m 7D⬓[0m [34m 5B◼[0m [32m 8B◼[0m [34m 3B◼[0m [34m 4B◼[0m [34m 2A◼[0m [32m 6A◼[0m [32m 9B◼[0m [34m 1A◼[0m 
 {'hero': 5.0, 'monster': 3.5}
+Playing 1A (warrior, healthy):
+  row 1:  ✱ hit 2 any
+  row 2:  <- delay 2 any    ⟳ rotate
+Menu:
   0 : [32m 7D⬓[0m [34m 5B◼[0m [32m 8B◼[0m [34m 3B◼[0m [34m 4B◼[0m [34m 2A◼[0m [32m 6A◼[0m [32m 9B◼[0m [34m 1A◼[0m  (None)
   1 : [32m 7D⬓[0m [34m 5B◼[0m [32m 8B◼[0m [34m 2A◼[0m [34m 3B◼[0m [34m 4B◼[0m [32m 6A◼[0m [32m 9B◼[0m [34m 1B◼[0m  (5<-3   ) ( ⟳ 0)
   2 : [32m 7D⬓[0m [34m 5B◼[0m [32m 8B◼[0m [34m 3B◼[0m [34m 2A◼[0m [34m 4B◼[0m [32m 6A◼[0m [32m 9B◼[0m [34m 1B◼[0m  (4<-3   ) ( ⟳ 0)
@@ -237,20 +287,30 @@ Choose deck variant to play: The new deck to play is:
  10 : [32m 7D⬓[0m [34m 5B◼[0m [32m 8B◼[0m [34m 3B◼[0m [32m 6A◼[0m [34m 4B◼[0m [34m 2A◼[0m [32m 9B◼[0m [34m 1B◼[0m  (4<-2   ) ( ⟳ 0)
  11 : [32m 7D⬓[0m [34m 5B◼[0m [32m 8B◼[0m [34m 3B◼[0m [34m 4B◼[0m [34m 2A◼[0m [32m 9B◼[0m [32m 6A◼[0m [34m 1B◼[0m  (2<-1   ) ( ⟳ 0)
  12 : [32m 7D⬓[0m [34m 5B◼[0m [32m 8B◼[0m [34m 3B◼[0m [34m 4B◼[0m [32m 9B◼[0m [34m 2A◼[0m [32m 6A◼[0m [34m 1B◼[0m  (3<-1   ) ( ⟳ 0)
- 13 : [32m 7D⬓[0m [34m 5B◼[0m [32m 8B◼[0m [34m 3B◼[0m [34m 4B◼[0m [34m 2A◼[0m [32m 6B◼[0m [32m 9B◼[0m [34m 1A◼[0m  ( ⟳ 2)
+ 13 : [32m 7D⬓[0m [34m 5B◼[0m [32m 8B◼[0m [34m 3B◼[0m [34m 4B◼[0m [34m 2A◼[0m [32m 6B◼[0m [32m 9B◼[0m [34m 1A◼[0m  (block ⟳ 2)
 Choose deck variant to play: The new deck to play is:
       [34m 1B◼[0m [32m 7D⬓[0m [34m 5B◼[0m [32m 8B◼[0m [34m 2A◼[0m [34m 3B◼[0m [34m 4B◼[0m [32m 6A◼[0m [32m 9B◼[0m 
 {'hero': 5.0, 'monster': 3.5}
+Playing 9B (ogre, healthy, block ⟳):
+  row 1:  ✱ hit 5 enemy    ⟳ rotate
+Menu:
   1 : [34m 1B◼[0m [32m 7D⬓[0m [34m 5B◼[0m [32m 8B◼[0m [34m 2A◼[0m [34m 3B◼[0m [34m 4C⬓[0m [32m 6A◼[0m [32m 9A◼[0m  ( ✱ 2) ( ⟳ 0)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 9A◼[0m [34m 1B◼[0m [32m 7D⬓[0m [34m 5B◼[0m [32m 8B◼[0m [34m 2A◼[0m [34m 3B◼[0m [34m 4C⬓[0m [32m 6A◼[0m 
 {'hero': 4.5, 'monster': 3.5}
+Playing 6A (ogre, healthy, block ⟳):
+  row 1:  << pull 5 enemy    ✱ hit 1 enemy
+Menu:
   1 : [32m 9A◼[0m [34m 1B◼[0m [32m 7D⬓[0m [32m 8B◼[0m [34m 2A◼[0m [34m 3B◼[0m [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m  (   5->1) ( ✱ 1)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 6A◼[0m [32m 9A◼[0m [34m 1B◼[0m [32m 7D⬓[0m [32m 8B◼[0m [34m 2A◼[0m [34m 3B◼[0m [34m 4C⬓[0m [34m 5C⬓[0m 
 {'hero': 4.0, 'monster': 3.5}
+Playing 5C (warrior, wounded):
+  row 1:  <- delay 3 any    ✱ hit 2 any    ✱ hit 2 any    ⟳ rotate
+  row 2:  -> quicken 2 any
+Menu:
   0 : [32m 6A◼[0m [32m 9A◼[0m [34m 1B◼[0m [32m 7D⬓[0m [32m 8B◼[0m [34m 2A◼[0m [34m 3B◼[0m [34m 4C⬓[0m [34m 5C⬓[0m  (None)
   1 : [32m 6A◼[0m [32m 9A◼[0m [34m 1B◼[0m [32m 8B◼[0m [34m 2A◼[0m [32m 7D⬓[0m [34m 3B◼[0m [34m 4C⬓[0m [34m 5C⬓[0m  (   5->3)
   2 : [32m 6A◼[0m [34m 1B◼[0m [32m 7D⬓[0m [32m 9A◼[0m [32m 8B◼[0m [34m 2A◼[0m [34m 3B◼[0m [34m 4C⬓[0m [34m 5C⬓[0m  (   7->5)
@@ -348,6 +408,10 @@ The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 5C⬓[0m [32m 6A◼[0m [32m 9A◼[0m [34m 1B◼[0m [32m 8B◼[0m [34m 2A◼[0m [32m 7D⬓[0m [34m 3B◼[0m [34m 4C⬓[0m 
 {'hero': 4.0, 'monster': 3.5}
+Playing 4C (warrior, wounded):
+  row 1:  ✱ hit 4 any
+  row 2:  -> quicken 1 any    -> quicken 1 any
+Menu:
   0 : [34m 5C⬓[0m [32m 6A◼[0m [32m 9A◼[0m [34m 1B◼[0m [32m 8B◼[0m [34m 2A◼[0m [32m 7D⬓[0m [34m 3B◼[0m [34m 4C⬓[0m  (None)
   1 : [34m 5C⬓[0m [32m 6A◼[0m [32m 9A◼[0m [34m 1B◼[0m [32m 8D⬓[0m [34m 2A◼[0m [32m 7D⬓[0m [34m 3B◼[0m [34m 4C⬓[0m  ( ✱ 4)
   2 : [34m 5C⬓[0m [32m 6A◼[0m [32m 9A◼[0m [34m 1B◼[0m [32m 8B◼[0m [34m 2A◼[0m [32m 7C◻[0m [34m 3B◼[0m [34m 4C⬓[0m  ( ✱ 2)
@@ -382,20 +446,23 @@ Choose deck variant to play: The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [32m 9A◼[0m [34m 1B◼[0m [32m 8D⬓[0m [34m 2A◼[0m [32m 7D⬓[0m [34m 3B◼[0m 
 {'hero': 4.0, 'monster': 3.0}
+Playing 3B (warrior, healthy):
+  row 1:  ✱ hit 4 any    ✱ hit 4 any    ⟳ rotate
+Menu:
   0 : [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [32m 9A◼[0m [34m 1B◼[0m [32m 8D⬓[0m [34m 2A◼[0m [32m 7D⬓[0m [34m 3B◼[0m  (None)
   1 : [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [32m 9A◼[0m [34m 1B◼[0m [32m 8C◻[0m [34m 2A◼[0m [32m 7C◻[0m [34m 3A◼[0m  ( ✱ 3) ( ✱ 1) ( ⟳ 0)
   2 : [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [32m 9A◼[0m [34m 1B◼[0m [32m 8C◻[0m [34m 2A◼[0m [32m 7D⬓[0m [34m 3A◼[0m  ( ✱ 3) ( ⟳ 0)
-  3 : [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [32m 9A◼[0m [34m 1A◼[0m [32m 8C◻[0m [34m 2A◼[0m [32m 7D⬓[0m [34m 3A◼[0m  ( ⟳ 4) ( ✱ 3) ( ⟳ 0)
+  3 : [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [32m 9A◼[0m [34m 1A◼[0m [32m 8C◻[0m [34m 2A◼[0m [32m 7D⬓[0m [34m 3A◼[0m  (block ⟳ 4) ( ✱ 3) ( ⟳ 0)
   4 : [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [32m 9A◼[0m [34m 1B◼[0m [32m 8D⬓[0m [34m 2A◼[0m [32m 7C◻[0m [34m 3A◼[0m  ( ✱ 1) ( ⟳ 0)
-  5 : [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [32m 9A◼[0m [34m 1A◼[0m [32m 8D⬓[0m [34m 2A◼[0m [32m 7C◻[0m [34m 3A◼[0m  ( ⟳ 4) ( ✱ 1) ( ⟳ 0)
+  5 : [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [32m 9A◼[0m [34m 1A◼[0m [32m 8D⬓[0m [34m 2A◼[0m [32m 7C◻[0m [34m 3A◼[0m  (block ⟳ 4) ( ✱ 1) ( ⟳ 0)
   6 : [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [32m 9A◼[0m [34m 1B◼[0m [32m 8D⬓[0m [34m 2A◼[0m [32m 7D⬓[0m [34m 3A◼[0m  ( ⟳ 0)
-  7 : [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [32m 9A◼[0m [34m 1A◼[0m [32m 8D⬓[0m [34m 2A◼[0m [32m 7D⬓[0m [34m 3A◼[0m  ( ⟳ 4) ( ⟳ 0)
+  7 : [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [32m 9A◼[0m [34m 1A◼[0m [32m 8D⬓[0m [34m 2A◼[0m [32m 7D⬓[0m [34m 3A◼[0m  (block ⟳ 4) ( ⟳ 0)
   8 : [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [32m 9A◼[0m [34m 1B◼[0m [32m 8C◻[0m [34m 2D⬓[0m [32m 7D⬓[0m [34m 3A◼[0m  ( ✱ 3) ( ✱ 2) ( ⟳ 0)
   9 : [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [32m 9A◼[0m [34m 1D⬓[0m [32m 8C◻[0m [34m 2A◼[0m [32m 7D⬓[0m [34m 3A◼[0m  ( ✱ 4) ( ✱ 3) ( ⟳ 0)
  10 : [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [32m 9A◼[0m [34m 1B◼[0m [32m 8D⬓[0m [34m 2D⬓[0m [32m 7C◻[0m [34m 3A◼[0m  ( ✱ 2) ( ✱ 1) ( ⟳ 0)
  11 : [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [32m 9A◼[0m [34m 1D⬓[0m [32m 8D⬓[0m [34m 2A◼[0m [32m 7C◻[0m [34m 3A◼[0m  ( ✱ 4) ( ✱ 1) ( ⟳ 0)
  12 : [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [32m 9A◼[0m [34m 1B◼[0m [32m 8D⬓[0m [34m 2D⬓[0m [32m 7D⬓[0m [34m 3A◼[0m  ( ✱ 2) ( ⟳ 0)
- 13 : [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [32m 9A◼[0m [34m 1A◼[0m [32m 8D⬓[0m [34m 2D⬓[0m [32m 7D⬓[0m [34m 3A◼[0m  ( ⟳ 4) ( ✱ 2) ( ⟳ 0)
+ 13 : [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [32m 9A◼[0m [34m 1A◼[0m [32m 8D⬓[0m [34m 2D⬓[0m [32m 7D⬓[0m [34m 3A◼[0m  (block ⟳ 4) ( ✱ 2) ( ⟳ 0)
  14 : [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [32m 9A◼[0m [34m 1D⬓[0m [32m 8D⬓[0m [34m 2A◼[0m [32m 7D⬓[0m [34m 3A◼[0m  ( ✱ 4) ( ⟳ 0)
  15 : [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [32m 9A◼[0m [34m 1D⬓[0m [32m 8D⬓[0m [34m 2D⬓[0m [32m 7D⬓[0m [34m 3A◼[0m  ( ✱ 4) ( ✱ 2) ( ⟳ 0)
  16 : [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [32m 9A◼[0m [34m 1B◼[0m [32m 8D⬓[0m [34m 2C◻[0m [32m 7D⬓[0m [34m 3A◼[0m  ( ✱ 2) ( ✱ 2) ( ⟳ 0)
@@ -403,21 +470,34 @@ Choose deck variant to play: The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 3A◼[0m [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [32m 9A◼[0m [34m 1B◼[0m [32m 8C◻[0m [34m 2A◼[0m [32m 7C◻[0m 
 {'hero': 4.0, 'monster': 2.0}
-  1 : [34m 3A◼[0m [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [34m 1A◼[0m [32m 8C◻[0m [34m 2A◼[0m [32m 9A◼[0m [32m 7C◻[0m  ( ⟳ 3) (   4->1)
+Playing 7C (ogre, exhausted):
+  row 1:  ✱ hit 5 enemy    << pull 4 ally
+Menu:
+  1 : [34m 3A◼[0m [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [34m 1A◼[0m [32m 8C◻[0m [34m 2A◼[0m [32m 9A◼[0m [32m 7C◻[0m  (block ⟳ 3) (   4->1)
   2 : [34m 3A◼[0m [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [34m 1B◼[0m [32m 8C◻[0m [34m 2D⬓[0m [32m 9A◼[0m [32m 7C◻[0m  ( ✱ 1) (   4->1)
 Choose deck variant to play: The new deck to play is:
       [32m 7C◻[0m [34m 3A◼[0m [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [34m 1A◼[0m [32m 8C◻[0m [34m 2A◼[0m [32m 9A◼[0m 
 {'hero': 4.0, 'monster': 2.0}
+Playing 9A (ogre, healthy):
+  row 1:  >> push 3 enemy    >> push 3 enemy    ⟳ rotate
+Menu:
   1 : [34m 1A◼[0m [34m 2A◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [32m 8C◻[0m [32m 9B◼[0m  (8<-1   ) (8<-2   ) ( ⟳ 0)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 9B◼[0m [34m 1A◼[0m [34m 2A◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [32m 8C◻[0m 
 {'hero': 4.0, 'monster': 2.0}
+Playing 8C (ogre, exhausted):
+  row 1:  << pull 6 enemy    ✱ hit 1 enemy
+Menu:
   1 : [32m 9B◼[0m [34m 1A◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [34m 2D⬓[0m [32m 8C◻[0m  (   6->1) ( ✱ 1)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 8C◻[0m [32m 9B◼[0m [34m 1A◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [34m 2D⬓[0m 
 {'hero': 3.5, 'monster': 2.0}
+Playing 2D (warrior, wounded):
+  row 1:  + heal any (any distance)    + heal any (any distance)    ⟳ rotate
+  row 2:  <- delay 3 any
+Menu:
   0 : [32m 8C◻[0m [32m 9B◼[0m [34m 1A◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [34m 2D⬓[0m  (None)
   1 : [32m 8C◻[0m [32m 9B◼[0m [34m 1A◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4A◼[0m [34m 5A◼[0m [32m 6A◼[0m [34m 2C◻[0m  ( + 2) ( + 3) ( ⟳ 0)
   2 : [32m 8C◻[0m [32m 9B◼[0m [34m 1A◼[0m [34m 3A◼[0m [32m 7C◻[0m [34m 4C⬓[0m [34m 5C⬓[0m [32m 6A◼[0m [34m 2D⬓[0m  (5<-4   )
@@ -444,11 +524,18 @@ The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 1A◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4A◼[0m [34m 5A◼[0m [32m 6A◼[0m 
 {'hero': 4.0, 'monster': 2.0}
+Playing 6A (ogre, healthy, block ⟳):
+  row 1:  << pull 5 enemy    ✱ hit 1 enemy
+Menu:
   1 : [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4A◼[0m [34m 5A◼[0m [34m 1D⬓[0m [32m 6A◼[0m  (   5->1) ( ✱ 1)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4A◼[0m [34m 5A◼[0m [34m 1D⬓[0m 
 {'hero': 3.5, 'monster': 2.0}
+Playing 1D (warrior, wounded):
+  row 1:  <- delay 3 any    ✱ hit 2 any    ✱ hit 2 any    ⟳ rotate
+  row 2:  -> quicken 2 any
+Menu:
   0 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4A◼[0m [34m 5A◼[0m [34m 1D⬓[0m  (None)
   1 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4A◼[0m [32m 7C◻[0m [34m 5A◼[0m [34m 1D⬓[0m  (   4->2)
   2 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [32m 9B◼[0m [34m 4A◼[0m [34m 5A◼[0m [34m 1D⬓[0m  (   5->3)
@@ -463,48 +550,48 @@ The new deck to play is:
  11 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4A◼[0m [34m 3A◼[0m [34m 5A◼[0m [34m 1D⬓[0m  (   3->2)
  12 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5A◼[0m [34m 4A◼[0m [34m 1D⬓[0m  (   2->1)
  13 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4A◼[0m [34m 5A◼[0m [34m 3A◼[0m [34m 1D⬓[0m  (   3->1)
- 14 : [32m 6A◼[0m [34m 2C◻[0m [34m 3A◼[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4B◼[0m [34m 5B◼[0m [34m 1C◻[0m  (6<-3   ) ( ⟳ 2) ( ⟳ 1) ( ⟳ 0)
- 15 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [34m 3A◼[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4B◼[0m [34m 5B◼[0m [34m 1C◻[0m  (5<-3   ) ( ⟳ 2) ( ⟳ 1) ( ⟳ 0)
- 16 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [32m 7C◻[0m [34m 4B◼[0m [34m 5B◼[0m [34m 1C◻[0m  (4<-3   ) ( ⟳ 2) ( ⟳ 1) ( ⟳ 0)
- 17 : [32m 6A◼[0m [34m 2C◻[0m [32m 7C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5B◼[0m [34m 1C◻[0m  (6<-4   ) ( ⟳ 2) ( ⟳ 1) ( ⟳ 0)
- 18 : [32m 6A◼[0m [32m 7C◻[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5B◼[0m [34m 1C◻[0m  (7<-4   ) ( ⟳ 2) ( ⟳ 1) ( ⟳ 0)
- 19 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5B◼[0m [34m 1C◻[0m  (5<-4   ) ( ⟳ 2) ( ⟳ 1) ( ⟳ 0)
- 20 : [34m 2C◻[0m [32m 6A◼[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5B◼[0m [34m 1C◻[0m  (8<-7   ) ( ⟳ 2) ( ⟳ 1) ( ⟳ 0)
- 21 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5B◼[0m [34m 1C◻[0m  ( ⟳ 2) ( ⟳ 1) ( ⟳ 0)
- 22 : [32m 6A◼[0m [32m 8C◻[0m [34m 2C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5B◼[0m [34m 1C◻[0m  (7<-6   ) ( ⟳ 2) ( ⟳ 1) ( ⟳ 0)
- 23 : [32m 8C◻[0m [32m 6A◼[0m [34m 2C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5B◼[0m [34m 1C◻[0m  (8<-6   ) ( ⟳ 2) ( ⟳ 1) ( ⟳ 0)
- 24 : [32m 6A◼[0m [34m 2C◻[0m [32m 9B◼[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5B◼[0m [34m 1C◻[0m  (6<-5   ) ( ⟳ 2) ( ⟳ 1) ( ⟳ 0)
- 25 : [32m 6A◼[0m [32m 9B◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5B◼[0m [34m 1C◻[0m  (7<-5   ) ( ⟳ 2) ( ⟳ 1) ( ⟳ 0)
- 26 : [32m 9B◼[0m [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5B◼[0m [34m 1C◻[0m  (8<-5   ) ( ⟳ 2) ( ⟳ 1) ( ⟳ 0)
- 27 : [32m 6A◼[0m [34m 2C◻[0m [34m 3A◼[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (6<-3   ) ( ⟳ 1) ( ⟳ 0)
- 28 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [34m 3A◼[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (5<-3   ) ( ⟳ 1) ( ⟳ 0)
- 29 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [32m 7C◻[0m [34m 4A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (4<-3   ) ( ⟳ 1) ( ⟳ 0)
- 30 : [32m 6A◼[0m [34m 2C◻[0m [32m 7C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (6<-4   ) ( ⟳ 1) ( ⟳ 0)
- 31 : [32m 6A◼[0m [32m 7C◻[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (7<-4   ) ( ⟳ 1) ( ⟳ 0)
- 32 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (5<-4   ) ( ⟳ 1) ( ⟳ 0)
- 33 : [34m 2C◻[0m [32m 6A◼[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (8<-7   ) ( ⟳ 1) ( ⟳ 0)
- 34 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4A◼[0m [34m 5B◼[0m [34m 1C◻[0m  ( ⟳ 1) ( ⟳ 0)
- 35 : [32m 6A◼[0m [32m 8C◻[0m [34m 2C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (7<-6   ) ( ⟳ 1) ( ⟳ 0)
- 36 : [32m 8C◻[0m [32m 6A◼[0m [34m 2C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (8<-6   ) ( ⟳ 1) ( ⟳ 0)
- 37 : [32m 6A◼[0m [34m 2C◻[0m [32m 9B◼[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (6<-5   ) ( ⟳ 1) ( ⟳ 0)
- 38 : [32m 6A◼[0m [32m 9B◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (7<-5   ) ( ⟳ 1) ( ⟳ 0)
- 39 : [32m 9B◼[0m [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (8<-5   ) ( ⟳ 1) ( ⟳ 0)
- 40 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [34m 4A◼[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (5<-2   ) ( ⟳ 1) ( ⟳ 0)
- 41 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 4A◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (4<-2   ) ( ⟳ 1) ( ⟳ 0)
- 42 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4A◼[0m [34m 3A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (3<-2   ) ( ⟳ 1) ( ⟳ 0)
- 43 : [32m 6A◼[0m [34m 2C◻[0m [34m 3A◼[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4B◼[0m [34m 5A◼[0m [34m 1C◻[0m  (6<-3   ) ( ⟳ 2) ( ⟳ 0)
- 44 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [34m 3A◼[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4B◼[0m [34m 5A◼[0m [34m 1C◻[0m  (5<-3   ) ( ⟳ 2) ( ⟳ 0)
- 45 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [32m 7C◻[0m [34m 4B◼[0m [34m 5A◼[0m [34m 1C◻[0m  (4<-3   ) ( ⟳ 2) ( ⟳ 0)
- 46 : [32m 6A◼[0m [34m 2C◻[0m [32m 7C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5A◼[0m [34m 1C◻[0m  (6<-4   ) ( ⟳ 2) ( ⟳ 0)
- 47 : [32m 6A◼[0m [32m 7C◻[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5A◼[0m [34m 1C◻[0m  (7<-4   ) ( ⟳ 2) ( ⟳ 0)
- 48 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5A◼[0m [34m 1C◻[0m  (5<-4   ) ( ⟳ 2) ( ⟳ 0)
- 49 : [34m 2C◻[0m [32m 6A◼[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5A◼[0m [34m 1C◻[0m  (8<-7   ) ( ⟳ 2) ( ⟳ 0)
- 50 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5A◼[0m [34m 1C◻[0m  ( ⟳ 2) ( ⟳ 0)
- 51 : [32m 6A◼[0m [32m 8C◻[0m [34m 2C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5A◼[0m [34m 1C◻[0m  (7<-6   ) ( ⟳ 2) ( ⟳ 0)
- 52 : [32m 8C◻[0m [32m 6A◼[0m [34m 2C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5A◼[0m [34m 1C◻[0m  (8<-6   ) ( ⟳ 2) ( ⟳ 0)
- 53 : [32m 6A◼[0m [34m 2C◻[0m [32m 9B◼[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5A◼[0m [34m 1C◻[0m  (6<-5   ) ( ⟳ 2) ( ⟳ 0)
- 54 : [32m 6A◼[0m [32m 9B◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5A◼[0m [34m 1C◻[0m  (7<-5   ) ( ⟳ 2) ( ⟳ 0)
- 55 : [32m 9B◼[0m [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5A◼[0m [34m 1C◻[0m  (8<-5   ) ( ⟳ 2) ( ⟳ 0)
+ 14 : [32m 6A◼[0m [34m 2C◻[0m [34m 3A◼[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4B◼[0m [34m 5B◼[0m [34m 1C◻[0m  (6<-3   ) (block ⟳ 2) (block ⟳ 1) ( ⟳ 0)
+ 15 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [34m 3A◼[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4B◼[0m [34m 5B◼[0m [34m 1C◻[0m  (5<-3   ) (block ⟳ 2) (block ⟳ 1) ( ⟳ 0)
+ 16 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [32m 7C◻[0m [34m 4B◼[0m [34m 5B◼[0m [34m 1C◻[0m  (4<-3   ) (block ⟳ 2) (block ⟳ 1) ( ⟳ 0)
+ 17 : [32m 6A◼[0m [34m 2C◻[0m [32m 7C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5B◼[0m [34m 1C◻[0m  (6<-4   ) (block ⟳ 2) (block ⟳ 1) ( ⟳ 0)
+ 18 : [32m 6A◼[0m [32m 7C◻[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5B◼[0m [34m 1C◻[0m  (7<-4   ) (block ⟳ 2) (block ⟳ 1) ( ⟳ 0)
+ 19 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5B◼[0m [34m 1C◻[0m  (5<-4   ) (block ⟳ 2) (block ⟳ 1) ( ⟳ 0)
+ 20 : [34m 2C◻[0m [32m 6A◼[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5B◼[0m [34m 1C◻[0m  (8<-7   ) (block ⟳ 2) (block ⟳ 1) ( ⟳ 0)
+ 21 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5B◼[0m [34m 1C◻[0m  (block ⟳ 2) (block ⟳ 1) ( ⟳ 0)
+ 22 : [32m 6A◼[0m [32m 8C◻[0m [34m 2C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5B◼[0m [34m 1C◻[0m  (7<-6   ) (block ⟳ 2) (block ⟳ 1) ( ⟳ 0)
+ 23 : [32m 8C◻[0m [32m 6A◼[0m [34m 2C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5B◼[0m [34m 1C◻[0m  (8<-6   ) (block ⟳ 2) (block ⟳ 1) ( ⟳ 0)
+ 24 : [32m 6A◼[0m [34m 2C◻[0m [32m 9B◼[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5B◼[0m [34m 1C◻[0m  (6<-5   ) (block ⟳ 2) (block ⟳ 1) ( ⟳ 0)
+ 25 : [32m 6A◼[0m [32m 9B◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5B◼[0m [34m 1C◻[0m  (7<-5   ) (block ⟳ 2) (block ⟳ 1) ( ⟳ 0)
+ 26 : [32m 9B◼[0m [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5B◼[0m [34m 1C◻[0m  (8<-5   ) (block ⟳ 2) (block ⟳ 1) ( ⟳ 0)
+ 27 : [32m 6A◼[0m [34m 2C◻[0m [34m 3A◼[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (6<-3   ) (block ⟳ 1) ( ⟳ 0)
+ 28 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [34m 3A◼[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (5<-3   ) (block ⟳ 1) ( ⟳ 0)
+ 29 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [32m 7C◻[0m [34m 4A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (4<-3   ) (block ⟳ 1) ( ⟳ 0)
+ 30 : [32m 6A◼[0m [34m 2C◻[0m [32m 7C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (6<-4   ) (block ⟳ 1) ( ⟳ 0)
+ 31 : [32m 6A◼[0m [32m 7C◻[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (7<-4   ) (block ⟳ 1) ( ⟳ 0)
+ 32 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (5<-4   ) (block ⟳ 1) ( ⟳ 0)
+ 33 : [34m 2C◻[0m [32m 6A◼[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (8<-7   ) (block ⟳ 1) ( ⟳ 0)
+ 34 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (block ⟳ 1) ( ⟳ 0)
+ 35 : [32m 6A◼[0m [32m 8C◻[0m [34m 2C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (7<-6   ) (block ⟳ 1) ( ⟳ 0)
+ 36 : [32m 8C◻[0m [32m 6A◼[0m [34m 2C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (8<-6   ) (block ⟳ 1) ( ⟳ 0)
+ 37 : [32m 6A◼[0m [34m 2C◻[0m [32m 9B◼[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (6<-5   ) (block ⟳ 1) ( ⟳ 0)
+ 38 : [32m 6A◼[0m [32m 9B◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (7<-5   ) (block ⟳ 1) ( ⟳ 0)
+ 39 : [32m 9B◼[0m [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (8<-5   ) (block ⟳ 1) ( ⟳ 0)
+ 40 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [34m 4A◼[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (5<-2   ) (block ⟳ 1) ( ⟳ 0)
+ 41 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 4A◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (4<-2   ) (block ⟳ 1) ( ⟳ 0)
+ 42 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4A◼[0m [34m 3A◼[0m [34m 5B◼[0m [34m 1C◻[0m  (3<-2   ) (block ⟳ 1) ( ⟳ 0)
+ 43 : [32m 6A◼[0m [34m 2C◻[0m [34m 3A◼[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4B◼[0m [34m 5A◼[0m [34m 1C◻[0m  (6<-3   ) (block ⟳ 2) ( ⟳ 0)
+ 44 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [34m 3A◼[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4B◼[0m [34m 5A◼[0m [34m 1C◻[0m  (5<-3   ) (block ⟳ 2) ( ⟳ 0)
+ 45 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [32m 7C◻[0m [34m 4B◼[0m [34m 5A◼[0m [34m 1C◻[0m  (4<-3   ) (block ⟳ 2) ( ⟳ 0)
+ 46 : [32m 6A◼[0m [34m 2C◻[0m [32m 7C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5A◼[0m [34m 1C◻[0m  (6<-4   ) (block ⟳ 2) ( ⟳ 0)
+ 47 : [32m 6A◼[0m [32m 7C◻[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5A◼[0m [34m 1C◻[0m  (7<-4   ) (block ⟳ 2) ( ⟳ 0)
+ 48 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5A◼[0m [34m 1C◻[0m  (5<-4   ) (block ⟳ 2) ( ⟳ 0)
+ 49 : [34m 2C◻[0m [32m 6A◼[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5A◼[0m [34m 1C◻[0m  (8<-7   ) (block ⟳ 2) ( ⟳ 0)
+ 50 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5A◼[0m [34m 1C◻[0m  (block ⟳ 2) ( ⟳ 0)
+ 51 : [32m 6A◼[0m [32m 8C◻[0m [34m 2C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5A◼[0m [34m 1C◻[0m  (7<-6   ) (block ⟳ 2) ( ⟳ 0)
+ 52 : [32m 8C◻[0m [32m 6A◼[0m [34m 2C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5A◼[0m [34m 1C◻[0m  (8<-6   ) (block ⟳ 2) ( ⟳ 0)
+ 53 : [32m 6A◼[0m [34m 2C◻[0m [32m 9B◼[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5A◼[0m [34m 1C◻[0m  (6<-5   ) (block ⟳ 2) ( ⟳ 0)
+ 54 : [32m 6A◼[0m [32m 9B◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5A◼[0m [34m 1C◻[0m  (7<-5   ) (block ⟳ 2) ( ⟳ 0)
+ 55 : [32m 9B◼[0m [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5A◼[0m [34m 1C◻[0m  (8<-5   ) (block ⟳ 2) ( ⟳ 0)
  56 : [32m 6A◼[0m [34m 2C◻[0m [34m 3A◼[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4A◼[0m [34m 5A◼[0m [34m 1C◻[0m  (6<-3   ) ( ⟳ 0)
  57 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [34m 3A◼[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4A◼[0m [34m 5A◼[0m [34m 1C◻[0m  (5<-3   ) ( ⟳ 0)
  58 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [32m 7C◻[0m [34m 4A◼[0m [34m 5A◼[0m [34m 1C◻[0m  (4<-3   ) ( ⟳ 0)
@@ -521,27 +608,27 @@ The new deck to play is:
  69 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [34m 4A◼[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5A◼[0m [34m 1C◻[0m  (5<-2   ) ( ⟳ 0)
  70 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 4A◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5A◼[0m [34m 1C◻[0m  (4<-2   ) ( ⟳ 0)
  71 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4A◼[0m [34m 3A◼[0m [34m 5A◼[0m [34m 1C◻[0m  (3<-2   ) ( ⟳ 0)
- 72 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5B◼[0m [34m 4B◼[0m [34m 1C◻[0m  (2<-1   ) ( ⟳ 2) ( ⟳ 1) ( ⟳ 0)
- 73 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5A◼[0m [34m 4B◼[0m [34m 1C◻[0m  (2<-1   ) ( ⟳ 1) ( ⟳ 0)
- 74 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 5A◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 1C◻[0m  (4<-1   ) ( ⟳ 1) ( ⟳ 0)
- 75 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 5A◼[0m [34m 3A◼[0m [34m 4B◼[0m [34m 1C◻[0m  (3<-1   ) ( ⟳ 1) ( ⟳ 0)
- 76 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5B◼[0m [34m 4A◼[0m [34m 1C◻[0m  (2<-1   ) ( ⟳ 2) ( ⟳ 0)
+ 72 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5B◼[0m [34m 4B◼[0m [34m 1C◻[0m  (2<-1   ) (block ⟳ 2) (block ⟳ 1) ( ⟳ 0)
+ 73 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5A◼[0m [34m 4B◼[0m [34m 1C◻[0m  (2<-1   ) (block ⟳ 1) ( ⟳ 0)
+ 74 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 5A◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 1C◻[0m  (4<-1   ) (block ⟳ 1) ( ⟳ 0)
+ 75 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 5A◼[0m [34m 3A◼[0m [34m 4B◼[0m [34m 1C◻[0m  (3<-1   ) (block ⟳ 1) ( ⟳ 0)
+ 76 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5B◼[0m [34m 4A◼[0m [34m 1C◻[0m  (2<-1   ) (block ⟳ 2) ( ⟳ 0)
  77 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5A◼[0m [34m 4A◼[0m [34m 1C◻[0m  (2<-1   ) ( ⟳ 0)
  78 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 5A◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4A◼[0m [34m 1C◻[0m  (4<-1   ) ( ⟳ 0)
  79 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 5A◼[0m [34m 3A◼[0m [34m 4A◼[0m [34m 1C◻[0m  (3<-1   ) ( ⟳ 0)
- 80 : [32m 6A◼[0m [34m 2C◻[0m [34m 3A◼[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4B◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (6<-3   ) ( ⟳ 2) ( ✱ 1) ( ⟳ 0)
- 81 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [34m 3A◼[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4B◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (5<-3   ) ( ⟳ 2) ( ✱ 1) ( ⟳ 0)
- 82 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [32m 7C◻[0m [34m 4B◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (4<-3   ) ( ⟳ 2) ( ✱ 1) ( ⟳ 0)
- 83 : [32m 6A◼[0m [34m 2C◻[0m [32m 7C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (6<-4   ) ( ⟳ 2) ( ✱ 1) ( ⟳ 0)
- 84 : [32m 6A◼[0m [32m 7C◻[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (7<-4   ) ( ⟳ 2) ( ✱ 1) ( ⟳ 0)
- 85 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (5<-4   ) ( ⟳ 2) ( ✱ 1) ( ⟳ 0)
- 86 : [34m 2C◻[0m [32m 6A◼[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (8<-7   ) ( ⟳ 2) ( ✱ 1) ( ⟳ 0)
- 87 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5C⬓[0m [34m 1C◻[0m  ( ⟳ 2) ( ✱ 1) ( ⟳ 0)
- 88 : [32m 6A◼[0m [32m 8C◻[0m [34m 2C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (7<-6   ) ( ⟳ 2) ( ✱ 1) ( ⟳ 0)
- 89 : [32m 8C◻[0m [32m 6A◼[0m [34m 2C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (8<-6   ) ( ⟳ 2) ( ✱ 1) ( ⟳ 0)
- 90 : [32m 6A◼[0m [34m 2C◻[0m [32m 9B◼[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (6<-5   ) ( ⟳ 2) ( ✱ 1) ( ⟳ 0)
- 91 : [32m 6A◼[0m [32m 9B◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (7<-5   ) ( ⟳ 2) ( ✱ 1) ( ⟳ 0)
- 92 : [32m 9B◼[0m [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (8<-5   ) ( ⟳ 2) ( ✱ 1) ( ⟳ 0)
+ 80 : [32m 6A◼[0m [34m 2C◻[0m [34m 3A◼[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4B◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (6<-3   ) (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
+ 81 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [34m 3A◼[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4B◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (5<-3   ) (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
+ 82 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [32m 7C◻[0m [34m 4B◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (4<-3   ) (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
+ 83 : [32m 6A◼[0m [34m 2C◻[0m [32m 7C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (6<-4   ) (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
+ 84 : [32m 6A◼[0m [32m 7C◻[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (7<-4   ) (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
+ 85 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (5<-4   ) (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
+ 86 : [34m 2C◻[0m [32m 6A◼[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (8<-7   ) (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
+ 87 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
+ 88 : [32m 6A◼[0m [32m 8C◻[0m [34m 2C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (7<-6   ) (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
+ 89 : [32m 8C◻[0m [32m 6A◼[0m [34m 2C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (8<-6   ) (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
+ 90 : [32m 6A◼[0m [34m 2C◻[0m [32m 9B◼[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (6<-5   ) (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
+ 91 : [32m 6A◼[0m [32m 9B◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (7<-5   ) (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
+ 92 : [32m 9B◼[0m [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4B◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (8<-5   ) (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
  93 : [32m 6A◼[0m [34m 2C◻[0m [34m 3A◼[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4A◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (6<-3   ) ( ✱ 1) ( ⟳ 0)
  94 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [34m 3A◼[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4A◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (5<-3   ) ( ✱ 1) ( ⟳ 0)
  95 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [32m 7C◻[0m [34m 4A◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (4<-3   ) ( ✱ 1) ( ⟳ 0)
@@ -558,22 +645,22 @@ The new deck to play is:
 106 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [34m 4A◼[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (5<-2   ) ( ✱ 1) ( ⟳ 0)
 107 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 4A◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (4<-2   ) ( ✱ 1) ( ⟳ 0)
 108 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4A◼[0m [34m 3A◼[0m [34m 5C⬓[0m [34m 1C◻[0m  (3<-2   ) ( ✱ 1) ( ⟳ 0)
-109 : [32m 6A◼[0m [34m 2C◻[0m [34m 3A◼[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4C⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (6<-3   ) ( ⟳ 1) ( ✱ 2) ( ⟳ 0)
-110 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [34m 3A◼[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4C⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (5<-3   ) ( ⟳ 1) ( ✱ 2) ( ⟳ 0)
-111 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [32m 7C◻[0m [34m 4C⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (4<-3   ) ( ⟳ 1) ( ✱ 2) ( ⟳ 0)
-112 : [32m 6A◼[0m [34m 2C◻[0m [32m 7C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4C⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (6<-4   ) ( ⟳ 1) ( ✱ 2) ( ⟳ 0)
-113 : [32m 6A◼[0m [32m 7C◻[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4C⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (7<-4   ) ( ⟳ 1) ( ✱ 2) ( ⟳ 0)
-114 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4C⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (5<-4   ) ( ⟳ 1) ( ✱ 2) ( ⟳ 0)
-115 : [34m 2C◻[0m [32m 6A◼[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4C⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (8<-7   ) ( ⟳ 1) ( ✱ 2) ( ⟳ 0)
-116 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4C⬓[0m [34m 5B◼[0m [34m 1C◻[0m  ( ⟳ 1) ( ✱ 2) ( ⟳ 0)
-117 : [32m 6A◼[0m [32m 8C◻[0m [34m 2C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4C⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (7<-6   ) ( ⟳ 1) ( ✱ 2) ( ⟳ 0)
-118 : [32m 8C◻[0m [32m 6A◼[0m [34m 2C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4C⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (8<-6   ) ( ⟳ 1) ( ✱ 2) ( ⟳ 0)
-119 : [32m 6A◼[0m [34m 2C◻[0m [32m 9B◼[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4C⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (6<-5   ) ( ⟳ 1) ( ✱ 2) ( ⟳ 0)
-120 : [32m 6A◼[0m [32m 9B◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4C⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (7<-5   ) ( ⟳ 1) ( ✱ 2) ( ⟳ 0)
-121 : [32m 9B◼[0m [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4C⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (8<-5   ) ( ⟳ 1) ( ✱ 2) ( ⟳ 0)
-122 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [34m 4A◼[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3D⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (5<-2   ) ( ⟳ 1) ( ✱ 2) ( ⟳ 0)
-123 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 4A◼[0m [32m 7C◻[0m [34m 3D⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (4<-2   ) ( ⟳ 1) ( ✱ 2) ( ⟳ 0)
-124 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4A◼[0m [34m 3D⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (3<-2   ) ( ⟳ 1) ( ✱ 2) ( ⟳ 0)
+109 : [32m 6A◼[0m [34m 2C◻[0m [34m 3A◼[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4C⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (6<-3   ) (block ⟳ 1) ( ✱ 2) ( ⟳ 0)
+110 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [34m 3A◼[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4C⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (5<-3   ) (block ⟳ 1) ( ✱ 2) ( ⟳ 0)
+111 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [32m 7C◻[0m [34m 4C⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (4<-3   ) (block ⟳ 1) ( ✱ 2) ( ⟳ 0)
+112 : [32m 6A◼[0m [34m 2C◻[0m [32m 7C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4C⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (6<-4   ) (block ⟳ 1) ( ✱ 2) ( ⟳ 0)
+113 : [32m 6A◼[0m [32m 7C◻[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4C⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (7<-4   ) (block ⟳ 1) ( ✱ 2) ( ⟳ 0)
+114 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4C⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (5<-4   ) (block ⟳ 1) ( ✱ 2) ( ⟳ 0)
+115 : [34m 2C◻[0m [32m 6A◼[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4C⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (8<-7   ) (block ⟳ 1) ( ✱ 2) ( ⟳ 0)
+116 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4C⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (block ⟳ 1) ( ✱ 2) ( ⟳ 0)
+117 : [32m 6A◼[0m [32m 8C◻[0m [34m 2C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4C⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (7<-6   ) (block ⟳ 1) ( ✱ 2) ( ⟳ 0)
+118 : [32m 8C◻[0m [32m 6A◼[0m [34m 2C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4C⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (8<-6   ) (block ⟳ 1) ( ✱ 2) ( ⟳ 0)
+119 : [32m 6A◼[0m [34m 2C◻[0m [32m 9B◼[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4C⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (6<-5   ) (block ⟳ 1) ( ✱ 2) ( ⟳ 0)
+120 : [32m 6A◼[0m [32m 9B◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4C⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (7<-5   ) (block ⟳ 1) ( ✱ 2) ( ⟳ 0)
+121 : [32m 9B◼[0m [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4C⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (8<-5   ) (block ⟳ 1) ( ✱ 2) ( ⟳ 0)
+122 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [34m 4A◼[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3D⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (5<-2   ) (block ⟳ 1) ( ✱ 2) ( ⟳ 0)
+123 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 4A◼[0m [32m 7C◻[0m [34m 3D⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (4<-2   ) (block ⟳ 1) ( ✱ 2) ( ⟳ 0)
+124 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4A◼[0m [34m 3D⬓[0m [34m 5B◼[0m [34m 1C◻[0m  (3<-2   ) (block ⟳ 1) ( ✱ 2) ( ⟳ 0)
 125 : [32m 6A◼[0m [34m 2C◻[0m [34m 3A◼[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4C⬓[0m [34m 5A◼[0m [34m 1C◻[0m  (6<-3   ) ( ✱ 2) ( ⟳ 0)
 126 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [34m 3A◼[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4C⬓[0m [34m 5A◼[0m [34m 1C◻[0m  (5<-3   ) ( ✱ 2) ( ⟳ 0)
 127 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [32m 7C◻[0m [34m 4C⬓[0m [34m 5A◼[0m [34m 1C◻[0m  (4<-3   ) ( ✱ 2) ( ⟳ 0)
@@ -590,13 +677,13 @@ The new deck to play is:
 138 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [34m 4A◼[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3D⬓[0m [34m 5A◼[0m [34m 1C◻[0m  (5<-2   ) ( ✱ 2) ( ⟳ 0)
 139 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 4A◼[0m [32m 7C◻[0m [34m 3D⬓[0m [34m 5A◼[0m [34m 1C◻[0m  (4<-2   ) ( ✱ 2) ( ⟳ 0)
 140 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 4A◼[0m [34m 3D⬓[0m [34m 5A◼[0m [34m 1C◻[0m  (3<-2   ) ( ✱ 2) ( ⟳ 0)
-141 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5B◼[0m [34m 4C⬓[0m [34m 1C◻[0m  (2<-1   ) ( ⟳ 2) ( ✱ 1) ( ⟳ 0)
+141 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5B◼[0m [34m 4C⬓[0m [34m 1C◻[0m  (2<-1   ) (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
 142 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5A◼[0m [34m 4C⬓[0m [34m 1C◻[0m  (2<-1   ) ( ✱ 1) ( ⟳ 0)
 143 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 5A◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 4C⬓[0m [34m 1C◻[0m  (4<-1   ) ( ✱ 1) ( ⟳ 0)
 144 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 5A◼[0m [34m 3A◼[0m [34m 4C⬓[0m [34m 1C◻[0m  (3<-1   ) ( ✱ 1) ( ⟳ 0)
-145 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5C⬓[0m [34m 4B◼[0m [34m 1C◻[0m  (2<-1   ) ( ⟳ 1) ( ✱ 2) ( ⟳ 0)
-146 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 5A◼[0m [32m 7C◻[0m [34m 3D⬓[0m [34m 4B◼[0m [34m 1C◻[0m  (4<-1   ) ( ⟳ 1) ( ✱ 2) ( ⟳ 0)
-147 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 5A◼[0m [34m 3D⬓[0m [34m 4B◼[0m [34m 1C◻[0m  (3<-1   ) ( ⟳ 1) ( ✱ 2) ( ⟳ 0)
+145 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5C⬓[0m [34m 4B◼[0m [34m 1C◻[0m  (2<-1   ) (block ⟳ 1) ( ✱ 2) ( ⟳ 0)
+146 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 5A◼[0m [32m 7C◻[0m [34m 3D⬓[0m [34m 4B◼[0m [34m 1C◻[0m  (4<-1   ) (block ⟳ 1) ( ✱ 2) ( ⟳ 0)
+147 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 5A◼[0m [34m 3D⬓[0m [34m 4B◼[0m [34m 1C◻[0m  (3<-1   ) (block ⟳ 1) ( ✱ 2) ( ⟳ 0)
 148 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5C⬓[0m [34m 4A◼[0m [34m 1C◻[0m  (2<-1   ) ( ✱ 2) ( ⟳ 0)
 149 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 5A◼[0m [32m 7C◻[0m [34m 3D⬓[0m [34m 4A◼[0m [34m 1C◻[0m  (4<-1   ) ( ✱ 2) ( ⟳ 0)
 150 : [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [32m 7C◻[0m [34m 5A◼[0m [34m 3D⬓[0m [34m 4A◼[0m [34m 1C◻[0m  (3<-1   ) ( ✱ 2) ( ⟳ 0)
@@ -660,19 +747,22 @@ The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 1D⬓[0m [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4A◼[0m [32m 7C◻[0m [34m 5A◼[0m 
 {'hero': 3.5, 'monster': 2.0}
+Playing 5A (warrior, healthy, block ⟳):
+  row 1:  -> quicken 2 any    ✱ hit 2 any
+Menu:
   0 : [34m 1D⬓[0m [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4A◼[0m [32m 7C◻[0m [34m 5A◼[0m  (None)
   1 : [34m 1D⬓[0m [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [34m 3A◼[0m [34m 4A◼[0m [32m 9B◼[0m [32m 7C◻[0m [34m 5A◼[0m  (   4->2)
-  2 : [34m 1D⬓[0m [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [34m 3A◼[0m [34m 4A◼[0m [32m 9A◼[0m [32m 7C◻[0m [34m 5A◼[0m  (   4->2) ( ⟳ 2)
-  3 : [34m 1D⬓[0m [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [34m 3A◼[0m [32m 9B◼[0m [34m 4B◼[0m [32m 7C◻[0m [34m 5A◼[0m  (   4->3) ( ⟳ 2)
-  4 : [34m 1D⬓[0m [32m 6A◼[0m [34m 2C◻[0m [32m 9B◼[0m [34m 3A◼[0m [32m 8C◻[0m [34m 4B◼[0m [32m 7C◻[0m [34m 5A◼[0m  (   5->3) ( ⟳ 2)
-  5 : [34m 1D⬓[0m [34m 2C◻[0m [32m 6A◼[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7C◻[0m [34m 5A◼[0m  (   7->6) ( ⟳ 2)
-  6 : [34m 1D⬓[0m [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7C◻[0m [34m 5A◼[0m  ( ⟳ 2)
-  7 : [32m 6A◼[0m [34m 1D⬓[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7C◻[0m [34m 5A◼[0m  (   8->7) ( ⟳ 2)
-  8 : [32m 6A◼[0m [34m 2C◻[0m [34m 1D⬓[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7C◻[0m [34m 5A◼[0m  (   8->6) ( ⟳ 2)
-  9 : [34m 1D⬓[0m [34m 2C◻[0m [32m 8C◻[0m [32m 6A◼[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7C◻[0m [34m 5A◼[0m  (   7->5) ( ⟳ 2)
- 10 : [34m 1D⬓[0m [32m 6A◼[0m [32m 8C◻[0m [34m 2C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7C◻[0m [34m 5A◼[0m  (   6->5) ( ⟳ 2)
- 11 : [34m 1D⬓[0m [32m 6A◼[0m [34m 2C◻[0m [32m 9B◼[0m [32m 8C◻[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7C◻[0m [34m 5A◼[0m  (   5->4) ( ⟳ 2)
- 12 : [34m 1D⬓[0m [32m 6A◼[0m [32m 8C◻[0m [32m 9B◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7C◻[0m [34m 5A◼[0m  (   6->4) ( ⟳ 2)
+  2 : [34m 1D⬓[0m [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [34m 3A◼[0m [34m 4A◼[0m [32m 9A◼[0m [32m 7C◻[0m [34m 5A◼[0m  (   4->2) (block ⟳ 2)
+  3 : [34m 1D⬓[0m [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [34m 3A◼[0m [32m 9B◼[0m [34m 4B◼[0m [32m 7C◻[0m [34m 5A◼[0m  (   4->3) (block ⟳ 2)
+  4 : [34m 1D⬓[0m [32m 6A◼[0m [34m 2C◻[0m [32m 9B◼[0m [34m 3A◼[0m [32m 8C◻[0m [34m 4B◼[0m [32m 7C◻[0m [34m 5A◼[0m  (   5->3) (block ⟳ 2)
+  5 : [34m 1D⬓[0m [34m 2C◻[0m [32m 6A◼[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7C◻[0m [34m 5A◼[0m  (   7->6) (block ⟳ 2)
+  6 : [34m 1D⬓[0m [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7C◻[0m [34m 5A◼[0m  (block ⟳ 2)
+  7 : [32m 6A◼[0m [34m 1D⬓[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7C◻[0m [34m 5A◼[0m  (   8->7) (block ⟳ 2)
+  8 : [32m 6A◼[0m [34m 2C◻[0m [34m 1D⬓[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7C◻[0m [34m 5A◼[0m  (   8->6) (block ⟳ 2)
+  9 : [34m 1D⬓[0m [34m 2C◻[0m [32m 8C◻[0m [32m 6A◼[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7C◻[0m [34m 5A◼[0m  (   7->5) (block ⟳ 2)
+ 10 : [34m 1D⬓[0m [32m 6A◼[0m [32m 8C◻[0m [34m 2C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7C◻[0m [34m 5A◼[0m  (   6->5) (block ⟳ 2)
+ 11 : [34m 1D⬓[0m [32m 6A◼[0m [34m 2C◻[0m [32m 9B◼[0m [32m 8C◻[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7C◻[0m [34m 5A◼[0m  (   5->4) (block ⟳ 2)
+ 12 : [34m 1D⬓[0m [32m 6A◼[0m [32m 8C◻[0m [32m 9B◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 4B◼[0m [32m 7C◻[0m [34m 5A◼[0m  (   6->4) (block ⟳ 2)
  13 : [34m 1D⬓[0m [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [34m 3A◼[0m [32m 9B◼[0m [34m 4A◼[0m [32m 7C◻[0m [34m 5A◼[0m  (   4->3)
  14 : [34m 1D⬓[0m [32m 6A◼[0m [34m 2C◻[0m [32m 9B◼[0m [34m 3A◼[0m [32m 8C◻[0m [34m 4A◼[0m [32m 7C◻[0m [34m 5A◼[0m  (   5->3)
  15 : [34m 1D⬓[0m [34m 2C◻[0m [32m 6A◼[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4A◼[0m [32m 7C◻[0m [34m 5A◼[0m  (   7->6)
@@ -683,7 +773,7 @@ Choose deck variant to play: The new deck to play is:
  20 : [34m 1D⬓[0m [32m 6A◼[0m [34m 2C◻[0m [32m 9B◼[0m [32m 8C◻[0m [34m 3A◼[0m [34m 4A◼[0m [32m 7C◻[0m [34m 5A◼[0m  (   5->4)
  21 : [34m 1D⬓[0m [32m 6A◼[0m [32m 8C◻[0m [32m 9B◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 4A◼[0m [32m 7C◻[0m [34m 5A◼[0m  (   6->4)
  22 : [34m 1D⬓[0m [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 4A◼[0m [34m 3A◼[0m [32m 7C◻[0m [34m 5A◼[0m  (   3->2)
- 23 : [34m 1D⬓[0m [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [32m 7C◻[0m [34m 4B◼[0m [34m 5A◼[0m  (   2->1) ( ⟳ 1)
+ 23 : [34m 1D⬓[0m [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [32m 7C◻[0m [34m 4B◼[0m [34m 5A◼[0m  (   2->1) (block ⟳ 1)
  24 : [34m 1D⬓[0m [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 3A◼[0m [32m 7C◻[0m [34m 4A◼[0m [34m 5A◼[0m  (   2->1)
  25 : [34m 1D⬓[0m [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 4A◼[0m [32m 7C◻[0m [34m 3A◼[0m [34m 5A◼[0m  (   3->1)
  26 : [34m 1D⬓[0m [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [34m 3A◼[0m [32m 9B◼[0m [34m 4C⬓[0m [32m 7C◻[0m [34m 5A◼[0m  (   4->3) ( ✱ 2)
@@ -702,16 +792,26 @@ Choose deck variant to play: The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 5A◼[0m [34m 1D⬓[0m [32m 6A◼[0m [34m 2C◻[0m [32m 8C◻[0m [34m 3A◼[0m [34m 4A◼[0m [32m 9B◼[0m [32m 7C◻[0m 
 {'hero': 3.5, 'monster': 2.0}
-  1 : [34m 5A◼[0m [34m 1D⬓[0m [32m 6A◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 4B◼[0m [32m 9B◼[0m [32m 8C◻[0m [32m 7C◻[0m  ( ⟳ 2) (   4->1)
+Playing 7C (ogre, exhausted):
+  row 1:  ✱ hit 5 enemy    << pull 4 ally
+Menu:
+  1 : [34m 5A◼[0m [34m 1D⬓[0m [32m 6A◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 4B◼[0m [32m 9B◼[0m [32m 8C◻[0m [32m 7C◻[0m  (block ⟳ 2) (   4->1)
   2 : [34m 5A◼[0m [34m 1D⬓[0m [32m 6A◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 4C⬓[0m [32m 9B◼[0m [32m 8C◻[0m [32m 7C◻[0m  ( ✱ 2) (   4->1)
 Choose deck variant to play: The new deck to play is:
       [32m 7C◻[0m [34m 5A◼[0m [34m 1D⬓[0m [32m 6A◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 4B◼[0m [32m 9B◼[0m [32m 8C◻[0m 
 {'hero': 3.5, 'monster': 2.0}
+Playing 8C (ogre, exhausted):
+  row 1:  << pull 6 enemy    ✱ hit 1 enemy
+Menu:
   1 : [32m 7C◻[0m [34m 5A◼[0m [32m 6A◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 4B◼[0m [32m 9B◼[0m [34m 1C◻[0m [32m 8C◻[0m  (   6->1) ( ✱ 1)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 8C◻[0m [32m 7C◻[0m [34m 5A◼[0m [32m 6A◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 4B◼[0m [32m 9B◼[0m [34m 1C◻[0m 
 {'hero': 3.0, 'monster': 2.0}
+Playing 1C (warrior, exhausted):
+  row 1:  ✱ hit 2 any
+  row 2:  <- delay 2 any
+Menu:
   0 : [32m 8C◻[0m [32m 7C◻[0m [34m 5A◼[0m [32m 6A◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 4B◼[0m [32m 9B◼[0m [34m 1C◻[0m  (None)
   1 : [32m 8C◻[0m [32m 7C◻[0m [34m 2C◻[0m [34m 5A◼[0m [32m 6A◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 9B◼[0m [34m 1C◻[0m  (6<-4   )
   2 : [32m 8C◻[0m [32m 7C◻[0m [34m 5A◼[0m [34m 2C◻[0m [32m 6A◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 9B◼[0m [34m 1C◻[0m  (5<-4   )
@@ -724,20 +824,27 @@ The new deck to play is:
   9 : [32m 8C◻[0m [32m 7C◻[0m [34m 5A◼[0m [32m 6A◼[0m [34m 3A◼[0m [34m 2C◻[0m [34m 4B◼[0m [32m 9B◼[0m [34m 1C◻[0m  (4<-3   )
  10 : [32m 8C◻[0m [32m 7C◻[0m [34m 5A◼[0m [32m 6A◼[0m [34m 2C◻[0m [34m 4B◼[0m [34m 3A◼[0m [32m 9B◼[0m [34m 1C◻[0m  (3<-2   )
  11 : [32m 8C◻[0m [32m 7C◻[0m [34m 5A◼[0m [32m 6A◼[0m [34m 4B◼[0m [34m 2C◻[0m [34m 3A◼[0m [32m 9B◼[0m [34m 1C◻[0m  (4<-2   )
- 12 : [32m 8C◻[0m [32m 7C◻[0m [34m 5A◼[0m [32m 6A◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 4B◼[0m [32m 9A◼[0m [34m 1C◻[0m  ( ⟳ 1)
+ 12 : [32m 8C◻[0m [32m 7C◻[0m [34m 5A◼[0m [32m 6A◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 4B◼[0m [32m 9A◼[0m [34m 1C◻[0m  (block ⟳ 1)
  13 : [32m 8C◻[0m [32m 7C◻[0m [34m 5A◼[0m [32m 6A◼[0m [34m 2C◻[0m [34m 3A◼[0m [32m 9B◼[0m [34m 4B◼[0m [34m 1C◻[0m  (2<-1   )
  14 : [32m 8C◻[0m [32m 7C◻[0m [34m 5A◼[0m [32m 6A◼[0m [34m 2C◻[0m [32m 9B◼[0m [34m 3A◼[0m [34m 4B◼[0m [34m 1C◻[0m  (3<-1   )
  15 : [32m 8C◻[0m [32m 7C◻[0m [34m 5A◼[0m [32m 6A◼[0m [34m 2C◻[0m [34m 3A◼[0m [34m 4C⬓[0m [32m 9B◼[0m [34m 1C◻[0m  ( ✱ 2)
 Choose deck variant to play: The new deck to play is:
       [34m 1C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 2C◻[0m [34m 5A◼[0m [32m 6A◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 9B◼[0m 
 {'hero': 3.0, 'monster': 2.0}
-  1 : [34m 1C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 2C◻[0m [34m 5B◼[0m [32m 6A◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 9A◼[0m  ( ⟳ 4) ( ⟳ 0)
+Playing 9B (ogre, healthy, block ⟳):
+  row 1:  ✱ hit 5 enemy    ⟳ rotate
+Menu:
+  1 : [34m 1C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 2C◻[0m [34m 5B◼[0m [32m 6A◼[0m [34m 3A◼[0m [34m 4B◼[0m [32m 9A◼[0m  (block ⟳ 4) ( ⟳ 0)
   2 : [34m 1C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 2C◻[0m [34m 5A◼[0m [32m 6A◼[0m [34m 3A◼[0m [34m 4C⬓[0m [32m 9A◼[0m  ( ✱ 1) ( ⟳ 0)
 Choose deck variant to play: The new deck to play is:
       [32m 9A◼[0m [34m 1C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 2C◻[0m [34m 5B◼[0m [32m 6A◼[0m [34m 3A◼[0m [34m 4B◼[0m 
 {'hero': 3.0, 'monster': 2.0}
+Playing 4B (warrior, healthy):
+  row 1:  ✱ hit 2 any
+  row 2:  <- delay 1 any    -> quicken 1 any    ⟳ rotate
+Menu:
   0 : [32m 9A◼[0m [34m 1C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 2C◻[0m [34m 5B◼[0m [32m 6A◼[0m [34m 3A◼[0m [34m 4B◼[0m  (None)
-  1 : [32m 9A◼[0m [34m 1C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 2C◻[0m [34m 5B◼[0m [32m 6B◼[0m [34m 3A◼[0m [34m 4B◼[0m  ( ⟳ 2)
+  1 : [32m 9A◼[0m [34m 1C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 2C◻[0m [34m 5B◼[0m [32m 6B◼[0m [34m 3A◼[0m [34m 4B◼[0m  (block ⟳ 2)
   2 : [32m 9A◼[0m [34m 1C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 2C◻[0m [34m 3A◼[0m [34m 5B◼[0m [32m 6A◼[0m [34m 4A◼[0m  (2<-1   ) (   3->2) ( ⟳ 0)
   3 : [32m 9A◼[0m [34m 1C◻[0m [32m 8C◻[0m [34m 2C◻[0m [32m 7C◻[0m [34m 5B◼[0m [34m 3A◼[0m [32m 6A◼[0m [34m 4A◼[0m  (2<-1   ) (   5->4) ( ⟳ 0)
   4 : [32m 9A◼[0m [34m 1C◻[0m [32m 7C◻[0m [32m 8C◻[0m [34m 2C◻[0m [34m 5B◼[0m [34m 3A◼[0m [32m 6A◼[0m [34m 4A◼[0m  (2<-1   ) (   6->5) ( ⟳ 0)
@@ -777,6 +884,10 @@ Choose deck variant to play: The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 4B◼[0m [32m 9A◼[0m [34m 1C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 2C◻[0m [34m 5B◼[0m [32m 6B◼[0m [34m 3A◼[0m 
 {'hero': 3.0, 'monster': 2.0}
+Playing 3A (warrior, healthy):
+  row 1:  -> quicken 2 any    ⟳ rotate
+  row 2:  <- delay 2 any    ⟳ rotate
+Menu:
   0 : [34m 4B◼[0m [32m 9A◼[0m [34m 1C◻[0m [32m 8C◻[0m [32m 7C◻[0m [34m 2C◻[0m [34m 5B◼[0m [32m 6B◼[0m [34m 3A◼[0m  (None)
   1 : [34m 4B◼[0m [32m 9A◼[0m [34m 1C◻[0m [32m 8C◻[0m [34m 2C◻[0m [34m 5B◼[0m [32m 7C◻[0m [32m 6B◼[0m [34m 3B◼[0m  (   4->2) ( ⟳ 0)
   2 : [34m 4B◼[0m [32m 9A◼[0m [34m 1C◻[0m [32m 7C◻[0m [34m 2C◻[0m [32m 8C◻[0m [34m 5B◼[0m [32m 6B◼[0m [34m 3B◼[0m  (   5->3) ( ⟳ 0)
@@ -801,30 +912,46 @@ Choose deck variant to play: The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 3B◼[0m [34m 4B◼[0m [32m 9A◼[0m [34m 1C◻[0m [32m 8C◻[0m [34m 2C◻[0m [34m 5B◼[0m [32m 7C◻[0m [32m 6B◼[0m 
 {'hero': 3.0, 'monster': 2.0}
+Playing 6B (ogre, healthy):
+  row 1:  ✱ hit 4 enemy    >> push 3 enemy    ⟳ rotate
+Menu:
   1 : [34m 5C⬓[0m [34m 3B◼[0m [34m 4B◼[0m [32m 9A◼[0m [34m 1C◻[0m [32m 8C◻[0m [34m 2C◻[0m [32m 7C◻[0m [32m 6A◼[0m  ( ✱ 2) (8<-2   ) ( ⟳ 0)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 6A◼[0m [34m 5C⬓[0m [34m 3B◼[0m [34m 4B◼[0m [32m 9A◼[0m [34m 1C◻[0m [32m 8C◻[0m [34m 2C◻[0m [32m 7C◻[0m 
 {'hero': 2.5, 'monster': 2.0}
+Playing 7C (ogre, exhausted):
+  row 1:  ✱ hit 5 enemy    << pull 4 ally
+Menu:
   1 : [32m 6A◼[0m [34m 5C⬓[0m [34m 3B◼[0m [34m 4C⬓[0m [34m 1C◻[0m [32m 8C◻[0m [34m 2C◻[0m [32m 9A◼[0m [32m 7C◻[0m  ( ✱ 5) (   4->1)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 7C◻[0m [32m 6A◼[0m [34m 5C⬓[0m [34m 3B◼[0m [34m 4C⬓[0m [34m 1C◻[0m [32m 8C◻[0m [34m 2C◻[0m [32m 9A◼[0m 
 {'hero': 2.0, 'monster': 2.0}
+Playing 9A (ogre, healthy):
+  row 1:  >> push 3 enemy    >> push 3 enemy    ⟳ rotate
+Menu:
   1 : [34m 1C◻[0m [34m 2C◻[0m [32m 7C◻[0m [32m 6A◼[0m [34m 5C⬓[0m [34m 3B◼[0m [34m 4C⬓[0m [32m 8C◻[0m [32m 9B◼[0m  (8<-1   ) (8<-2   ) ( ⟳ 0)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 9B◼[0m [34m 1C◻[0m [34m 2C◻[0m [32m 7C◻[0m [32m 6A◼[0m [34m 5C⬓[0m [34m 3B◼[0m [34m 4C⬓[0m [32m 8C◻[0m 
 {'hero': 2.0, 'monster': 2.0}
+Playing 8C (ogre, exhausted):
+  row 1:  << pull 6 enemy    ✱ hit 1 enemy
+Menu:
   1 : [32m 9B◼[0m [34m 1C◻[0m [34m 2C◻[0m [32m 7C◻[0m [32m 6A◼[0m [34m 3B◼[0m [34m 4C⬓[0m [34m 5D◻[0m [32m 8C◻[0m  (   3->1) ( ✱ 1)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 8C◻[0m [32m 9B◼[0m [34m 1C◻[0m [34m 2C◻[0m [32m 7C◻[0m [32m 6A◼[0m [34m 3B◼[0m [34m 4C⬓[0m [34m 5D◻[0m 
 {'hero': 1.5, 'monster': 2.0}
+Playing 5D (warrior, exhausted):
+  row 1:  ✱ hit 4 any
+  row 2:  -> quicken 1 any
+Menu:
   0 : [32m 8C◻[0m [32m 9B◼[0m [34m 1C◻[0m [34m 2C◻[0m [32m 7C◻[0m [32m 6A◼[0m [34m 3B◼[0m [34m 4C⬓[0m [34m 5D◻[0m  (None)
   1 : [32m 8C◻[0m [32m 9B◼[0m [34m 1C◻[0m [34m 2C◻[0m [32m 7C◻[0m [34m 3B◼[0m [32m 6A◼[0m [34m 4C⬓[0m [34m 5D◻[0m  (   3->2)
   2 : [32m 8C◻[0m [32m 9B◼[0m [34m 1C◻[0m [34m 2C◻[0m [32m 6A◼[0m [32m 7C◻[0m [34m 3B◼[0m [34m 4C⬓[0m [34m 5D◻[0m  (   4->3)
-  3 : [32m 8C◻[0m [32m 9B◼[0m [34m 1C◻[0m [34m 2C◻[0m [32m 7C◻[0m [32m 6B◼[0m [34m 3B◼[0m [34m 4C⬓[0m [34m 5D◻[0m  ( ⟳ 3)
+  3 : [32m 8C◻[0m [32m 9B◼[0m [34m 1C◻[0m [34m 2C◻[0m [32m 7C◻[0m [32m 6B◼[0m [34m 3B◼[0m [34m 4C⬓[0m [34m 5D◻[0m  (block ⟳ 3)
   4 : [32m 8C◻[0m [34m 1C◻[0m [32m 9B◼[0m [34m 2C◻[0m [32m 7C◻[0m [32m 6A◼[0m [34m 3B◼[0m [34m 4C⬓[0m [34m 5D◻[0m  (   7->6)
   5 : [32m 9B◼[0m [32m 8C◻[0m [34m 1C◻[0m [34m 2C◻[0m [32m 7C◻[0m [32m 6A◼[0m [34m 3B◼[0m [34m 4C⬓[0m [34m 5D◻[0m  (   8->7)
   6 : [32m 8C◻[0m [32m 9B◼[0m [34m 2C◻[0m [34m 1C◻[0m [32m 7C◻[0m [32m 6A◼[0m [34m 3B◼[0m [34m 4C⬓[0m [34m 5D◻[0m  (   6->5)
@@ -835,9 +962,13 @@ The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 5D◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 1C◻[0m [34m 2C◻[0m [32m 7C◻[0m [34m 3B◼[0m [32m 6A◼[0m [34m 4C⬓[0m 
 {'hero': 1.5, 'monster': 2.0}
+Playing 4C (warrior, wounded):
+  row 1:  ✱ hit 4 any
+  row 2:  -> quicken 1 any    -> quicken 1 any
+Menu:
   0 : [34m 5D◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 1C◻[0m [34m 2C◻[0m [32m 7C◻[0m [34m 3B◼[0m [32m 6A◼[0m [34m 4C⬓[0m  (None)
   1 : [34m 5D◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 1C◻[0m [34m 2C◻[0m [34m 3B◼[0m [32m 6A◼[0m [32m 7C◻[0m [34m 4C⬓[0m  (   3->2) (   2->1)
-  2 : [34m 5D◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 1C◻[0m [34m 2C◻[0m [32m 7C◻[0m [34m 3B◼[0m [32m 6B◼[0m [34m 4C⬓[0m  ( ⟳ 1)
+  2 : [34m 5D◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 1C◻[0m [34m 2C◻[0m [32m 7C◻[0m [34m 3B◼[0m [32m 6B◼[0m [34m 4C⬓[0m  (block ⟳ 1)
   3 : [34m 5D◻[0m [32m 8C◻[0m [34m 1C◻[0m [32m 9B◼[0m [34m 2C◻[0m [34m 3B◼[0m [32m 7C◻[0m [32m 6A◼[0m [34m 4C⬓[0m  (   3->2) (   6->5)
   4 : [34m 5D◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 1C◻[0m [34m 2C◻[0m [34m 3B◼[0m [32m 7C◻[0m [32m 6A◼[0m [34m 4C⬓[0m  (   3->2)
   5 : [32m 8C◻[0m [34m 5D◻[0m [32m 9B◼[0m [34m 1C◻[0m [34m 2C◻[0m [34m 3B◼[0m [32m 7C◻[0m [32m 6A◼[0m [34m 4C⬓[0m  (   3->2) (   8->7)
@@ -875,16 +1006,26 @@ Choose deck variant to play: The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 4C⬓[0m [34m 5D◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 1C◻[0m [34m 2C◻[0m [34m 3B◼[0m [32m 6A◼[0m [32m 7C◻[0m 
 {'hero': 1.5, 'monster': 2.0}
+Playing 7C (ogre, exhausted):
+  row 1:  ✱ hit 5 enemy    << pull 4 ally
+Menu:
   1 : [34m 4C⬓[0m [34m 5D◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 1C◻[0m [34m 2C◻[0m [34m 3D⬓[0m [32m 6A◼[0m [32m 7C◻[0m  ( ✱ 2)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 7C◻[0m [34m 4C⬓[0m [34m 5D◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 1C◻[0m [34m 2C◻[0m [34m 3D⬓[0m [32m 6A◼[0m 
 {'hero': 1.0, 'monster': 2.0}
+Playing 6A (ogre, healthy, block ⟳):
+  row 1:  << pull 5 enemy    ✱ hit 1 enemy
+Menu:
   1 : [32m 7C◻[0m [34m 4C⬓[0m [34m 5D◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 1C◻[0m [34m 2C◻[0m [34m 3C◻[0m [32m 6A◼[0m  ( ✱ 1)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
       [32m 6A◼[0m [32m 7C◻[0m [34m 4C⬓[0m [34m 5D◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 1C◻[0m [34m 2C◻[0m [34m 3C◻[0m 
 {'hero': 0.5, 'monster': 2.0}
+Playing 3C (warrior, exhausted):
+  row 1:  -> quicken 2 any
+  row 2:  <- delay 2 any
+Menu:
   0 : [32m 6A◼[0m [32m 7C◻[0m [34m 4C⬓[0m [34m 5D◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 1C◻[0m [34m 2C◻[0m [34m 3C◻[0m  (None)
   1 : [32m 6A◼[0m [32m 7C◻[0m [34m 4C⬓[0m [34m 5D◻[0m [32m 8C◻[0m [34m 1C◻[0m [34m 2C◻[0m [32m 9B◼[0m [34m 3C◻[0m  (   3->1)
   2 : [32m 6A◼[0m [32m 7C◻[0m [34m 4C⬓[0m [34m 5D◻[0m [34m 1C◻[0m [32m 8C◻[0m [32m 9B◼[0m [34m 2C◻[0m [34m 3C◻[0m  (4<-2   )
@@ -908,6 +1049,9 @@ The new deck to play is:
 Choose deck variant to play: The new deck to play is:
       [34m 3C◻[0m [32m 6A◼[0m [32m 7C◻[0m [34m 4C⬓[0m [34m 5D◻[0m [32m 8C◻[0m [34m 1C◻[0m [34m 2C◻[0m [32m 9B◼[0m 
 {'hero': 0.5, 'monster': 2.0}
+Playing 9B (ogre, healthy, block ⟳):
+  row 1:  ✱ hit 5 enemy    ⟳ rotate
+Menu:
   1 : [34m 3C◻[0m [32m 6A◼[0m [32m 7C◻[0m [34m 4D◻[0m [34m 5D◻[0m [32m 8C◻[0m [34m 1C◻[0m [34m 2C◻[0m [32m 9A◼[0m  ( ✱ 5) ( ⟳ 0)
 A single outcome evaluated. Proceeding automatically to a new deck...
 The new deck to play is:
