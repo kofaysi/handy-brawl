@@ -113,7 +113,7 @@ cards = {1: {  # card 1
     ),
     'B': (
         dict(life='healthy', shield=(('rotate', None, 'self'),)),
-        (('heal', 'any', 'ally'), ('rotate', 0, 'self')),
+        (('heal', 'any', 'any'), ('rotate', 0, 'self')),
         (('quicken', 2, 'any'),)
     ),
     'C': (
@@ -123,7 +123,7 @@ cards = {1: {  # card 1
     ),
     'D': (
         dict(life='wounded'),
-        (('heal', 'any', 'ally'), ('rotate', 0, 'self')),
+        (('heal', 'any', 'any'), ('rotate', 0, 'self')),
         (('delay', 3, 'any'),)
     )
 }, 3: {
@@ -167,7 +167,7 @@ cards = {1: {  # card 1
     'D': (
         dict(life='exhausted'),
         (('hit', 2, 'any'),),
-        (('heal', 'any', 'ally'),)
+        (('heal', 'any', 'any'),)
     )
 }, 5: {
     'header': dict(name='warrior', type='hero'),

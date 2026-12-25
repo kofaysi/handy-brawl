@@ -548,3 +548,70 @@ def test_heal_turns_the_card_to_section_a_the_starting_position():
     assert '2A3D4A' in outs
     assert '2A3B4C' not in outs
     assert '2A3D4B' not in outs
+
+
+def test_warrior_heal_icon_is_white_any_card_and_ogre_heal_is_brown_ally():
+    # R33, C38, p. 5 (white = any card, brown = allies) and the help card "Return any (wounded) card
+    # to its starting position". Warrior heals: 2B, 2D, 4D. Ogre heals: 7B, 8B, 9D.
+    from cards import cards
+    for number in range(1, 10):
+        heals = [action for section in 'ABCD' for row in cards[number][section][1:] for action in row
+                 if action[0] == 'heal']
+        expected = 'any' if number <= 5 else 'ally'
+        assert all(action[2] == expected for action in heals), number
+    assert [n for n in range(1, 10) if any(a[0] == 'heal' for s in 'ABCD' for r in cards[n][s][1:] for a in r)] \
+        == [2, 4, 7, 8, 9]
+
+
+def test_hero_heal_may_target_a_wounded_monster_book_example():
+    # R33, p. 9 (Heal): "Choose any (wounded) card in the deck and rotate it to its starting position".
+    # 2B row 1: heal, rotate. 3D and 4C are wounded heroes, 6D is a wounded monster (card 6: D wounded).
+    # Healing goes to section A; the rotate turns 2B to 2A (p. 9, Rotate); the rotate of a chosen row is mandatory (R5).
+    outs = outcomes('2B3D6D4C')
+    assert '2A3D6A4C' in outs                 # the monster 6D -> 6A (the new case)
+    assert '2B3D6A4C' not in outs             # no heal without the rotate (R5)
+    assert '2A3A6D4C' in outs                 # an own hero card 3D -> 3A (worked before)
+    assert '2A3D6D4A' in outs                 # an own hero card 4C -> 4A (worked before)
+    # a heal only returns to section A, never to B
+    assert '2A3D6B4C' not in outs
+    # the heal does not change two cards at once (one heal in this row)
+    assert '2A3A6A4C' not in outs
+    assert '2A3A6D4A' not in outs
+
+
+def test_hero_heal_reaches_a_wounded_monster_at_any_distance_and_from_2d():
+    # R33, p. 9: "any (wounded) card in the deck" has no range. 2B heals 9D at the last place (8).
+    assert '2A1A3A4A5A6A7A8A9A' in outcomes('2B1A3A4A5A6A7A8A9D')
+    # 2D row 1 is a heal too (C38). Its rotate turns 2D to 2C (D <-> C, p. 9), the heal 6D -> 6A.
+    outs = outcomes('2D6D')
+    assert '2C6A' in outs
+    assert '2D6A' not in outs                 # no heal without the rotate (R5)
+
+
+def test_hero_heal_does_not_heal_exhausted_or_healthy_cards():
+    # R33, p. 9: only a (wounded) card can be healed. 3C and 6C are exhausted, 4A is healthy.
+    # 2B has no hit: no section of the cards 3, 4 and 6 may change, only 2B -> 2A is possible.
+    outs = outcomes('2B3C6C4A')
+    for o in outs:
+        assert sorted(re.findall(r'\d[ABCD]', o)) == sorted(['3C', '6C', '4A', o[:2]]), o
+        assert o[:2] in ('2A', '2B')
+    assert '2A3C6C4A' in outs
+
+
+def test_hero_heal_never_targets_the_active_card():
+    # R15, p. 5: a card can NEVER target itself. 2D is wounded and active, nobody else is wounded:
+    # a heal of the active card would give 2A or 2B, which must never appear (2C is the rotate).
+    outs = outcomes('2D3A6A')
+    assert '2C3A6A' in outs
+    assert all(o[:2] in ('2C', '2D') for o in outs)
+
+
+def test_monster_heal_never_targets_a_hero_even_if_it_is_closer():
+    # R34, p. 5 and p. 9: the ogre heal icon is brown = allies; heroes are never healed by a monster.
+    # 7B row 1: heal, rotate. The hero 1D is the closest wounded card, the monster 6D is the next one.
+    outs = outcomes('7B1D6D')
+    assert '7A1D6A' in outs
+    assert not any('1A' in o or '1B' in o for o in outs)
+    # no wounded ally: the heal does nothing for the heroes 1D and 2D (row 2 hits the closest hero)
+    outs = outcomes('7B1D2D6A')
+    assert not any(h in o for o in outs for h in ('1A', '1B', '2A', '2B'))

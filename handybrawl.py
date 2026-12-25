@@ -20,7 +20,7 @@ Functions:
 - hit_deck(d : list, n : int) -> list:
 - intercept(d : list, i : int, reaction) -> list:
 - hit_card(d : list, i : int) -> list:
-- revive_deck(d : list, a : str) -> list:
+- revive_deck(d : list, a : str, t : str) -> list:
 - revive_card(c : list) -> list:
 - get_unique_items(lst : list) -> list:
 - get_status(d : list) -> dict:
@@ -470,13 +470,16 @@ def hit_card(d, i):
 
 # noinspection PyShadowingNames
 # @CountCalls
-def revive_deck(d, a):
+def revive_deck(d, a, t='ally'):
     """
     Heal or resurrect a card in the deck.
     Collect every possible optional result (new deck).
 
     Game rules applicable:
         Heal: Return any [half leaf] (wounded) to its starting position.
+        Target colour (rulebook 2.5, p. 5): white = any card, brown/black = a card of the own side.
+        So a heal with the target 'any' (the warrior) may also take a wounded card of the other side,
+        a heal with another target (the ogre) takes only the cards of the type of the active card.
         Resurrect: Return closest ally card to its starting position.
         Feature: Webs
             Prevents an enemy card directly in front of this card from performing actions
@@ -484,6 +487,7 @@ def revive_deck(d, a):
 
     :param d: the current deck
     :param a: action 'resurrect' or 'heal'
+    :param t: the target of the heal icon; only a heal with 'any' reaches the cards of both sides
     :return: new decks
     """
     is_webs = cards[d.cards[1][0]][d.cards[1][1]][0].get('feature') == 'webs'
@@ -494,8 +498,9 @@ def revive_deck(d, a):
         return []
 
     ds_new = []
+    any_side = a == 'heal' and t == 'any'
     for i in range(1, len(d.cards)):
-        if cards[d.cards[0][0]]['header']['type'] == cards[d.cards[i][0]]['header']['type']:
+        if any_side or cards[d.cards[0][0]]['header']['type'] == cards[d.cards[i][0]]['header']['type']:
             if (a == 'heal' and cards[d.cards[i][0]][d.cards[i][1]][0]['life'] == 'wounded') \
                     or (a == 'resurrect' and cards[d.cards[i][0]][d.cards[i][1]][0]['life'] == 'exhausted'):
                 d_new = revive_card(d, i)
@@ -980,7 +985,7 @@ def play_action(deck, action):
         'delay': lambda d, a: adjust_deck(d, p=a[1], t=a[2]),  # deck, by positions, target
         'quicken': lambda d, a: adjust_deck(d, p=-a[1], t=a[2]),  # deck, by positions, target
         'rotate': lambda d, a: [rotate_card(d, i=a[1])],  # deck
-        'heal': lambda d, a: revive_deck(d, a[0]),  # deck, action
+        'heal': lambda d, a: revive_deck(d, a[0], t=a[2]),  # deck, action, target
         'resurrect': lambda d, a: revive_deck(d, a[0]),  # deck, action
         'arrow': lambda d, a: arrow_deck(d, n=a[1]),  # deck, number of targets
         'maneuver': lambda d, a: maneuver_deck(d),  # deck
