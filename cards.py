@@ -101,7 +101,7 @@ cards = {1: {  # card 1
     ),
     'D': (
         dict(life='wounded'),
-        (('hit', 4, 'any'),),
+        (('delay', 3, 'any'), ('hit', 2, 'any'), ('hit', 2, 'any'), ('rotate', 0, 'self')),
         (('quicken', 2, 'any'),)
     )
 }, 2: {
@@ -123,15 +123,15 @@ cards = {1: {  # card 1
     ),
     'D': (
         dict(life='wounded'),
-        (('heal', 'any', 'any'), ('rotate', 0, 'self')),
+        (('heal', 'any', 'any'), ('heal', 'any', 'any'), ('rotate', 0, 'self')),
         (('delay', 3, 'any'),)
     )
 }, 3: {
     'header': dict(name='warrior', type='hero'),
     'A': (
         dict(life='healthy'),
-        (('delay', 2, 'any'), ('rotate', 0, 'self')),
-        (('quicken', 2, 'any'), ('rotate', 0, 'self'))
+        (('quicken', 2, 'any'), ('rotate', 0, 'self')),
+        (('delay', 2, 'any'), ('rotate', 0, 'self'))
     ),
     'B': (
         dict(life='healthy'),
@@ -162,7 +162,7 @@ cards = {1: {  # card 1
     'C': (
         dict(life='wounded'),
         (('hit', 4, 'any'),),
-        (('quicken', 1, 'any'),)
+        (('quicken', 1, 'any'), ('quicken', 1, 'any'))
     ),
     'D': (
         dict(life='exhausted'),
@@ -193,12 +193,12 @@ cards = {1: {  # card 1
 }, 6: {  # card 6
     'header': dict(name='ogre', type='monster'),
     'A': (
-        dict(life='healthy'),
-        (('pull', 5, 'enemy'), ('hit', 1, 'enemy'), ('rotate', 0, 'self'))
+        dict(life='healthy', shield=(('rotate', None, 'self'),)),
+        (('pull', 5, 'enemy'), ('hit', 1, 'enemy'))
     ),
     'B': (
-        dict(life='healthy', shield=(('rotate', None, 'self'),)),
-        (('hit', 4, 'enemy'), ('push', 3, 'enemy')),
+        dict(life='healthy'),
+        (('hit', 4, 'enemy'), ('push', 3, 'enemy'), ('rotate', 0, 'self')),
     ),
     'C': (
         dict(life='exhausted'),
@@ -230,7 +230,7 @@ cards = {1: {  # card 1
 }, 8: {
     'header': dict(name='ogre', type='monster'),
     'A': (
-        dict(life='healthy'),
+        dict(life='healthy', shield=(('rotate', None, 'self'),)),
         (('hit', 4, 'enemy'), ('rotate', 0, 'self')),
     ),
     'B': (
@@ -253,7 +253,7 @@ cards = {1: {  # card 1
         (('push', 3, 'enemy'), ('push', 3, 'enemy'), ('rotate', 0, 'self'))
     ),
     'B': (
-        dict(life='healthy', reaction=('shield', 'rotate'),),
+        dict(life='healthy', shield=(('rotate', None, 'self'),)),
         (('hit', 5, 'enemy'), ('rotate', 0, 'self')),
     ),
     'C': (

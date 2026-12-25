@@ -417,6 +417,13 @@ def test_monster_must_use_the_furthest_block_in_range_of_the_hit():
     assert '4A1A7A9A' in outs
     assert '4A1A7D9A' not in outs
     assert '4A1A7B9D' not in outs
+    # Printed v2.5 cards (2.5_-_a4.pdf page 1): 8A and 9B have a block -> rotate (C29, C34).
+    # 4A hit 4 on 4A 8A 1A 9B 2A: the furthest monster block is 9B (place 3); 8A (place 1) is not used.
+    outs = outcomes('4A8A1A9B2A')
+    assert '4A8A1A9A2A' in outs               # 9B blocks and rotates to 9A
+    assert '4A8B1A9B2A' not in outs           # the closer block 8A is not used
+    assert '4A8D1A9B2A' not in outs           # no monster is damaged
+    assert '4A8A1A9D2A' not in outs
 
 
 # ---------------------------------------------------------------- heavy
@@ -589,13 +596,15 @@ def test_hero_heal_reaches_a_wounded_monster_at_any_distance_and_from_2d():
 
 
 def test_hero_heal_does_not_heal_exhausted_or_healthy_cards():
-    # R33, p. 9: only a (wounded) card can be healed. 3C and 6C are exhausted, 4A is healthy.
+    # R33, p. 9: only a (wounded) card can be healed. 3C and 6C are exhausted, 4B is healthy.
+    # 4B is not the start section: a wrong heal of 4B would show as 4A.
     # 2B has no hit: no section of the cards 3, 4 and 6 may change, only 2B -> 2A is possible.
-    outs = outcomes('2B3C6C4A')
+    outs = outcomes('2B3C6C4B')
     for o in outs:
-        assert sorted(re.findall(r'\d[ABCD]', o)) == sorted(['3C', '6C', '4A', o[:2]]), o
+        assert sorted(re.findall(r'\d[ABCD]', o)) == sorted(['3C', '6C', '4B', o[:2]]), o
         assert o[:2] in ('2A', '2B')
-    assert '2A3C6C4A' in outs
+    assert '2A3C6C4B' in outs
+    assert '2A3C6C4A' not in outs
 
 
 def test_hero_heal_never_targets_the_active_card():
@@ -615,3 +624,165 @@ def test_monster_heal_never_targets_a_hero_even_if_it_is_closer():
     # no wounded ally: the heal does nothing for the heroes 1D and 2D (row 2 hits the closest hero)
     outs = outcomes('7B1D2D6A')
     assert not any(h in o for o in outs for h in ('1A', '1B', '2A', '2B'))
+
+
+# ---------------------------------------------------------------- card data v2.5 (C4, C8, C9, C15, C21, C22, C29, C34)
+# The printed cards: gamerules/2.5_-_a4.pdf, PDF page 1 = sections A/B, page 2 = sections C/D.
+# Section letters of the ogre: A, B healthy, D wounded, C exhausted.
+
+# Every changed section, written by hand from the printed card: (life and block, row 1, row 2).
+PRINTED_V25 = {
+    # card 1 D (page 2): wounded; row 1: delay 3, hit 2, hit 2, rotate; row 2: quicken 2
+    (1, 'D'): (dict(life='wounded'),
+               (('delay', 3, 'any'), ('hit', 2, 'any'), ('hit', 2, 'any'), ('rotate', 0, 'self')),
+               (('quicken', 2, 'any'),)),
+    # card 2 D (page 2): wounded; row 1: heal, heal, rotate; row 2: delay 3
+    (2, 'D'): (dict(life='wounded'),
+               (('heal', 'any', 'any'), ('heal', 'any', 'any'), ('rotate', 0, 'self')),
+               (('delay', 3, 'any'),)),
+    # card 3 A (page 1): healthy; row 1: quicken 2, rotate; row 2: delay 2, rotate
+    (3, 'A'): (dict(life='healthy'),
+               (('quicken', 2, 'any'), ('rotate', 0, 'self')),
+               (('delay', 2, 'any'), ('rotate', 0, 'self'))),
+    # card 4 C (page 2): wounded; row 1: hit 4; row 2: quicken 1, quicken 1
+    (4, 'C'): (dict(life='wounded'),
+               (('hit', 4, 'any'),),
+               (('quicken', 1, 'any'), ('quicken', 1, 'any'))),
+    # card 6 A (page 1): healthy, block -> rotate; row 1: pull 5, hit 1 (no rotate)
+    (6, 'A'): (dict(life='healthy', shield=(('rotate', None, 'self'),)),
+               (('pull', 5, 'enemy'), ('hit', 1, 'enemy'))),
+    # card 6 B (page 1): healthy, no block; row 1: hit 4, push 3, rotate
+    (6, 'B'): (dict(life='healthy'),
+               (('hit', 4, 'enemy'), ('push', 3, 'enemy'), ('rotate', 0, 'self'))),
+    # card 8 A (page 1): healthy, block -> rotate; row 1: hit 4, rotate
+    (8, 'A'): (dict(life='healthy', shield=(('rotate', None, 'self'),)),
+               (('hit', 4, 'enemy'), ('rotate', 0, 'self'))),
+    # card 9 B (page 1): healthy, block -> rotate; row 1: hit 5, rotate
+    (9, 'B'): (dict(life='healthy', shield=(('rotate', None, 'self'),)),
+               (('hit', 5, 'enemy'), ('rotate', 0, 'self'))),
+}
+
+
+def test_card_data_of_the_changed_sections_is_the_printed_v25_card():
+    # C4, C8, C9, C15, C21, C22, C29, C34: cards.py must hold the printed v2.5 card (an edit by mistake fails here).
+    from cards import cards
+    for (number, letter), expected in PRINTED_V25.items():
+        assert cards[number][letter] == expected, f'{number}{letter}'
+
+
+def test_1d_row1_delay_hit_hit_rotate_and_row2_quicken():
+    # C4, printed card 1 D (2.5_-_a4.pdf page 2); rules p. 3 (hero: every action optional, rotate
+    # mandatory), p. 7 (delay), p. 9 (hit, rotate D -> C).
+    # Deck 1D 9A 7A: no card has a block, 7A is heavy (the hero can not move it, R26).
+    # Row 1: delay 3 can move only 9A (one place, to the bottom): 9A 7A or 7A 9A.
+    # Then up to two hits of range 2 (9A: A -> D -> C, 7A: A -> D -> C), then 1D rotates to 1C.
+    row1 = ['9A7A', '7A9A',                              # no hit
+            '9D7A', '9A7D', '7D9A', '7A9D',              # one hit
+            '9C7A', '9D7D', '9A7C', '7C9A', '7D9D', '7A9C']  # two hits
+    # Row 2: quicken 2 has no target (9A is already at place 1, 7A is heavy).
+    expected = {'1C' + rest for rest in row1} | {'1D9A7A'}   # 1D9A7A = no row (R6)
+    assert set(outcomes('1D9A7A')) == expected
+    assert '1D9D7A' not in expected                      # the old card (hit 4, no rotate)
+
+
+def test_2d_row1_heals_two_wounded_cards_then_rotates():
+    # C8, printed card 2 D (2.5_-_a4.pdf page 2): row 1 heal, heal, rotate; row 2 delay 3.
+    # Rules p. 9 (heal: any wounded card to section A; rotate D -> C), p. 7 (delay).
+    # Deck 2D 3D 4C: 3D and 4C are wounded.
+    expected = {
+        '2C3D4C',                                        # row 1, rotate only
+        '2C3A4C', '2C3D4A',                              # one heal
+        '2C3A4A',                                        # two heals (new in v2.5)
+        '2D4C3D',                                        # row 2: delay 3 moves 3D one place (bottom)
+        '2D3D4C',                                        # no row
+    }
+    assert set(outcomes('2D3D4C')) == expected
+
+
+def test_3a_rows_quicken_2_and_delay_2_both_with_rotate():
+    # C9, printed card 3 A (2.5_-_a4.pdf page 1): row 1 quicken 2, rotate; row 2 delay 2, rotate.
+    # The hero may pick any row (p. 3), so the row order does not change play; the shape test checks the order.
+    # Deck 3A 1A 2A 4A; every result with an action is rotated to 3B.
+    expected = {
+        '3B1A2A4A',                                      # rotate only
+        '3B2A1A4A',                                      # quicken 2A one place (or delay 1A one place)
+        '3B1A4A2A',                                      # quicken 4A one place (or delay 2A one place)
+        '3B4A1A2A',                                      # quicken 4A two places
+        '3B2A4A1A',                                      # delay 1A two places
+        '3A1A2A4A',                                      # no row
+    }
+    assert set(outcomes('3A1A2A4A')) == expected
+
+
+def test_4c_row2_quicken_1_twice():
+    # C15, printed card 4 C (2.5_-_a4.pdf page 2): row 1 hit 4; row 2 quicken 1, quicken 1 (no rotate).
+    # Rules p. 7 (quicken up to X places, never in front of the active card), p. 9 (hit).
+    # Deck 4C 1A 2A 3A.
+    expected = {
+        '4C1A2A3A',                                      # no row (or a card quickened and back)
+        '4C2A1A3A', '4C1A3A2A',                          # one quicken
+        '4C2A3A1A', '4C3A1A2A',                          # two quickens (new in v2.5)
+        '4C1D2A3A', '4C1A2D3A', '4C1A2A3D',              # row 1: hit 4
+    }
+    assert set(outcomes('4C1A2A3A')) == expected
+
+
+def test_6a_has_a_block_and_its_row_has_no_rotate():
+    # C21, printed card 6 A (2.5_-_a4.pdf page 1): healthy, block -> rotate; row 1 pull 5, hit 1 (no rotate).
+    # R25, p. 10: the monster must use the furthest block in range of a hit that targets a monster.
+    # 1A hit 2 on 1A 6A 2A: 6A (place 1) is in range and has a block: it blocks and rotates to 6B.
+    outs = outcomes('1A6A2A')
+    assert set(outs) == {
+        '1A6B2A',                                        # 6A blocks the hit on itself
+        '1A6A2D',                                        # the hero hits its own 2A (no hero block)
+        '1B6A2A', '1B2A6A',                              # row 2: rotate only, delay 6A
+        '1A6A2A',                                        # no row
+    }
+    assert '1A6D2A' not in outs                          # 6A is never damaged: the block is a must
+    # 6A active: pull 5 takes the furthest hero 2A to place 1, hit 1 wounds it; 6A does not rotate
+    # (no rotate in the row) and its own block does nothing on its own turn.
+    outs = outcomes('6A1A2A')
+    assert '6A2D1A' in outs
+    assert not any(o.startswith('6B') for o in outs)
+
+
+def test_6b_has_no_block_and_rotates_after_hit_and_push():
+    # C22, printed card 6 B (2.5_-_a4.pdf page 1): healthy, no block; row 1 hit 4, push 3, rotate.
+    # A hero hit on 6B damages it (6B -> 6D wounded), no block.
+    outs = outcomes('1A6B2A')
+    assert '1A6D2A' in outs
+    assert '1A6A2A' not in outs                          # no block, so no rotate by a block
+    # 6B active, deck 6B 1A 2A 3A: hit 4 wounds the closest hero 1A, push 3 moves the closest hero
+    # (1D) to the bottom, then 6B rotates to 6A.
+    outs = outcomes('6B1A2A3A')
+    assert set(outs) == {'6A2A3A1D', '6B1A2A3A'}         # 6B1A2A3A = "do nothing", never used by a monster
+    assert '6B2A3A1D' not in outs                        # the rotate is in the row
+
+
+def test_8a_has_a_block():
+    # C29, printed card 8 A (2.5_-_a4.pdf page 1): healthy, block -> rotate; row 1 hit 4, rotate.
+    # 1A hit 2 on 1A 8A 2A: 8A blocks (R25, p. 10) and rotates to 8B; it is never damaged (8D).
+    outs = outcomes('1A8A2A')
+    assert '1A8B2A' in outs
+    assert '1A8D2A' not in outs
+
+
+def test_9b_has_a_block_and_a_hero_can_not_hit_it_directly():
+    # C34, printed card 9 B (2.5_-_a4.pdf page 1): healthy, block -> rotate; row 1 hit 5, rotate.
+    # Deck 1D 6A 9B 7A (the old data let 1D hit 9B). 1D row 1: delay 3, hit 2, hit 2, rotate (C4).
+    # 6A and 9B have a block (C21, C34), 7A is heavy. A hero hit at a monster is always answered by the
+    # furthest monster block in range 2 (R25, p. 10), then that card rotates (6A -> 6B, 9B -> 9A).
+    # Delay 3: 6A one place, 6A two places (past the heavy 7A, R27), or 9B one place.
+    no_hit = ['6A9B7A', '9B6A7A', '9B7A6A', '6A7A9B']
+    # first hit: the furthest block in places 1-2 rotates
+    one_hit = ['6A9A7A', '9B6B7A', '9A7A6A', '6B7A9B']
+    # second hit: a block is still in range for the first two; the last two have no block in range,
+    # so the hit damages a card
+    two_hits = ['6B9A7A', '9A6B7A', '9D7A6A', '9A7D6A', '6D7A9B', '6B7D9B']
+    expected = {'1C' + rest for rest in no_hit + one_hit + two_hits}
+    expected |= {'1D9B6A7A',                             # row 2: quicken 2 moves 9B to place 1
+                 '1D6A9B7A'}                             # no row
+    outs = outcomes('1D6A9B7A')
+    assert set(outs) == expected
+    assert '1D6A9D7A' not in outs                        # the old result: 9B hit directly
+    assert '1C6A9D7A' not in outs                        # 9B hit directly after a skipped delay
