@@ -5,7 +5,7 @@
   },
   {
     "name": "win",
-    "stdin": "y\n7A5A2A4A1A3A6A8A9A\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n"
+    "stdin": "y\n7A5A2A4A1A3A6A8A9A\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n"
   },
   {
     "name": "stuck",
@@ -13,6 +13,6 @@
   },
   {
     "name": "bad_input",
-    "stdin": "y\n1A1A\nxyz\n1 6 2 7 3 8 4 9 5\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n"
+    "stdin": "y\n1A1A\nxyz\n1 6 2 7 3 8 4 9 5\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n"
   }
 ]
