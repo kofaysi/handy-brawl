@@ -50,7 +50,7 @@ Also covered: `import handybrawl` from a REPL or `python -c` crashes today (Task
 **Commands that must keep working** (all exit 0 when fine):
 `python compare.py --check`, `python compare.py --replay`, `python simulate.py --seed 2026 --decks 20 --policy random --verify`.
 
-**Commits so far on `main`** (none pushed): `d3c9e53` order-preserving `get_unique_items()`; `f1b07ee` `simulate.py` and setup; `f23090c` baseline; `ade563d` `compare.py`.
+**Commits so far on `main`** (none pushed): `d3c9e53` order-preserving `get_unique_items()`; `f1b07ee` `simulate.py` and setup; `f23090c` baseline; `ade563d` `compare.py`. Added by Tasks 0–3 (done 2026-12-25, still not pushed): `a694d45` pytest guards; `97b8cd0` input handling; `56439fd` `display.py`; `90993d8` bookkeeping fix; `876e404` re-recorded baseline.
 
 **Facts verified on 2026-12-25**
 
@@ -72,13 +72,13 @@ Also covered: `import handybrawl` from a REPL or `python -c` crashes today (Task
 - Consumes: `compare.replay(directory: str, only: str|None, show: int, out) -> int`, `compare.check(directory, only, show, out) -> int`, `compare.BASELINE_DIR`, `simulate.run(seed, decks, policy, max_turns, hashes=None, progress=True) -> list[dict]`, `simulate.canonical_json(obj) -> str`, `simulate.main(argv) -> int`.
 - Produces: a green `pytest` that guards everything below. The equivalence test is the only automated link between `play_a_game.py` and `simulate.py`; later tasks rely on it.
 
-- [ ] **Step 1: Install and write the tests** (they describe current behaviour, so they pass at once)
+- [x] **Step 1: Install and write the tests** (they describe current behaviour, so they pass at once)
   - `test_baseline.py`: `test_replay_reproduces_recorded_states` asserts `compare.replay(compare.BASELINE_DIR, None, 3, io.StringIO()) == 0`; `test_check_reproduces_games` asserts the same for `compare.check(...)`.
   - `test_simulate.py`: `test_verify_is_reproducible` asserts `simulate.main(['--seed','1','--decks','3','--policy','random','--verify']) == 0`; `test_deck_does_not_depend_on_run_size` asserts `canonical_json(run(5,3,'random',200,progress=False)) == canonical_json(run(5,8,'random',200,progress=False)[:3])`.
   - `test_play_a_game_equivalence.py::test_replayed_choices_give_the_same_game[policy]` for `active`, `random`, `first`: run `simulate.run(7, 1, policy, 200, hashes=['1A6A2A7A3A8A4A9A5A'], progress=False)[0]` as `g`; build the answers `[str(p) for t in g['log'] if not t['auto'] for p in t['picks']]`; run `play_a_game.py` as a subprocess with stdin `'n\n' + '\n'.join(answers) + '\n'` (`PYTHONIOENCODING=utf-8`, timeout 120); assert return code 0, that the last stdout line containing `length of game` matches `: (\w+) : \{.*\} start deck: (\w+) length of game: (\d+)` with groups equal to `g['final']`, `g['reported']['start']`, `g['reported']['length']`, and that the sequence of lines `{'hero': x, 'monster': y}` after the first one equals `[(t['hero'], t['monster']) for t in g['log'] if 'hero' in t]`.
-- [ ] **Step 2: Run** `.venv/Scripts/python -m pytest -q`. Expected: all pass.
-- [ ] **Step 3: Break it on purpose, then restore.** In a scratch change replace `list(dict.fromkeys(lst))` in `handybrawl.py` by `list(set(lst))`: `test_verify_is_reproducible` and `test_replay…`/`test_check…` must fail. Restore with `git checkout handybrawl.py`.
-- [ ] **Step 4: Commit** `test: add pytest guards for baseline, reproducibility and play_a_game equivalence`.
+- [x] **Step 2: Run** `.venv/Scripts/python -m pytest -q`. Expected: all pass.
+- [x] **Step 3: Break it on purpose, then restore.** In a scratch change replace `list(dict.fromkeys(lst))` in `handybrawl.py` by `list(set(lst))`: `test_verify_is_reproducible` and `test_replay…`/`test_check…` must fail. Restore with `git checkout handybrawl.py`. *(Done. Note: `test_replay…` does not fail, because `compare.replay` sorts the outcome decks, so it ignores order. Four other tests fail: `test_check_reproduces_games`, `test_verify_is_reproducible` and the equivalence tests for `active` and `random`.)*
+- [x] **Step 4: Commit** `test: add pytest guards for baseline, reproducibility and play_a_game equivalence`.
 
 ### Task 1: `play_a_game.py` input handling
 
@@ -89,13 +89,13 @@ Also covered: `import handybrawl` from a REPL or `python -c` crashes today (Task
 **Interfaces:**
 - Produces: `deck.normalize_hash(text: str) -> str` (same behaviour as the nested `corrections()`, see the table in Context); `deck.validate_hash(d_hash: str) -> str` returns its argument or raises `ValueError` with a readable message for: empty text, text not matching `(\d+[ABCD])+`, a card number outside 1–9 (the message says the other characters are not implemented yet), duplicate card numbers. `request_deck()` returns the `Deck` instead of calling `exit()`.
 
-- [ ] **Step 1: Write the failing tests**
+- [x] **Step 1: Write the failing tests**
   - `test_deck.py`: `test_normalize_hash[raw-expected]` parametrised with the 11 pairs from Context (passes right after Step 3's extraction); `test_validate_hash_rejects[bad]` for `''`, `'1A1A'`, `'0A'`, `'10A6A11A'`, `'1E2A'`, `'xyz'`; `test_validate_hash_accepts` for `'1A6A2A7A3A8A4A9A5A'`.
   - `test_play_a_game_input.py` (subprocess, ANSI codes stripped with `re.sub(r'\x1b\[[0-9;]*m', '', out)`): `test_own_deck_is_accepted` (stdin `'y\n5 9 4 8 3 7 2 6 1\n'`: stdout contains `Welcome to the new game`, not `start the application over`); `test_invalid_hash_is_asked_again` (stdin `'y\n1A1A\nxyz\n1 6 2 7 3 8 4 9 5\n'`: `Enter a hash` appears 3 times and `Welcome to the new game` appears); `test_end_of_input_at_menu_is_clean` (stdin `'n\n'`: return code 1, `Traceback` not in stderr); `test_menu_number_equal_to_menu_size_is_rejected` (run once with stdin `'n\n'`, take `N` = highest `^\s*(\d+) :` index of the first menu, then stdin `f'n\n{N+1}\n'`: stdout contains `not in the range`, stderr has no `IndexError`).
-- [ ] **Step 2: Run** `pytest tests/test_deck.py tests/test_play_a_game_input.py -q`. Expected: FAIL (functions missing; the own-deck test hits `exit()`).
-- [ ] **Step 3: Implement.** Move `corrections()` unchanged into `deck.normalize_hash`; write `deck.validate_hash`; in `request_deck()` normalise, validate the **input** deck (not `start`), print the error and ask again, return the deck; in `request_number()` use `maximum=len(decks_new) - 1` at the call site and catch `EOFError` (here and in `request_deck`) with a one-line message and `sys.exit(1)`. Remove the stale README/help text that calls `10A6A…` valid.
-- [ ] **Step 4: Run** `pytest -q`, `python compare.py --check`, `python compare.py --replay`. Expected: all green, both compare runs unchanged (this task does not touch the engine or the loop).
-- [ ] **Step 5: Commit** `fix: own deck input works, menu input validated, clean exit at end of input`.
+- [x] **Step 2: Run** `pytest tests/test_deck.py tests/test_play_a_game_input.py -q`. Expected: FAIL (functions missing; the own-deck test hits `exit()`).
+- [x] **Step 3: Implement.** Move `corrections()` unchanged into `deck.normalize_hash`; write `deck.validate_hash`; in `request_deck()` normalise, validate the **input** deck (not `start`), print the error and ask again, return the deck; in `request_number()` use `maximum=len(decks_new) - 1` at the call site and catch `EOFError` (here and in `request_deck`) with a one-line message and `sys.exit(1)`. Remove the stale README/help text that calls `10A6A…` valid.
+- [x] **Step 4: Run** `pytest -q`, `python compare.py --check`, `python compare.py --replay`. Expected: all green, both compare runs unchanged (this task does not touch the engine or the loop).
+- [x] **Step 5: Commit** `fix: own deck input works, menu input validated, clean exit at end of input`.
 
 ### Task 2: importable engine
 
@@ -106,11 +106,11 @@ Also covered: `import handybrawl` from a REPL or `python -c` crashes today (Task
 **Interfaces:**
 - Produces: `display.card_colours: dict[str, str]`, `display.card_status_symbols: dict[str, str]`, `display.colour_card_hash(card: list) -> str` (same strings as today).
 
-- [ ] **Step 1: Write the failing tests.** `test_engine_imports_in_isolation`: `subprocess.run([sys.executable, '-I', '-c', f'import sys; sys.path.insert(0, {ROOT!r}); import handybrawl'])` returns 0 (today: `AttributeError: 'NoneType' object has no attribute '__contains__'`). `test_engine_does_not_need_colorama`: the same child prints `'colorama' in sys.modules` and the output is `False`.
-- [ ] **Step 2: Run** them. Expected: FAIL.
-- [ ] **Step 3: Move the display code** to `display.py` and update `play_a_game.py`. Only `play_a_game.py` and `simulate.py` import the engine; `simulate.py` needs no change.
-- [ ] **Step 4: Run** `pytest -q` (the equivalence test proves the game still prints the same), `compare.py --check`, `compare.py --replay`. Expected: green and unchanged. Start `play_a_game.py` once by hand: the deck is still coloured.
-- [ ] **Step 5: Commit** `refactor: move colour display out of the engine so it can be imported anywhere`.
+- [x] **Step 1: Write the failing tests.** `test_engine_imports_in_isolation`: `subprocess.run([sys.executable, '-I', '-c', f'import sys; sys.path.insert(0, {ROOT!r}); import handybrawl'])` returns 0 (today: `AttributeError: 'NoneType' object has no attribute '__contains__'`). `test_engine_does_not_need_colorama`: the same child prints `'colorama' in sys.modules` and the output is `False`.
+- [x] **Step 2: Run** them. Expected: FAIL.
+- [x] **Step 3: Move the display code** to `display.py` and update `play_a_game.py`. Only `play_a_game.py` and `simulate.py` import the engine; `simulate.py` needs no change.
+- [x] **Step 4: Run** `pytest -q` (the equivalence test proves the game still prints the same), `compare.py --check`, `compare.py --replay`. Expected: green and unchanged. Start `play_a_game.py` once by hand: the deck is still coloured.
+- [x] **Step 5: Commit** `refactor: move colour display out of the engine so it can be imported anywhere`.
 
 ### Task 3: correct game bookkeeping (reported start, double shift, stuck games, circles)
 
@@ -123,17 +123,17 @@ Also covered: `import handybrawl` from a REPL or `python -c` crashes today (Task
 - Consumes: `simulate.play_game(start_hash, policy, rng, max_turns) -> dict` with `reported = {'start', 'length', 'cyclic'}`.
 - Produces: `hb.make_copy(d)` returns a deck whose `actions` is a **new list**; `hb.recreate_game(d_hash)` returns the chain even when `game_turns` contains a circle (stops at the first repeated hash).
 
-- [ ] **Step 1: Write the failing tests.**
+- [x] **Step 1: Write the failing tests.**
   - `test_reported_start_and_length_are_true`: for `simulate.run(2026, 50, 'active', 200, progress=False)` every game with `not g['reported']['cyclic']` has `reported['start'] == start` and `reported['length'] == turns` (fails for 15 of 50 today). If a game still fails after the fix, find the reason first; do not weaken the assertion.
   - `test_recreate_game_stops_on_a_circle`: child process sets `hb.game_turns = {'A': 'B', 'B': 'A'}` and calls `hb.recreate_game('A')`, `subprocess.run(..., timeout=5)` must not raise `TimeoutExpired`.
-- [ ] **Step 2: Run** them. Expected: FAIL (first by assertion, second by timeout).
-- [ ] **Step 3: Implement.** In both loops choose with `new = hb.make_copy(decks_new[option]); new.cards = hb.back_shift(new.cards)` so `decks_new` is never mutated and `new` is never `prev`. In `make_copy` use `list(d.actions)`. Make `recreate_game` cycle-safe. In `play_a_game.py` end the game with a message when the only available option is a rejected (visited) one, as `simulate.py` already does with outcome `stuck`.
-- [ ] **Step 4: Run** `pytest tests/test_game_bookkeeping.py tests/test_play_a_game_equivalence.py -q`. Expected: PASS (the loops still agree).
-- [ ] **Step 5: Run `python compare.py --replay`.** Expected: `ALL RECORDED STATES REPRODUCED` (outcome decks per state must not change). If not: stop and report.
-- [ ] **Step 6: Run `python compare.py --check`.** Expected: differences. Acceptable kinds: `result` (the `reported` field) and later path drift caused by states now recognised as visited (`choice`, `menu-order` after the first change). **Not acceptable:** `menu-outcomes` or `menu-actions` at turn 1 of many games. Save the summary lines for the commit message.
-- [ ] **Step 7: Commit the code and tests** `fix: record every turn in game_turns, copy the chosen deck instead of shifting it in place` (message: the `--check` summary, and that the baseline is outdated until the next commit).
-- [ ] **Step 8: Re-record** the four baselines (`python simulate.py --seed 2026 --decks 50 --policy <p> --quiet --out tests/baseline/sim-seed2026-<p>.json`), update the baseline README, run `pytest -q` (all green) and `compare.py --check` (identical).
-- [ ] **Step 9: Commit the baseline** `test: re-record baseline after the bookkeeping fix` (message: counts of outcomes before and after, and that no game now reports a wrong start deck).
+- [x] **Step 2: Run** them. Expected: FAIL (first by assertion, second by timeout).
+- [x] **Step 3: Implement.** In both loops choose with `new = hb.make_copy(decks_new[option]); new.cards = hb.back_shift(new.cards)` so `decks_new` is never mutated and `new` is never `prev`. In `make_copy` use `list(d.actions)`. Make `recreate_game` cycle-safe. In `play_a_game.py` end the game with a message when the only available option is a rejected (visited) one, as `simulate.py` already does with outcome `stuck`.
+- [x] **Step 4: Run** `pytest tests/test_game_bookkeeping.py tests/test_play_a_game_equivalence.py -q`. Expected: PASS (the loops still agree).
+- [x] **Step 5: Run `python compare.py --replay`.** Expected: `ALL RECORDED STATES REPRODUCED` (outcome decks per state must not change). If not: stop and report.
+- [x] **Step 6: Run `python compare.py --check`.** Expected: differences. Acceptable kinds: `result` (the `reported` field) and later path drift caused by states now recognised as visited (`choice`, `menu-order` after the first change). **Not acceptable:** `menu-outcomes` or `menu-actions` at turn 1 of many games. Save the summary lines for the commit message.
+- [x] **Step 7: Commit the code and tests** `fix: record every turn in game_turns, copy the chosen deck instead of shifting it in place` (message: the `--check` summary, and that the baseline is outdated until the next commit).
+- [x] **Step 8: Re-record** the four baselines (`python simulate.py --seed 2026 --decks 50 --policy <p> --quiet --out tests/baseline/sim-seed2026-<p>.json`), update the baseline README, run `pytest -q` (all green) and `compare.py --check` (identical).
+- [x] **Step 9: Commit the baseline** `test: re-record baseline after the bookkeeping fix` (message: counts of outcomes before and after, and that no game now reports a wrong start deck).
 
 ---
 
