@@ -16,14 +16,22 @@ SHA-256 of all games) and the `games`. Every game lists, turn by turn, the full 
 ## Check the current code against the baseline
 
 ```
-python simulate.py --seed 2026 --decks 50 --policy active --out results/check-active.json
+python compare.py --check      # re-run the 4 baselines with the current code, compare game by game
+python compare.py --replay     # feed every recorded state (about 6500) to the current engine, compare the outcome decks
 ```
 
-The printed `games sha256` must equal `games_sha256` in `sim-seed2026-active.json` (the first 16 characters are shown).
-Repeat for the other policies. If the code and the Python version are the same, the whole file is identical
-except the `engine_commit` in the manifest.
+Both exit with 0 if everything is reproduced and with 1 otherwise.
 
-If the digests differ, find the first game and turn where the two files differ, and decide whether the change is
-intended. A deliberate change of behaviour is followed by re-recording the baseline in its own commit.
+- `--check` is the strict test: every game, every menu and pick must be identical. After a deliberate change of
+  behaviour it reports the first game and turn which differ and the kind of the difference (menu order, action text,
+  other outcome decks, another pick, ...). It also compares the states both runs visited.
+- `--replay` is the test which survives a change of the menu order. The games drift apart after such a change, but
+  every recorded state still has a recorded set of outcome decks which the engine must generate again.
+  It takes about 2 seconds.
+
+Two result files can be compared directly: `python compare.py A.json B.json` (`--game INDEX` for one game).
+
+If the results differ, decide whether the change is intended. A deliberate change of behaviour is followed by
+re-recording the baseline (`simulate.py ... --out tests/baseline/...`) in its own commit.
 
 The reproducibility of the engine itself is checked by `python simulate.py --seed 2026 --decks 20 --policy random --verify`.
