@@ -17,7 +17,7 @@ import simulate  # noqa: E402
 from golden.replay import run_play_a_game, stdin_for  # noqa: E402
 
 START_HASH = '1A6A2A7A3A8A4A9A5A'  # the deck saved within play_a_game.py
-STUCK_HASH = '4A7A3A1A6A2A5A9A8A'  # see tests/test_play_a_game_stuck.py
+STUCK_HASH = '2A3A1A4A8A5A7A9A6A'  # see tests/test_play_a_game_stuck.py
 BASELINE = os.path.join(ROOT, 'tests', 'baseline', 'sim-seed2026-active.json')
 CASES = os.path.join(HERE, 'cases.json')
 

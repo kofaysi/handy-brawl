@@ -25,7 +25,7 @@ Status: `ok` = the code does what the book says (checked by reading and by a sma
 | Table | ok | diff | fixed | intended | unclear | untested | rows |
 |---|---|---|---|---|---|---|---|
 | Rules (R) | 25 | 0 | 8 | 1 | 0 | 1 | 35 |
-| Card data (C) | 28 | 8 | 2 | 0 | 0 | 0 | 38 |
+| Card data (C) | 28 | 0 | 10 | 0 | 0 | 0 | 38 |
 
 Decisions (2026-12-25):
 
@@ -74,7 +74,7 @@ Planned fix groups, in this order:
 | R22 | Monster hit: "Choose the closest non-exhausted card in range X and damage it"; black icon = enemy (p. 9). | `handybrawl.py:hit_deck` l.319, 360-371 (`break` after the first hit). Trial: 7A 1C 2A 3A gives 2D. | `test_monster_hit_takes_the_closest_card_that_is_not_exhausted` | ok | |
 | R23 | Hit with ∞: range is the whole deck. The book does not define ∞ for hit; p. 41 calls it "infinity". | `handybrawl.py:hit_deck` l.312-313. Trial: 6D 7A 8A 1C 2A hits 2A at position 4. | `test_hit_infinity_reaches_the_whole_deck` | ok | |
 | R24 | Hero block: "May activate any one (block) that is in range of the (hit) attack to negate received damage", then do the actions after the arrow (rotate) (p. 10). | `handybrawl.py:hit_deck` l.322-332 (one result per hero block in range) plus the damage result l.356-371. Trial: 7A 1A 2B 4A (hit 4) gives block by 2B, block by 4A, or 1D. | `test_hero_may_use_any_one_block_in_range_of_the_hit` | ok | |
-| R25 | Monster block: "Must activate the furthest (block) that is in range of a (hit) that is targeting an ally card (including self)", then the actions after the arrow; a block without arrow only negates (p. 10). | `handybrawl.py:hit_deck` l.316 (furthest first), 322-335 (`break`), 356-359 (no damage). Trial: 4A 7B 1A 6B 2A uses 6B; 1D 7A 6D 8A (6D block, no arrow) gives no change. Depends on card data C21, C22, C29, C34. | `test_monster_must_use_the_furthest_block_in_range_of_the_hit` | ok | |
+| R25 | Monster block: "Must activate the furthest (block) that is in range of a (hit) that is targeting an ally card (including self)", then the actions after the arrow; a block without arrow only negates (p. 10). | `handybrawl.py:hit_deck` l.316 (furthest first), 322-335 (`break`), 356-359 (no damage). Trial (v2.3 data): 4A 7B 1A 6B 2A uses 6B; 1D 7A 6D 8A (6D block, no arrow) gives no change. Depends on card data C21, C22, C29, C34; with the v2.5 data (fixed) 6A, 8A and 9B have a block and 6B has none: 4A 8A 1A 9B 2A uses 9B. | `test_monster_must_use_the_furthest_block_in_range_of_the_hit` | ok | |
 | R26 | Heavy (Weight): "Cards with that icon cannot be moved by enemy cards (allies may still change its position)" (p. 11). | `handybrawl.py:adjust_deck` l.160-162 (hero cannot move a heavy monster); `move_deck` l.216-223 (ally pull is allowed) | `test_heavy_card_can_not_be_moved_by_enemies_but_allies_may_move_it` | ok | |
 | R27 | Heavy: a card may be moved past a heavy card; the heavy card then shifts by one place. The text of p. 11 does not say it, but the examples do: p. 7 quicken example, deck 5A 7A 8A 1C, 1C quickened 2 past heavy 7A gives 5A 1C 7A 8A; p. 8 delay example, deck 1C 8A 7A 5A, 8A delayed 2 past heavy 7A gives 1C 7A 5A 8A. | `handybrawl.py:adjust_deck` l.170-171: after a move onto the place of a heavy card the loop stops, so delay cannot pass a heavy card. Trial of the p. 8 example: delay 2 on 1C 8A 7A 5A gives only 1C 7A 8A 5A (the book's 1C 7A 5A 8A is missing). Quicken passes it: the p. 7 example gives 5A 1C 7A 8A (ok, but see R28). Push and pull by the monster move hero cards past heavy cards freely (ok). Fixed: the stop after a heavy card is removed; delay 2 on 1C 8A 7A 5A gives 1C 7A 5A 8A. | `test_delay_may_move_a_card_past_a_heavy_card_book_example`, `test_delay_near_a_heavy_card_keeps_every_distance_and_passes_it`, `test_quicken_passes_a_heavy_card_book_example`, `test_heavy_card_is_still_no_quicken_target_and_never_moves_by_itself` | fixed | bug. Delay may pass a heavy card (book p. 8 example). |
 | R28 | Quicken: "Move target card up to X spaces" (p. 7), so every distance 1..X is allowed. | `handybrawl.py:adjust_deck` l.147-171: quicken tries the far place first; if that place holds a heavy card, `break` also drops the nearer places. Trial: 1A 7A 2A 3A has no "3A to place 2"; 1A 2A 7A 3A 4A has no "4A to place 3". Fixed with R27: the `break` is removed; 5B 7A 2A 3A gives 5A 7A 3A 2A and 5A 3A 7A 2A. | `test_quicken_keeps_every_distance_when_the_far_place_holds_a_heavy_card` | fixed | bug. Quicken keeps every distance 1..X. Fix in the same place as R27 (`adjust_deck` break). |
@@ -98,37 +98,37 @@ The target colour of the warrior hit and heal is the same in every section, so i
 | C1 | 1 A | healthy; row 1: hit 2; row 2: delay 2, rot | l.87, same | planned | ok | |
 | C2 | 1 B | healthy, block -> rot; row 1: delay 1, hit 2; row 2: delay 2 | l.92, same | planned | ok | |
 | C3 | 1 C | exhausted; row 1: hit 2; row 2: delay 2 | l.97, same | planned | ok | |
-| C4 | 1 D | wounded; row 1: **delay 3, hit 2, hit 2, rot**; row 2: quicken 2 | l.102: wounded; row 1: **hit 4**; row 2: quicken 2 | planned | diff | bug. Update to the printed v2.5 card (the code has the older v2.3 card). |
+| C4 | 1 D | wounded; row 1: **delay 3, hit 2, hit 2, rot**; row 2: quicken 2 | l.102: wounded; row 1: **hit 4**; row 2: quicken 2; now as printed | `test_1d_row1_delay_hit_hit_rotate_and_row2_quicken`, `test_card_data_of_the_changed_sections_is_the_printed_v25_card` | fixed | bug. Update to the printed v2.5 card (the code has the older v2.3 card). |
 | C5 | 2 A | healthy; row 1: hit 2, rot; row 2: delay 2 | l.109, same | planned | ok | |
 | C6 | 2 B | healthy, block -> rot; row 1: heal, rot; row 2: quicken 2 | l.114, same | planned | ok | |
 | C7 | 2 C | exhausted; row 1: quicken 2; row 2: delay 2 | l.119, same | planned | ok | |
-| C8 | 2 D | wounded; row 1: **heal, heal, rot**; row 2: delay 3 | l.124: row 1: **heal, rot** | planned | diff | bug. Update to the printed v2.5 card (the code has the older v2.3 card). |
-| C9 | 3 A | healthy; row 1: **quicken 2, rot**; row 2: **delay 2, rot** | l.131: row 1: **delay 2, rot**; row 2: **quicken 2, rot** (order only; a hero may pick any row) | planned | diff | bug. Update to the printed v2.5 card (the code has the older v2.3 card). No effect on play, but updated too. |
+| C8 | 2 D | wounded; row 1: **heal, heal, rot**; row 2: delay 3 | l.124: row 1: **heal, rot**; now as printed | `test_2d_row1_heals_two_wounded_cards_then_rotates`, `test_card_data_of_the_changed_sections_is_the_printed_v25_card` | fixed | bug. Update to the printed v2.5 card (the code has the older v2.3 card). |
+| C9 | 3 A | healthy; row 1: **quicken 2, rot**; row 2: **delay 2, rot** | l.131: row 1: **delay 2, rot**; row 2: **quicken 2, rot** (order only; a hero may pick any row); now as printed | `test_3a_rows_quicken_2_and_delay_2_both_with_rotate`, `test_card_data_of_the_changed_sections_is_the_printed_v25_card` | fixed | bug. Update to the printed v2.5 card (the code has the older v2.3 card). No effect on play, but updated too. |
 | C10 | 3 B | healthy; row 1: hit 4, hit 4, rot | l.136, same | planned | ok | |
 | C11 | 3 C | exhausted; row 1: quicken 2; row 2: delay 2 | l.140, same | planned | ok | |
 | C12 | 3 D | wounded; row 1: hit 4; row 2: delay 1 | l.145, same | planned | ok | |
 | C13 | 4 A | healthy, block -> rot; row 1: hit 4; row 2: quicken 2 | l.152, same | planned | ok | |
 | C14 | 4 B | healthy; row 1: hit 2; row 2: delay 1, quicken 1, rot | l.157, same | planned | ok | |
-| C15 | 4 C | wounded; row 1: hit 4; row 2: **quicken 1, quicken 1** | l.162: row 2: **quicken 1** | planned | diff | bug. Update to the printed v2.5 card (the code has the older v2.3 card). |
+| C15 | 4 C | wounded; row 1: hit 4; row 2: **quicken 1, quicken 1** | l.162: row 2: **quicken 1**; now as printed | `test_4c_row2_quicken_1_twice`, `test_card_data_of_the_changed_sections_is_the_printed_v25_card` | fixed | bug. Update to the printed v2.5 card (the code has the older v2.3 card). |
 | C16 | 4 D | exhausted; row 1: hit 2; row 2: heal | l.167, same | planned | ok | |
 | C17 | 5 A | healthy, block -> rot; row 1: quicken 2, hit 2 | l.174, same | planned | ok | |
 | C18 | 5 B | healthy; row 1: hit 2, rot; row 2: quicken 2, rot | l.178, same | planned | ok | |
 | C19 | 5 C | wounded; row 1: delay 3, hit 2, hit 2, rot; row 2: quicken 2 | l.183, same | planned | ok | |
 | C20 | 5 D | exhausted; row 1: hit 4; row 2: quicken 1 | l.188, same | planned | ok | |
-| C21 | 6 A | healthy, **block -> rot**; row 1: pull 5 (enemy), hit 1 (**no rot**) | l.195: healthy, **no block**; row 1: pull 5, hit 1, **rot** | planned | diff | bug. Update to the printed v2.5 card (the code has the older v2.3 card). |
-| C22 | 6 B | healthy, **no block**; row 1: hit 4, push 3 (enemy), **rot** | l.199: healthy, **block -> rot**; row 1: hit 4, push 3 (**no rot**) | planned | diff | bug. Update to the printed v2.5 card (the code has the older v2.3 card). |
+| C21 | 6 A | healthy, **block -> rot**; row 1: pull 5 (enemy), hit 1 (**no rot**) | l.195: healthy, **no block**; row 1: pull 5, hit 1, **rot**; now as printed | `test_6a_has_a_block_and_its_row_has_no_rotate`, `test_card_data_of_the_changed_sections_is_the_printed_v25_card` | fixed | bug. Update to the printed v2.5 card (the code has the older v2.3 card). |
+| C22 | 6 B | healthy, **no block**; row 1: hit 4, push 3 (enemy), **rot** | l.199: healthy, **block -> rot**; row 1: hit 4, push 3 (**no rot**); now as printed | `test_6b_has_no_block_and_rotates_after_hit_and_push`, `test_card_data_of_the_changed_sections_is_the_printed_v25_card` | fixed | bug. Update to the printed v2.5 card (the code has the older v2.3 card). |
 | C23 | 6 C | exhausted; row 1: hit 5 | l.203, same | planned | ok | |
 | C24 | 6 D | wounded, heavy, block with no arrow; row 1: hit ∞, hit ∞, rot | l.207, same (`shield=()`) | planned | ok | |
 | C25 | 7 A | healthy, heavy; row 1: hit 4, rot | l.212, same | planned | ok | |
 | C26 | 7 B | healthy, block -> rot; row 1: heal (ally), rot; row 2: hit 7, rot | l.217, same | planned | ok | |
 | C27 | 7 C | exhausted; row 1: hit 5, pull 4 (ally, brown) | l.222, same | planned | ok | |
 | C28 | 7 D | wounded; row 1: push 3 (enemy), hit 5 | l.226, same | planned | ok | |
-| C29 | 8 A | healthy, **block -> rot**; row 1: hit 4, rot | l.231: healthy, **no block**; row 1: hit 4, rot | planned | diff | bug. Update to the printed v2.5 card (the code has the older v2.3 card). |
+| C29 | 8 A | healthy, **block -> rot**; row 1: hit 4, rot | l.231: healthy, **no block**; row 1: hit 4, rot; now as printed | `test_8a_has_a_block`, `test_monster_must_use_the_furthest_block_in_range_of_the_hit`, `test_card_data_of_the_changed_sections_is_the_printed_v25_card` | fixed | bug. Update to the printed v2.5 card (the code has the older v2.3 card). |
 | C30 | 8 B | healthy, heavy; row 1: heal (ally), rot; row 2: hit 5, rot | l.236, same | planned | ok | |
 | C31 | 8 C | exhausted; row 1: pull 6 (enemy), hit 1 | l.241, same | planned | ok | |
 | C32 | 8 D | wounded; row 1: pull 4 (enemy), hit 1 | l.245, same | planned | ok | |
 | C33 | 9 A | healthy; row 1: push 3, push 3, rot | l.250, same | planned | ok | |
-| C34 | 9 B | healthy, block -> rot; row 1: hit 5, rot | l.255: `reaction=('shield', 'rotate')` instead of `shield=(('rotate', None, 'self'),)`. `hit_deck` looks for the key `shield`, so the block never works. Trial: 1D 6A 9B 7A, hero can hit 9B. | planned | diff | bug. Update to the printed v2.5 card (the code has the older v2.3 card). Also fix the wrong key name (`reaction=` instead of `shield=`). |
+| C34 | 9 B | healthy, block -> rot; row 1: hit 5, rot | l.255: `reaction=('shield', 'rotate')` instead of `shield=(('rotate', None, 'self'),)`. `hit_deck` looks for the key `shield`, so the block never works. Trial: 1D 6A 9B 7A, hero can hit 9B. Now as printed | `test_9b_has_a_block_and_a_hero_can_not_hit_it_directly`, `test_monster_must_use_the_furthest_block_in_range_of_the_hit`, `test_card_data_of_the_changed_sections_is_the_printed_v25_card` | fixed | bug. Update to the printed v2.5 card (the code has the older v2.3 card). Also fix the wrong key name (`reaction=` instead of `shield=`). |
 | C35 | 9 C | exhausted, heavy; row 1: hit ∞ | l.259, same | planned | ok | |
 | C36 | 9 D | wounded; row 1: heal, heal, heal (ally), rot; row 2: pull 5 (ally, brown) | l.263, same | planned | ok | |
 | C37 | Warrior hit, all sections (cards 1-5) | white icon = any card (p. 5); help card: "Damage any non-(exhausted) card in range X" | `('hit', X, 'enemy')` everywhere; now `('hit', X, 'any')` | `test_warrior_hit_icon_is_white_any_card_and_ogre_hit_is_black_enemy` | fixed | bug. Hit target `'any'` for the warrior (with R19). |
