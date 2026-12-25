@@ -108,6 +108,51 @@ def test_hero_may_choose_no_row():
     assert '1A2A9A' in outcomes('1A2A9A')
 
 
+def test_hero_may_skip_any_action_of_the_row_also_the_last_one():
+    # R4, p. 3: "Performing an action as the HERO is optional, unless an icon has an additional (!)".
+    # For cards 1-9 only the rotate is mandatory (p. 3: "rotating the card, which is mandatory").
+    # 5A has one row: quicken 2, hit 2 (no rotate). Deck 5A 1A 2A 9A.
+    outs = outcomes('5A1A2A9A')
+    # quicken only (the hit is skipped): 2A one place, 9A one or two places
+    assert '5A2A1A9A' in outs
+    assert '5A1A9A2A' in outs
+    assert '5A9A1A2A' in outs
+    # quicken, then hit: 9A was quickened into range 2 and is wounded
+    assert '5A9D1A2A' in outs
+    assert '5A1A9D2A' in outs
+    # nothing done
+    assert '5A1A2A9A' in outs
+    # the hit can not reach 9A at place 3 without the quicken
+    assert '5A1A2A9D' not in outs
+
+
+def test_hero_may_do_only_the_mandatory_rotate_of_a_row():
+    # R5, p. 3: "Both of these actions are optional, but will result in rotating the card,
+    # which is mandatory". So a row may be chosen and only its rotate done.
+    # 1A row 2: delay 2, rotate. Deck 1A 2A 6A.
+    outs = outcomes('1A2A6A')
+    assert '1B2A6A' in outs                   # rotate only
+    assert '1B6A2A' in outs                   # delay 2A, rotate
+    assert '1A6A2A' not in outs               # the rotate is mandatory: no delay without rotate
+    # 4B row 2: delay 1, quicken 1, rotate. All 4 choices of the two moves, always with the rotate.
+    outs = outcomes('4B1A2A3A')
+    assert set(outs) == {
+        '4B1A2A3A',                           # no row (R6)
+        '4A1A2A3A',                           # rotate only
+        '4A2A1A3A', '4A1A3A2A',               # delay 1 (or quicken 1) once, rotate
+        '4A2A3A1A', '4A3A1A2A',               # delay 1 and quicken 1 of different cards, rotate
+    }
+    # 5B row 1: hit 2, rotate; row 2: quicken 2, rotate. Deck 5B 7A 2A 3A (7A is heavy).
+    outs = outcomes('5B7A2A3A')
+    assert '5A7A2A3A' in outs                 # rotate only
+    assert '5A7D2A3A' in outs                 # hit 7A, rotate
+    assert '5A2A7A3A' in outs                 # quicken 2A, rotate
+    assert '5A3A7A2A' in outs                 # quicken 3A two places, rotate
+    # '5A7A3A2A' (3A one place) is missing until R28 is fixed (sub-task 7e).
+    assert '5B7D2A3A' not in outs             # no hit without the rotate
+    assert '5B2A7A3A' not in outs             # no quicken without the rotate
+
+
 # ---------------------------------------------------------------- how the monster picks a row
 
 def test_monster_takes_the_first_row_that_changes_another_card():

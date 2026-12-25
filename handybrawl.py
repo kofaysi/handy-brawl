@@ -781,6 +781,32 @@ def report_game_status(game):
           'length of game:', len(game) - 1)
 
 
+def play_hero_row(d, row):
+    """
+    All the results of one row of a hero card.
+
+    Game rules applicable (book p. 3):
+        "Performing an action as the HERO is optional, unless an icon has an additional (!)".
+        The rotate is mandatory. For cards 1-9 the rotate is the only mandatory action.
+    So every choice of the other actions (done or skipped, always from left to right) is a result,
+    followed by the rotate if the row has one. The row with all actions skipped and no rotate is
+    "do nothing": it is not returned here (play_card adds it).
+
+    :param d: input deck
+    :param row: the actions of the row
+    :return: list of decks, without duplicates, in a fixed order (fewer actions done come first)
+    """
+    decks = [d]
+    for action in row:
+        decks_new = [d_new for deck_j in decks for d_new in play_action(deck_j, action)]
+        if action[0] == 'rotate':
+            decks = decks_new                 # mandatory: every result is rotated
+        else:
+            decks = decks + decks_new         # optional: the action is skipped or done
+        decks = get_unique_items(decks)
+    return [deck_j for deck_j in decks if deck_j is not d]
+
+
 def play_card(d):
     """
     Activate all icons/action on the top card of the deck.
@@ -800,24 +826,24 @@ def play_card(d):
     #   Use Cython or Numba to speed up the function if it's still slow after trying the above suggestions.
     decks_new_i = []
     decks_new_i_prev_unchanged_rows = []
+    is_hero = cards[d.cards[0][0]]['header']['type'] == 'hero'
 
     for i, row in enumerate(cards[d.cards[0][0]][d.cards[0][1]][1:]):
+        if is_hero:
+            # the hero may skip any action of the row, but not the rotate (book p. 3)
+            decks_new_i.extend(play_hero_row(d, row))
+            decks_new_i = get_unique_items(decks_new_i)
+            continue
         decks = [d]
         decks_new_j = []
         for j, action in enumerate(row):
-            if cards[d.cards[0][0]]['header']['type'] == 'hero':
-                # for the hero, it is allowed not make some actions,
-                # we will drop decks which have not changed at the end of the action row
-                decks.extend(decks_new_j[:])
-            elif decks_new_j:
+            if decks_new_j:
                 # the monster shall make all the available actions
                 decks = decks_new_j[:]
                 # else decks have not changed by the previous action and are going to suffer the next action
             decks_new_j = [d
                            for deck_j in decks
                            for d in play_action(deck_j, action)]
-            # todo: the rotate is mandatory, but not all last actions are mandatory;
-            # check, whether outcomes are generated with and without the last action, for hero only
             if decks_new_j:
                 decks_new_j = get_unique_items(decks_new_j)
         # if no valid result has been generated, use the input as the outcome and set the empty actions to [(None,)]
@@ -846,6 +872,12 @@ def play_card(d):
                 # when no row generated a valid results, turn back to the original deck, the input
                 # todo: check on the algo
                 decks_new_i = [d]
+
+    # the hero can do nothing in any row: the input is the outcome, as for the monster above
+    if is_hero and not decks_new_i:
+        if d.actions == []:
+            d.add_action([(None,)])
+        decks_new_i = [d]
 
     # sort results by their decreasing her status, and increasing monster status
     decks_new_i.sort(key=lambda d_i: (get_status(d_i).get('hero'), -get_status(d_i).get('monster'), d_i.hash_str), reverse=True)
