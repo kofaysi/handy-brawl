@@ -33,3 +33,30 @@ Valid hash examples:
 - 5 9 4 8 3 7 2 6 1
 
 The user shall enter the starting deck as a hash, top card first. 
+
+## Setup
+
+Python 3.10 or newer (`.python-version` pins the version used for development, 3.14).
+
+```
+python -m venv .venv
+.venv\Scripts\activate          (Linux/macOS: source .venv/bin/activate)
+pip install -r requirements.txt
+python play_a_game.py
+```
+
+## Reproducible simulation (no interaction)
+
+`simulate.py` plays complete games without a keyboard. The start decks are seeded shuffles of the cards 1-9,
+the menu choices are taken by a policy (`first`, `last`, `active`, `random`; the random one is seeded too).
+The results are written to JSON (the full menu of every turn included), so a later change of the code can be
+compared with an earlier run.
+
+```
+python simulate.py --seed 2026 --decks 50 --policy active
+python simulate.py --hash 1A6A2A7A3A8A4A9A5A --policy random --seed 7 --out results/one.json
+python simulate.py --seed 2026 --decks 20 --policy random --verify
+```
+
+`--verify` repeats the run in sub-processes with different `PYTHONHASHSEED` values and requires byte-identical
+results. Ad-hoc results go to `results/` (not tracked by git).
