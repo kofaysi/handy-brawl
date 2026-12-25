@@ -34,3 +34,35 @@ If the results differ, decide whether the change is intended. A deliberate chang
 re-recording the baseline (`simulate.py ... --out tests/baseline/...`) in its own commit.
 
 The reproducibility of the engine itself is checked by `python simulate.py --seed 2026 --decks 20 --policy random --verify`.
+
+## Slow tier: the solver baseline
+
+`solver/solver-<hash>.json` holds the result of `find_shortest_by_recursion.py` (default `--max-turns 12`) for three decks:
+
+| deck | cards | result | time of the recording |
+|------|-------|--------|-----------------------|
+| `1A6A2A8A3A` | 5 | 8 turns, hero life 1.5 | about 2 s |
+| `2A6A1A7A3A8A` | 6 | 11 turns, hero life 2.0 | about 9 s |
+| `1A6A2A7A3A8A4A` | 7 | 11 turns, hero life 2.0 | about 50-70 s |
+
+The seeded decks of `simulate.py` (`--seed 2026 --deck-index 0..2`) have 9 cards and did not finish within 5 minutes,
+so the baseline uses short decks chosen by hand (the 6-card deck is a rearrangement of the 7-card one without card 4).
+The solver is not exhaustive: the files pin the default run only, the result can differ with another `--max-turns`.
+
+```
+pytest -m slow -q                 # about 1 minute: re-runs the solver for every file and compares
+pytest tests/test_solver_baseline.py -m slow -q   # the same, only this file
+```
+
+The slow tests are skipped by `pytest` (`pytest.ini`: `addopts = -m "not slow"`; a `-m` on the command line replaces it).
+Without `-m slow` the file `tests/test_solver_baseline.py` alone collects nothing.
+
+The solver baseline depends on the **engine rules**: it changes whenever the rules or the order of the outcomes change
+(cards, `handybrawl.py`, `game.py`). Then the test fails; decide whether the change is intended and re-record
+**in its own commit**, one file per deck:
+
+```
+python find_shortest_by_recursion.py --hash 1A6A2A8A3A --out tests/baseline/solver/solver-1A6A2A8A3A.json
+python find_shortest_by_recursion.py --hash 2A6A1A7A3A8A --out tests/baseline/solver/solver-2A6A1A7A3A8A.json
+python find_shortest_by_recursion.py --hash 1A6A2A7A3A8A4A --out tests/baseline/solver/solver-1A6A2A7A3A8A4A.json
+```

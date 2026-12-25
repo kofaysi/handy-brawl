@@ -77,3 +77,13 @@ results. Ad-hoc results go to `results/` (not tracked by git).
 ## Tests
 
 `pip install -r requirements-dev.txt` and then `pytest` (guards the baseline, the reproducibility and the equivalence of `play_a_game.py` and `simulate.py`).
+
+`pytest` runs the fast tier. The slow tier re-runs the solver on three short decks and compares it with the recorded
+results in `tests/baseline/solver/` (about 1 minute):
+
+```
+pytest -m slow -q
+```
+
+The solver baseline depends on the engine rules: when the rules change it fails, and is re-recorded in its own commit
+(`python find_shortest_by_recursion.py --hash <h> --out tests/baseline/solver/solver-<h>.json`, see `tests/baseline/README.md`).
