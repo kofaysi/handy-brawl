@@ -1,11 +1,10 @@
 # Baseline of the engine behaviour
 
-Recorded with `simulate.py` at engine commit `f1b07ee` (Python 3.14.6), seed 2026, 50 random decks
+Recorded with `simulate.py` at engine commit `90993d8` (Python 3.14.6), seed 2026, 50 random decks
 (shuffles of the cards 1-9), policies `first`, `last`, `active`, `random`, at most 200 turns per game.
 
-The baseline records **what the code does**, not what the rules say. It contains known quirks on purpose,
-for example 45 of the 200 games where `play_a_game.py` would report a start deck that differs from the real one
-(see the `reported` field). A change in the results is something to explain, not automatically a failure.
+The baseline records **what the code does**, not what the rules say. It contains known quirks on purpose.
+A change in the results is something to explain, not automatically a failure.
 
 ## Files
 
