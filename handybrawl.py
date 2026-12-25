@@ -533,11 +533,13 @@ def get_unique_items(lst) -> 'list':
     """
     Get unique deck items out of the lst (list).
     Because __eq__() is overwritten to compare hash_str attributes, the two objects are compared.
+    The first occurrence of each item is kept and the original order is preserved,
+    so the result does not depend on PYTHONHASHSEED (a set() would order the decks by their randomised hash).
 
     :param lst: a list of items possibly containing duplicates
     :return: a list of unique items
     """
-    return list(set(item for item in lst))
+    return list(dict.fromkeys(lst))
 
 
 score = {'healthy': 1., 'wounded': 0.5, 'exhausted': 0.}
