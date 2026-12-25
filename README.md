@@ -60,3 +60,7 @@ python simulate.py --seed 2026 --decks 20 --policy random --verify
 
 `--verify` repeats the run in sub-processes with different `PYTHONHASHSEED` values and requires byte-identical
 results. Ad-hoc results go to `results/` (not tracked by git).
+
+## Tests
+
+`pip install -r requirements-dev.txt` and then `pytest` (guards the baseline, the reproducibility and the equivalence of `play_a_game.py` and `simulate.py`).
