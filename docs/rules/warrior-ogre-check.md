@@ -24,7 +24,7 @@ Status: `ok` = the code does what the book says (checked by reading and by a sma
 
 | Table | ok | diff | fixed | intended | unclear | untested | rows |
 |---|---|---|---|---|---|---|---|
-| Rules (R) | 25 | 6 | 2 | 1 | 0 | 1 | 35 |
+| Rules (R) | 25 | 5 | 3 | 1 | 0 | 1 | 35 |
 | Card data (C) | 28 | 10 | 0 | 0 | 0 | 0 | 38 |
 
 Decisions (2026-12-25):
@@ -62,7 +62,7 @@ Planned fix groups, in this order:
 | R10 | Monster: "When checking if an action would change sth, ignore the reactions" (p. 3). | `handybrawl.py:play_card` l.828-837 counts results of reactions too. For cards 1-9 a hero block is always on a card that is also a valid hit target, so the choice of row is the same. Not observable with cards 1-9: the block of a hero always also changes a card (it rotates), so both readings choose the same row. | `test_monster_plays_row_2_when_row_1_changes_nothing_and_a_hero_has_a_block` (only checks that row 2 is played) | untested | not observable with cards 1-9, no action. |
 | R11 | Step 2: "Simply move the top card to the bottom of the deck" (p. 4). | `game.py:play` l.140 `back_shift` (`handybrawl.py:back_shift` l.78-91) | `test_step2_top_card_goes_to_the_bottom_of_the_deck` | ok | |
 | R12 | Win: all MONSTER cards exhausted. Lose: all HERO cards exhausted (p. 5, step 3). | `game.py:play` l.154-159; `handybrawl.py:get_status` l.524-538 (exhausted = 0 points) | `test_all_monsters_exhausted_is_a_win_right_after_the_turn`, `test_all_monsters_exhausted_at_the_start_is_a_win`, `test_all_heroes_exhausted_is_a_loss_right_after_the_turn`, `test_a_living_monster_and_a_living_hero_do_not_end_the_game` | ok | |
-| R13 | All cards exhausted: the book lists it under "You lose when" (p. 5); "(consider this a thematic win)" is only an extra note. | `game.py:play` l.155-156 gives `draw` | planned | diff | bug. Count "all cards exhausted" as a LOSS (book p. 5, "You lose when"). The code must return `loss` instead of `draw`. |
+| R13 | All cards exhausted: the book lists it under "You lose when" (p. 5); "(consider this a thematic win)" is only an extra note. | `game.py:play` l.154-157 gave `draw`; now gives `loss` | `test_all_cards_exhausted_at_the_same_time_is_a_loss`, `test_all_cards_exhausted_one_card_per_side_is_a_loss` | fixed | bug. Count "all cards exhausted" as a LOSS (book p. 5, "You lose when"). The outcome `draw` no longer exists. |
 | R14 | Targeting by icon background: white = any card, black = enemies, set colour = allies (p. 5). | Third item of each action in `cards.py`; used by `handybrawl.py:adjust_deck` (delay, quicken) and `move_deck` (push, pull). Not used by `hit_deck` and `revive_deck`, see R19 and R33. | `test_icon_background_white_any_black_enemies_brown_allies` | ok | |
 | R15 | "A card can NEVER target itself", only rotate (and flip) act on the card itself (p. 5). | All target loops start at index 1: `hit_deck` l.316/319, `adjust_deck` l.152, `move_deck` l.211, `revive_deck` l.476 | `test_a_card_never_targets_itself` | ok | |
 | R16 | A reaction "can never be activated on the top card" (p. 7); after a reaction, do not change that card's position (p. 10). | `handybrawl.py:hit_deck` l.322-332 (positions 1..range only); `intercept`/`rotate_card` only rotate | `test_reaction_is_not_used_by_the_top_card_and_keeps_its_place` | ok | |
