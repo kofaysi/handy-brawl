@@ -1,0 +1,337 @@
+"""
+Hand-built tests for the rules of the warrior (cards 1-5) and the ogre (cards 6-9) that the code
+already follows. See docs/rules/warrior-ogre-check.md: the test name is in the column "Test".
+
+The expected decks are written by hand from the rulebook 2.5 (the printed page is in each comment),
+not copied from the engine. A deck is written from the top card down, e.g. '1A2A9A'.
+Section letters: A and B are healthy; for the cards used here the wounded section is D
+(cards 4 and 5: C) and the exhausted section is C (cards 4 and 5: D).
+"""
+import re
+
+import deck
+import game
+import handybrawl as hb
+from helpers import outcomes, status
+
+
+def numbers(hash_str):
+    """The card numbers of a deck hash, from the top: '7B1D2A' -> ['7', '1', '2']."""
+    return re.findall(r'\d+', hash_str)
+
+
+def never_asked(menu):
+    raise AssertionError('the game asked for a choice, but there should be only one outcome')
+
+
+# ---------------------------------------------------------------- turn, setup, end of the game
+
+def test_turn_resolves_top_card_then_moves_it_to_the_bottom():
+    # R1, p. 3: 1. resolve the top card, 2. move it to the bottom, 3. check the end of the game.
+    # 7A hits the closest hero (1A becomes wounded 1D), then 7A rotates to 7B.
+    # Then the top card goes to the bottom: 1D 2A 3A 7B.
+    result = game.play(deck.Deck('7A1A2A3A'), never_asked, max_turns=1)
+    assert result.final.hash_str == '1D2A3A7B'
+
+
+def test_setup_all_cards_in_section_a_in_given_order_and_loop():
+    # R2, p. 1: all cards start with the circle top right (section A); the deck is not shuffled again
+    # and the cards loop one by one.
+    typed = deck.normalize_hash('1 6 2 7')
+    assert deck.Deck(typed).hash_str == '1A6A2A7A'
+    cards = deck.Deck('1A6A2A7A').cards
+    for _ in range(4):
+        cards = hb.back_shift(cards)
+    assert deck.Deck(cards).hash_str == '1A6A2A7A'
+
+
+def test_step2_top_card_goes_to_the_bottom_of_the_deck():
+    # R11, p. 4: "Simply move the top card to the bottom of the deck."
+    assert deck.Deck(hb.back_shift(deck.Deck('1A2A3A').cards)).hash_str == '2A3A1A'
+
+
+def test_all_monsters_exhausted_is_a_win_right_after_the_turn():
+    # R12, p. 5: you win when all MONSTER cards are exhausted.
+    # 3D (wounded) hits 7D (wounded) -> 7C (exhausted); 6C, 8C, 9C are exhausted already.
+    start = deck.Deck('3D7D6C8C9C')
+
+    def choose_the_hit(menu):
+        return [d.hash_str for d in menu.decks].index('3D7C6C8C9C')
+
+    result = game.play(start, choose_the_hit)
+    assert result.outcome == 'win'
+    assert result.final.hash_str == '7C6C8C9C3D'   # the top card went to the bottom first
+    assert status('7C6C8C9C3D')['monster'] == 0
+
+
+def test_all_monsters_exhausted_at_the_start_is_a_win():
+    # R12, p. 5
+    assert status('1A2A6C7C8C9C')['monster'] == 0
+    assert game.play(deck.Deck('1A2A6C7C8C9C'), never_asked).outcome == 'win'
+
+
+def test_all_heroes_exhausted_is_a_loss_right_after_the_turn():
+    # R12, p. 5: you lose when all HERO cards are exhausted.
+    # 7A hits the closest living hero 3D -> 3C. Heroes 1C 2C 3C 4D 5D are all exhausted.
+    result = game.play(deck.Deck('7A3D1C2C4D5D'), never_asked)
+    assert result.outcome == 'loss'
+    assert result.final.hash_str == '3C1C2C4D5D7B'
+    assert status('3C1C2C4D5D7B')['hero'] == 0
+
+
+def test_a_living_monster_and_a_living_hero_do_not_end_the_game():
+    # R12, p. 5: the game goes on while both sides have a card that is not exhausted.
+    s = status('1A6C7A')
+    assert s['hero'] > 0 and s['monster'] > 0
+    result = game.play(deck.Deck('1A6C7A'), lambda menu: menu.candidates[0], max_turns=1)
+    assert result.outcome == 'max_turns'
+
+
+# ---------------------------------------------------------------- how the hero picks a row
+
+def test_hero_picks_any_one_row_and_does_its_actions_left_to_right():
+    # R3, p. 3: the hero may pick ANY ONE row; the icons of a row go one by one from left to right.
+    outs = outcomes('1A2A9A')
+    # row 1 (hit 2): 9A is at place 2 and becomes wounded
+    assert '1A2A9D' in outs
+    # row 2 (delay 2, rotate): 2A goes to place 2, 1A rotates to 1B
+    assert '1B9A2A' in outs
+    # not both rows together
+    assert '1B9D2A' not in outs
+    # 5A has one row: quicken 2, hit 2. 9A (place 3) is quickened to place 1 first, then it is in
+    # range 2 of the hit. Done from right to left, 9A could not be hit.
+    assert '5A9D1A2A' in outcomes('5A1A2A9A')
+
+
+def test_hero_may_choose_no_row():
+    # R6, p. 3: "Player may also not choose any row".
+    assert '1A2A9A' in outcomes('1A2A9A')
+
+
+# ---------------------------------------------------------------- how the monster picks a row
+
+def test_monster_takes_the_first_row_that_changes_another_card():
+    # R7, p. 3 and p. 4: the monster picks the FIRST row that would change the state of any other card.
+    # 7B row 1: heal, rotate. Row 2: hit 7, rotate.
+    # Nobody is wounded: row 1 changes no other card (its own rotation does not count), so row 2
+    # is used: 1A is hit, 7B rotates to 7A.
+    outs = outcomes('7B1A2A9A')
+    assert '7A1D2A9A' in outs
+    assert '7A1A2A9A' not in outs
+    # 9D is wounded: row 1 heals it (9A) and 7B rotates; row 2 is not used.
+    outs = outcomes('7B1A2A9D')
+    assert '7A1A2A9A' in outs
+    assert '7A1D2A9D' not in outs
+
+
+def test_monster_must_do_every_action_of_its_row():
+    # R9, p. 3: the monster must pick the first row; only the HERO may skip an action.
+    # 7D row 1: push 3, hit 5.
+    # Both have a target: 1A is pushed to the bottom, then the closest hero 2A is hit.
+    outs = outcomes('7D1A9A2A')
+    assert '7D9A2D1A' in outs
+    assert '7D9A2A1A' not in outs     # push only
+    assert '7D1D9A2A' not in outs     # hit only
+    # The push has no target (the only hero is at place 4, range 3): an action without a target
+    # simply does nothing, the hit is still done.
+    assert '7D6A8A9A1D' in outcomes('7D6A8A9A1A')
+
+
+def test_monster_row_choice_ignores_reactions():
+    # R10, p. 3: "When checking if an action would change sth, ignore the reactions".
+    # 7B has nothing to heal (row 1), so it takes row 2, hit 7. The only hero 1B has a block, but the
+    # row is still chosen. The hero may take the damage (1D) or block (1B rotates to 1A, no damage);
+    # 7B rotates to 7A in both cases.
+    outs = outcomes('7B1B2A')
+    assert '7A1D2A' in outs
+    assert '7A1A2A' in outs
+
+
+# ---------------------------------------------------------------- targeting
+
+def test_icon_background_white_any_black_enemies_brown_allies():
+    # R14, p. 5: white = any card, black = only enemies, the set colour = only allies.
+    # White (warrior delay 2, row 2 of 1A, then rotate to 1B): can move an ally hero ...
+    assert '1B3A9A2A' in outcomes('1A2A3A9A')
+    # ... and a monster
+    assert '1B2A9A3A' in outcomes('1A9A2A3A')
+    # Black (ogre push 3 of 9A, twice): pushes the two closest heroes 1A and 2A, never the monster 6A.
+    outs = outcomes('9A6A1A2A3A')
+    assert '9B6A3A1A2A' in outs
+    assert '9B1A2A3A6A' not in outs
+    # Brown (ogre pull 4 of 7C, after its hit 5): pulls an ally. 1A is hit (1D); the furthest ally in
+    # range 4 is the monster 8A (place 4), not the hero 2A at place 3.
+    assert '7C8A1D6A2A' in outcomes('7C1A6A2A8A')
+
+
+def test_a_card_never_targets_itself():
+    # R15, p. 5: a card can NEVER target itself (only rotate does).
+    # The hero delay/quicken can not move the active card: it stays on top in every result.
+    for start, top in (('1A2A3A', '1'), ('4A1A2A3A', '4')):
+        assert all(numbers(o)[0] == top for o in outcomes(start))
+    # The monster heal can not heal the active card itself: 9D is wounded, nobody else is.
+    assert '9A1A2A' not in outcomes('9D1A2A')
+
+
+def test_reaction_is_not_used_by_the_top_card_and_keeps_its_place():
+    # R16, p. 7 and p. 10: a reaction can never be activated on the top card; after a reaction
+    # the card does not change its position.
+    # 1B (block) is the top card: its block is never used, it stays 1B in all results.
+    outs = outcomes('1B7A2A')
+    assert '1B7D2A' in outs              # the hero hits 7A
+    assert all(o.startswith('1B') for o in outs)
+    # 1B in the middle blocks the hit of 7A and rotates to 1A, but stays at place 1.
+    outs = outcomes('7A1B2A')
+    assert '7B1A2A' in outs
+    assert all(numbers(o) == ['7', '1', '2'] for o in outs)
+
+
+# ---------------------------------------------------------------- damage, rotate, heal
+
+def test_damage_healthy_to_wounded_wounded_to_exhausted_exhausted_untouched():
+    # R17, p. 6: 1 damage = one health level down; an exhausted card can not be damaged.
+    # 7A hits the closest living hero, then rotates to 7B.
+    assert '7B2D3A' in outcomes('7A2A3A')     # healthy -> wounded
+    assert '7B2C3A' in outcomes('7A2D3A')     # wounded -> exhausted
+    assert '7B2C3D' in outcomes('7A2C3A')     # exhausted 2C is skipped, 3A is hit
+
+
+def test_rotate_turns_the_card_to_the_other_section_on_the_same_side():
+    # R18, p. 9 and the reference card: rotate by 180 degrees, A <-> B and C <-> D.
+    assert '7B1D2A' in outcomes('7A1A2A')     # A -> B (7A: hit 4, rotate)
+    assert '7A1D2A' in outcomes('7B1A2A')     # B -> A (7B, row 2: hit 7, rotate)
+    assert '9C6A1A' in outcomes('9D6D1A')     # D -> C (9D heals 6D, then rotates)
+    assert '5D1A' in outcomes('5C1A')         # C -> D (5C, row 1: only the rotate can be done)
+
+
+def test_hero_hit_choose_any_card_in_range_that_is_not_exhausted():
+    # R20, p. 9: the hero hit may take every card in range X that is not exhausted.
+    # 1A row 1: hit 2. Places 1 and 2 are in range.
+    outs = outcomes('1A9A7A8B')
+    assert '1A9D7A8B' in outs
+    assert '1A9A7D8B' in outs
+    assert '1A9A7A8D' not in outs             # place 3 is out of range
+    # an exhausted card is no target
+    outs = outcomes('1A9C7A')
+    assert '1A9C7D' in outs
+    assert all('9C' in o for o in outs)
+
+
+def test_monster_hit_takes_the_closest_card_that_is_not_exhausted():
+    # R22, p. 9: the monster hit goes to the closest non-exhausted card in range X.
+    # 7A hit 4: 1C is exhausted, so the closest living hero is 2A, not 3A.
+    outs = outcomes('7A1C2A3A')
+    assert '7B1C2D3A' in outs
+    assert '7B1C2A3D' not in outs
+
+
+def test_hit_infinity_reaches_the_whole_deck():
+    # R23, p. 41 ("infinity"): hit with the infinity sign has the whole deck as range.
+    # 9C: hit infinity. 1C is exhausted; the closest living hero 2A is at place 5.
+    assert '9C7A8B6C1C2D' in outcomes('9C7A8B6C1C2A')
+
+
+def test_hero_may_use_any_one_block_in_range_of_the_hit():
+    # R24, p. 10: the hero MAY activate any one block that is in range of the hit and then does what
+    # follows the arrow (rotate). The card with the block is rotated and nobody is damaged.
+    # 7A hit 4 targets 1A. Blocks in range: 2B (place 2) and 4A (place 3).
+    outs = outcomes('7A1A2B4A')
+    assert '7B1D2B4A' in outs                 # no block: 1A is wounded
+    assert '7B1A2A4A' in outs                 # 2B blocks and rotates
+    assert '7B1A2B4B' in outs                 # 4A blocks and rotates
+    assert '7B1D2A4A' not in outs             # a block and damage together
+    assert '7B1D2B4B' not in outs
+
+
+def test_monster_must_use_the_furthest_block_in_range_of_the_hit():
+    # R25, p. 10: the monster MUST activate the furthest block in range of a hit at an ally card
+    # (also itself); a block without an arrow only negates the damage.
+    # 4A hit 4. Blocks in range: 7B (place 1) and 6D (place 3, block without arrow).
+    # The furthest block is 6D: it negates the hit and does not rotate, 7B is not rotated.
+    outs = outcomes('4A7B1A6D2A')
+    assert '4A7D1A6D2A' not in outs           # 7B hit
+    assert '4A7B1A6C2A' not in outs           # 6D hit
+    assert '4A7A1A6D2A' not in outs           # 7B used as the block
+    # Only 7B has a block (with the arrow, rotate): it blocks the hit on 7B and on 9A.
+    outs = outcomes('4A1A7B9A')
+    assert '4A1A7A9A' in outs
+    assert '4A1A7D9A' not in outs
+    assert '4A1A7B9D' not in outs
+
+
+# ---------------------------------------------------------------- heavy
+
+def test_heavy_card_can_not_be_moved_by_enemies_but_allies_may_move_it():
+    # R26, p. 11: cards with the Weight icon can not be moved by enemy cards, allies may move them.
+    # The hero delay (1A row 2) and quicken (5A) can not move the heavy ogre 7A.
+    outs = outcomes('1A7A9A2A')
+    assert '1B7A2A9A' in outs                 # 9A is delayed instead
+    assert '1B9A7A2A' not in outs
+    assert '1B9A2A7A' not in outs
+    assert '5A7A1A2A' not in outcomes('5A1A2A7A')
+    # The ogre 7C pulls its ally, the heavy ogre 8B: 1A is hit first, then 8B is the furthest ally.
+    assert '7C8B1D9A' in outcomes('7C1A9A8B')
+
+
+# ---------------------------------------------------------------- quicken, delay, pull, push
+
+def test_quicken_moves_up_to_x_places_but_never_in_front_of_the_active_card():
+    # R29, p. 7: quicken moves a card up to X spaces to the front, never in front of the active one.
+    # 4A row 2: quicken 2.
+    outs = outcomes('4A1A2A3A')
+    assert '4A2A1A3A' in outs                 # 2A one place
+    assert '4A1A3A2A' in outs                 # 3A one place
+    assert '4A3A1A2A' in outs                 # 3A two places
+    assert all(o.startswith('4A') for o in outs)
+
+
+def test_delay_moves_up_to_x_places_but_not_past_the_bottom():
+    # R30, p. 7: delay moves a card up to X spaces to the bottom of the deck; the bottom is the furthest.
+    # 1A row 2: delay 2, rotate (1A becomes 1B).
+    outs = outcomes('1A2A3A4A')
+    assert '1B3A2A4A' in outs                 # 2A one place
+    assert '1B3A4A2A' in outs                 # 2A two places (to the bottom)
+    assert '1B2A4A3A' in outs                 # 3A one place (it can not go two)
+    # nothing else with a moved card: the only other 1B deck is "rotate only" (1B2A3A4A)
+    moved = {o for o in outs if o.startswith('1B')} - {'1B2A3A4A'}
+    assert moved == {'1B3A2A4A', '1B3A4A2A', '1B2A4A3A'}
+
+
+def test_pull_takes_the_furthest_card_in_range_and_skips_exhausted_heroes():
+    # R31, p. 8: pull moves the furthest card in range X behind the active one; when pulling heroes,
+    # do not target exhausted enemies.
+    # 8D: pull 4, then hit 1. In range 4 are 1A, 7A, 2A, 3C. 3C is exhausted, so 2A is the furthest
+    # target; it goes to place 1 and the hit takes it (2D).
+    outs = outcomes('8D1A7A2A3C')
+    assert '8D2D1A7A3C' in outs
+    assert '8D3C1A7A2A' not in outs           # an exhausted hero was pulled
+
+
+def test_push_takes_the_closest_card_in_range_and_may_take_an_exhausted_one():
+    # R32, p. 8: push moves the closest card in range X to the bottom of the deck.
+    # 9A: push 3, push 3, rotate. Range 3: 7A, 1C, 2A. The closest enemy is the exhausted 1C
+    # (nothing says exhausted cards are skipped): 1C goes to the bottom. The second push: 2A is closest.
+    outs = outcomes('9A7A1C2A3A')
+    assert '9B7A3A1C2A' in outs
+    assert '9B7A1C2A3A' not in outs           # 1C skipped
+
+
+# ---------------------------------------------------------------- heal
+
+def test_monster_heal_takes_the_closest_wounded_ally():
+    # R34, p. 9: the monster heals the closest wounded card (brown icon: ally).
+    # 7B row 1: heal, rotate. 1D is a wounded hero (not an ally). 6D is closer than 8D.
+    outs = outcomes('7B1D6D8D')
+    assert '7A1D6A8D' in outs
+    assert '7A1D6D8A' not in outs
+    assert '7A1A6D8D' not in outs
+
+
+def test_heal_turns_the_card_to_section_a_the_starting_position():
+    # R35, p. 1 and p. 9: the starting position is section A (circle in the top right corner).
+    # 2B row 1: heal, rotate. 4C is wounded in section C and 3D in section D.
+    outs = outcomes('2B3D4C')
+    assert '2A3A4C' in outs
+    assert '2A3D4A' in outs
+    assert '2A3B4C' not in outs
+    assert '2A3D4B' not in outs
