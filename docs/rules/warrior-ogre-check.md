@@ -19,7 +19,7 @@ Status: `ok` = the code does what the book says (checked by reading and by a sma
 
 | Table | ok | diff | unclear | untested | rows |
 |---|---|---|---|---|---|
-| Rules (R) | 26 | 8 | 1 | 0 | 35 |
+| Rules (R) | 25 | 8 | 1 | 1 | 35 |
 | Card data (C) | 28 | 10 | 0 | 0 | 38 |
 
 Rows to ask the user about:
@@ -57,7 +57,7 @@ Rows to ask the user about:
 | R7 | Monster: "must pick the FIRST row ... which when resolved would change the state of any other card in the deck at least temporarily" (p. 3, also p. 4 example). Own rotation does not count. | `handybrawl.py:play_card` l.828-837 with `deck_changed` (compares cards 1..end, not the top card); `break` after the first changed row | `test_monster_takes_the_first_row_that_changes_another_card` | ok | |
 | R8 | Monster: "If none of the actions in a row would change anything in the game, do nothing and move to 2nd step" (p. 3). So no rotate either. | `handybrawl.py:play_card` l.839-844 keeps the rows that only rotate the monster; `game.py:play` l.115 skips index 0 ("do nothing") for the monster. Trial: deck 7A 6A 8A 9A 2C 1A (hit 4 has no target) is played as 7B (rotated). | planned | diff | |
 | R9 | Monster: "you must pick the FIRST row" (p. 3); the book says actions are optional only for the HERO ("Performing an action as the HERO is optional", p. 3), so the monster must do every action of the row. Conclusion (not a quote): an action that has no target simply has no effect. | `handybrawl.py:play_card` l.812-814. Trial: 7D 6A 8A 9A 1A: push has no target, hit 5 is done. | `test_monster_must_do_every_action_of_its_row` | ok | |
-| R10 | Monster: "When checking if an action would change sth, ignore the reactions" (p. 3). | `handybrawl.py:play_card` l.828-837 counts results of reactions too. For cards 1-9 a hero block is always on a card that is also a valid hit target, so the choice of row is the same. Trial: 7B 1B 2A (nothing to heal, hit 7 on the hero with the block) gives 7A 1D 2A and 7A 1A 2A (blocked), as the book says. | `test_monster_row_choice_ignores_reactions` | ok | |
+| R10 | Monster: "When checking if an action would change sth, ignore the reactions" (p. 3). | `handybrawl.py:play_card` l.828-837 counts results of reactions too. For cards 1-9 a hero block is always on a card that is also a valid hit target, so the choice of row is the same. Not observable with cards 1-9: the block of a hero always also changes a card (it rotates), so both readings choose the same row. | `test_monster_plays_row_2_when_row_1_changes_nothing_and_a_hero_has_a_block` (only checks that row 2 is played) | untested | |
 | R11 | Step 2: "Simply move the top card to the bottom of the deck" (p. 4). | `game.py:play` l.140 `back_shift` (`handybrawl.py:back_shift` l.78-91) | `test_step2_top_card_goes_to_the_bottom_of_the_deck` | ok | |
 | R12 | Win: all MONSTER cards exhausted. Lose: all HERO cards exhausted (p. 5, step 3). | `game.py:play` l.154-159; `handybrawl.py:get_status` l.524-538 (exhausted = 0 points) | `test_all_monsters_exhausted_is_a_win_right_after_the_turn`, `test_all_monsters_exhausted_at_the_start_is_a_win`, `test_all_heroes_exhausted_is_a_loss_right_after_the_turn`, `test_a_living_monster_and_a_living_hero_do_not_end_the_game` | ok | |
 | R13 | All cards exhausted: the book lists it under "You lose when" (p. 5); "(consider this a thematic win)" is only an extra note. | `game.py:play` l.155-156 gives `draw` | planned | unclear | |

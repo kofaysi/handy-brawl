@@ -137,11 +137,12 @@ def test_monster_must_do_every_action_of_its_row():
     assert '7D6A8A9A1D' in outcomes('7D6A8A9A1A')
 
 
-def test_monster_row_choice_ignores_reactions():
+def test_monster_plays_row_2_when_row_1_changes_nothing_and_a_hero_has_a_block():
     # R10, p. 3: "When checking if an action would change sth, ignore the reactions".
-    # 7B has nothing to heal (row 1), so it takes row 2, hit 7. The only hero 1B has a block, but the
-    # row is still chosen. The hero may take the damage (1D) or block (1B rotates to 1A, no damage);
-    # 7B rotates to 7A in both cases.
+    # NOT observable with cards 1-9: this test can not tell the rule from its opposite, because the
+    # block of 1B changes another card (1B -> 1A) anyway. It only checks that row 2 is played.
+    # 7B has nothing to heal (row 1), so it takes row 2, hit 7. The hero may take the damage (1D)
+    # or block (1B rotates to 1A, no damage); 7B rotates to 7A in both cases.
     outs = outcomes('7B1B2A')
     assert '7A1D2A' in outs
     assert '7A1A2A' in outs
@@ -159,9 +160,11 @@ def test_icon_background_white_any_black_enemies_brown_allies():
     outs = outcomes('9A6A1A2A3A')
     assert '9B6A3A1A2A' in outs
     assert '9B1A2A3A6A' not in outs
-    # Brown (ogre pull 4 of 7C, after its hit 5): pulls an ally. 1A is hit (1D); the furthest ally in
-    # range 4 is the monster 8A (place 4), not the hero 2A at place 3.
-    assert '7C8A1D6A2A' in outcomes('7C1A6A2A8A')
+    # Brown (ogre pull 4 of 7C, after its hit 5): pulls an ally. 1A is hit (1D); in range 4 the only
+    # ally is the monster 8A (place 2). The furthest card, the hero 3A (place 4), is not pulled.
+    outs = outcomes('7C1A8A2A3A')
+    assert '7C8A1D2A3A' in outs
+    assert '7C3A1D8A2A' not in outs
 
 
 def test_a_card_never_targets_itself():
@@ -170,13 +173,16 @@ def test_a_card_never_targets_itself():
     for start, top in (('1A2A3A', '1'), ('4A1A2A3A', '4')):
         assert all(numbers(o)[0] == top for o in outcomes(start))
     # The monster heal can not heal the active card itself: 9D is wounded, nobody else is.
-    assert '9A1A2A' not in outcomes('9D1A2A')
+    outs = outcomes('9D1A2A')
+    assert '9D1A2A' in outs
+    assert all(o[:2] in ('9C', '9D') for o in outs)   # never 9A or 9B (healed to the start, then rotated)
 
 
 def test_reaction_is_not_used_by_the_top_card_and_keeps_its_place():
     # R16, p. 7 and p. 10: a reaction can never be activated on the top card; after a reaction
     # the card does not change its position.
-    # 1B (block) is the top card: its block is never used, it stays 1B in all results.
+    # The top-card part can not arise with cards 1-9 (a hero block answers only a monster hit, and then
+    # the top card is the monster): the check below is not evidence for it. 1B is the top card.
     outs = outcomes('1B7A2A')
     assert '1B7D2A' in outs              # the hero hits 7A
     assert all(o.startswith('1B') for o in outs)
@@ -268,7 +274,10 @@ def test_heavy_card_can_not_be_moved_by_enemies_but_allies_may_move_it():
     assert '1B7A2A9A' in outs                 # 9A is delayed instead
     assert '1B9A7A2A' not in outs
     assert '1B9A2A7A' not in outs
-    assert '5A7A1A2A' not in outcomes('5A1A2A7A')
+    for o in outcomes('5A1A2A7A'):
+        assert numbers(o).index('7') == 3     # 7A stays at its place in every result
+    for o in outcomes('1A7A9A2A'):
+        assert numbers(o).index('7') == 1
     # The ogre 7C pulls its ally, the heavy ogre 8B: 1A is hit first, then 8B is the furthest ally.
     assert '7C8B1D9A' in outcomes('7C1A9A8B')
 
