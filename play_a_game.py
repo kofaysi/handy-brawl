@@ -15,6 +15,7 @@ import handybrawl as hb
 import sys
 import deck
 import display
+import game
 
 
 # start_hash = '1A6A2A7A3A8A4A9A5A'
@@ -28,8 +29,6 @@ start_hash = '1A6A2A7A3A8A4A9A5A'
 # start_hash = '1C6C2D7A8A3C5D4D9C'
 # start_hash = '1A6A2A8A3A'
 # start_hash = '9b2b6d5c'
-
-start = deck.Deck(start_hash)
 
 
 def read_line(prompt: str) -> str:
@@ -120,21 +119,6 @@ def request_deck():
         return deck.Deck(input_hash_cor)
 
 
-if 'start_hash' not in locals():
-    start_hash = ''
-
-answer = read_line("Do you wish to start a game with your own deck? ([Y]es/no) "
-                   "(In case of 'no', you will be served by the deck saved within the script): ") or 'Y'
-
-# or not start_hash
-if answer.lower() in {'', 'yes', 'y', 'yeah', 'ano', 'igen'}:
-    start = request_deck()
-
-decks_new = None
-prev = deck.Deck()
-rejected = set()  # menu indexes refused because their deck has been played already in this game
-
-
 def build_graphical_representation_to_deck(d, actions=False):
     """
     Builds a graphical representation of the deck.
@@ -157,14 +141,15 @@ def build_actions_to_deck(d):
     return ''.join(' (' + str(action) + ')' for action in reversed(d.actions))
 
 
-while True:
-    # sort results by their decreasing her status, and increasing monster status
+def ask(menu: game.Menu) -> int:
+    """The choice of a human: a menu index from the keyboard (game.play() calls it for a real choice only)."""
+    return request_number(minimum=menu.lowest, maximum=len(menu.decks) - 1)
 
-    if not decks_new:
-        # initialise at start
-        prev = hb.make_copy(start)
-        decks_new = [prev]
-        new = decks_new[0]
+
+class Printer(game.Listener):
+    """Prints the game to the terminal. The texts and their order are pinned by tests/golden/*.out."""
+
+    def started(self, start):
         print("Welcome to the new game with the following deck.")
         life_description = "Each colour represents one of the characters.\n" \
                            "The life status is represented by square symbols:"
@@ -183,64 +168,49 @@ while True:
             revive='+'
         )
         print(card_action_symbols)
-    else:
-        decks_new.sort(key=lambda dx: (hb.get_status(dx).get("hero"), -hb.get_status(dx).get("monster")), reverse=True)
+        self._print_deck(start, hb.get_status(start))
 
-        # place the "no change, no action, do nothing" deck first
-        for i, deck_new_i in enumerate(decks_new):
-            if deck_new_i.actions[0] is None:
-                decks_new.insert(0, decks_new.pop(i))
-                break
+    @staticmethod
+    def _print_deck(d, status):
+        print(' ' * 6 + build_graphical_representation_to_deck(d))
+        print(status)
 
-        # decide, if the
-        if hb.cards[decks_new[0].cards[0][0]]['header']['type'] == 'monster':
-            first_variant_index = min(1, len(decks_new)-1)
-        else:
-            first_variant_index = 0
+    def menu_shown(self, menu):
+        for k, deck_k in enumerate(menu.decks):
+            if k >= menu.lowest:
+                print("{:3d}".format(k), ":", build_graphical_representation_to_deck(deck_k, actions=True))
 
-        if all(k in rejected for k in range(first_variant_index, len(decks_new))):
-            print("Every possible deck has been played already in this game. The game ends here.")
-            hb.report_game_status(hb.recreate_game(prev.hash_str))
-            break
+    def auto_played(self, menu):
+        print("A single outcome evaluated. Proceeding automatically to a new deck...")
 
-        # global card_colours, card_status
-        for k, deck_k in enumerate(decks_new):
-            if k >= first_variant_index:
-                s = build_graphical_representation_to_deck(deck_k, actions=True)
-                print("{:3d}".format(k), ":", s)
-
-        if (hb.cards[decks_new[0].cards[0][0]]['header']['type'] == 'monster' and len(decks_new) > 2) or \
-                (hb.cards[decks_new[0].cards[0][0]]['header']['type'] == 'hero' and len(decks_new) > 1):
-            option_number = request_number(minimum=first_variant_index, maximum=len(decks_new) - 1)
-        else:
-            option_number = first_variant_index
-            print("A single outcome evaluated. Proceeding automatically to a new deck...")
-            # input("Please confirm by enter...")
-
-        # a copy: the menu stays untouched and the engine may return the played deck itself as an outcome
-        new = hb.make_copy(decks_new[option_number])
-        new.cards = hb.back_shift(new.cards)
-
+    def deck_played(self, new, status):
         print('The new deck to play is:')
+        self._print_deck(new, status)
 
-    s = build_graphical_representation_to_deck(new)
-    print(' '*6 + s)
-
-    status = hb.get_status(new)
-    print(status)
-    if new.hash_str not in hb.game_turns:
-        if new != prev:
-            hb.game_turns[new.hash_str] = prev.hash_str
-        if status.get("hero") == 0 or status.get("monster") == 0:
-            game_deck_new = hb.recreate_game(new.hash_str)
-            hb.report_game_status(game_deck_new)
-            break
-        elif status.get("hero") != 0 \
-                and status.get("monster") != 0:
-            # no win or defeat, and deck changed
-            decks_new = hb.play_card(new)
-            prev = new
-            rejected = set()
-    else:
-        rejected.add(option_number)
+    def already_played(self, index):
         print("This deck has been played already in this game.")
+
+    def stuck(self, menu):
+        print("Every possible deck has been played already in this game. The game ends here.")
+        hb.report_game_status(hb.recreate_game(menu.played.hash_str))
+
+    def finished(self, result):
+        if result.outcome in ('win', 'loss', 'draw'):
+            hb.report_game_status(hb.recreate_game(result.final.hash_str))
+
+
+def main():
+    start = deck.Deck(start_hash)
+
+    answer = read_line("Do you wish to start a game with your own deck? ([Y]es/no) "
+                       "(In case of 'no', you will be served by the deck saved within the script): ") or 'Y'
+
+    # or not start_hash
+    if answer.lower() in {'', 'yes', 'y', 'yeah', 'ano', 'igen'}:
+        start = request_deck()
+
+    game.play(start, ask, Printer())
+
+
+if __name__ == '__main__':
+    main()
