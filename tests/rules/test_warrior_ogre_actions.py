@@ -263,6 +263,7 @@ def test_reaction_is_not_used_by_the_top_card_and_keeps_its_place():
     # Since R19 the hit of 1B may target the own hero 2A (p. 9); the block of the top card 1B must
     # still not answer it: no result may turn 1B into 1A.
     outs = outcomes('1B7A2A')
+    assert len(outs) == len(set(outs))   # no duplicate results
     assert '1B7D2A' in outs              # the hero hits 7A
     assert '1B7A2D' in outs              # the hero hits its own 2A (R19)
     assert all(o.startswith('1B') for o in outs)

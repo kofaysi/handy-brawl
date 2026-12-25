@@ -79,3 +79,11 @@ def test_empty_out_name_exits_2():
     with pytest.raises(SystemExit) as e:
         solver.main(['--hash', FAST_HASH, '--out', ''])
     assert e.value.code == 2
+
+
+def test_all_cards_exhausted_is_not_a_win():
+    # R13 (book p. 5): when all cards are exhausted at once, the game is a LOSS (as game.py plays it).
+    # 1D7D has both sides exhausted in one turn: the old search counted that as a win.
+    result = solver.solve('1D7D')
+    assert result['found'] is False
+    assert result['chain'] == []

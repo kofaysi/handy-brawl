@@ -30,8 +30,9 @@ Symbols: `✱ hit`, `<- delay`, `-> quicken`, `+ heal`, `>> push`, `<< pull`, `�
 When the output goes to a file or a pipe that cannot show a symbol, the symbol is replaced by `?`
 (the word of the action stays).
 
-Example of the displayed outcome variant:
-- 1 :  3D⬓  7B◼  2C◻  6C◻  1A◼  5A◼  9D⬓  8D⬓  4A◼  (damage, 2)
+Example of the displayed outcome variants (a hit on card 2, and a block that turns card 2 over):
+- 1 :  3D⬓  7B◼  2C◻  6C◻  1A◼  5A◼  9D⬓  8D⬓  4A◼  ( ✱ 2)
+- 2 :  3D⬓  7B◼  2C◻  6C◻  1A◼  5A◼  9D⬓  8D⬓  4A◼  (block ⟳ 2)
 
 Oth the other hand, the hash for a deck is a string consisting of alternating integers and characters [A, B, C, D].
 and represents the list of cards from top to bottom.

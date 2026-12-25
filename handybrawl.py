@@ -17,7 +17,7 @@ Functions:
 - move_deck(d : list, a : str, r : str) -> list:
 - move_card(d : list, i : int, j : int) -> list:
 - rotate_card(d : list, i=0 : int) -> list:
-- hit_deck(d : list, n : int) -> list:
+- hit_deck(d, r, t) -> list:
 - intercept(d : list, i : int, reaction) -> list:
 - hit_card(d : list, i : int) -> list:
 - revive_deck(d : list, a : str, t : str) -> list:
@@ -32,6 +32,7 @@ Functions:
 - get_deck_hash(d : list) -> list:
 - create_deck(d_hash : str, cards) -> list:
 - recreate_game(d_hash : str) -> list:
+- play_hero_row(d, row) -> list:
 - play_card(deck : list): -> list:
 
 Variables:
@@ -124,7 +125,7 @@ def adjust_deck(d, p, t):
     Game rules applicable:
     hero:
         Quicken: Move any card up to X spaces towards top of the deck.
-        Delay: Move any card up to X spaces towards top of the deck.
+        Delay: Move any card up to X spaces towards the bottom of the deck.
         Feature: Trap Master
             If an enemy card moves over a card with this feature, deal damage to it.
         Feature: Venom
@@ -132,7 +133,8 @@ def adjust_deck(d, p, t):
             DELAY, QUICKEN, TELEPORT.
 
     :param d: the current deck
-    :param p: number of position to take the action by, p < 0 Delay, p > 0 Quicken
+    :param p: number of positions to take the action by: p > 0: delay (towards the bottom),
+              p < 0: quicken (towards the front); play_action passes a[1] for delay and -a[1] for quicken
     :param t: target side
     :return: new decks
     """
@@ -145,9 +147,9 @@ def adjust_deck(d, p, t):
 
     ds_new = []
     if p < 0:
-        adjust_range = range(p, 0)  # negative index changes, quicken
+        adjust_range = range(p, 0)  # negative index changes: quicken (towards the front)
     else:
-        adjust_range = range(1, p+1)  # positive index changes, delay
+        adjust_range = range(1, p+1)  # positive index changes: delay (towards the bottom)
 
     for i in range(1, len(d.cards)):
         d_adjusted = make_next(d)

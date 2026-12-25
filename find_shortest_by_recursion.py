@@ -57,7 +57,9 @@ def play_card_recursive(deck, state):
             # hb.report_game_status(game_deck_i_new)
 
             if status.get('hero') == 0 or status.get('monster') == 0:
-                if status.get('monster') == 0:
+                # a win needs a hero left: all cards exhausted at once is a LOSS (R13, book p. 5),
+                # the same rule as in game.py (outcome = 'win' if monster == 0 and hero > 0)
+                if status.get('monster') == 0 and status.get('hero') > 0:
                     hb.report_game_status(game_deck_i_new)
                     if len(game_deck_i_new) - 1 < state.winner_game_length:
                         state.winner_game_length = len(game_deck_i_new) - 1

@@ -1,6 +1,6 @@
 # Mock-up: show the actions of the card that is played (Task 8, gate G2)
 
-Status: DRAFT, waiting for the user. Nothing is changed in the code.
+Status: APPROVED by the user on 2026-12-25 (variant A); see the Decision line at the end. Nothing is changed in the code.
 All card data below is copied from `cards.py` (cards 1-9). Colours are stripped from the
 transcripts. Rule of the game: a player chooses ONE row of the active section; a row is played
 from left to right; `rotate` turns the card A<->B or C<->D and is mandatory.
