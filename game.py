@@ -60,7 +60,7 @@ class Listener:
 
 @dataclass
 class GameResult:
-    outcome: str             # win, loss, draw, max_turns or stuck
+    outcome: str             # win, loss, max_turns or stuck
     final: Deck              # the last deck of the game
     turns: list[dict] = field(default_factory=list)
     # one dict per turn: n, before, actor, side, menu, lowest, picks, auto, after, hero, monster
@@ -152,10 +152,8 @@ def play(start: Deck, choose: Callable[[Menu], int], listener: Listener | None =
                 turns.append(turn)
                 turn = None
             if status.get('hero') == 0 or status.get('monster') == 0:
-                if status['monster'] == 0 and status['hero'] == 0:
-                    outcome = 'draw'
-                else:
-                    outcome = 'win' if status['monster'] == 0 else 'loss'
+                # book p. 5: all cards exhausted (both sides at once) counts as a loss
+                outcome = 'win' if status['monster'] == 0 and status['hero'] > 0 else 'loss'
                 break
             if max_turns is not None and len(turns) >= max_turns:
                 outcome = 'max_turns'

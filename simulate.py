@@ -24,7 +24,7 @@ Policies:
     active  the lowest available index that is not "do nothing"
     random  a seeded random choice among the available indexes
 
-Outcomes of a game: win (monster exhausted), loss (hero exhausted), draw, max_turns, stuck, error.
+Outcomes of a game: win (monster exhausted), loss (hero exhausted, or all cards exhausted), max_turns, stuck, error.
 
 Results are written as JSON: {"manifest": {...}, "games": [...]}. The file is a pure function of
 (seed, decks, policy, max_turns, engine code): no time stamps, no machine paths.

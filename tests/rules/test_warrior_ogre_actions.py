@@ -79,6 +79,37 @@ def test_all_heroes_exhausted_is_a_loss_right_after_the_turn():
     assert status('3C1C2C4D5D7B')['hero'] == 0
 
 
+def test_all_cards_exhausted_at_the_same_time_is_a_loss():
+    # R13, p. 5: "You lose when ... all cards exhausted". The note "(consider this a thematic win)"
+    # is ignored by decision (2026-12-25): the result is a loss, never a win and never a draw.
+    # 1C, 2C (heroes) and 6C, 7C (monsters) are all exhausted.
+    start = '1C2C6C7C'
+    s = status(start)
+    assert s['hero'] == 0 and s['monster'] == 0
+    result = game.play(deck.Deck(start), never_asked)
+    assert result.outcome == 'loss'
+    assert result.outcome not in ('win', 'draw')
+
+
+def test_all_cards_exhausted_one_card_per_side_is_a_loss():
+    # R13, p. 5: the smallest game, one exhausted hero and one exhausted monster.
+    assert game.play(deck.Deck('1C6C'), never_asked).outcome == 'loss'
+
+
+def test_one_living_hero_and_all_monsters_exhausted_is_still_a_win():
+    # R12 stays as it was, p. 5: a hero is alive (1A) and every monster is exhausted: win, not loss.
+    s = status('1A6C7C')
+    assert s['hero'] > 0 and s['monster'] == 0
+    assert game.play(deck.Deck('1A6C7C'), never_asked).outcome == 'win'
+
+
+def test_one_living_monster_and_all_heroes_exhausted_is_still_a_loss():
+    # R12 stays as it was, p. 5: a monster is alive (6A) and every hero is exhausted: loss.
+    s = status('1C2C6A')
+    assert s['hero'] == 0 and s['monster'] > 0
+    assert game.play(deck.Deck('1C2C6A'), never_asked).outcome == 'loss'
+
+
 def test_a_living_monster_and_a_living_hero_do_not_end_the_game():
     # R12, p. 5: the game goes on while both sides have a card that is not exhausted.
     s = status('1A6C7A')

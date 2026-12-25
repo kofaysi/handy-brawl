@@ -23,7 +23,7 @@ def test_choose_is_called_only_for_real_choices():
     result = game.play(deck.Deck(HASH), choose, max_turns=30)
     assert calls, 'the fixture game must have at least one real choice'
     assert all(m.auto is False and len(m.candidates) >= 1 for m in calls)
-    assert result.outcome in ('win', 'loss', 'draw', 'max_turns', 'stuck')
+    assert result.outcome in ('win', 'loss', 'max_turns', 'stuck')
 
 
 def test_menu_decks_are_never_mutated():

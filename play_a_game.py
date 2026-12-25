@@ -195,7 +195,7 @@ class Printer(game.Listener):
         hb.report_game_status(hb.recreate_game(menu.played.hash_str))
 
     def finished(self, result):
-        if result.outcome in ('win', 'loss', 'draw'):
+        if result.outcome in ('win', 'loss'):
             hb.report_game_status(hb.recreate_game(result.final.hash_str))
 
 
