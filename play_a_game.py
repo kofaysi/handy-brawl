@@ -32,6 +32,20 @@ start_hash = '1A6A2A7A3A8A4A9A5A'
 start = deck.Deck(start_hash)
 
 
+def read_line(prompt: str) -> str:
+    """
+    Reads one line from the user. When the input has ended, says so and ends the application.
+
+    :param prompt: the text shown to the user (str)
+    :return: the line entered (str)
+    """
+    try:
+        return input(prompt)
+    except EOFError:
+        print("\nNo more input. Ending the game.")
+        sys.exit(1)
+
+
 def request_number(minimum=1, maximum=1):
     """
     A routine to obtain a choice among the served options/deck variants.
@@ -43,10 +57,7 @@ def request_number(minimum=1, maximum=1):
     number = None
     while True:
         try:
-            number = int(input('Choose deck variant to play: '))
-        except EOFError:
-            print("\nNo more input. Ending the game.")
-            sys.exit(1)
+            number = int(read_line('Choose deck variant to play: '))
         except ValueError:
             print("An integer number has been expected, please.")
             # better try again... Return to the start of the loop
@@ -94,12 +105,8 @@ def request_deck():
     print()
 
     while True:
-        try:
-            input_hash = input('Enter a hash for the deck to play '
+        input_hash = read_line('Enter a hash for the deck to play '
                                '(start entering the top card first, proceed to the bottom of the deck): ')
-        except EOFError:
-            print("\nNo more input. Ending the game.")
-            sys.exit(1)
 
         input_hash_cor = deck.normalize_hash(input_hash)
 
@@ -116,8 +123,8 @@ def request_deck():
 if 'start_hash' not in locals():
     start_hash = ''
 
-answer = input("Do you wish to start a game with your own deck? ([Y]es/no) "
-               "(In case of 'no', you will be served by the deck saved within the script): ") or 'Y'
+answer = read_line("Do you wish to start a game with your own deck? ([Y]es/no) "
+                   "(In case of 'no', you will be served by the deck saved within the script): ") or 'Y'
 
 # or not start_hash
 if answer.lower() in {'', 'yes', 'y', 'yeah', 'ano', 'igen'}:
@@ -193,6 +200,7 @@ while True:
 
         if all(k in rejected for k in range(first_variant_index, len(decks_new))):
             print("Every possible deck has been played already in this game. The game ends here.")
+            hb.report_game_status(hb.recreate_game(prev.hash_str))
             break
 
         # global card_colours, card_status

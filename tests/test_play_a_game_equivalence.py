@@ -29,7 +29,9 @@ def test_replayed_choices_give_the_same_game(policy):
     assert proc.returncode == 0, proc.stderr
 
     lines = proc.stdout.splitlines()
-    report = [m for m in map(REPORT.search, (l for l in lines if 'length of game' in l)) if m][-1]
+    reports = [m for m in map(REPORT.search, (l for l in lines if 'length of game' in l)) if m]
+    assert reports, proc.stdout[-500:]
+    report = reports[-1]
     assert report.group(1) == g['final']
     assert report.group(2) == g['reported']['start']
     assert int(report.group(3)) == g['reported']['length']

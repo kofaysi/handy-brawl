@@ -15,6 +15,7 @@ def test_reported_start_and_length_are_true():
              if not g['reported']['cyclic']
              and (g['reported']['start'] != g['start'] or g['reported']['length'] != g['turns'])]
     assert wrong == []
+    assert any(not g['reported']['cyclic'] for g in games)
 
 
 def test_recreate_game_stops_on_a_circle():
@@ -23,3 +24,4 @@ def test_recreate_game_stops_on_a_circle():
             "print(hb.recreate_game('A'))\n")
     proc = subprocess.run([sys.executable, '-c', code], cwd=ROOT, capture_output=True, text=True, timeout=5)
     assert proc.returncode == 0, proc.stderr
+    assert proc.stdout.strip() == "['B', 'A']"

@@ -13,6 +13,7 @@ Variables:
 Functions:
 
 - colour_card_hash(c : list) -> str:
+    Returns a card as a coloured string: the card number, the section letter and the life symbol.
 """
 
 from colorama import Fore, Style  # , Back

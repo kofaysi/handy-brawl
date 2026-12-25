@@ -19,18 +19,28 @@ def test_own_deck_is_accepted():
     proc, out = run_game('y\n5 9 4 8 3 7 2 6 1\n')
     assert 'Welcome to the new game' in out
     assert 'start the application over' not in out
+    assert 'Traceback' not in proc.stderr
 
 
 def test_invalid_hash_is_asked_again():
     proc, out = run_game('y\n1A1A\nxyz\n1 6 2 7 3 8 4 9 5\n')
     assert out.count('Enter a hash') == 3
     assert 'Welcome to the new game' in out
+    assert 'Traceback' not in proc.stderr
 
 
 def test_end_of_input_at_menu_is_clean():
     proc, out = run_game('n\n')
     assert proc.returncode == 1
     assert 'Traceback' not in proc.stderr
+    assert 'No more input' in out
+
+
+def test_end_of_input_at_first_prompt_is_clean():
+    proc, out = run_game('')
+    assert proc.returncode == 1
+    assert 'Traceback' not in proc.stderr
+    assert 'No more input' in out
 
 
 def test_menu_number_equal_to_menu_size_is_rejected():
