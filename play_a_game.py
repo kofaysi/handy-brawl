@@ -14,6 +14,7 @@ todo:
 import handybrawl as hb
 import sys
 import deck
+import display
 
 
 # start_hash = '1A6A2A7A3A8A4A9A5A'
@@ -134,7 +135,7 @@ def build_graphical_representation_to_deck(d, actions=False):
     :param d: A deck object
     :return: A string representing the graphical representation of the deck
     """
-    return ''.join([hb.colour_card_hash(card) for card in reversed(d.cards)]) \
+    return ''.join([display.colour_card_hash(card) for card in reversed(d.cards)]) \
            + (build_actions_to_deck(d) if actions else '')
 
 
@@ -160,7 +161,7 @@ while True:
         life_description = "Each colour represents one of the characters.\n" \
                            "The life status is represented by square symbols:"
         print(life_description)
-        print(hb.card_status_symbols)
+        print(display.card_status_symbols)
         action_description = "The action is described by card indexes (0, 1,...) and symbols at the and of the line:"
         print(action_description)
         card_action_symbols = dict(

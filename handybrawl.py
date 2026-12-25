@@ -40,37 +40,12 @@ Variables:
     Dictionary to store the hashes of the game turns, game_turns[result] = origin.
     There can be multiple origins, but only one result is counted, when executing or comparing multiple games.
     The deck hash with no existing key with the same name, is the starting/first deck.
-- card_status_symbols : dict
-    Dictionary of status names and symbols for displaying in terminal.
-- card_colours : dict
-    Dictionary of card names and colours for displaying in terminal.
+
+The engine has no terminal display code and needs no colorama; colours and symbols live in display.py.
 """
 
-import inspect
 from cards import cards
 import deck
-
-caller_file = None
-if __name__ != '__main__':
-    for frame in inspect.stack()[1:]:
-        if frame.filename[0] != '<':
-            caller_file = frame.filename
-            break
-
-if caller_file.__contains__('play_a_game.py'):
-    from colorama import Fore, Style  # , Back
-
-    card_colours = dict(warrior=Fore.BLUE,
-                        ogre=Fore.GREEN,
-                        huntress=Fore.LIGHTGREEN_EX,
-                        vampire=Fore.LIGHTBLUE_EX,
-                        pyromancer=Fore.LIGHTYELLOW_EX,
-                        spider=Fore.LIGHTMAGENTA_EX,
-                        werewolf=Fore.LIGHTBLACK_EX,
-                        demon=Fore.LIGHTCYAN_EX)
-
-    card_status_symbols = dict(healthy='◼', wounded='⬓', exhausted='◻')
-
 
 game_turns = dict()
 
@@ -962,18 +937,6 @@ def play_action(deck, action):
     }
 
     return switcher.get(action[0])(deck, action)
-
-
-def colour_card_hash(c):
-    # Style.BRIGHT \
-    s_out = '' \
-            + card_colours[cards[c[0]]['header'].get('name')] \
-            + '{:2d}'.format(c[0]) \
-            + c[1] \
-            + card_status_symbols[cards[c[0]][c[1]][0].get('life')] \
-            + Style.RESET_ALL \
-            + ' '
-    return s_out
 
 
 """
