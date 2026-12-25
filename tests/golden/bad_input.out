@@ -85,7 +85,8 @@ The new deck to play is:
 {'hero': 4.0, 'monster': 2.5}
   0 : [32m 8B◼[0m [32m 7D⬓[0m [34m 3A◼[0m [34m 2B◼[0m [32m 6C◻[0m [34m 1A◼[0m [34m 5B◼[0m [32m 9A◼[0m [34m 4D◻[0m  (None)
   1 : [32m 8B◼[0m [32m 7D⬓[0m [34m 3A◼[0m [34m 2B◼[0m [32m 6C◻[0m [34m 1A◼[0m [34m 5B◼[0m [32m 9D⬓[0m [34m 4D◻[0m  ( ✱ 1)
-  2 : [32m 8B◼[0m [32m 7D⬓[0m [34m 3A◼[0m [34m 2B◼[0m [32m 6C◻[0m [34m 1A◼[0m [34m 5C⬓[0m [32m 9A◼[0m [34m 4D◻[0m  ( ✱ 2)
+  2 : [32m 8B◼[0m [32m 7A◼[0m [34m 3A◼[0m [34m 2B◼[0m [32m 6C◻[0m [34m 1A◼[0m [34m 5B◼[0m [32m 9A◼[0m [34m 4D◻[0m  ( + 7)
+  3 : [32m 8B◼[0m [32m 7D⬓[0m [34m 3A◼[0m [34m 2B◼[0m [32m 6C◻[0m [34m 1A◼[0m [34m 5C⬓[0m [32m 9A◼[0m [34m 4D◻[0m  ( ✱ 2)
 Choose deck variant to play: The new deck to play is:
       [34m 4D◻[0m [32m 8B◼[0m [32m 7D⬓[0m [34m 3A◼[0m [34m 2B◼[0m [32m 6C◻[0m [34m 1A◼[0m [34m 5B◼[0m [32m 9D⬓[0m 
 {'hero': 4.0, 'monster': 2.0}
