@@ -10,10 +10,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def test_reported_start_and_length_are_true():
     games = simulate.run(2026, 50, 'active', 200, progress=False)
+    # a stuck game: its last turn record has no new deck, so the reported length is one less
     wrong = [(g['index'], g['start'], g['turns'], g['reported'])
              for g in games
              if not g['reported']['cyclic']
-             and (g['reported']['start'] != g['start'] or g['reported']['length'] != g['turns'])]
+             and (g['reported']['start'] != g['start']
+                  or g['reported']['length'] != g['turns'] - (g['outcome'] == 'stuck'))]
     assert wrong == []
     assert any(not g['reported']['cyclic'] for g in games)
 

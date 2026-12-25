@@ -4,7 +4,7 @@ import game
 import simulate
 
 HASH = '1A6A2A7A3A8A4A9A5A'
-STUCK_HASH = '4A7A3A1A6A2A5A9A8A'
+STUCK_HASH = '2A3A1A4A8A5A7A9A6A'
 
 
 def first_candidate(menu):
@@ -51,6 +51,8 @@ def test_stuck_when_no_candidate_is_left():
 
     result = game.play(deck.Deck(STUCK_HASH), active, max_turns=200)
     assert result.outcome == 'stuck'
+    # the final deck is the deck the game is stuck on (the one play_a_game.py reports), not a refused outcome
+    assert result.final.hash_str == result.turns[-1]['before']
 
 
 def test_listener_order():

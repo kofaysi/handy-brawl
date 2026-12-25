@@ -124,6 +124,7 @@ def play(start: Deck, choose: Callable[[Menu], int], listener: Listener | None =
             if not candidates:
                 # every outcome has been visited: play_a_game.py ends the game here
                 outcome = 'stuck'
+                new = prev   # the last deck of the game is the one it is stuck on, not a refused outcome
                 turns.append(turn)
                 listener.stuck(menu)
                 break
