@@ -10,6 +10,10 @@ Examples:
     python find_shortest_by_recursion.py --seed 2026 --deck-index 3 --max-turns 10   # 9 cards: slow
     python find_shortest_by_recursion.py --hash 1A6A2A8A3A --out results/solve-1A6A2A8A3A.json
 
+The search is not exhaustive: it skips the decks it has already visited and its bound shrinks as wins are found,
+so the result can depend on --max-turns (a larger value can even give a longer game). The default 12 is the value
+of the old script.
+
 Only the cards 1-9 (the warrior and the ogre), each card once, can be solved.
 The result file is a pure function of (hash, max-turns, engine code): no time stamps, so two runs are
 byte-identical. The time taken is printed only.
@@ -103,7 +107,8 @@ def make_parser():
     p.add_argument('--seed', type=int, help='seed of the run, with --deck-index: the same deck as simulate.py')
     p.add_argument('--deck-index', type=int, help='number of the deck of the seed, with --seed')
     p.add_argument('--max-turns', type=int, default=DEFAULT_MAX_TURNS,
-                   help=f'search the games shorter than this number of turns (default {DEFAULT_MAX_TURNS})')
+                   help=f'search the games with fewer than this number of turns (default {DEFAULT_MAX_TURNS}); '
+                        'the search is not exhaustive, so the result can depend on this value')
     p.add_argument('--out', help='write the result as JSON to this file')
     return p
 
@@ -119,6 +124,8 @@ def main(argv=None):
         start_hash = simulate.random_deck_hash(args.seed, args.deck_index)
     else:
         parser.error('give the deck: --hash HASH, or --seed S with --deck-index I')
+    if args.out is not None and not args.out.strip():
+        parser.error('--out needs a file name')
     if args.max_turns < 1:
         parser.error('--max-turns must be at least 1')
     try:
@@ -135,7 +142,8 @@ def main(argv=None):
         pprint.pprint(result['chain'])
         print(f"{result['turns']} turns, hero life {result['hero']}, monster life {result['monster']}")
     else:
-        print(f'no winning game found within {args.max_turns} turns')
+        print(f'no winning game found with fewer than {args.max_turns} turns '
+              '(the search skips decks it has already visited, so a different --max-turns may find one)')
     if args.out:
         os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
         with open(args.out, 'w', encoding='utf-8', newline='\n') as f:

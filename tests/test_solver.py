@@ -54,7 +54,7 @@ def test_hash_or_seed_is_required():
 def test_no_win_exits_0_with_a_message(capsys, tmp_path):
     out = tmp_path / 'r.json'
     assert solver.main(['--hash', FAST_HASH, '--max-turns', '1', '--out', str(out)]) == 0
-    assert 'no winning game found within 1 turns' in capsys.readouterr().out
+    assert 'no winning game found with fewer than 1 turns' in capsys.readouterr().out
     assert json.loads(out.read_text(encoding='utf-8'))['found'] is False
 
 
@@ -65,3 +65,17 @@ def test_out_file_is_written_and_stable(tmp_path):
     assert first.read_bytes() == second.read_bytes()
     written = json.loads(first.read_text(encoding='utf-8'))
     assert written['found'] is True and written['chain'] == reference(FAST_HASH)['chain']
+
+
+def test_result_depends_on_max_turns_as_documented():
+    # the search is not exhaustive (visited decks are skipped, the bound is exclusive): pin what it does today
+    for max_turns in (8, 9):
+        assert solver.solve(FAST_HASH, max_turns)['found'] is False, max_turns
+    result = solver.solve(FAST_HASH, 12)
+    assert (result['found'], result['turns'], result['hero']) == (True, 8, 1.5)
+
+
+def test_empty_out_name_exits_2():
+    with pytest.raises(SystemExit) as e:
+        solver.main(['--hash', FAST_HASH, '--out', ''])
+    assert e.value.code == 2
