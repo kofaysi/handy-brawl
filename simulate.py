@@ -152,14 +152,15 @@ def play_game(start_hash, policy, rng, max_turns):
                 option = lowest
                 turn['auto'] = True
                 if option in rejected:
-                    # play_a_game.py would ask the same automatic question for ever
+                    # the only outcome has been visited: play_a_game.py ends the game here too
                     outcome = 'stuck'
                     turns.append(turn)
                     break
             turn['picks'].append(option)
 
-            new = decks_new[option]
-            new.cards = hb.back_shift(new.cards)  # as play_a_game.py does: the chosen deck object is mutated
+            # a copy: the menu stays untouched and the engine may return the played deck itself as an outcome
+            new = hb.make_copy(decks_new[option])
+            new.cards = hb.back_shift(new.cards)
 
         status = hb.get_status(new)
         if new.hash_str not in hb.game_turns:

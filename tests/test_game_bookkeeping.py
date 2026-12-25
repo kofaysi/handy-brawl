@@ -1,0 +1,25 @@
+"""Guards: every turn is recorded in game_turns, so the reported start deck and length are the real ones."""
+import os
+import subprocess
+import sys
+
+import simulate
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def test_reported_start_and_length_are_true():
+    games = simulate.run(2026, 50, 'active', 200, progress=False)
+    wrong = [(g['index'], g['start'], g['turns'], g['reported'])
+             for g in games
+             if not g['reported']['cyclic']
+             and (g['reported']['start'] != g['start'] or g['reported']['length'] != g['turns'])]
+    assert wrong == []
+
+
+def test_recreate_game_stops_on_a_circle():
+    code = ("import handybrawl as hb\n"
+            "hb.game_turns = {'A': 'B', 'B': 'A'}\n"
+            "print(hb.recreate_game('A'))\n")
+    proc = subprocess.run([sys.executable, '-c', code], cwd=ROOT, capture_output=True, text=True, timeout=5)
+    assert proc.returncode == 0, proc.stderr

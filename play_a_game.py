@@ -125,6 +125,7 @@ if answer.lower() in {'', 'yes', 'y', 'yeah', 'ano', 'igen'}:
 
 decks_new = None
 prev = deck.Deck()
+rejected = set()  # menu indexes refused because their deck has been played already in this game
 
 
 def build_graphical_representation_to_deck(d, actions=False):
@@ -190,6 +191,10 @@ while True:
         else:
             first_variant_index = 0
 
+        if all(k in rejected for k in range(first_variant_index, len(decks_new))):
+            print("Every possible deck has been played already in this game. The game ends here.")
+            break
+
         # global card_colours, card_status
         for k, deck_k in enumerate(decks_new):
             if k >= first_variant_index:
@@ -204,7 +209,8 @@ while True:
             print("A single outcome evaluated. Proceeding automatically to a new deck...")
             # input("Please confirm by enter...")
 
-        new = decks_new[option_number]
+        # a copy: the menu stays untouched and the engine may return the played deck itself as an outcome
+        new = hb.make_copy(decks_new[option_number])
         new.cards = hb.back_shift(new.cards)
 
         print('The new deck to play is:')
@@ -226,3 +232,7 @@ while True:
             # no win or defeat, and deck changed
             decks_new = hb.play_card(new)
             prev = new
+            rejected = set()
+    else:
+        rejected.add(option_number)
+        print("This deck has been played already in this game.")

@@ -182,7 +182,7 @@ def make_next(d):
 
 def make_copy(d):
     d_new = deck.Deck(d.hash_str)
-    d_new.actions = d.actions
+    d_new.actions = list(d.actions)
     d_new.prev = d.prev
     return d_new
 
@@ -759,10 +759,14 @@ def recreate_game(d_hash):
     The deck hash with no existing key with the same name, is the starting/first deck.
 
     :param d_hash: a hash of the deck
-    :return: list of hashes of decks starting by d_hash and ending by the hash of the start deck.
+    If the chain runs in a circle (the game returned to the start deck), the walk stops at the first repeated deck.
+
+    :return: list of hashes of decks starting by the hash of the start deck and ending by d_hash.
     """
     game = []
-    while d_hash:
+    seen = set()
+    while d_hash and d_hash not in seen:
+        seen.add(d_hash)
         game.append(d_hash)
         d_hash = game_turns.get(d_hash)
     return game[::-1]
