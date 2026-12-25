@@ -13,9 +13,22 @@ At the current version, only cards for the warrior and the ogre character (in th
 
 The deck is visualised by a list of number+character+life triplets.
 Cards from top to bottom are displayed from right to left.
-The cards design and available actions on sections are not displayed within the application.
-Therefore, a card overview is required to play the game properly.
+Before every menu, the application shows the card that is played: its character, its life state,
+the features (heavy, block) and one line per row of actions of the active section.
+A block that is used as the answer to a hit is listed in the menu as `block ⟳` and the number of the card.
+The cards in the deck are still shown only by number and section, so the rules and the card overview
+are still needed to play the game properly.
 Actions leading to the resulting outcome variant are listed.  
+
+Example of the card that is played:
+```
+Playing 1A (warrior, healthy):
+  row 1:  ✱ hit 2 any
+  row 2:  <- delay 2 any    ⟳ rotate
+```
+Symbols: `✱ hit`, `<- delay`, `-> quicken`, `+ heal`, `>> push`, `<< pull`, `⟳ rotate`.
+When the output goes to a file or a pipe that cannot show a symbol, the symbol is replaced by `?`
+(the word of the action stays).
 
 Example of the displayed outcome variant:
 - 1 :  3D⬓  7B◼  2C◻  6C◻  1A◼  5A◼  9D⬓  8D⬓  4A◼  (damage, 2)

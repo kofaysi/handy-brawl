@@ -12,6 +12,7 @@ todo:
 
 # from cards import cards
 import handybrawl as hb
+import re
 import sys
 import deck
 import display
@@ -75,7 +76,7 @@ def request_number(minimum=1, maximum=1):
 def request_deck():
     game_description = "This application is simulating the Handy Brawl game designed by Igor Zuber.\n" \
                        "A card overview is required to play the game properly.\n" \
-                       "The cards design and available actions on sections are not displayed.\n" \
+                       "The actions of the card that is played are shown before every menu (one line per row).\n" \
                        "Download the cards and the rules from the files section at " \
                        "https://boardgamegeek.com/boardgame/362692/handy-brawl." \
 
@@ -138,7 +139,17 @@ def build_actions_to_deck(d):
     :param d: A deck object
     :return: A string representing the actions in the deck
     """
-    return ''.join(' (' + str(action) + ')' for action in reversed(d.actions))
+    return ''.join(' (' + menu_action_text(action) + ')' for action in reversed(d.actions))
+
+
+def menu_action_text(action):
+    """
+    The text of one action of a menu line. The rotation of a card in the deck (not the top card) is the block
+    reaction of that card: ' ⟳ 2' is shown as 'block ⟳ 2'. The rotation of the top card (' ⟳ 0') stays as it is.
+    """
+    text = str(action)
+    match = re.fullmatch(r' ⟳ ([1-9]\d*)', text)
+    return 'block' + text if match else text
 
 
 def ask(menu: game.Menu) -> int:
@@ -176,6 +187,8 @@ class Printer(game.Listener):
         print(status)
 
     def menu_shown(self, menu):
+        print(display.describe_card(menu.played.cards[0]))
+        print("Menu:")
         for k, deck_k in enumerate(menu.decks):
             if k >= menu.lowest:
                 print("{:3d}".format(k), ":", build_graphical_representation_to_deck(deck_k, actions=True))
@@ -200,6 +213,9 @@ class Printer(game.Listener):
 
 
 def main():
+    if hasattr(sys.stdout, 'reconfigure'):
+        # a pipe or a file in a code page without the symbols of the game: print `?` instead of a crash
+        sys.stdout.reconfigure(errors='replace')
     start = deck.Deck(start_hash)
 
     answer = read_line("Do you wish to start a game with your own deck? ([Y]es/no) "
