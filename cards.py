@@ -86,29 +86,29 @@ cards = {1: {  # card 1
     'header': dict(name='warrior', type='hero'),
     'A': (
         dict(life='healthy'),
-        (('hit', 2, 'enemy'),),
+        (('hit', 2, 'any'),),
         (('delay', 2, 'any'), ('rotate', 0, 'self'))
     ),
     'B': (
         dict(life='healthy', shield=(('rotate', None, 'self'),)),
-        (('delay', 1, 'any'), ('hit', 2, 'enemy')),
+        (('delay', 1, 'any'), ('hit', 2, 'any')),
         (('delay', 2, 'any'),)
     ),
     'C': (
         dict(life='exhausted'),
-        (('hit', 2, 'enemy'), ),
+        (('hit', 2, 'any'), ),
         (('delay', 2, 'any'), )
     ),
     'D': (
         dict(life='wounded'),
-        (('hit', 4, 'enemy'),),
+        (('hit', 4, 'any'),),
         (('quicken', 2, 'any'),)
     )
 }, 2: {
     'header': dict(name='warrior', type='hero'),
     'A': (
         dict(life='healthy'),
-        (('hit', 2, 'enemy'), ('rotate', 0, 'self')),
+        (('hit', 2, 'any'), ('rotate', 0, 'self')),
         (('delay', 2, 'any'),)
     ),
     'B': (
@@ -135,7 +135,7 @@ cards = {1: {  # card 1
     ),
     'B': (
         dict(life='healthy'),
-        (('hit', 4, 'enemy'), ('hit', 4, 'enemy'), ('rotate', 0, 'self'))
+        (('hit', 4, 'any'), ('hit', 4, 'any'), ('rotate', 0, 'self'))
     ),
     'C': (
         dict(life='exhausted'),
@@ -144,50 +144,50 @@ cards = {1: {  # card 1
     ),
     'D': (
         dict(life='wounded'),
-        (('hit', 4, 'enemy'),),
+        (('hit', 4, 'any'),),
         (('delay', 1, 'any'),)
     )
 }, 4: {
     'header': dict(name='warrior', type='hero'),
     'A': (
         dict(life='healthy', shield=(('rotate', None, 'self'),)),
-        (('hit', 4, 'enemy'),),
+        (('hit', 4, 'any'),),
         (('quicken', 2, 'any'),)
     ),
     'B': (
         dict(life='healthy'),
-        (('hit', 2, 'enemy'),),
+        (('hit', 2, 'any'),),
         (('delay', 1, 'any'), ('quicken', 1, 'any'), ('rotate', 0, 'self'))
     ),
     'C': (
         dict(life='wounded'),
-        (('hit', 4, 'enemy'),),
+        (('hit', 4, 'any'),),
         (('quicken', 1, 'any'),)
     ),
     'D': (
         dict(life='exhausted'),
-        (('hit', 2, 'enemy'),),
+        (('hit', 2, 'any'),),
         (('heal', 'any', 'ally'),)
     )
 }, 5: {
     'header': dict(name='warrior', type='hero'),
     'A': (
         dict(life='healthy', shield=(('rotate', None, 'self'),)),
-        (('quicken', 2, 'any'), ('hit', 2, 'enemy'))
+        (('quicken', 2, 'any'), ('hit', 2, 'any'))
     ),
     'B': (
         dict(life='healthy'),
-        (('hit', 2, 'enemy'), ('rotate', 0, 'self')),
+        (('hit', 2, 'any'), ('rotate', 0, 'self')),
         (('quicken', 2, 'any'), ('rotate', 0, 'self'))
     ),
     'C': (
         dict(life='wounded'),
-        (('delay', 3, 'any'), ('hit', 2, 'enemy'), ('hit', 2, 'enemy'), ('rotate', 0, 'self')),
+        (('delay', 3, 'any'), ('hit', 2, 'any'), ('hit', 2, 'any'), ('rotate', 0, 'self')),
         (('quicken', 2, 'any'),)
     ),
     'D': (
         dict(life='exhausted'),
-        (('hit', 4, 'enemy'),),
+        (('hit', 4, 'any'),),
         (('quicken', 1, 'any'),)
     )
 }, 6: {  # card 6

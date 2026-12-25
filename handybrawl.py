@@ -284,21 +284,25 @@ def rotate_card(d, i=0):
 
 
 # @CountCalls
-def hit_deck(d, r=0):
+def hit_deck(d, r=0, t='enemy'):
     """
-    Deal damage to a card in the deck d within range n.
+    Deal damage to a card in the deck d within range r.
     Collect every possible optional result (new deck).
 
     Game rules applicable:
-        Hit:
-        Reaction: Shield:
-            Don't target
+        Hit (p. 9): hero: damage any non-exhausted card in range X (the target colour t decides
+            which cards: 'any', 'enemy', 'ally'); monster: damage the closest one.
+        Reaction: Block (p. 10), it reacts only to a hit on a card of its own side:
+            hero: may activate any one block in range of the hit (a hero card is the target);
+            monster: must activate the furthest block in range of the hit (a monster card is the target).
+            A block negates the damage; then the actions after the arrow (rotate) are done.
         Feature: Webs
             Prevents an enemy card directly in front of this card from performing actions
             that change cards rotation: HIT, ARROW, MANEUVER, HEAL, RESURRECT, FIREBALL, ABLAZE.
 
     :param d: the current deck
-    :param r: the hit range, int
+    :param r: the hit range, int or 'inf'
+    :param t: the target colour of the hit icon: 'any', 'enemy' or 'ally'
     :return: the new decks
     """
     is_webs = cards[d.cards[1][0]][d.cards[1][1]][0].get('feature') == 'webs'
@@ -308,30 +312,57 @@ def hit_deck(d, r=0):
     if first_card_type == 'hero' and is_webs:
         return []
 
+    def card_type(i):
+        return cards[d.cards[i][0]]['header']['type']
+
+    def section(i):
+        return cards[d.cards[i][0]][d.cards[i][1]][0]
+
+    def block_results(i):
+        # the block card i does the actions after the arrow (a block with no arrow gives no new deck)
+        reactions = section(i).get('shield')
+        if not reactions:
+            return []
+        if reactions[0][2] == 'self':
+            return play_action(d, (reactions[0][0], i, reactions[0][2]))
+        return play_action(d, reactions)
+
     ds_new = []
     if r == 'inf' or r > len(d.cards) - 1:  # the infinite hit range or correction for overshoot
         r = len(d.cards) - 1
-    if cards[d.cards[0][0]]['header']['type'] == 'hero':
+    in_range = list(range(1, r + 1))  # never the active card (place 0)
+    if first_card_type == 'hero':
         # for hero targeting monster, use the furthest shield first
-        hit_list = list(reversed(range(1, r + 1)))
+        hit_list = list(reversed(in_range))
     else:
         # for monster targeting hero, follow hit order
-        hit_list = list(range(1, r + 1))
+        hit_list = in_range
 
-    shield_found = False
-    for i in hit_list:
-        # Reaction: Shield: Don't target
-        shield_found = 'shield' in cards[d.cards[i][0]][d.cards[i][1]][0]
-        if cards[d.cards[0][0]]['header']['type'] != cards[d.cards[i][0]]['header']['type'] \
-                and shield_found:
-            reactions = cards[d.cards[i][0]][d.cards[i][1]][0].get('shield')
-            if reactions:
-                if reactions[0][2] == 'self':
-                    ds_new.extend(play_action(d, (reactions[0][0], i, reactions[0][2])))
-                else:
-                    ds_new.extend(play_action(d, reactions))
-            # if monster's shield has been found and activated, break
-            if cards[d.cards[0][0]]['header']['type'] == 'hero':
+    # the cards that the hit may target: not exhausted, of the colour t
+    targets = [i for i in hit_list
+               if section(i)['life'] != 'exhausted'
+               and (t == 'any'
+                    or (t == 'enemy' and card_type(i) != first_card_type)
+                    or (t == 'ally' and card_type(i) == first_card_type))]
+    if first_card_type == 'monster':
+        targets = targets[:1]  # the monster hits only the closest target
+    hero_targets = [i for i in targets if card_type(i) == 'hero']
+    monster_targets = [i for i in targets if card_type(i) == 'monster']
+
+    # Block of a hero card: it answers a hit on a hero card. The hero MAY use any one block in range.
+    if hero_targets:
+        for i in hit_list:
+            if card_type(i) == 'hero' and 'shield' in section(i):
+                ds_new.extend(block_results(i))
+
+    # Block of a monster card: it answers a hit on a monster card. The monster MUST use the furthest
+    # block in range: then no monster card is damaged.
+    monster_blocked = False
+    if monster_targets:
+        for i in reversed(in_range):
+            if card_type(i) == 'monster' and 'shield' in section(i):
+                ds_new.extend(block_results(i))
+                monster_blocked = True
                 break
 
     dodge_found = False
@@ -350,26 +381,17 @@ def hit_deck(d, r=0):
                 else:
                     ds_new.extend(play_action(d, reactions))
 
-    # Continue collecting new deck outcomes by applying hit_card(), if it is a monster's turn,
-    # or it is a hero's turn and no shield or no dodge has been found.
-    # Activating ally's shield is not mandatory for the hero.
-    if cards[d.cards[0][0]]['header']['type'] == 'monster' \
-            or (cards[d.cards[0][0]]['header']['type'] == 'hero'
-                and not (shield_found
-                         or dodge_found)):
-        for i in hit_list:
-            if cards[d.cards[0][0]]['header']['type'] != cards[d.cards[i][0]]['header']['type'] \
-                    and cards[d.cards[i][0]][d.cards[i][1]][0]['life'] != 'exhausted':
-                # even if it is mostly not effective,
-                # hero may refuse to activate the shield or dodge and take damage instead
-                d_new = hit_card(d, i)
-
-                if d_new != d:
-                    ds_new.append(d_new)
-                    # if closest hero has been hit, break
-                    if cards[d.cards[0][0]]['header']['type'] == 'monster':
-                        break
-    return ds_new
+    # Damage the targets. A hero card may take the damage instead of using a block (the block is optional).
+    # A monster card is not damaged when a monster block was used (the block is a must).
+    # Dodge (huntress, not cards 1-9) is kept as before: on a hero's turn it stops all hits.
+    if first_card_type == 'monster' or not dodge_found:
+        for i in targets:
+            if card_type(i) == 'monster' and monster_blocked:
+                continue
+            d_new = hit_card(d, i)
+            if d_new != d:
+                ds_new.append(d_new)
+    return get_unique_items(ds_new)
 
 
 # @CountCalls
@@ -953,7 +975,7 @@ def play_action(deck, action):
     """
 
     switcher = {
-        'hit': lambda d, a: hit_deck(d, r=a[1]),  # deck, range,
+        'hit': lambda d, a: hit_deck(d, r=a[1], t=a[2]),  # deck, range, target
         'push': lambda d, a: move_deck(d, r=a[1], t=a[2]),  # deck, range, target
         'pull': lambda d, a: move_deck(d, r=-a[1], t=a[2]),  # deck, range, target
         'delay': lambda d, a: adjust_deck(d, p=a[1], t=a[2]),  # deck, by positions, target

@@ -166,8 +166,10 @@ def test_hero_may_do_only_the_mandatory_rotate_of_a_row():
     assert '1B6A2A' in outs                   # delay 2A, rotate
     assert '1A6A2A' not in outs               # the rotate is mandatory: no delay without rotate
     # 4B row 2: delay 1, quicken 1, rotate. All 4 choices of the two moves, always with the rotate.
+    # 4B row 1 (hit 2) may hit the own hero cards 1A and 2A too (R19: white hit = any card, p. 5, p. 9).
     outs = outcomes('4B1A2A3A')
     assert set(outs) == {
+        '4B1D2A3A', '4B1A2D3A',               # row 1: hit 1A or 2A (no rotate in row 1)
         '4B1A2A3A',                           # no row (R6)
         '4A1A2A3A',                           # rotate only
         '4A2A1A3A', '4A1A3A2A',               # delay 1 (or quicken 1) once, rotate
@@ -257,10 +259,12 @@ def test_a_card_never_targets_itself():
 def test_reaction_is_not_used_by_the_top_card_and_keeps_its_place():
     # R16, p. 7 and p. 10: a reaction can never be activated on the top card; after a reaction
     # the card does not change its position.
-    # The top-card part can not arise with cards 1-9 (a hero block answers only a monster hit, and then
-    # the top card is the monster): the check below is not evidence for it. 1B is the top card.
+    # 1B is the top card and has a block. Row 1: delay 1, hit 2; row 2: delay 2 (no rotate in any row).
+    # Since R19 the hit of 1B may target the own hero 2A (p. 9); the block of the top card 1B must
+    # still not answer it: no result may turn 1B into 1A.
     outs = outcomes('1B7A2A')
     assert '1B7D2A' in outs              # the hero hits 7A
+    assert '1B7A2D' in outs              # the hero hits its own 2A (R19)
     assert all(o.startswith('1B') for o in outs)
     # 1B in the middle blocks the hit of 7A and rotates to 1A, but stays at place 1.
     outs = outcomes('7A1B2A')
@@ -297,6 +301,80 @@ def test_hero_hit_choose_any_card_in_range_that_is_not_exhausted():
     outs = outcomes('1A9C7A')
     assert '1A9C7D' in outs
     assert all('9C' in o for o in outs)
+
+
+def test_warrior_hit_icon_is_white_any_card_and_ogre_hit_is_black_enemy():
+    # C37, p. 5 (white = any card) and the help card "Damage any non-(exhausted) card in range X".
+    # The ogre hit icon stays black = enemy only.
+    from cards import cards
+    for number in range(1, 10):
+        hits = [action for section in 'ABCD' for row in cards[number][section][1:] for action in row
+                if action[0] == 'hit']
+        expected = 'any' if number <= 5 else 'enemy'
+        assert hits and all(action[2] == expected for action in hits), number
+
+
+def test_hero_hit_may_target_any_card_also_an_own_hero_card():
+    # R19, p. 9: "Choose any card in range X and damage it"; the warrior hit is white = any card (p. 5);
+    # p. 11 (Huntress example): a hero may damage its own HERO card.
+    # 1A row 1: hit 2. Places 1 and 2 hold the own heroes 2A and 3A; 7A (place 3) is out of range.
+    outs = outcomes('1A2A3A7A')
+    assert '1A2D3A7A' in outs                 # 2A healthy -> 2D wounded
+    assert '1A2A3D7A' in outs                 # 3A healthy -> 3D wounded
+    assert '1A2A3A7D' not in outs             # place 3 is out of range 2
+    assert '1A2A3A7A' in outs                 # the hit is optional: no row
+    # R15, p. 5: the active card never targets itself: 1A is never damaged (1C or 1D);
+    # row 1 keeps 1A, row 2 (delay 2, rotate) gives 1B.
+    assert all(o[:2] in ('1A', '1B') for o in outs)
+    # R17, p. 6: an exhausted own card can not be damaged. 2C is skipped, 3A may be hit.
+    outs = outcomes('1A2C3A')
+    assert '1A2C3D' in outs
+    assert all('2C' in o for o in outs)
+    # A hero hit may also take an own card when a monster with a block is in range: the monster
+    # block (6D, no arrow) only answers a hit on a monster (p. 10). 4A: hit 4.
+    outs = outcomes('4A7B1A6D2A')
+    assert '4A7B1D6D2A' in outs               # own 1A -> 1D
+    assert '4A7B1A6D2D' in outs               # own 2A -> 2D
+
+
+def test_hero_hit_on_an_own_card_may_be_blocked_by_a_hero_block_in_range():
+    # p. 10, Block: "Hero - May activate any one (block) that is in range of the attack to negate
+    # received damage"; "(block) may be used to negate damage targeted at itself".
+    # 1A hit 2 on 1A 2B 3A 7A: 2B (place 1) has a block -> rotate.
+    outs = outcomes('1A2B3A7A')
+    assert '1A2D3A7A' in outs                 # 2B takes the damage: 2B -> 2D
+    assert '1A2B3D7A' in outs                 # 3A takes the damage: 3A -> 3D
+    assert '1A2A3A7A' in outs                 # 2B blocks (itself or 3A): 2B rotates to 2A, no damage
+    assert '1A2A3D7A' not in outs             # a block and damage together
+    assert '1A2C3A7A' not in outs             # one hit is one damage
+    # A monster block does not answer a hit on a hero card (wrong fix check).
+    # 1A hit 2 on 1A 7B 2A: 7B (place 1) has a block.
+    outs = outcomes('1A7B2A')
+    assert '1A7B2D' in outs                   # own 2A is hit, 7B does not react
+    assert '1A7A2A' in outs                   # 7B is targeted: it must block itself and rotates
+    assert '1A7D2A' not in outs               # 7B may not take the damage (the monster block is a must)
+    assert '1A7A2D' not in outs               # a block and damage together
+
+
+def test_hero_own_block_does_not_cancel_the_hero_hit_on_a_monster():
+    # R21, p. 10: a block answers only a hit on its own side ("damage targeted at itself" / "targeting
+    # an ally card"). 1A hit 2 on 1A 2B 7A 8B: 2B (place 1) has a block; 8B (place 3) is out of range.
+    outs = outcomes('1A2B7A8B')
+    assert '1A2B7D8B' in outs                 # the hit on the monster 7A is not cancelled by 2B
+    assert '1A2D7A8B' in outs                 # the hero may hit its own 2B ...
+    assert '1A2A7A8B' in outs                 # ... and 2B may block it (2B rotates to 2A)
+    assert '1A2B7A8B' in outs                 # or no hit at all
+    assert '1A2B7A8D' not in outs             # 8B is out of range 2
+    assert '1A2A7D8B' not in outs             # 2B's block and damage to 7A together
+
+
+def test_monster_hit_still_takes_only_the_closest_enemy_hero():
+    # R22, p. 9: the ogre hit is black = enemy; it takes the closest non-exhausted hero, never an ally.
+    # 7A: hit 4, rotate. 8A (place 1) is an ally monster; 1A is the closest hero.
+    outs = outcomes('7A8A1A2A')
+    assert '7B8A1D2A' in outs
+    assert '7B8D1A2A' not in outs             # never the ally monster
+    assert '7B8A1A2D' not in outs             # only the closest hero
 
 
 def test_monster_hit_takes_the_closest_card_that_is_not_exhausted():
