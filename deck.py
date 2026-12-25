@@ -1,6 +1,7 @@
 """
 Definition of the deck class.
 """
+import re
 
 
 def hash2deck(d_hash):
@@ -21,6 +22,49 @@ def hash2deck(d_hash):
     # split the string by the separator ' '
     hash_list = hash_new.split(' ')
     return [[int(hash_list[i]), hash_list[i+1]] for i in range(0, len(hash_list) - 1, 2)]
+
+
+def normalize_hash(s_hash: str) -> str:
+    """
+    Turns a hash typed by a user into the canonical form, e.g. '1 6 2' -> '1A6A2A'.
+    The result is not checked, use validate_hash() for that.
+    """
+    # make the hash uppercase
+    s_hash = s_hash.strip().upper()
+    # remove other than [A, B, C, D] chars
+    s_hash = re.sub(r'[E-Z]', '', s_hash)
+    # replace spaces between numbers and following chars
+    s_hash = re.sub(r'(\d)\s+(?=[ABCD])', r'\1', s_hash)
+    # replace spaces between numbers without chars by char 'A'
+    s_hash = re.sub(r'(\d)\s+(?=\d)', r'\1A', s_hash)
+    # add section A to the number without chars by char 'A' and at the end of the string
+    s_hash = re.sub(r'(\d)$', r'\1A', s_hash)
+    # extend numbers to double digits, precede by a zero, if single digit number is captured, for sorting purpose
+    s_hash = re.sub(r'(\b\d\b)', r'0\g<1>', s_hash)
+    # remove spaces
+    s_hash = re.sub(r'([ABCD])\s*(?=\d)', r'\1', s_hash)
+    return s_hash
+
+
+def validate_hash(d_hash: str) -> str:
+    """
+    Checks a canonical hash of a deck that is going to be played.
+
+    :return: the hash itself
+    :raises ValueError: with a readable message, if the hash cannot be played
+    """
+    if not d_hash:
+        raise ValueError('The hash is empty. Enter card numbers, for example 1 6 2 7 3 8 4 9 5.')
+    if not re.fullmatch(r'(\d+[ABCD])+', d_hash):
+        raise ValueError(f'This is not a deck hash: {d_hash!r}. '
+                         f'Use card numbers with optional sections A-D, for example 1A6A2A7A3A8A4A9A5A.')
+    numbers = [card[0] for card in hash2deck(d_hash)]
+    if not all(1 <= n <= 9 for n in numbers):
+        raise ValueError('Card numbers must be in the range 1 to 9. '
+                         'Other characters are not implemented yet.')
+    if len(set(numbers)) != len(numbers):
+        raise ValueError('Each card number can be used only once.')
+    return d_hash
 
 
 class Deck:

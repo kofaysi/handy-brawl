@@ -12,7 +12,7 @@ todo:
 
 # from cards import cards
 import handybrawl as hb
-import re
+import sys
 import deck
 
 
@@ -43,6 +43,9 @@ def request_number(minimum=1, maximum=1):
     while True:
         try:
             number = int(input('Choose deck variant to play: '))
+        except EOFError:
+            print("\nNo more input. Ending the game.")
+            sys.exit(1)
         except ValueError:
             print("An integer number has been expected, please.")
             # better try again... Return to the start of the loop
@@ -80,25 +83,7 @@ def request_deck():
                    "Some examples of a valid hash (top card of the deck first, bottom card of the deck last):\n" \
                    "    - 1A6A2A7A3A8A4A9A5A\n" \
                    "    - 1A 6A 2A 7A 3A 8A 4A 9A 5A\n" \
-                   "    - 1 6 2 7 3 8 4 9 5\n" \
-                   "    - 10A6A11A7A12A8A13A9A14A"
-
-    def corrections(s_hash: str) -> str:
-        # make the hash uppercase
-        s_hash = s_hash.strip().upper()
-        # remove other than [A, B, C, D] chars
-        s_hash = re.sub(r'[E-Z]', '', s_hash)
-        # replace spaces between numbers and following chars
-        s_hash = re.sub(r'(\d)\s+(?=[ABCD])', r'\1', s_hash)
-        # replace spaces between numbers without chars by char 'A'
-        s_hash = re.sub(r'(\d)\s+(?=\d)', r'\1A', s_hash)
-        # add section A to the number without chars by char 'A' and at the end of the string
-        s_hash = re.sub(r'(\d)$', r'\1A', s_hash)
-        # extend numbers to double digits, precede by a zero, if single digit number is captured, for sorting purpose
-        s_hash = re.sub(r'(\b\d\b)', r'0\g<1>', s_hash)
-        # remove spaces
-        s_hash = re.sub(r'([ABCD])\s*(?=\d)', r'\1', s_hash)
-        return s_hash
+                   "    - 1 6 2 7 3 8 4 9 5"
 
     print(app_description)
     print()
@@ -108,42 +93,23 @@ def request_deck():
     print()
 
     while True:
-        input_deck = deck.Deck()
         try:
-            input_hash = str(input('Enter a hash for the deck to play '
-                                   '(start entering the top card first, proceed to the bottom of the deck): '))
-        except ValueError:
-            print("The input has been captured.")
-            # better try again... Return to the start of the loop
-            continue
+            input_hash = input('Enter a hash for the deck to play '
+                               '(start entering the top card first, proceed to the bottom of the deck): ')
+        except EOFError:
+            print("\nNo more input. Ending the game.")
+            sys.exit(1)
 
-        input_hash_cor = corrections(input_hash)
+        input_hash_cor = deck.normalize_hash(input_hash)
 
         try:
-            input_deck = deck.Deck(input_hash_cor)
-            # hb.get_deck_hash(hb.create_deck(input_hash_cor, cards))
-            #
-            print("The accepted hash: ", input_hash_cor)
-            numbers = [card[0] for card in start.cards]
-            if not all([1 <= number <= 9 for number in numbers]):
-                print("Use card numbers for the warrior and the ogre characters, in the range from 1 to 9. "
-                      "Other characters are coming soon.")
-                continue
-            print("If the hash has been parsed incorrectly, start the application over.")
-            exit()
-        except ValueError:
-            print("The supplied input is not following the the suggested structure.")
-            print("The hash cannot be converted to its deck representation.")
-            print(instructions)
-            continue
-        except IndexError:
-            print("No corresponding card numbers could be found.")
-            continue
-        except TypeError:
-            print('Empty input was detected. Please enter a valid hash.')
+            deck.validate_hash(input_hash_cor)
+        except ValueError as e:
+            print(e)
             continue
 
-    return input_deck
+        print("The accepted hash: ", input_hash_cor)
+        return deck.Deck(input_hash_cor)
 
 
 if 'start_hash' not in locals():
@@ -224,14 +190,14 @@ while True:
             first_variant_index = 0
 
         # global card_colours, card_status
-        for k, deck in enumerate(decks_new):
+        for k, deck_k in enumerate(decks_new):
             if k >= first_variant_index:
-                s = build_graphical_representation_to_deck(deck, actions=True)
+                s = build_graphical_representation_to_deck(deck_k, actions=True)
                 print("{:3d}".format(k), ":", s)
 
         if (hb.cards[decks_new[0].cards[0][0]]['header']['type'] == 'monster' and len(decks_new) > 2) or \
                 (hb.cards[decks_new[0].cards[0][0]]['header']['type'] == 'hero' and len(decks_new) > 1):
-            option_number = request_number(minimum=first_variant_index, maximum=len(decks_new))
+            option_number = request_number(minimum=first_variant_index, maximum=len(decks_new) - 1)
         else:
             option_number = first_variant_index
             print("A single outcome evaluated. Proceeding automatically to a new deck...")

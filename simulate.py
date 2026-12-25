@@ -38,7 +38,6 @@ import json
 import os
 import platform
 import random
-import re
 import subprocess
 import sys
 import tempfile
@@ -60,15 +59,6 @@ def random_deck_hash(seed, index):
     numbers = CARD_NUMBERS[:]
     random.Random(f'{seed}:{index}:deck').shuffle(numbers)
     return ''.join(f'{n}A' for n in numbers)
-
-
-def check_hash(d_hash):
-    if not re.fullmatch(r'(\d+[ABCD])+', d_hash):
-        raise ValueError(f'not a canonical deck hash (e.g. 1A6A2A7A3A8A4A9A5A): {d_hash!r}')
-    numbers = [card[0] for card in deck_module.hash2deck(d_hash)]
-    if len(set(numbers)) != len(numbers) or not all(n in CARD_NUMBERS for n in numbers):
-        raise ValueError(f'card numbers must be unique and within 1-9: {d_hash!r}')
-    return d_hash
 
 
 # ---------------------------------------------------------------- policies
@@ -310,7 +300,7 @@ def verify(args):
 
 # ---------------------------------------------------------------- command line
 
-def parse_args(argv=None):
+def make_parser():
     p = argparse.ArgumentParser(description='Seeded, reproducible simulation of Handy Brawl games.')
     p.add_argument('--seed', type=int, default=2026, help='seed of the run (default 2026)')
     p.add_argument('--decks', type=int, default=10, help='number of random decks (default 10)')
@@ -322,12 +312,16 @@ def parse_args(argv=None):
     p.add_argument('--quiet', action='store_true', help='no progress lines')
     p.add_argument('--verify', action='store_true',
                    help='run twice+ with different PYTHONHASHSEED values and check the results are byte-identical')
-    return p.parse_args(argv)
+    return p
 
 
 def main(argv=None):
-    args = parse_args(argv)
-    hashes = [check_hash(h.strip().upper()) for h in args.hash] if args.hash else None
+    parser = make_parser()
+    args = parser.parse_args(argv)
+    try:
+        hashes = [deck_module.validate_hash(h.strip().upper()) for h in args.hash] if args.hash else None
+    except ValueError as e:
+        parser.error(str(e))
     if args.verify:
         return verify(args)
 
