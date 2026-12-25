@@ -7,7 +7,7 @@ The engine (handybrawl.py) is deterministic, so the only inputs that can differ 
 Every deck gets its own random streams derived from "<seed>:<deck index>", therefore deck 17 is the same
 deck, played the same way, no matter how many other decks are simulated in the same run.
 
-The turn loop copies the loop of play_a_game.py, the input() prompt is replaced by a policy:
+The turn loop is game.play(), the loop play_a_game.py uses too; the input() prompt is replaced by a policy:
     - the hero's menu starts at index 0 ("do nothing"), the monster's menu starts at index 1
     - a single possible outcome is taken automatically
     - when a chosen outcome has already been visited in this game, the game re-prompts the same menu;
@@ -44,6 +44,7 @@ import tempfile
 import time
 
 import deck as deck_module
+import game
 import handybrawl as hb
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -81,10 +82,6 @@ def choose_option(policy, rng, decks, candidates):
 
 # ---------------------------------------------------------------- one game
 
-def card_str(card):
-    return f'{card[0]}{card[1]}'
-
-
 def recreate_game(final_hash):
     """
     The same walk as hb.recreate_game() (what play_a_game.py reports at the end of a game),
@@ -105,99 +102,24 @@ def recreate_game(final_hash):
 
 def play_game(start_hash, policy, rng, max_turns):
     """
-    Play one complete game from the deck `start_hash`. Mirrors the loop in play_a_game.py.
+    Play one complete game from the deck `start_hash` with game.play(), the turn loop shared with play_a_game.py.
+    The policy takes the place of the human at the menu.
 
     :return: a JSON serialisable dict describing the game, turn by turn
     """
-    hb.game_turns.clear()  # the engine keeps the visited decks in a module level dict
+    def choose(menu):
+        return choose_option(policy, rng, menu.decks, menu.candidates)
 
     start = deck_module.Deck(start_hash)
-    prev = hb.make_copy(start)
-    decks_new = None
-    new = prev
-    turns = []
-    turn = None          # the record of the turn which is currently being decided
-    rejected = set()     # menu indexes refused because their outcome had been visited already
-    outcome = None
-
-    while True:
-        if decks_new is not None:
-            # sort results by their decreasing hero status and increasing monster status (stable sort)
-            decks_new.sort(key=lambda dx: (hb.get_status(dx).get('hero'), -hb.get_status(dx).get('monster')),
-                           reverse=True)
-            # place the "no change, no action, do nothing" deck first
-            for i, deck_new_i in enumerate(decks_new):
-                if deck_new_i.actions[0] is None:
-                    decks_new.insert(0, decks_new.pop(i))
-                    break
-
-            side = hb.cards[decks_new[0].cards[0][0]]['header']['type']
-            lowest = min(1, len(decks_new) - 1) if side == 'monster' else 0
-
-            if turn is None or turn['menu'] is None:
-                turn = turn or {}
-                # copy the actions: the engine keeps appending to the very same list objects later
-                turn['menu'] = [[d.hash_str, list(d.actions)] for d in decks_new]
-                turn['lowest'] = lowest
-                turn['picks'] = []
-            if (side == 'monster' and len(decks_new) > 2) or (side == 'hero' and len(decks_new) > 1):
-                candidates = [i for i in range(lowest, len(decks_new)) if i not in rejected]
-                if not candidates:
-                    outcome = 'stuck'
-                    turns.append(turn)
-                    break
-                option = choose_option(policy, rng, decks_new, candidates)
-                turn['auto'] = False
-            else:
-                option = lowest
-                turn['auto'] = True
-                if option in rejected:
-                    # the only outcome has been visited: play_a_game.py ends the game here too
-                    outcome = 'stuck'
-                    turns.append(turn)
-                    break
-            turn['picks'].append(option)
-
-            # a copy: the menu stays untouched and the engine may return the played deck itself as an outcome
-            new = hb.make_copy(decks_new[option])
-            new.cards = hb.back_shift(new.cards)
-
-        status = hb.get_status(new)
-        if new.hash_str not in hb.game_turns:
-            if new != prev:
-                hb.game_turns[new.hash_str] = prev.hash_str
-            if turn is not None:
-                turn['after'] = new.hash_str
-                turn['hero'] = status['hero']
-                turn['monster'] = status['monster']
-                turns.append(turn)
-                turn = None
-            if status.get('hero') == 0 or status.get('monster') == 0:
-                if status['monster'] == 0 and status['hero'] == 0:
-                    outcome = 'draw'
-                else:
-                    outcome = 'win' if status['monster'] == 0 else 'loss'
-                break
-            if len(turns) >= max_turns:
-                outcome = 'max_turns'
-                break
-            # no win or defeat: play the top card
-            turn = {'n': len(turns) + 1, 'before': new.hash_str, 'actor': card_str(new.cards[0]),
-                    'side': hb.cards[new.cards[0][0]]['header']['type'], 'menu': None}
-            rejected = set()
-            decks_new = hb.play_card(new)
-            prev = new
-        else:
-            # the outcome has been visited: the game would ask again, the menu stays the same
-            rejected.add(option)
-
-    final = new
+    result = game.play(start, choose, max_turns=max_turns)
+    turns = result.turns
+    final = result.final
     status = hb.get_status(final)
     chain, cyclic = recreate_game(final.hash_str)
     return {
         'start': start_hash,
         'policy': policy,
-        'outcome': outcome,
+        'outcome': result.outcome,
         'turns': len(turns),
         'final': final.hash_str,
         'hero': status['hero'],
