@@ -1,3 +1,33 @@
 {
-    "window.title": "🥊 Handy Brawl ${separator}${activeEditorShort}${dirty}"
+    "window.title": "🥊 Handy Brawl ${separator}${activeEditorShort}${dirty}",
+    "workbench.colorCustomizations": {
+        "activityBar.activeBackground": "#6a8a38",
+        "activityBar.activeBorder": "#e7e7e7",
+        "activityBar.background": "#6a8a38",
+        "activityBar.foreground": "#e7e7e7",
+        "activityBar.inactiveForeground": "#e7e7e799",
+        "activityBarBadge.background": "#a4c5da",
+        "activityBarBadge.foreground": "#15202b",
+        "activityBarTop.activeBackground": "#6a8a38",
+        "activityBarTop.activeBorder": "#e7e7e7",
+        "activityBarTop.background": "#6a8a38",
+        "activityBarTop.foreground": "#e7e7e7",
+        "activityBarTop.inactiveForeground": "#e7e7e799",
+        "commandCenter.border": "#e7e7e799",
+        "commandCenter.foreground": "#e7e7e7",
+        "sash.hoverBorder": "#6a8a38",
+        "statusBar.background": "#4e6629",
+        "statusBar.debuggingBackground": "#4e6629",
+        "statusBar.debuggingForeground": "#e7e7e7",
+        "statusBar.foreground": "#e7e7e7",
+        "statusBar.inactiveBackground": "#4e6629",
+        "statusBarItem.hoverBackground": "#6a8a38",
+        "statusBarItem.remoteBackground": "#1b3444",
+        "statusBarItem.remoteForeground": "#e7e7e7",
+        "titleBar.activeBackground": "#4e6629",
+        "titleBar.activeForeground": "#e7e7e7",
+        "titleBar.inactiveBackground": "#4e662999",
+        "titleBar.inactiveForeground": "#e7e7e799"
+    },
+    "peacock.color": "#4e6629"
 }
