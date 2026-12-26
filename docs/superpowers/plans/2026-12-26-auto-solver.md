@@ -2,11 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 >
-> **This plan has one real stop:** Task 4 (the feasibility gate) needs the user's decision. Tasks 5 and 6 are created or finished only after the user has answered.
+> **This plan has one real stop:** Task 6 (the feasibility gate) needs the user's decision. Task 7 is written only after the user has answered; Task 8 needs a second decision (the old solver).
 
-**Goal:** The program solves a deck by itself and can play the solution: the line with the fewest turns (`shortest`) and the line that ends with the most hero life (`safest`), each marked as proven or not proven.
+**Goal:** The program solves a deck by itself and can play the solution: the line with the fewest turns (`shortest`) and the line that ends with the most hero life (`safest`). Small decks get a proven optimum (exact search); big decks get a good line fast (anytime search: beam search and NRPA), marked "not proven".
 
-**Architecture:** A new module `autosolve.py` does a breadth-first search over decks (the deck hash is the whole state), with one global "seen" set and a parent map. The engine (`handybrawl.py`) stays the only source of the rules; `game.py` plays the found line through a `choose(menu)` function. The old depth-first solver `find_shortest_by_recursion.py` is not touched until the user decides (Task 6).
+**Architecture:** A new module `autosolve.py` does a breadth-first search over decks (the deck hash is the whole state), with one global "seen" set and a parent map. Two anytime searches in the same module (beam search, nested rollout policy adaptation) share the `Solution` type and the `chooser`. The engine (`handybrawl.py`) stays the only source of the rules; `game.py` plays the found line through a `choose(menu)` function. The old depth-first solver `find_shortest_by_recursion.py` is not touched until the user decides (Task 8).
 
 **Tech Stack:** Python 3.14 in `.venv` (`.venv/Scripts/python` from the repo root), pytest, Git Bash on Windows. No new dependency.
 
@@ -34,7 +34,12 @@
 | `1A6A2A8A3A` | 5 | 116,774 | 17 s | 8 turns | 3.0 |
 | `2A6A1A7A3A8A` | 6 | over 528,000 after 10 turns, not finished | 42 s | 10 turns | 2.0 (so far) |
 
-Each extra card multiplies the numbers by about 4 to 5. A 9-card deck is probably out of reach for an exhaustive search in Python (hundreds of millions of decks). So every result has a `proven` flag, the search has a cap, and Task 4 asks the user what to do with the big decks. My calls (the user can change them): the default cap is 1,000,000 decks (about 250 MB); `safest` on 7 or more cards is expected to hit the cap.
+Each extra card multiplies the numbers by about 4 to 5. A 9-card deck is probably out of reach for an exhaustive search in Python (hundreds of millions of decks). So every result has a `proven` flag, the exact search has a cap, and the anytime searches (Tasks 4 and 5) give a line for big decks without a proof. Task 6 measures all three and asks the user what else to build for the big decks. My calls (the user can change them): the default cap is 1,000,000 decks (about 250 MB); `safest` on 7 or more cards is expected to hit the cap.
+
+**Why these two anytime searches (and not others).** A game is a list of menu picks and replays exactly, so a search can work on `game.play`-style sequences without a second copy of the rules.
+- *Beam search*: layer by layer like the exact search, but only the best `beam_width` decks of each layer go on. Simple, fast, deterministic; it can miss the only way to win when the score points the wrong way.
+- *NRPA (nested rollout policy adaptation)*: random games whose choices are learned from the best game found so far; the method that works best for deterministic one-player puzzles. It does not need a score for every deck, only the result of a whole game.
+- Not chosen now (listed at the gate in Task 6): a compiled engine, A* with a lower bound, a tuned scoring policy, a learned value network, a model checker. An LLM is not a solver for this: it cannot follow exact positions for many turns, costs thousands of times more per position than the engine, and proves nothing.
 
 ## Global Constraints
 
@@ -44,7 +49,7 @@ Each extra card multiplies the numbers by about 4 to 5. A 9-card deck is probabl
 - Baselines (`tests/baseline/*.json`) and golden transcripts (`tests/golden/*`) change only in a commit of their own ("re-record"), and only when the user decided it. A speed task must leave them byte-identical.
 - Cards 1-9 only until the character plan says otherwise: `deck.validate_hash` is the gate (the solver calls it).
 - Commit trailer: `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
-- Fast gate before every commit: `.venv/Scripts/python -m pytest -q` (127 tests at the start; this plan adds tests). Also `.venv/Scripts/python compare.py --check` and `--replay` exit 0, and `PYTHONIOENCODING=utf-8 .venv/Scripts/python simulate.py --seed 2026 --decks 20 --policy random --verify` exits 0. Slow tier: `.venv/Scripts/python -m pytest -m slow -q` (the old solver's 3 baselines, about 1 minute; must stay green until Task 6 says otherwise).
+- Fast gate before every commit: `.venv/Scripts/python -m pytest -q` (127 tests at the start; this plan adds tests). Also `.venv/Scripts/python compare.py --check` and `--replay` exit 0, and `PYTHONIOENCODING=utf-8 .venv/Scripts/python simulate.py --seed 2026 --decks 20 --policy random --verify` exits 0. Slow tier: `.venv/Scripts/python -m pytest -m slow -q` (the old solver's 3 baselines, about 1 minute; must stay green until Task 8 says otherwise).
 - User-facing text: plain, short sentences (the user is not a native English speaker).
 
 ## Review Focus
@@ -53,16 +58,19 @@ Each extra card multiplies the numbers by about 4 to 5. A 9-card deck is probabl
 - A deck with no reachable win: `found=False`, and `proven=True` only when the search really ran out of decks; when the cap stopped it, the text must say "not proven", never "no win exists".
 - The cap or `max_depth` stops a search in the middle of a layer: no crash, no wrong claim of optimality (`proven=False`).
 - Determinism: the same arguments give the same result, also with another `PYTHONHASHSEED`.
-- A solution must replay: playing the chain through `game.play` ends with the predicted outcome, hero life and number of turns (the solver and the game loop agree, including turns that are played automatically).
+- A solution must replay: playing the chain through `game.play` ends with the predicted outcome, hero life and number of turns (the solver and the game loop agree, including turns that are played automatically). This holds for the anytime searches too: a line they return is a real game, or they return `found=False`.
+- An anytime search never claims a proof: `proven` is always `False` for beam and NRPA, and the printed text says "not proven".
+- Anytime results are reproducible: the same arguments (including `seed`) give the same line, also with another `PYTHONHASHSEED`; NRPA uses its own `random.Random(seed)`, never the global generator.
+- A line from an anytime search is never better than the exact optimum (a bug would show as `turns` below the exact `turns`, or `hero` above the exact best): tested on the small decks.
 
 ---
 
 ## File Structure
 
-- Create `autosolve.py` (search, `Solution`, `chooser`, CLI), `tests/test_autosolve.py`.
-- Create `docs/study/2026-12-26-solver-state-space.md` (Task 4 numbers, Task 6 comparison with the old solver).
-- Modify `handybrawl.py`, `deck.py` (Task 3 only, no change of behaviour), `README.md` (Task 6).
-- Not touched: `find_shortest_by_recursion.py`, `tests/baseline/solver/*` (until Task 6).
+- Create `autosolve.py` (searches, `Solution`, `chooser`, CLI), `tests/test_autosolve.py`.
+- Create `docs/study/2026-12-26-solver-state-space.md` (Task 6 numbers, Task 8 comparison with the old solver).
+- Modify `handybrawl.py`, `deck.py` (Task 3 only, no change of behaviour), `README.md` (Task 8).
+- Not touched: `find_shortest_by_recursion.py`, `tests/baseline/solver/*` (until Task 8).
 
 ---
 
@@ -132,32 +140,79 @@ Each extra card multiplies the numbers by about 4 to 5. A 9-card deck is probabl
 - [ ] **Step 4: Gates, all unchanged:** the three new tests, the fast gate, `compare.py --check`, `compare.py --replay`, the `--verify` command, golden tests, `pytest -m slow -q`. If any baseline or golden file would change, the change is not a pure speed-up: undo it.
 - [ ] **Step 5: Benchmark after** and write both numbers into the commit message. The target is at least 2 times faster (a target, not a test: no test asserts a time). **Commit:** `git add handybrawl.py deck.py tests/test_engine_speed_equivalence.py tests/engine_order_reference.json` and `git commit -m "perf: faster get_status, make_copy and menu sort, identical results"`.
 
-### Task 4: Gate: how far can the exact search go?
+### Task 4: Anytime search 1: beam search
+
+**Files:**
+- Modify: `autosolve.py` (add `solve_beam`, a `--method` option in `main`), `tests/test_autosolve.py`
+
+**Interfaces:**
+- Consumes: `Solution`, `successors`, `outcome`, `chooser` (Tasks 1 and 2).
+- Produces:
+  - `default_score(d: Deck) -> tuple[float, float]`: `(monster_life, -hero_life)` from `hb.get_status`; lower is better. A different score can be passed in (the tuned policy of a later plan plugs in here).
+  - `solve_beam(start_hash: str, objective: str = 'shortest', beam_width: int = 1000, max_depth: int = 60, score: Callable[[Deck], tuple] = default_score) -> Solution`. Always `proven=False`; `states` = distinct decks seen.
+  - CLI: `--method {bfs,beam}` (default `bfs`; Task 5 adds `nrpa`) and `--beam-width N`; the printed text says `not proven` for `beam`.
+- Algorithm: the layered search of Task 1 with one change: after a layer is expanded, only the `beam_width` non-terminal decks with the lowest `score` go on (a stable sort: the engine's order breaks ties, so the result is deterministic). The global seen map and the parent map are as in Task 1. `shortest`: stop after the layer in which a win was found, answer = the win with the highest hero life in that layer. `safest`: go on until the beam is empty or `max_depth`; answer = the win with the highest hero life, then the fewest turns.
+
+- [ ] **Step 1: Write the failing tests:**
+  - `test_beam_with_a_huge_width_equals_the_exact_search`: for `1A6A`, `1A2A6A`, `1A6A2A` and both objectives, `solve_beam(h, obj, beam_width=10**6)` has the same `turns`, `hero` and `chain` as `solve(h, obj)`, and `proven is False`.
+  - `test_beam_line_is_a_real_game`: `solve_beam('1A6A2A7A3A', 'shortest', beam_width=200)` is found, its `turns >= 7` (the exact value of Task 1), and `game.play(deck.Deck(h), autosolve.chooser(sol))` ends in `'win'` with the same turns and hero life.
+  - `test_beam_never_claims_a_proof_and_is_deterministic`: two runs are equal; `proven is False`; with `max_depth=2` on `1A6A2A7A3A` the result is `found is False` and `proven is False`.
+- [ ] **Step 2: Run, expect FAIL.** **Step 3: Implement** (share the helpers of Task 1; do not copy the search loop twice: pull the layer expansion into one private function that both `solve` and `solve_beam` call, if it keeps both readable). **Step 4: Run tests and the fast gate.** Print one beam run on `1A6A2A7A3A8A` by hand to see the text.
+- [ ] **Step 5: Commit:** `git add autosolve.py tests/test_autosolve.py` and `git commit -m "feat: autosolve beam search (anytime, not proven)"`.
+
+### Task 5: Anytime search 2: NRPA
+
+**Files:**
+- Modify: `autosolve.py` (add `solve_nrpa`, `game_score`, CLI options), `tests/test_autosolve.py`
+
+**Interfaces:**
+- Consumes: `successors`, `outcome`, `Solution`, `chooser`.
+- Produces:
+  - `game_score(objective: str, result: str | None, turns: int, status: dict) -> float`: a win gives `1000 - 10 * turns + hero` for `shortest` and `1000 + 10 * hero - 0.01 * turns` for `safest`; anything else (loss, dead end, turn limit) gives `-monster_life` (always below any win, and higher for a game that came nearer to winning).
+  - `solve_nrpa(start_hash: str, objective: str = 'shortest', level: int = 2, iterations: int = 30, seed: int = 0, max_rollouts: int = 5000, max_turns: int = 60) -> Solution`. Always `proven=False`. Uses `random.Random(seed)` only.
+  - CLI: `--method nrpa` with `--level N --iterations N --rollouts N --search-seed N` (not `--seed`: that one already chooses the deck together with `--deck-index`).
+- Algorithm (nested rollout policy adaptation): a *policy* is a dict from a move code to a float weight (default 0.0). The move code is the pair `(hash of the deck before the turn, hash of the deck after the turn)`. A *rollout* plays one game from the start deck: at each turn it takes the options of `successors(d)` (unique by hash, engine order, those already visited in this rollout left out; no option left means a dead end), and picks one with the probability `exp(weight) / sum(exp(weight))`; it stops at a win or loss, at `max_turns`, or at a dead end; it records, for every step, the hash of the deck, the list of the option hashes and the chosen index. `nrpa(level, policy)`: level 0 is one rollout; otherwise, `iterations` times: run `nrpa(level - 1, copy of policy)`, keep the best sequence by `game_score` (a result equal to the best also replaces it), and adapt the policy toward the best sequence (`alpha = 1.0`: add `alpha` to the weight of each chosen move and subtract `alpha * p` from the weight of every option of that step, with `p` the softmax probability under the policy before the update). Stop at once when `max_rollouts` rollouts have been played; the answer is the best game of the whole run. Cache `successors` by deck hash (at most 200,000 entries, cleared when full), because the same decks come back in every rollout.
+- `states` counts the distinct decks whose options were computed.
+
+- [ ] **Step 1: Write the failing tests:**
+  - `test_game_score_orders_the_outcomes`: for `shortest`, a win in 5 turns beats a win in 6; a win in 5 turns with hero 1.0 beats one with 0.5; any win beats any non-win; of two non-wins the one with less monster life is better; for `safest`, hero 3.0 in 12 turns beats hero 2.5 in 6 turns.
+  - `test_nrpa_finds_the_exact_line_of_a_tiny_deck`: `solve_nrpa('1A2A6A', 'shortest', level=2, iterations=20, seed=0)` is found with `turns == 3` (the exact value); `game.play(..., chooser(sol))` replays to a win with the same hero life.
+  - `test_nrpa_never_beats_the_exact_search`: for `1A6A2A` and seeds 0 to 4, `turns >= exact.turns`, and when equal, `hero <= exact.hero`; `proven is False`.
+  - `test_nrpa_is_deterministic_for_a_seed`: two runs with the same seed give equal results, also in a subprocess with another `PYTHONHASHSEED`.
+  - `test_nrpa_stops_at_the_rollout_budget`: `max_rollouts=1` returns at once with a valid `Solution` (found or not found), never raises.
+- [ ] **Step 2: Run, expect FAIL.** **Step 3: Implement.** **Step 4: Run tests and the fast gate; run `python autosolve.py --hash 1A6A2A7A3A8A --method nrpa --play` by hand.**
+- [ ] **Step 5: Commit:** `git add autosolve.py tests/test_autosolve.py` and `git commit -m "feat: autosolve NRPA search (anytime, not proven)"`.
+
+### Task 6: Gate: what can each method do, and what next?
 
 **Files:**
 - Create: `docs/study/2026-12-26-solver-state-space.md`
 
 **Interfaces:**
-- Consumes: `autosolve.solve` with `max_states` and `Solution.states`, `.depth`, `.proven`, `.turns`.
+- Consumes: `solve` (with `max_states`), `solve_beam`, `solve_nrpa` and the fields of `Solution`.
 - Produces: a table of measured numbers and the user's decision.
 
-- [ ] **Step 1: Measure** (run in the background, plain output into the document, no time stamps in the text except the seconds of each run): `shortest` and `safest` on `1A6A2A7A3A` (5 cards), `2A6A1A7A3A8A` (6), `1A6A2A7A3A8A4A` (7), and the 9-card decks of `simulate.py --seed 2026 --deck-index 0..2`, each with `--max-states 3000000` (note the memory use; stop a run that goes above 2 GB). Record: decks seen, depth reached, proven or not, turns and hero life found, seconds.
-- [ ] **Step 2: Write the short report** (under 40 lines, plain words): the table, one paragraph "what can be proven", the growth per card.
-- [ ] **Step 3: STOP. Ask the user** (one question, with a recommendation): what to do for the decks that the exact search cannot finish.
-  - A: keep it exact, accept `proven=False` for big decks (cheapest; the answer is "best found so far").
-  - B: add a smarter exact search for `shortest` (best-first with a lower bound of the turns still needed: the monster's remaining life divided by the most life a hero card can take away in one turn; Task 5).
-  - C: B plus a beam search that gives a good line fast with `proven=False` (Task 5).
-  The recommendation depends on the numbers; write it into the report.
-- [ ] **Step 4: Commit the report:** `git add docs/study/2026-12-26-solver-state-space.md` and `git commit -m "docs: measured size of the solver's search"`.
+- [ ] **Step 1: Measure** (in the background; plain output into the document; the seconds of each run are the only time data): on `1A6A2A7A3A` (5 cards), `2A6A1A7A3A8A` (6), `1A6A2A7A3A8A4A` (7) and the 9-card decks of `simulate.py --seed 2026 --deck-index 0..9`:
+  - exact `shortest` and `safest` with `--max-states 3000000` (stop a run above 2 GB);
+  - `beam` with widths 1000 and 10000;
+  - `nrpa` with the defaults and with `--rollouts 50000`.
+  Record: decks seen (or rollouts), depth, found, turns, hero life, proven, seconds. Where the exact search finished (5 and 6 cards), add the gap between the exact optimum and each anytime result.
+- [ ] **Step 2: Write the short report** (under 40 lines, plain words): the table; one paragraph "what can be proven"; one paragraph "how good are the lines of beam and NRPA" (how many of the 10 nine-card decks got a win, and how many turns more than the best known); the growth per card.
+- [ ] **Step 3: STOP. Ask the user** (one question, with a recommendation written from the numbers). The options:
+  - A: stop here: exact for small decks, anytime for big ones.
+  - B: add an exact `shortest` search for big decks with a lower bound on the turns still needed (A*; Task 7a).
+  - C: a compiled engine (Rust, C++ or Cython) with a 64-bit deck, to make the exact search possible for 9 cards (Task 7b; the rules would live in two places, tested against the Python engine).
+  - D: a tuned scoring policy (weights found by search over seeded decks; it also ranks the menu for the UX plan) as a separate plan.
+  - E: a learned value network as a heuristic (needs a numeric library; later).
+- [ ] **Step 4: Commit the report:** `git add docs/study/2026-12-26-solver-state-space.md` and `git commit -m "docs: measured limits of the exact and the anytime solver"`.
 
-### Task 5: Big decks (created after the gate; sketch only)
+### Task 7: Big decks, exact (created after the gate; sketch only)
 
-Only if the user chose B or C. The controller writes the steps after the answer, in the same format, with these fixed points:
-- `solve(..., method='bfs')` stays the default; `method='astar'` (exact for `shortest`, needs `bound(d: Deck) -> int`, a lower bound that is never too high: a test proves `bound(d) <= true remaining turns` on every deck of the 5-card search) and `method='beam'` (`beam_width: int`, `proven` always `False`).
-- Every new method is compared with `bfs` on the 4-, 5- and 6-card decks: `astar` must give the same `turns` and `hero` as `bfs`; `beam` must give a win with `turns >= bfs.turns`.
-- Memory stays capped by `max_states`.
+Only for options B or C. The controller writes the steps after the answer, in the same format, with these fixed points:
+- 7a: `solve(..., method='astar')` (exact for `shortest`) with `bound(d: Deck) -> int`, a lower bound that is never too high. A test proves `bound(d) <= true remaining turns` on every deck of the 5-card search (the true value comes from a backward pass over the full graph of Task 1). It must give the same `turns` and `hero` as `bfs` on the 4-, 5- and 6-card decks. The line of NRPA or beam gives the start value of the upper bound.
+- 7b: a compiled module with `successors` on a packed 64-bit deck. The Python engine is the reference: the 6,500 recorded states of `compare.py --replay` and 10,000 seeded random decks must give identical outcome sets. Memory stays capped by `max_states`.
 
-### Task 6: The old solver, the README
+### Task 8: The old solver, the README
 
 **Files:**
 - Modify: `docs/study/2026-12-26-solver-state-space.md` (one more table), `README.md`
@@ -167,15 +222,16 @@ Only if the user chose B or C. The controller writes the steps after the answer,
 - Consumes: `tests/baseline/solver/solver-<hash>.json` (`turns`, `hero`) for `1A6A2A8A3A`, `2A6A1A7A3A8A`, `1A6A2A7A3A8A4A`.
 
 - [ ] **Step 1: Compare** the three recorded results of the old solver with `autosolve` (`shortest` and `safest`; the 7-card `safest` may be capped: say so). Add the table to the study document: the recorded value, the new value, and whether the old value is not the optimum (known: 2A6A1A7A3A8A, 11 against 10 turns; 1A6A2A8A3A, hero 1.5 against 3.0).
-- [ ] **Step 2: STOP. Ask the user:** A = keep `find_shortest_by_recursion.py` and its baselines as they are, mark it "legacy, not exhaustive" in its docstring and in the README; B = make it call `autosolve.solve` and re-record the three solver baselines in a separate commit (`test: re-record solver baselines with the exact solver`; the changes must be exactly the differences of the table). Recommendation: B, because a baseline that pins a wrong optimum is misleading. If B: the old solver's open fixes (zero turns for a won deck, singular and plural in its messages, plan `2026-12-26-legend-study-other-characters.md` Task 2) are done by the new module already: remove that Task 2 from that plan.
-- [ ] **Step 3: README:** a short section "Solving a deck by itself" (`autosolve.py` examples for `shortest`, `safest`, `--play`, what `proven` means, the cap). Run all gates.
+- [ ] **Step 2: STOP. Ask the user:** A = keep `find_shortest_by_recursion.py` and its baselines as they are, mark it "legacy, not exhaustive" in its docstring and in the README; B = make it call `autosolve.solve` and re-record the three solver baselines in a separate commit (`test: re-record solver baselines with the exact solver`; the changes must be exactly the differences of the table). Recommendation: B, because a baseline that pins a wrong optimum is misleading. If B: the open fixes of the old solver (zero turns for a won deck, singular and plural in its messages, Task 2 of plan `2026-12-26-legend-study-other-characters.md`) are done by the new module already: remove that Task 2 from that plan.
+- [ ] **Step 3: README:** a short section "Solving a deck by itself" (`autosolve.py` examples for `shortest`, `safest`, `--play`, `--method beam` and `nrpa`; what `proven` means; the cap). Run all gates.
 - [ ] **Step 4: Commit:** `git add README.md docs/study/2026-12-26-solver-state-space.md` (plus the files of the chosen option) and `git commit -m "docs: autosolve in the README, comparison with the old solver"`.
 
 ---
 
 ## Self-review notes (for the controller)
 
-- Coverage: shortest and safest (Task 1), play by itself (Task 2), speed of the shared engine (Task 3), the limit of exactness and the decision on big decks (Task 4, 5), the old solver (Task 6), the "already played" question (Design).
-- Not in this plan on purpose: hints in the human menu (one solve per menu is too slow for 9 cards), menu ranking and mnemonic input (the UX plan, still to be written), characters 10-36 (the character plan; the solver uses the engine, so it works for a character as soon as `deck.validate_hash` allows its cards).
-- The numbers in "The size of the problem" come from a throw-away probe on 2026-12-26 (not committed); Task 1's tests and Task 4 re-measure them with real code. If a test value (`turns == 6`, `hero == 0.5` for `1A6A`) differs, the test of the brute force decides, and the difference is reported to the user, not edited away.
-- Task 5 is a sketch because its content depends on the user's answer at Task 4.
+- Coverage: shortest and safest (Task 1), play by itself (Task 2), speed of the shared engine (Task 3), anytime search for big decks (Tasks 4 and 5), the limits and the decision on what next (Tasks 6 and 7), the old solver (Task 8), the "already played" question (Design).
+- Not in this plan on purpose: hints in the human menu (one solve per menu is too slow for 9 cards), menu ranking and mnemonic input (the UX plan, still to be written; the tuned scoring policy of option D would feed it), characters 10-36 (the character plan; the solver uses the engine, so it works for a character as soon as `deck.validate_hash` allows its cards).
+- The numbers in "The size of the problem" come from a throw-away probe on 2026-12-26 (not committed); Task 1's tests and Task 6 re-measure them with real code. If a test value (`turns == 6`, `hero == 0.5` for `1A6A`) differs, the test of the brute force decides, and the difference is reported to the user, not edited away.
+- Task 7 is a sketch because its content depends on the user's answer at Task 6.
+- Interfaces used across tasks: `Solution`, `chooser` (Tasks 1-2) are used by Tasks 4, 5 and 7; `successors` and `outcome` (Task 1) by Tasks 4 and 5; `--method` is added in Task 4 and extended in Task 5; Task 3 (a faster engine) makes the measurements of Task 6 cheaper, so it comes before them.
