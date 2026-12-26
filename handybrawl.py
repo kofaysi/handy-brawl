@@ -107,8 +107,8 @@ def adjust_deck(d, p, t):
     :param t: target side
     :return: new decks
     """
-    is_venom = cards[d.cards[1][0]][d.cards[1][1]][0].get('feature') == 'venom'
-    first_card_type = cards[d.cards[0][0]]['header']['type']
+    is_venom = _front_card_blocks(d, 'venom')
+    first_card_type = d.side(0)
 
     # the next card displays feature 'venom' and prevents from activating the top hero card
     if first_card_type == 'hero' and is_venom:
@@ -127,13 +127,13 @@ def adjust_deck(d, p, t):
             j = i + j_step
             if i != j and 0 < j < len(d.cards):
                 if ((t == 'ally' or t == 'any')
-                    and cards[d.cards[0][0]]['header']['type'] == cards[d.cards[i_adjusted][0]]['header']['type']) \
+                    and d.is_ally(i_adjusted)) \
                         or ((t == 'enemy' or t == 'any')
-                            and cards[d.cards[0][0]]['header']['type'] != cards[d.cards[i_adjusted][0]]['header']['type']
-                            and not ('heavy' in cards[d.cards[i_adjusted][0]][d.cards[i_adjusted][1]][0].get('feature', {}))):
+                            and not d.is_ally(i_adjusted)
+                            and not ('heavy' in d.section(i_adjusted).features)):
                     d_new = move_card(d_adjusted, i_adjusted, j)
-                    trap_exists = 'traps' in cards[d.cards[j][0]][d.cards[j][1]][0].get('feature', {})
-                    if cards[d.cards[0][0]]['header']['type'] != cards[d.cards[j][0]]['header']['type'] and trap_exists:
+                    trap_exists = _trap_triggers(d, j)
+                    if not d.is_ally(j) and trap_exists:
                         d_new = hit_card(d_new, j)
                         i_adjusted = j
                         d_adjusted = make_next(d_new)
@@ -184,28 +184,28 @@ def move_deck(d, r, t):
     for i in list(move_range):
         if (
                 (t == 'ally' or t == 'any') and
-                cards[d.cards[0][0]]['header']['type'] == cards[d.cards[i][0]]['header']['type']
+                d.is_ally(i)
         ) or (
                     (
                             (t == 'enemy' or t == 'any') and
-                            cards[d.cards[0][0]]['header']['type'] != cards[d.cards[i][0]]['header']['type']
+                            not d.is_ally(i)
                             # Heavy card cannot be moved by any enemy action.
-                            and 'heavy' not in cards[d.cards[i][0]][d.cards[i][1]][0].get('feature', {})
+                            and 'heavy' not in d.section(i).features
                     ) and
                     # for monster: do not pull exhausted enemies
-                    not (cards[d.cards[0][0]]['header']['type'] == 'monster'
+                    not (d.side(0) == 'monster'
                          and r < 0
-                         and cards[d.cards[i][0]][d.cards[i][1]][0]['life'] == 'exhausted')
+                         and d.section(i).life == 'exhausted')
         ):
             end_position = 1 if r < 0 else len(d) - 1
             ds_new.append(move_card(d, i, end_position))
-            reactions = cards[d.cards[i][0]][d.cards[i][1]][0].get('dodge')
+            reactions = d.section(i).reactions.get('dodge')
             if reactions:
                 if reactions[0][2] == 'self':
                     ds_new.extend(_mark_reaction(play_action(d, (reactions[0][0], i, reactions[0][2])), 'dodge'))
                 else:
                     ds_new.extend(_mark_reaction(play_action(d, reactions), 'dodge'))
-            if cards[d.cards[0][0]]['header']['type'] == 'monster':
+            if d.side(0) == 'monster':
                 break
     return ds_new if ds_new != [d] else []
 
@@ -632,8 +632,8 @@ def teleport_deck(d, t):
     :param t: the target of teleport ('ally', 'enemy', 'any')
     """
     ds_new = []
-    is_venom = cards[d.cards[1][0]][d.cards[1][1]][0].get('feature') == 'venom'
-    first_card_type = cards[d.cards[0][0]]['header']['type']
+    is_venom = _front_card_blocks(d, 'venom')
+    first_card_type = d.side(0)
 
     # the next card displays feature 'venom' and prevents from activating the top hero card
     if first_card_type == 'hero' and is_venom:
@@ -642,17 +642,9 @@ def teleport_deck(d, t):
     for i in range(len(d)):
         for j in range(i+1, len(d)):
             if i < j \
-                    and ((t == 'both'
-                          and cards[d.cards[i][0]]['header']['type']
-                          != cards[d.cards[j][0]]['header']['type'])
-                         or (t == 'ally'
-                             and first_card_type
-                             == cards[d.cards[i][0]]['header']['type']
-                             == cards[d.cards[j][0]]['header']['type'])
-                         or (t == 'enemy'
-                             and first_card_type
-                             != cards[d.cards[i][0]]['header']['type']
-                             == cards[d.cards[j][0]]['header']['type'])):
+                    and ((t == 'both' and d.side(i) != d.side(j))
+                         or (t == 'ally' and first_card_type == d.side(i) == d.side(j))
+                         or (t == 'enemy' and first_card_type != d.side(i) == d.side(j))):
                 d_new = d.copy()
                 d_new[i], d_new[j] = d_new[j], d_new[i]
                 ds_new.append(d_new)
@@ -671,10 +663,10 @@ def inspire_deck(d, t='enemy'):
     :param t: target
     """
     ds_new = []
-    is_monster_turn = cards[d.cards[0][0]]['header']['type'] == 'monster'
+    is_monster_turn = d.side(0) == 'monster'
     for i, _ in enumerate(d):
-        if (t == 'ally' and cards[d.cards[0][0]]['header']['type'] == cards[d.cards[i][0]]['header']['type']) or \
-                (t == 'enemy' and cards[d.cards[0][0]]['header']['type'] != cards[d.cards[i][0]]['header']['type']) or \
+        if (t == 'ally' and d.is_ally(i)) or \
+                (t == 'enemy' and not d.is_ally(i)) or \
                 t == 'any':
             ds_new_i = play_card(d[i:])
             for d_new_i in ds_new_i:
@@ -751,7 +743,7 @@ def play_card(d):
     """
     decks_new_i = []
     decks_new_i_prev_unchanged_rows = []
-    is_hero = cards[d.cards[0][0]]['header']['type'] == 'hero'
+    is_hero = d.side() == 'hero'
 
     for i, row in enumerate(cards[d.cards[0][0]][d.cards[0][1]][1:]):
         if is_hero:
@@ -784,7 +776,7 @@ def play_card(d):
                 decks_new_j = [deck_new_j for m, deck_new_j in enumerate(decks_new_j) if decks_new_j_changed[m]]
             decks_new_i.extend(decks_new_j)
             decks_new_i = get_unique_items(decks_new_i[:])
-            if cards[d.cards[0][0]]['header']['type'] == 'monster':
+            if d.side() == 'monster':
                 break
         # all the decks stale, no new deck show new configuration
         else:
