@@ -3,37 +3,10 @@ Functions to manipulate the virtual deck of cards according to the Handy Brawl g
 
 The deck is represented as a list with lists (cards) from top (start=0) to bottom (end=len(deck)-1). 
 
-Functions:
-
-- rotate_card_to_section(c : list, f : str) -> list:
-- flip(c : list) -> list:
-- rotate(c : list) -> list:
-- rotate_flip(c : list) -> list:
-- back_shift(tup : tuple, n=1 : int) -> tuple:
-- check_cards_unique(d : list) -> bool:
-- unzip_hash(d_hash : str) -> list, list:
-- deck_changed(d1 : list, d2 : list, i=1 : int) -> bool:
-- adjust_deck(d : list, a : str, p : str) -> list:
-- move_deck(d : list, a : str, r : str) -> list:
-- move_card(d : list, i : int, j : int) -> list:
-- rotate_card(d : list, i=0 : int) -> list:
-- hit_deck(d, r, t) -> list:
-- intercept(d : list, i : int, reaction) -> list:
-- hit_card(d : list, i : int) -> list:
-- revive_deck(d : list, a : str, t : str) -> list:
-- revive_card(c : list) -> list:
-- get_unique_items(lst : list) -> list:
-- get_status(d : list) -> dict:
-- maneuver_deck(d : list) -> list:
-- iter_combs(n : int, k : int) -> list:
-- arrow_deck(d : list, t=1 : int, e=-3 : int) -> list:
-- teleport_deck(d : list, t : int) -> list:
-- inspire_deck(d : list) -> list:
-- get_deck_hash(d : list) -> list:
-- create_deck(d_hash : str, cards) -> list:
-- recreate_game(d_hash : str) -> list:
-- play_hero_row(d, row) -> list:
-- play_card(deck : list): -> list:
+This module turns a deck (a deck.Deck) into every deck that can follow it: play_card() plays the top card,
+and play_action() runs one action of a card row. The actions (hit, push, delay, heal...) are the *_deck
+functions of this file; play_action() holds the table that connects an action name to its function.
+The cards themselves (their sides, lives, rows and reactions) are data in cards.py.
 
 Variables:
 
@@ -54,7 +27,6 @@ game_turns = dict()
 sections = ['A', 'B', 'C', 'D']
 
 
-# @CountCalls
 def rotate(f):
     """
     rotate the card, top side becomes the bottom and the bottom side becomes the top, sides do not change
@@ -70,12 +42,6 @@ def rotate(f):
     return sections_rotated[sections.index(f)]
 
 
-def flip(f):
-    pass
-    # ↩
-
-
-# @CountCalls
 def back_shift(tup, n=1):
     """
     Send n (int) top cards to the bottom of the deck, one-by-one
@@ -92,19 +58,6 @@ def back_shift(tup, n=1):
     return tup[n:] + tup[0:n]
 
 
-# @CountCalls
-def check_cards_unique(d) -> bool:
-    """
-    check cards in the deck are unique, only numbers are checked for uniqueness, sections are ignored
-
-    :param d: a deck
-    :return: bool True if card numbers in the deck are unique
-        bool False if card numbers in the deck are not unique
-    """
-    return len(d.cards) == len({c[0] for c in d.cards})
-
-
-# @CountCalls
 def deck_changed(d1, d2, i=1) -> bool:
     """
     Check whether two decks are unique or differing, all cards are check except the top card
@@ -117,7 +70,6 @@ def deck_changed(d1, d2, i=1) -> bool:
     return d1.cards[i:] != d2.cards[i:]
 
 
-# @CountCalls
 def adjust_deck(d, p, t):
     """
     move_card() any possible card by p (int) positions within the deck
@@ -189,7 +141,6 @@ def make_copy(d):
     return d_new
 
 
-# @CountCalls
 def move_deck(d, r, t):
     """
     move_card() for any possible card within the deck
@@ -242,7 +193,6 @@ def move_deck(d, r, t):
     return ds_new if ds_new != [d] else []
 
 
-# @CountCalls
 def move_card(d, i, j):
     """
     move the i-th card to the j-th position in the deck, shift the cards inbetween
@@ -296,7 +246,6 @@ def _mark_reaction(decks, kind):
     return decks
 
 
-# @CountCalls
 def rotate_card(d, i=0):
     """
     rotate() the i-th card in the deck, default is the top card (i=0)
@@ -314,7 +263,6 @@ def rotate_card(d, i=0):
     return d_new
 
 
-# @CountCalls
 def hit_deck(d, r=0, t='enemy'):
     """
     Deal damage to a card in the deck d within range r.
@@ -425,56 +373,6 @@ def hit_deck(d, r=0, t='enemy'):
     return get_unique_items(ds_new)
 
 
-# @CountCalls
-def intercept(d, i, reactions):
-    """
-    rotate() the i-th card in the deck as a result of the shield property/reaction of the card
-
-    Game rules applicable:
-    hero:
-        Reaction: Shield
-            If in range of DAMAGE, you MAY intercept and negate the damage.
-            If you do so, activate all icons after the arrow.
-        Reaction: Dodge
-            If targeted by an enemy action, you MAY negate it.
-            If you do so, activate all actions after the arrow.
-    monster:
-        Reaction: Block
-            If in range of targeting an ally card, intercept and negate the damage.
-            If you do so, activate all icons after the arrow.
-            If multiple BLOCKS available, use the furthest.
-
-    :param d: the current deck
-    :param i: the i-th card
-    :param reactions: a set of strings describing the actions after activating the intercept()
-    :return: the new deck
-    """
-
-    d_new = make_next(d)
-
-    switcher = {
-        'rotate': lambda f: rotate(f)
-    }
-
-    # try:
-    #     action = cards[d.cards[i][0]][d.cards[i][1]]['header'].get(reaction)
-    # except KeyError:
-    #     # reaction to intercept does not exist
-    #     action = None
-
-    # if reactions or reactions != 'None':
-    # a switcher construction used for multiple possible shield or dodge reactions
-    for reaction in reactions:
-        d_new.cards[i][1] = switcher.get(reaction)(d.cards[i][1])
-        if reaction == 'shield':
-            symbol = '⛨'
-        elif reaction == 'dodge':
-            symbol = 'X'
-        d_new.add_action([' ' + symbol + ' ' + str(i)])
-    return d_new
-
-
-# @CountCalls
 def hit_card(d, i):
     """
     Changes the life status of the i-th card in the deck to 'wounded' if it is 'healthy'
@@ -490,18 +388,15 @@ def hit_card(d, i):
     :param i: the i-th card in the deck [0, 1...]
     :return: new deck (single)
     """
-    # expected_section = ''
     expected_life = 'wounded' if cards[d.cards[i][0]][d.cards[i][1]][0]['life'] == 'healthy' else 'exhausted'
 
     d_new = make_next(d)
     d_new.cards[i][1] = sections[[cards[d.cards[i][0]][f][0]['life'] for f in sections].index(expected_life)]
     d_new.add_action([' ✱ ' + str(i)])
     return d_new
-    # expected_card = rotate_card_to_section(d[i][:], expected_section)
 
 
 # noinspection PyShadowingNames
-# @CountCalls
 def revive_deck(d, a, t='ally'):
     """
     Heal or resurrect a card in the deck.
@@ -561,7 +456,6 @@ def revive_card(d, i):
     return d_new
 
 
-# @CountCalls
 def get_unique_items(lst) -> 'list':
     """
     Get unique deck items out of the lst (list).
@@ -584,7 +478,6 @@ score = {'healthy': 1., 'wounded': 0.5, 'exhausted': 0.}
 _card_status = {}  # (card number, section) -> (side, life score): the card data never change while the program runs
 
 
-# @CountCalls
 def get_status(d):
     """
     Check on the health status of the hero(s) and  monster(s).
@@ -611,7 +504,6 @@ lives = ['exhausted', 'wounded', 'healthy']
 
 
 # noinspection PyShadowingNames
-# @CountCalls
 def maneuver_deck(d):
     """
     Rotate an ally card in the deck, without increasing its life level.
@@ -645,31 +537,6 @@ def maneuver_deck(d):
     return ds_new
 
 
-def iter_combs(n, k):
-    """
-    Collect all combinations of k numbers using the first n numbers, $C_n^k$.
-    Inspired by https://stackoverflow.com/questions/127704/algorithm-to-return-all-combinations-of-k-elements-from-n
-
-    :param n:
-    :param k:
-    :return: list of C_n^k combinations
-    """
-    comb = []
-
-    def itr(v, s, j):
-        nonlocal comb
-        if j == k:
-            comb.append(v)
-        else:
-            for i in range(s, n):
-                itr(v+[i], i+1, j+1)
-
-    itr([], 0, 0)
-
-    return comb
-
-
-# @CountCalls
 def arrow_deck(d, n=1, e=-3):
     """
     Deal damage to a card at the end of the deck.
@@ -808,19 +675,6 @@ def inspire_deck(d, t='enemy'):
     return ds_new
 
 
-# @CountCalls
-def get_deck_hash(d):
-    """
-    Create a unique string identifying the deck.
-    The string consists of numbers and sections in the order of the cards appearing in the deck.
-
-    :param d: the deck
-    :return: the hash (str)
-    """
-    d_id = [f'{card[0]}{card[1]}' for card in d.cards]
-    return ''.join(d_id)
-
-
 def recreate_game(d_hash):
     """
     Recreate the game sequence of the given deck hash.
@@ -884,15 +738,6 @@ def play_card(d):
     :param d: input deck
     :return: list of decks
     """
-    # todo:
-    #   To optimize this function, you could consider the following:
-    #   Use list comprehension instead of for loops, as it is more efficient
-    #   Use built-in python functions like filter() and map() to process the data
-    #   Use local variable instead of appending to list and in the end returning it
-    #   Remove unnecessary if conditions, as they can slow down the function
-    #   Use set or frozenset instead of list to keep track of unique items
-    #   Use a more efficient data structure like a numpy array instead of a nested list
-    #   Use Cython or Numba to speed up the function if it's still slow after trying the above suggestions.
     decks_new_i = []
     decks_new_i_prev_unchanged_rows = []
     is_hero = cards[d.cards[0][0]]['header']['type'] == 'hero'
@@ -1048,66 +893,3 @@ def play_action(deck, action):
     }
 
     return switcher.get(action[0])(deck, action)
-
-
-"""
-pyromancer
-Condition: Fire Cost
-    Pay the cost by rotating X cards with Reaction: Fire Cost to activate the actions pointed by the arrow.
-"""
-
-# def fireball:
-"""
-Game rules applicable:
-    Fireball: Choose 1 card that was used to pay the Condition: Fire Cost cost and damage both cards adjacent to it.
-    Feature: Webs
-        Prevents an enemy card directly in front of this card from performing actions
-        that change cards rotation: HIT, ARROW, MANEUVER, HEAL, REVIVE, FIREBALL, ABLAZE.
-    
-    # the next card displays feature 'webs' and prevents from activating the top hero card
-    is_webs = cards[d.cards[1][0]][d.cards[1][1]][0].get('feature') == 'webs'
-    first_card_type = cards[d.cards[0][0]]['header']['type']
-
-    # the next card displays feature 'venom' and prevents from activating the top hero card
-    if first_card_type == 'hero' and is_webs:
-        return []
-"""
-
-# def set_ablaze:
-"""
-Game rules applicable:
-    Set ablaze: Choose 2 different cards that was used to pay the cost and damage all cards in between them, 
-    including ally/hero cards.
-    Condition: Fire Cost
-    Feature: Webs
-        Prevents an enemy card directly in front of this card from performing actions
-        that change cards rotation: HIT, ARROW, MANEUVER, HEAL, REVIVE, FIREBALL, ABLAZE.
-        
-    # the next card displays feature 'webs' and prevents from activating the top hero card
-    is_webs = cards[d.cards[1][0]][d.cards[1][1]][0].get('feature') == 'webs'
-    first_card_type = cards[d.cards[0][0]]['header']['type']
-
-    # the next card displays feature 'venom' and prevents from activating the top hero card
-    if first_card_type == 'hero' and is_webs:
-        return []
-"""
-
-"""
-Reaction: Paying Fire Cost
-    Used to pay [fire]. Is always followed by an action
-"""
-
-"""
-venomous:
-Activate icons to the right of the arrow only if there is enough ally cards in the deck.
-rewording: ...in the deck -> ...on the top of the deck 
-"""
-
-
-"""
-Condition: Spider Swarm
-If the top card of the deck is a ally and a continuous group of 1+ Spider Swarm cards is positioned directly behind it
-    Activate all SPIDER SWARM rows of cards in that group starting from the most distant one
-    Continue towards the top of the deck, before you activate the top card of the deck in a normal manner.
-    (Don't activate a SPIDER SWARM row of a top card of the deck).
-"""

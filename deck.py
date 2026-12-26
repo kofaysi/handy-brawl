@@ -97,14 +97,6 @@ class Deck:
         return len(self.cards)
 
     @property
-    def top_number(self):
-        return self.cards[0][0]
-
-    @property
-    def top_face(self):
-        return self.cards[0][1]
-
-    @property
     def hash_str(self):
         """
         The method is a property. Use assignment
