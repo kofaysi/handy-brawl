@@ -187,3 +187,52 @@ def test_successors_follow_the_menu_of_the_game():
     # a hero may do nothing: the deck of "do nothing" is offered
     hero_deck = deck.Deck('1A6A2A')
     assert '6A2A1A' in {s.hash_str for s in autosolve.successors(hero_deck)}
+
+
+# ---------------------------------------------------------------- Task 4: beam search
+
+@pytest.mark.parametrize('h', ['1A6A', '1A2A6A', '1A6A2A'])
+@pytest.mark.parametrize('objective', ['shortest', 'safest'])
+def test_beam_with_a_huge_width_equals_the_exact_search(h, objective):
+    exact = autosolve.solve(h, objective)
+    beam = autosolve.solve_beam(h, objective, beam_width=10 ** 6)
+    assert (beam.found, beam.turns, beam.hero, beam.chain) == (exact.found, exact.turns, exact.hero, exact.chain)
+    assert beam.proven is False
+
+
+def test_beam_line_is_a_real_game():
+    exact = autosolve.solve('1A6A2A7A3A', 'shortest')
+    sol = autosolve.solve_beam('1A6A2A7A3A', 'shortest', beam_width=2000)
+    assert sol.found and sol.turns >= exact.turns
+    result = game.play(deck.Deck('1A6A2A7A3A'), autosolve.chooser(sol))
+    assert result.outcome == 'win'
+    assert len(result.turns) == sol.turns
+    assert hb.get_status(result.final)['hero'] == sol.hero
+
+
+def test_beam_never_claims_a_proof_and_is_deterministic():
+    first = autosolve.solve_beam('1A6A2A7A', 'safest', beam_width=100)
+    assert first == autosolve.solve_beam('1A6A2A7A', 'safest', beam_width=100)
+    assert first.proven is False
+    short = autosolve.solve_beam('1A6A2A7A3A', 'shortest', max_depth=2)
+    assert (short.found, short.proven) == (False, False)
+
+
+@pytest.mark.parametrize('h', ['1A6A2A7A', '2A1A6A7A'])
+def test_beam_never_beats_the_exact_optimum(h):
+    exact = autosolve.solve(h, 'safest')
+    for width in (20, 200):
+        sol = autosolve.solve_beam(h, 'safest', beam_width=width)
+        if sol.found:
+            assert (-sol.hero, sol.turns) >= (-exact.hero, exact.turns)
+
+
+def test_beam_rejects_a_width_below_one():
+    with pytest.raises(ValueError):
+        autosolve.solve_beam('1A6A2A', beam_width=0)
+
+
+def test_cli_beam_says_not_proven(capsys):
+    assert autosolve.main(['--hash', '1A6A2A', '--method', 'beam', '--beam-width', '100']) == 0
+    text = capsys.readouterr().out
+    assert 'found a win in' in text and 'not proven' in text and 'beam' in text

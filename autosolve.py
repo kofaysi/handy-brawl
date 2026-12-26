@@ -158,6 +158,33 @@ def solve(start_hash: str, objective: str = 'shortest', max_states: int = DEFAUL
     return _answer(start_hash, objective, parent, wins, len(parent), depth, proven=not capped)
 
 
+def default_score(d: deck.Deck) -> tuple[float, float]:
+    """The score of a deck for the beam search, lower is better: the monster's life, then minus the hero's life."""
+    status = hb.get_status(d)
+    return status['monster'], -status['hero']
+
+
+def solve_beam(start_hash: str, objective: str = 'shortest', beam_width: int = 1000, max_depth: int = 60,
+               max_states: int = DEFAULT_MAX_STATES,
+               score: Callable[[deck.Deck], tuple] = default_score) -> Solution:
+    """
+    Beam search: the exact layered search, but only the `beam_width` decks with the lowest `score` of each layer go
+    on (a stable sort: the engine's order breaks ties, so the result is deterministic). It is fast and gives a
+    line for decks that are too big for solve(), but it can miss the best line or any line: `proven` is always False.
+
+    :raises ValueError: for a hash that cannot be solved, an unknown objective or a width below 1
+    """
+    if beam_width < 1:
+        raise ValueError('The beam width must be at least 1.')
+    start_hash = _check(start_hash, objective)
+
+    def prune(layer):
+        return sorted(layer, key=score)[:beam_width]
+
+    start_hash, parent, wins, depth, _ = _search(start_hash, objective, max_states, max_depth, prune)
+    return _answer(start_hash, objective, parent, wins, len(parent), depth, proven=False)
+
+
 def chooser(solution: Solution) -> Callable[[game.Menu], int]:
     """
     A `choose(menu)` for game.play() that follows the game of `solution`: it takes the menu index whose outcome
@@ -182,8 +209,9 @@ def _turns(n: int) -> str:
     return f'{n} turn' if n == 1 else f'{n} turns'
 
 
-def _report(sol: Solution, max_depth: int | None) -> str:
-    stopped = f'not proven: stopped at {sol.states} decks'
+def _report(sol: Solution, max_depth: int | None, method: str = 'bfs') -> str:
+    stopped = f'not proven: stopped at {sol.states} decks' if method == 'bfs' \
+        else f'not proven: {method} search, {sol.states} decks seen'
     if sol.found:
         return f'found a win in {_turns(sol.turns)}, hero life {sol.hero} ({"proven" if sol.proven else stopped})'
     if sol.proven:
@@ -201,6 +229,9 @@ def make_parser() -> argparse.ArgumentParser:
     p.add_argument('--deck-index', type=int, help='number of the deck of the seed, with --seed')
     p.add_argument('--objective', choices=OBJECTIVES, default='shortest',
                    help='shortest: fewest turns; safest: most hero life (default shortest)')
+    p.add_argument('--method', choices=('bfs', 'beam'), default='bfs',
+                   help='bfs: exact (default); beam: fast, not proven')
+    p.add_argument('--beam-width', type=int, default=1000, help='decks kept per layer by --method beam (default 1000)')
     p.add_argument('--max-states', type=int, default=DEFAULT_MAX_STATES,
                    help=f'stop after this many decks (default {DEFAULT_MAX_STATES}); the result is then not proven')
     p.add_argument('--max-depth', type=int, help='look only at games of at most this many turns')
@@ -222,6 +253,8 @@ def main(argv=None) -> int:
         parser.error('give the deck: --hash HASH, or --seed S with --deck-index I')
     if args.max_states < 1:
         parser.error('--max-states must be at least 1')
+    if args.beam_width < 1:
+        parser.error('--beam-width must be at least 1')
     if args.max_depth is not None and args.max_depth < 1:
         parser.error('--max-depth must be at least 1')
     if args.out is not None and not args.out.strip():
@@ -232,10 +265,13 @@ def main(argv=None) -> int:
         parser.error(str(e))
 
     t_start = time.time()
-    sol = solve(start_hash, args.objective, args.max_states, args.max_depth)
+    if args.method == 'beam':
+        sol = solve_beam(start_hash, args.objective, args.beam_width, args.max_depth or 60, args.max_states)
+    else:
+        sol = solve(start_hash, args.objective, args.max_states, args.max_depth)
     t_end = time.time()
 
-    print(_report(sol, args.max_depth))
+    print(_report(sol, args.max_depth, args.method))
     if args.out:
         os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
         with open(args.out, 'w', encoding='utf-8', newline='\n') as f:
