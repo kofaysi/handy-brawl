@@ -9,9 +9,11 @@ Section letters: A and B are healthy; for the cards used here the wounded sectio
 """
 import re
 
+import cards
 import deck
 import game
 import handybrawl as hb
+from cardmodel import (ANY, ENEMY, HEALTHY, WOUNDED, hit, delay, quicken, push, pull, heal, rotate, sec)
 from helpers import outcomes, status
 
 
@@ -307,12 +309,11 @@ def test_hero_hit_choose_any_card_in_range_that_is_not_exhausted():
 def test_warrior_hit_icon_is_white_any_card_and_ogre_hit_is_black_enemy():
     # C37, p. 5 (white = any card) and the help card "Damage any non-(exhausted) card in range X".
     # The ogre hit icon stays black = enemy only.
-    from cards import cards
     for number in range(1, 10):
-        hits = [action for section in 'ABCD' for row in cards[number][section][1:] for action in row
-                if action[0] == 'hit']
+        hits = [action for section in 'ABCD' for row in cards.CARDS[number].sections[section].rows for action in row
+                if action.name == 'hit']
         expected = 'any' if number <= 5 else 'enemy'
-        assert hits and all(action[2] == expected for action in hits), number
+        assert hits and all(action.target == expected for action in hits), number
 
 
 def test_hero_hit_may_target_any_card_also_an_own_hero_card():
@@ -561,13 +562,13 @@ def test_heal_turns_the_card_to_section_a_the_starting_position():
 def test_warrior_heal_icon_is_white_any_card_and_ogre_heal_is_brown_ally():
     # R33, C38, p. 5 (white = any card, brown = allies) and the help card "Return any (wounded) card
     # to its starting position". Warrior heals: 2B, 2D, 4D. Ogre heals: 7B, 8B, 9D.
-    from cards import cards
     for number in range(1, 10):
-        heals = [action for section in 'ABCD' for row in cards[number][section][1:] for action in row
-                 if action[0] == 'heal']
+        heals = [action for section in 'ABCD' for row in cards.CARDS[number].sections[section].rows for action in row
+                 if action.name == 'heal']
         expected = 'any' if number <= 5 else 'ally'
-        assert all(action[2] == expected for action in heals), number
-    assert [n for n in range(1, 10) if any(a[0] == 'heal' for s in 'ABCD' for r in cards[n][s][1:] for a in r)] \
+        assert all(action.target == expected for action in heals), number
+    assert [n for n in range(1, 10)
+            if any(a.name == 'heal' for s in 'ABCD' for r in cards.CARDS[n].sections[s].rows for a in r)] \
         == [2, 4, 7, 8, 9]
 
 
@@ -634,41 +635,28 @@ def test_monster_heal_never_targets_a_hero_even_if_it_is_closer():
 # Every changed section, written by hand from the printed card: (life and block, row 1, row 2).
 PRINTED_V25 = {
     # card 1 D (page 2): wounded; row 1: delay 3, hit 2, hit 2, rotate; row 2: quicken 2
-    (1, 'D'): (dict(life='wounded'),
-               (('delay', 3, 'any'), ('hit', 2, 'any'), ('hit', 2, 'any'), ('rotate', 0, 'self')),
-               (('quicken', 2, 'any'),)),
+    (1, 'D'): sec('D', WOUNDED, [delay(3, ANY), hit(2, ANY), hit(2, ANY), rotate()], [quicken(2, ANY)]),
     # card 2 D (page 2): wounded; row 1: heal, heal, rotate; row 2: delay 3
-    (2, 'D'): (dict(life='wounded'),
-               (('heal', 'any', 'any'), ('heal', 'any', 'any'), ('rotate', 0, 'self')),
-               (('delay', 3, 'any'),)),
+    (2, 'D'): sec('D', WOUNDED, [heal(ANY), heal(ANY), rotate()], [delay(3, ANY)]),
     # card 3 A (page 1): healthy; row 1: quicken 2, rotate; row 2: delay 2, rotate
-    (3, 'A'): (dict(life='healthy'),
-               (('quicken', 2, 'any'), ('rotate', 0, 'self')),
-               (('delay', 2, 'any'), ('rotate', 0, 'self'))),
+    (3, 'A'): sec('A', HEALTHY, [quicken(2, ANY), rotate()], [delay(2, ANY), rotate()]),
     # card 4 C (page 2): wounded; row 1: hit 4; row 2: quicken 1, quicken 1
-    (4, 'C'): (dict(life='wounded'),
-               (('hit', 4, 'any'),),
-               (('quicken', 1, 'any'), ('quicken', 1, 'any'))),
+    (4, 'C'): sec('C', WOUNDED, [hit(4, ANY)], [quicken(1, ANY), quicken(1, ANY)]),
     # card 6 A (page 1): healthy, block -> rotate; row 1: pull 5, hit 1 (no rotate)
-    (6, 'A'): (dict(life='healthy', shield=(('rotate', None, 'self'),)),
-               (('pull', 5, 'enemy'), ('hit', 1, 'enemy'))),
+    (6, 'A'): sec('A', HEALTHY, [pull(5, ENEMY), hit(1, ENEMY)], shield=[rotate()]),
     # card 6 B (page 1): healthy, no block; row 1: hit 4, push 3, rotate
-    (6, 'B'): (dict(life='healthy'),
-               (('hit', 4, 'enemy'), ('push', 3, 'enemy'), ('rotate', 0, 'self'))),
+    (6, 'B'): sec('B', HEALTHY, [hit(4, ENEMY), push(3, ENEMY), rotate()]),
     # card 8 A (page 1): healthy, block -> rotate; row 1: hit 4, rotate
-    (8, 'A'): (dict(life='healthy', shield=(('rotate', None, 'self'),)),
-               (('hit', 4, 'enemy'), ('rotate', 0, 'self'))),
+    (8, 'A'): sec('A', HEALTHY, [hit(4, ENEMY), rotate()], shield=[rotate()]),
     # card 9 B (page 1): healthy, block -> rotate; row 1: hit 5, rotate
-    (9, 'B'): (dict(life='healthy', shield=(('rotate', None, 'self'),)),
-               (('hit', 5, 'enemy'), ('rotate', 0, 'self'))),
+    (9, 'B'): sec('B', HEALTHY, [hit(5, ENEMY), rotate()], shield=[rotate()]),
 }
 
 
 def test_card_data_of_the_changed_sections_is_the_printed_v25_card():
     # C4, C8, C9, C15, C21, C22, C29, C34: cards.py must hold the printed v2.5 card (an edit by mistake fails here).
-    from cards import cards
     for (number, letter), expected in PRINTED_V25.items():
-        assert cards[number][letter] == expected, f'{number}{letter}'
+        assert cards.CARDS[number].sections[letter] == expected, f'{number}{letter}'
 
 
 def test_1d_row1_delay_hit_hit_rotate_and_row2_quicken():

@@ -12,7 +12,7 @@ This module must not import the engine or colorama (the engine imports this modu
 from cardmodel import (HERO, MONSTER, HEALTHY, WOUNDED, EXHAUSTED, ANY, ENEMY, ALLY, SELF, BOTH, ALL, HERO_TARGET, INF,
                        hit, delay, quicken, push, pull, heal, resurrect, maneuver, rotate, flip, arrow, inspire,
                        teleport, ablaze, fireball, claws, void, death, pay_fire, count_rage, wounded_count, swarm,
-                       sec, card, legacy_view)
+                       sec, card)
 
 CARDS = {c.number: c for c in (
     # card 1
@@ -285,6 +285,3 @@ CARDS = {c.number: c for c in (
             [count_rage(3, pull(5, ENEMY), hit(1, ENEMY), pull(5, ENEMY), hit(1, ENEMY), rotate())],
             [pull(5, ENEMY), hit(1, ENEMY), rotate()], shield=[rotate()], rage=1)),
 )}
-
-# TRANSITION ONLY (removed in Task 4 of the engine refactor): the old dict shape, for the engine and the tests.
-cards = {number: legacy_view(c) for number, c in CARDS.items()}

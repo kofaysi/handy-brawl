@@ -2,8 +2,6 @@
 import subprocess
 import sys
 
-import pytest
-
 import cardmodel
 from cardmodel import (ACTION_SPECS, ANY, ENEMY, HEALTHY, REACTIONS, Action, hit, pay_fire, rotate, sec,
                        validate_card, card, HERO)
@@ -56,13 +54,3 @@ def test_cards_import_is_standalone():
     code = "import cards, sys; assert 'handybrawl' not in sys.modules and 'colorama' not in sys.modules"
     result = subprocess.run([sys.executable, '-c', code], capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
-
-
-def test_legacy_view_spells_self_actions_like_the_old_data():
-    c = card(99, 'warrior', HERO,
-             sec('A', HEALTHY, [rotate(), pay_fire(1, cardmodel.flip())], shield=[rotate()], fire=[rotate()]),
-             sec('B', HEALTHY), sec('C', HEALTHY), sec('D', HEALTHY))
-    old = cardmodel.legacy_view(c)['A']
-    assert old[0]['shield'] == (('rotate', None, 'self'),)
-    assert old[0]['fire'] == (('rotate', 0, 'self'),)
-    assert old[1] == (('rotate', 0, 'self'), ('pay fire', 1, (('flip', 0, 'self'),)))

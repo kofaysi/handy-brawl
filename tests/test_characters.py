@@ -2,7 +2,7 @@
 import characters
 import deck
 import pytest
-from cards import cards
+from cards import CARDS
 
 
 def test_characters_agree_with_card_data():
@@ -11,9 +11,9 @@ def test_characters_agree_with_card_data():
         for n in numbers:
             assert n not in owner, f'card {n} belongs to two characters'
             owner[n] = name
-    assert set(owner) == set(cards)
+    assert set(owner) == set(CARDS)
     for n, name in owner.items():
-        assert cards[n]['header']['name'] == name
+        assert CARDS[n].name == name
 
 
 def test_the_registry_lists_the_known_characters_in_card_order():

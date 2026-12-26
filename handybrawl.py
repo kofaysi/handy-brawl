@@ -18,7 +18,7 @@ Variables:
 The engine has no terminal display code and needs no colorama; colours and symbols live in display.py.
 """
 
-from cards import cards, CARDS
+from cards import CARDS
 import deck
 
 game_turns = dict()
@@ -745,7 +745,8 @@ def play_card(d):
     decks_new_i_prev_unchanged_rows = []
     is_hero = d.side() == 'hero'
 
-    for i, row in enumerate(cards[d.cards[0][0]][d.cards[0][1]][1:]):
+    rows = d.section().rows
+    for i, row in enumerate(rows):
         if is_hero:
             # the hero may skip any action of the row, but not the rotate (book p. 3)
             decks_new_i.extend(play_hero_row(d, row))
@@ -782,7 +783,7 @@ def play_card(d):
         else:
             decks_new_i_prev_unchanged_rows.extend(decks_new_j)
         # if the last row has been reached
-        if not decks_new_i and i == len(cards[d.cards[0][0]][d.cards[0][1]][1:]) - 1:
+        if not decks_new_i and i == len(rows) - 1:
             if decks_new_i_prev_unchanged_rows:
                 decks_new_i = get_unique_items(decks_new_i_prev_unchanged_rows[:])
             else:
@@ -881,7 +882,7 @@ def play_action(deck, action):
         'pull': lambda d, a: move_deck(d, r=-a[1], t=a[2]),  # deck, range, target
         'delay': lambda d, a: adjust_deck(d, p=a[1], t=a[2]),  # deck, by positions, target
         'quicken': lambda d, a: adjust_deck(d, p=-a[1], t=a[2]),  # deck, by positions, target
-        'rotate': lambda d, a: [rotate_card(d, i=a[1])],  # deck
+        'rotate': lambda d, a: [rotate_card(d, i=a[1] or 0)],  # deck; no index (None): the top card
         'heal': lambda d, a: revive_deck(d, a[0], t=a[2]),  # deck, action, target
         'resurrect': lambda d, a: revive_deck(d, a[0]),  # deck, action
         'arrow': lambda d, a: arrow_deck(d, n=a[1]),  # deck, number of targets

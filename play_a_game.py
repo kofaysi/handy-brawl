@@ -10,7 +10,6 @@ todo:
     - add missing actions and conditions
 """
 
-# from cards import cards
 import handybrawl as hb
 import sys
 import deck

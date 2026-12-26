@@ -25,7 +25,7 @@ Functions:
 
 from colorama import Fore, Style  # , Back
 
-from cards import cards
+from cards import CARDS
 
 card_colours = dict(warrior=Fore.BLUE,
                     ogre=Fore.GREEN,
@@ -42,10 +42,10 @@ card_status_symbols = dict(healthy='◼', wounded='⬓', exhausted='◻')
 def colour_card_hash(c):
     # Style.BRIGHT \
     s_out = '' \
-            + card_colours[cards[c[0]]['header'].get('name')] \
+            + card_colours[CARDS[c[0]].name] \
             + '{:2d}'.format(c[0]) \
             + c[1] \
-            + card_status_symbols[cards[c[0]][c[1]][0].get('life')] \
+            + card_status_symbols[CARDS[c[0]].sections[c[1]].life] \
             + Style.RESET_ALL \
             + ' '
     return s_out
@@ -61,7 +61,8 @@ def action_text(action):
     '+ heal ally (any distance)', '⟳ rotate'. An action without a symbol is written as `name range target`.
     The function never raises: whatever is not an action tuple is written as it is.
 
-    :param action: an action tuple (name, range, target) as in cards.py
+    :param action: an action (cardmodel.Action, or a tuple name, range, target); the actions of a condition
+        follow after ' -> ', for example 'pay fire 2 -> ✱ hit 3 any'
     :return: str
     """
     try:
@@ -74,6 +75,7 @@ def action_text(action):
             return ' '.join(str(item) for item in action if item is not None) or 'no action'
         rng = rest[0] if len(rest) > 0 else None
         target = rest[1] if len(rest) > 1 else None
+        then = rest[2] if len(rest) > 2 else ()
         symbol = action_symbols.get(name)
         if name == 'rotate':
             return symbol + ' rotate'  # the rotation is always of the card itself
@@ -84,7 +86,10 @@ def action_text(action):
             parts.append('(any distance)')
         else:
             parts.extend(str(item) for item in (rng, target) if item is not None)
-        return ' '.join(parts)
+        text = ' '.join(parts)
+        if then and isinstance(then, (tuple, list)):  # a condition: the actions that follow
+            text += ' -> ' + ', '.join(action_text(inner) for inner in then)
+        return text
     except Exception:  # the display must never stop a game
         return str(action)
 
@@ -108,16 +113,15 @@ def describe_card(card):
     """
     try:
         number, letter = card
-        name = cards[number]['header'].get('name')
-        section = cards[number][letter]
-        header, rows = section[0], section[1:]
-        features = [name, header.get('life')] + sorted(header.get('feature') or [])
-        if 'shield' in header:
-            features.append('block ' + _reaction_text(header['shield']))
-        if 'dodge' in header:
-            features.append('dodge ' + _reaction_text(header['dodge']))
+        name = CARDS[number].name
+        section = CARDS[number].sections[letter]
+        features = [name, section.life] + sorted(section.features)
+        if 'shield' in section.reactions:
+            features.append('block ' + _reaction_text(section.reactions['shield']))
+        if 'dodge' in section.reactions:
+            features.append('dodge ' + _reaction_text(section.reactions['dodge']))
         lines = [f"Playing {number}{letter} ({', '.join(str(f) for f in features)}):"]
-        for k, row in enumerate(rows, start=1):
+        for k, row in enumerate(section.rows, start=1):
             lines.append(f"  row {k}:  " + '    '.join(action_text(a) for a in row))
         return '\n'.join(lines)
     except Exception:  # an unknown card: say which one, never stop a game

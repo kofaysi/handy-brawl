@@ -1,21 +1,21 @@
 """
 Which cards belong to which character, and which characters can be played.
 
-The card numbers come from the card data (cards.py): the name in the header of a card is its character.
+The card numbers come from the card data (cards.py): the name of a card is its character.
 A character is added to IMPLEMENTED when (and only when) its rules have been checked with the book and its
 actions work in the engine; deck.validate_hash() refuses the cards of the others with a readable message.
 """
 
-from cards import cards
+from cards import CARDS
 
 CHARACTERS: dict[str, tuple[int, ...]] = {}
-for _number in sorted(cards):
-    _name = cards[_number]['header']['name']
+for _number in sorted(CARDS):
+    _name = CARDS[_number].name
     CHARACTERS[_name] = CHARACTERS.get(_name, ()) + (_number,)
 
 IMPLEMENTED: set[str] = {'warrior', 'ogre'}
 
-LAST_CARD = max(cards)
+LAST_CARD = max(CARDS)
 
 
 def implemented_cards() -> list[int]:
@@ -25,9 +25,9 @@ def implemented_cards() -> list[int]:
 
 def unimplemented_reason(n: int) -> str | None:
     """None for a card that can be played, else a sentence that says why not."""
-    if n not in cards:
+    if n not in CARDS:
         return f'Card numbers must be in the range 1 to {LAST_CARD}.'
-    name = cards[n]['header']['name']
+    name = CARDS[n].name
     if name not in IMPLEMENTED:
         return f'Card {n} ({name}) is not implemented yet.'
     return None

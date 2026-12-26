@@ -9,6 +9,7 @@ import os
 import random
 import sys
 
+import cards
 import deck
 import game
 import handybrawl as hb
@@ -58,8 +59,8 @@ def plain_status(d):
     """The definition of get_status before the speed work."""
     status = {'hero': 0., 'monster': 0.}
     for card in d.cards:
-        card_type = hb.cards[card[0]]['header'].get('type')
-        card_score = hb.score.get(hb.cards[card[0]][card[1]][0].get('life'))
+        card_type = cards.CARDS[card[0]].side
+        card_score = hb.score.get(cards.CARDS[card[0]].sections[card[1]].life)
         status[card_type] += card_score
     return status
 

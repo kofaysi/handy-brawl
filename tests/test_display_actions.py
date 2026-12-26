@@ -6,8 +6,9 @@ import sys
 
 import pytest
 
+import cards
 import display
-from cards import cards
+from cardmodel import ANY, Action, hit, pay_fire
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -56,9 +57,9 @@ def test_describe_card_other_actions():
 def test_every_action_of_cards_1_to_9_has_text():
     for number in range(1, 10):
         for letter in 'ABCD':
-            section = cards[number][letter]
-            assert len(section) >= 2, (number, letter)
-            for row in section[1:]:
+            section = cards.CARDS[number].sections[letter]
+            assert len(section.rows) >= 1, (number, letter)
+            for row in section.rows:
                 assert row, (number, letter)
                 for action in row:
                     text = display.action_text(action)
@@ -160,3 +161,19 @@ def test_reaction_text_survives_copy_deepcopy_and_pickle():
     original = hb.ReactionText(' ⟳ 2', 'block')
     for clone in (copy.copy(original), copy.deepcopy(original), pickle.loads(pickle.dumps(original))):
         assert clone == original and isinstance(clone, hb.ReactionText) and clone.kind == 'block'
+
+
+def test_action_text_shows_nested_actions():
+    assert display.action_text(pay_fire(2, hit(3, ANY))) == 'pay fire 2 -> \u2731 hit 3 any'
+    assert display.action_text(pay_fire(2, hit(3, ANY), hit(1, ANY))) == 'pay fire 2 -> \u2731 hit 3 any, \u2731 hit 1 any'
+
+
+def test_action_text_never_raises_for_an_unknown_action():
+    assert isinstance(display.action_text(Action('nope', 'x', 'y', then=(1,))), str)
+    assert isinstance(display.action_text(Action('nope', then=(Action('deeper', then=(None,)),))), str)
+
+
+def test_describe_card_uses_typed_cards():
+    assert display.describe_card([7, 'A']) == (
+        "Playing 7A (ogre, healthy, heavy):\n"
+        "  row 1:  \u2731 hit 4 enemy    \u27f3 rotate")

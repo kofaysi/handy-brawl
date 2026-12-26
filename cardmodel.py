@@ -217,28 +217,3 @@ def validate_card(card):
             for i, action in enumerate(row):
                 _check_action(action, f'{where} row {r} #{i}', problems)
     return problems
-
-
-# ---------------------------------------------------------------- transition only (removed in Task 4)
-
-def _legacy_action(action, where):
-    if action.then or ACTION_SPECS[action.name].nested:
-        return (action.name, action.amount, tuple(_legacy_action(a, 'then') for a in action.then))
-    amount = action.amount
-    if action.name in ('rotate', 'flip'):  # the self actions
-        amount = None if where in ('shield', 'dodge') else 0
-    return (action.name, amount, action.target)
-
-
-def legacy_view(card):
-    """The card in the shape of the old dict. Transition only: it keeps the engine and the tests running."""
-    old = {'header': dict(name=card.name, type=card.side)}
-    for face, section in card.sections.items():
-        header = dict(life=section.life)
-        if section.features:
-            header['feature'] = set(section.features)
-        for name, actions in section.reactions.items():
-            header[name] = tuple(_legacy_action(a, name) for a in actions)
-        header.update(section.props)
-        old[face] = (header,) + tuple(tuple(_legacy_action(a, 'row') for a in row) for row in section.rows)
-    return old
