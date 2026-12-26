@@ -75,11 +75,32 @@ python simulate.py --seed 2026 --decks 20 --policy random --verify
 `--verify` repeats the run in sub-processes with different `PYTHONHASHSEED` values and requires byte-identical
 results. Ad-hoc results go to `results/` (not tracked by git).
 
+## Solving a deck by itself
+
+The rulebook forces the monster (it takes the first row that changes something; closest or furthest target), so
+every real choice is the player's: a deck is a puzzle for one player. `autosolve.py` solves it.
+
+```
+python autosolve.py --hash 1A6A2A8A3A                          # fewest turns, then most hero life (exact)
+python autosolve.py --hash 1A6A2A8A3A --objective safest       # most hero life at the win, then fewest turns
+python autosolve.py --hash 1A6A2A8A3A --play                   # also play the found game like a human game
+python autosolve.py --seed 2026 --deck-index 0 --method beam   # 9 cards: fast, not proven
+python autosolve.py --seed 2026 --deck-index 0 --method nrpa   # another fast search, slower, usually worse
+```
+
+The answer says whether it is `proven`: the exact optimum. The exact search is proven up to 6 cards; from 7 cards on
+it stops at `--max-states` decks (default 1 million) and says `not proven`. `--method beam` (width `--beam-width`)
+finds a win for 9-card decks in seconds but proves nothing. Measured limits and numbers:
+`docs/study/2026-12-26-solver-state-space.md`. `find_shortest_by_recursion.py` is the older name of the exact
+search with a bound `--max-turns`.
+
+`study.py` compares the menu policies over seeds (`python study.py --seeds 2026 2027 --decks 50`).
+
 ## Tests
 
 `pip install -r requirements-dev.txt` and then `pytest` (guards the baseline, the reproducibility and the equivalence of `play_a_game.py` and `simulate.py`).
 
-`pytest` runs the fast tier. The slow tier re-runs the solver on three short decks and compares it with the recorded
+`pytest` runs the fast tier. The slow tier re-runs the exact solver on three short decks and compares it with the recorded
 results in `tests/baseline/solver/` (about 1 minute):
 
 ```
