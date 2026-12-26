@@ -90,7 +90,7 @@ Each extra card multiplies the numbers by about 3 to 5. A 9-card deck is probabl
   - `solve(start_hash: str, objective: str = 'shortest', max_states: int = DEFAULT_MAX_STATES, max_depth: int | None = None) -> Solution`.
 - Meaning of `proven`: the answer is the exact optimum of the objective (inside `max_depth`, when one is given). `shortest`: the layer of the first win has been expanded completely. `safest`: every layer has been expanded until no new deck was found. With `found=False`, `proven=True` means "no win exists (inside the bound)".
 
-- [ ] **Step 1: Write the failing tests** in `tests/test_autosolve.py`:
+- [x] **Step 1: Write the failing tests** in `tests/test_autosolve.py`:
   - `test_tiny_deck_matches_a_plain_search`: for `1A6A` and `1A2A6A`, `solve(h, 'shortest')` equals the result of `brute(h, limit)`, a test-local depth-first search WITHOUT any visited set that tries every path up to `limit` turns (use `limit=6` and `limit=3`, the measured first-win depths) and returns `(min_turns, max_hero_at_min_turns)`. Assert `turns == 6, hero == 0.5` for `1A6A` and `turns == 3, hero == 1.5` for `1A2A6A` (both measured by a plain search with the current engine on 2026-12-26; the test's own brute force must agree with them. The best hero life over ALL depths of `1A2A6A` is 2.0, which is what `safest` finds, not `shortest`).
   - `test_safest_matches_a_plain_search_inside_a_depth_bound`: `solve('1A6A2A', 'safest', max_depth=7)` equals `brute('1A6A2A', 7)` taken as `(max_hero, min_turns_at_max_hero)`; `proven is True`.
   - `test_known_numbers_of_the_5_card_deck`: `solve('1A6A2A8A3A', 'shortest')` has `turns == 8`; `solve('1A6A2A8A3A', 'safest').hero == 3.0` (about 17 s: mark `@pytest.mark.slow`).
@@ -100,10 +100,10 @@ Each extra card multiplies the numbers by about 3 to 5. A 9-card deck is probabl
   - `test_result_does_not_depend_on_hash_seed`: run `python -c` in two subprocesses with `PYTHONHASHSEED=1` and `=2`, printing `solve('1A6A2A', 'safest').to_dict()` as `json.dumps(..., sort_keys=True)`; the two outputs are equal.
   - `test_invalid_hash_is_refused`: `solve('10A6A')` raises `ValueError`; `solve('1A1A')` raises `ValueError`.
   - `test_objectives_are_checked`: `solve('1A6A', 'fastest')` raises `ValueError`.
-- [ ] **Step 2: Run, expect FAIL** (`ModuleNotFoundError: autosolve`): `.venv/Scripts/python -m pytest tests/test_autosolve.py -q`
-- [ ] **Step 3: Implement** `autosolve.py` per the interfaces. Algorithm: layered breadth-first search; `seen: dict[str, str | None]` maps a deck hash to its parent hash (the first visit wins, never overwritten); a deck whose `outcome` is not `None` is recorded but not expanded; keep `(hash, hero)` of the wins in discovery order. `shortest`: stop after the layer in which the first win was found; the answer is the win with the highest hero in that layer, the first discovered on a tie. `safest`: expand until a layer is empty; the answer is the win with the highest hero, the smallest depth, the first discovered on a tie. The cap `max_states` is checked before a deck is added: when it is reached, finish nothing more, `proven=False` unless `shortest` already completed its layer. The chain follows the parent map from the answer back to the start. Do not use `hb.game_turns` or `hb.recreate_game` (global state); the start deck is checked with `outcome` first.
-- [ ] **Step 4: Run the tests, expect PASS.** Then the fast gate and `-m slow` (the old solver baselines must not change: nothing of the old solver was touched).
-- [ ] **Step 5: Commit:** `git add autosolve.py tests/test_autosolve.py` and `git commit -m "feat: exact breadth-first solver with shortest and safest objectives"`.
+- [x] **Step 2: Run, expect FAIL** (`ModuleNotFoundError: autosolve`): `.venv/Scripts/python -m pytest tests/test_autosolve.py -q`
+- [x] **Step 3: Implement** `autosolve.py` per the interfaces. Algorithm: layered breadth-first search; `seen: dict[str, str | None]` maps a deck hash to its parent hash (the first visit wins, never overwritten); a deck whose `outcome` is not `None` is recorded but not expanded; keep `(hash, hero)` of the wins in discovery order. `shortest`: stop after the layer in which the first win was found; the answer is the win with the highest hero in that layer, the first discovered on a tie. `safest`: expand until a layer is empty; the answer is the win with the highest hero, the smallest depth, the first discovered on a tie. The cap `max_states` is checked before a deck is added: when it is reached, finish nothing more, `proven=False` unless `shortest` already completed its layer. The chain follows the parent map from the answer back to the start. Do not use `hb.game_turns` or `hb.recreate_game` (global state); the start deck is checked with `outcome` first.
+- [x] **Step 4: Run the tests, expect PASS.** Then the fast gate and `-m slow` (the old solver baselines must not change: nothing of the old solver was touched).
+- [x] **Step 5: Commit:** `git add autosolve.py tests/test_autosolve.py` and `git commit -m "feat: exact breadth-first solver with shortest and safest objectives"`.
 
 ### Task 2: Play the solution; command line
 
@@ -116,13 +116,13 @@ Each extra card multiplies the numbers by about 3 to 5. A 9-card deck is probabl
   - `chooser(solution: Solution) -> Callable[[game.Menu], int]`: returns the first index in `menu.candidates` whose `after_turn(menu.decks[i]).hash_str` equals the next hash of `solution.chain` after `menu.played.hash_str`. It raises `LookupError` with a readable text if no candidate matches (never silently picks another).
   - `main(argv=None) -> int`: `python autosolve.py --hash H | --seed S --deck-index I`, `--objective {shortest,safest}` (default `shortest`), `--max-states N`, `--max-depth N`, `--play` (play the line through `play_a_game.Printer`, so the transcript looks like a human game), `--out FILE` (JSON of `Solution.to_dict()` through `simulate.canonical_json`; no time stamps). Exit code 0 when a win is found, 1 when not. The text says plainly: `found a win in N turns, hero life X (proven)` / `(not proven: stopped at N decks)` / `no win exists (proven)` / `no win found (not proven: stopped at N decks)`. The time taken is printed only.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - `test_playing_the_solution_reaches_the_predicted_result`: for `1A6A2A` (`shortest`) and `1A6A2A7A` (`safest`, `max_depth=9`): `game.play(deck.Deck(h), autosolve.chooser(sol))` gives `outcome == 'win'`, `len(result.turns) == sol.turns` and `hb.get_status(result.final)['hero'] == sol.hero`. This also covers the turns that `game.play` plays automatically.
   - `test_chooser_refuses_a_menu_off_the_line`: build a `Solution` for `1A6A2A`, then call the chooser with the menu of another deck: `LookupError`.
   - `test_cli_prints_proven_and_writes_a_result_file`: `main(['--hash','1A6A2A','--objective','safest','--out',tmp])` exits 0, stdout contains `proven`, the file parses and has `found: true`; running it twice gives byte-identical files.
   - `test_cli_exit_code_is_1_without_a_win` and `test_cli_refuses_bad_arguments` (`--hash` together with `--seed` is a `SystemExit(2)`; `--max-states 0` too).
-- [ ] **Step 2: Run, expect FAIL.** **Step 3: Implement** (reuse the argument pattern of `find_shortest_by_recursion.make_parser`/`main`; do not import that module). **Step 4: Run tests and the fast gate; run `python autosolve.py --hash 1A6A2A --play` by hand and read the transcript.**
-- [ ] **Step 5: Commit:** `git add autosolve.py tests/test_autosolve.py` and `git commit -m "feat: autosolve plays its solution and has a command line"`.
+- [x] **Step 2: Run, expect FAIL.** **Step 3: Implement** (reuse the argument pattern of `find_shortest_by_recursion.make_parser`/`main`; do not import that module). **Step 4: Run tests and the fast gate; run `python autosolve.py --hash 1A6A2A --play` by hand and read the transcript.**
+- [x] **Step 5: Commit:** `git add autosolve.py tests/test_autosolve.py` and `git commit -m "feat: autosolve plays its solution and has a command line"`.
 
 ### Task 3: A faster engine with the same results
 
@@ -134,11 +134,11 @@ Each extra card multiplies the numbers by about 3 to 5. A 9-card deck is probabl
 - Consumes: the profile of 2026-12-26 on `1A6A2A8A3A` (old solver): `play_card` 65 % of the time, `get_status` called 167,000 times (0.5 s of 2.4 s), `hash_str` recomputed 457,000 times, `make_copy` goes through the hash string (`Deck(d.hash_str)`).
 - Produces: the same functions with the same results. No change of any outcome list or order.
 
-- [ ] **Step 1: Write the equivalence tests** (they pass before and after): `test_get_status_equals_the_plain_definition` (a copy of the current loop inside the test; 300 seeded random decks from `simulate.random_deck_hash`, also decks with sections B-D by playing a few random turns); `test_make_copy_is_independent` (change a card of the copy: the original and the hash of the original stay the same; `actions` is a new list; `prev` is kept); `test_play_card_order_is_unchanged` (for 50 seeded decks, the list of `(hash_str, actions)` of `play_card` equals the list recorded in a new file `tests/engine_order_reference.json`, recorded NOW with the unchanged engine by a small helper function in the test file `record_reference()`; commit the reference together with the test).
-- [ ] **Step 2: Benchmark before the change:** `.venv/Scripts/python autosolve.py --hash 1A6A2A7A3A --objective safest` and write the time down (about 15 s at the time of the plan).
-- [ ] **Step 3: Optimise, measuring each step with `cProfile`:** (a) `get_status` with a table built once at import (`(card number, face) -> (side, score)`); (b) `make_copy` copies the card structure directly (read what `deck.hash2deck` builds, copy exactly that); (c) the sort in `play_card` computes each key once (decorate, sort, undecorate; the key stays `(hero, -monster, hash_str)` with `reverse=True`, so the order is identical). Do nothing else: no new data structure, no Cython.
-- [ ] **Step 4: Gates, all unchanged:** the three new tests, the fast gate, `compare.py --check`, `compare.py --replay`, the `--verify` command, golden tests, `pytest -m slow -q`. If any baseline or golden file would change, the change is not a pure speed-up: undo it.
-- [ ] **Step 5: Benchmark after** and write both numbers into the commit message. The target is at least 2 times faster (a target, not a test: no test asserts a time). **Commit:** `git add handybrawl.py deck.py tests/test_engine_speed_equivalence.py tests/engine_order_reference.json` and `git commit -m "perf: faster get_status, make_copy and menu sort, identical results"`.
+- [x] **Step 1: Write the equivalence tests** (they pass before and after): `test_get_status_equals_the_plain_definition` (a copy of the current loop inside the test; 300 seeded random decks from `simulate.random_deck_hash`, also decks with sections B-D by playing a few random turns); `test_make_copy_is_independent` (change a card of the copy: the original and the hash of the original stay the same; `actions` is a new list; `prev` is kept); `test_play_card_order_is_unchanged` (for 50 seeded decks, the list of `(hash_str, actions)` of `play_card` equals the list recorded in a new file `tests/engine_order_reference.json`, recorded NOW with the unchanged engine by a small helper function in the test file `record_reference()`; commit the reference together with the test).
+- [x] **Step 2: Benchmark before the change:** `.venv/Scripts/python autosolve.py --hash 1A6A2A7A3A --objective safest` and write the time down (about 15 s at the time of the plan).
+- [x] **Step 3: Optimise, measuring each step with `cProfile`:** (a) `get_status` with a table built once at import (`(card number, face) -> (side, score)`); (b) `make_copy` copies the card structure directly (read what `deck.hash2deck` builds, copy exactly that); (c) the sort in `play_card` computes each key once (decorate, sort, undecorate; the key stays `(hero, -monster, hash_str)` with `reverse=True`, so the order is identical). Do nothing else: no new data structure, no Cython.
+- [x] **Step 4: Gates, all unchanged:** the three new tests, the fast gate, `compare.py --check`, `compare.py --replay`, the `--verify` command, golden tests, `pytest -m slow -q`. If any baseline or golden file would change, the change is not a pure speed-up: undo it.
+- [x] **Step 5: Benchmark after** and write both numbers into the commit message. The target is at least 2 times faster (a target, not a test: no test asserts a time). **Commit:** `git add handybrawl.py deck.py tests/test_engine_speed_equivalence.py tests/engine_order_reference.json` and `git commit -m "perf: faster get_status, make_copy and menu sort, identical results"`.
 
 ### Task 4: Anytime search 1: beam search
 
@@ -153,12 +153,12 @@ Each extra card multiplies the numbers by about 3 to 5. A 9-card deck is probabl
   - CLI: `--method {bfs,beam}` (default `bfs`; Task 5 adds `nrpa`) and `--beam-width N`; the printed text says `not proven` for `beam`.
 - Algorithm: the layered search of Task 1 with one change: after a layer is expanded, only the `beam_width` non-terminal decks with the lowest `score` go on (a stable sort: the engine's order breaks ties, so the result is deterministic). The global seen map and the parent map are as in Task 1. `shortest`: stop after the layer in which a win was found, answer = the win with the highest hero life in that layer. `safest`: go on until the beam is empty or `max_depth`; answer = the win with the highest hero life, then the fewest turns.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - `test_beam_with_a_huge_width_equals_the_exact_search`: for `1A6A`, `1A2A6A`, `1A6A2A` and both objectives, `solve_beam(h, obj, beam_width=10**6)` has the same `turns`, `hero` and `chain` as `solve(h, obj)`, and `proven is False`.
   - `test_beam_line_is_a_real_game`: `solve_beam('1A6A2A7A3A', 'shortest', beam_width=200)` is found, its `turns >= 7` (the exact value of Task 1), and `game.play(deck.Deck(h), autosolve.chooser(sol))` ends in `'win'` with the same turns and hero life.
   - `test_beam_never_claims_a_proof_and_is_deterministic`: two runs are equal; `proven is False`; with `max_depth=2` on `1A6A2A7A3A` the result is `found is False` and `proven is False`.
-- [ ] **Step 2: Run, expect FAIL.** **Step 3: Implement** (share the helpers of Task 1; do not copy the search loop twice: pull the layer expansion into one private function that both `solve` and `solve_beam` call, if it keeps both readable). **Step 4: Run tests and the fast gate.** Print one beam run on `1A6A2A7A3A8A` by hand to see the text.
-- [ ] **Step 5: Commit:** `git add autosolve.py tests/test_autosolve.py` and `git commit -m "feat: autosolve beam search (anytime, not proven)"`.
+- [x] **Step 2: Run, expect FAIL.** **Step 3: Implement** (share the helpers of Task 1; do not copy the search loop twice: pull the layer expansion into one private function that both `solve` and `solve_beam` call, if it keeps both readable). **Step 4: Run tests and the fast gate.** Print one beam run on `1A6A2A7A3A8A` by hand to see the text.
+- [x] **Step 5: Commit:** `git add autosolve.py tests/test_autosolve.py` and `git commit -m "feat: autosolve beam search (anytime, not proven)"`.
 
 ### Task 5: Anytime search 2: NRPA
 
@@ -174,14 +174,14 @@ Each extra card multiplies the numbers by about 3 to 5. A 9-card deck is probabl
 - Algorithm (nested rollout policy adaptation): a *policy* is a dict from a move code to a float weight (default 0.0). The move code is the pair `(hash of the deck before the turn, hash of the deck after the turn)`. A *rollout* plays one game from the start deck: at each turn it takes the options of `successors(d)` (unique by hash, engine order, those already visited in this rollout left out; no option left means a dead end), and picks one with the probability `exp(weight) / sum(exp(weight))`; it stops at a win or loss, at `max_turns`, or at a dead end; it records, for every step, the hash of the deck, the list of the option hashes and the chosen index. `nrpa(level, policy)`: level 0 is one rollout; otherwise, `iterations` times: run `nrpa(level - 1, copy of policy)`, keep the best sequence by `game_score` (a result equal to the best also replaces it), and adapt the policy toward the best sequence (`alpha = 1.0`: add `alpha` to the weight of each chosen move and subtract `alpha * p` from the weight of every option of that step, with `p` the softmax probability under the policy before the update). Stop at once when `max_rollouts` rollouts have been played; the answer is the best game of the whole run. Cache `successors` by deck hash (at most 200,000 entries, cleared when full), because the same decks come back in every rollout.
 - `states` counts the distinct decks whose options were computed.
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - `test_game_score_orders_the_outcomes`: for `shortest`, a win in 5 turns beats a win in 6; a win in 5 turns with hero 1.0 beats one with 0.5; any win beats any non-win; of two non-wins the one with less monster life is better; for `safest`, hero 3.0 in 12 turns beats hero 2.5 in 6 turns.
   - `test_nrpa_finds_the_exact_line_of_a_tiny_deck`: `solve_nrpa('1A2A6A', 'shortest', level=2, iterations=20, seed=0)` is found with `turns == 3` (the exact value); `game.play(..., chooser(sol))` replays to a win with the same hero life.
   - `test_nrpa_never_beats_the_exact_search`: for `1A6A2A` and seeds 0 to 4, `turns >= exact.turns`, and when equal, `hero <= exact.hero`; `proven is False`.
   - `test_nrpa_is_deterministic_for_a_seed`: two runs with the same seed give equal results, also in a subprocess with another `PYTHONHASHSEED`.
   - `test_nrpa_stops_at_the_rollout_budget`: `max_rollouts=1` returns at once with a valid `Solution` (found or not found), never raises.
-- [ ] **Step 2: Run, expect FAIL.** **Step 3: Implement.** **Step 4: Run tests and the fast gate; run `python autosolve.py --hash 1A6A2A7A3A8A --method nrpa --play` by hand.**
-- [ ] **Step 5: Commit:** `git add autosolve.py tests/test_autosolve.py` and `git commit -m "feat: autosolve NRPA search (anytime, not proven)"`.
+- [x] **Step 2: Run, expect FAIL.** **Step 3: Implement.** **Step 4: Run tests and the fast gate; run `python autosolve.py --hash 1A6A2A7A3A8A --method nrpa --play` by hand.**
+- [x] **Step 5: Commit:** `git add autosolve.py tests/test_autosolve.py` and `git commit -m "feat: autosolve NRPA search (anytime, not proven)"`.
 
 ### Task 6: Gate: what can each method do, and what next?
 
@@ -192,19 +192,19 @@ Each extra card multiplies the numbers by about 3 to 5. A 9-card deck is probabl
 - Consumes: `solve` (with `max_states`), `solve_beam`, `solve_nrpa` and the fields of `Solution`.
 - Produces: a table of measured numbers and the user's decision.
 
-- [ ] **Step 1: Measure** (in the background; plain output into the document; the seconds of each run are the only time data): on `1A6A2A7A3A` (5 cards), `2A6A1A7A3A8A` (6), `1A6A2A7A3A8A4A` (7) and the 9-card decks of `simulate.py --seed 2026 --deck-index 0..9`:
+- [x] **Step 1: Measure** (in the background; plain output into the document; the seconds of each run are the only time data): on `1A6A2A7A3A` (5 cards), `2A6A1A7A3A8A` (6), `1A6A2A7A3A8A4A` (7) and the 9-card decks of `simulate.py --seed 2026 --deck-index 0..9`:
   - exact `shortest` and `safest` with `--max-states 3000000` (stop a run above 2 GB);
   - `beam` with widths 1000 and 10000;
   - `nrpa` with the defaults and with `--rollouts 50000`.
   Record: decks seen (or rollouts), depth, found, turns, hero life, proven, seconds. Where the exact search finished (5 and 6 cards), add the gap between the exact optimum and each anytime result.
-- [ ] **Step 2: Write the short report** (under 40 lines, plain words): the table; one paragraph "what can be proven"; one paragraph "how good are the lines of beam and NRPA" (how many of the 10 nine-card decks got a win, and how many turns more than the best known); the growth per card.
+- [x] **Step 2: Write the short report** (under 40 lines, plain words): the table; one paragraph "what can be proven"; one paragraph "how good are the lines of beam and NRPA" (how many of the 10 nine-card decks got a win, and how many turns more than the best known); the growth per card.
 - [ ] **Step 3: STOP. Ask the user** (one question, with a recommendation written from the numbers). The options:
   - A: stop here: exact for small decks, anytime for big ones.
   - B: add an exact `shortest` search for big decks with a lower bound on the turns still needed (A*; Task 7a).
   - C: a compiled engine (Rust, C++ or Cython) with a 64-bit deck, to make the exact search possible for 9 cards (Task 7b; the rules would live in two places, tested against the Python engine).
   - D: a tuned scoring policy (weights found by search over seeded decks; it also ranks the menu for the UX plan) as a separate plan.
   - E: a learned value network as a heuristic (needs a numeric library; later).
-- [ ] **Step 4: Commit the report:** `git add docs/study/2026-12-26-solver-state-space.md` and `git commit -m "docs: measured limits of the exact and the anytime solver"`.
+- [x] **Step 4: Commit the report:** `git add docs/study/2026-12-26-solver-state-space.md` and `git commit -m "docs: measured limits of the exact and the anytime solver"`.
 
 ### Task 7: Big decks, exact (created after the gate; sketch only)
 
@@ -222,8 +222,8 @@ Only for options B or C. The controller writes the steps after the answer, in th
 - Consumes: `tests/baseline/solver/solver-<hash>.json` (`turns`, `hero`) for `1A6A2A8A3A`, `2A6A1A7A3A8A`, `1A6A2A7A3A8A4A`.
 
 - [ ] **Step 1: Compare** the three recorded results of the old solver with `autosolve` (`shortest` and `safest`; the 7-card `safest` may be capped: say so). Add the table to the study document: the recorded value, the new value, and whether the old value is not the optimum (known: 2A6A1A7A3A8A, 11 against 10 turns; 1A6A2A8A3A, hero 1.5 against 3.0).
-- [ ] **Step 2: STOP. Ask the user:** A = keep `find_shortest_by_recursion.py` and its baselines as they are, mark it "legacy, not exhaustive" in its docstring and in the README; B = make it call `autosolve.solve` and re-record the three solver baselines in a separate commit (`test: re-record solver baselines with the exact solver`; the changes must be exactly the differences of the table). Recommendation: B, because a baseline that pins a wrong optimum is misleading. If B: the open fixes of the old solver (zero turns for a won deck, singular and plural in its messages, Task 2 of plan `2026-12-26-legend-study-other-characters.md`) are done by the new module already: remove that Task 2 from that plan.
-- [ ] **Step 3: README:** a short section "Solving a deck by itself" (`autosolve.py` examples for `shortest`, `safest`, `--play`, `--method beam` and `nrpa`; what `proven` means; the cap). Run all gates.
+- [x] **Step 2: STOP. Ask the user:** A = keep `find_shortest_by_recursion.py` and its baselines as they are, mark it "legacy, not exhaustive" in its docstring and in the README; B = make it call `autosolve.solve` and re-record the three solver baselines in a separate commit (`test: re-record solver baselines with the exact solver`; the changes must be exactly the differences of the table). Recommendation: B, because a baseline that pins a wrong optimum is misleading. If B: the open fixes of the old solver (zero turns for a won deck, singular and plural in its messages, Task 2 of plan `2026-12-26-legend-study-other-characters.md`) are done by the new module already: remove that Task 2 from that plan.
+- [x] **Step 3: README:** a short section "Solving a deck by itself" (`autosolve.py` examples for `shortest`, `safest`, `--play`, `--method beam` and `nrpa`; what `proven` means; the cap). Run all gates.
 - [ ] **Step 4: Commit:** `git add README.md docs/study/2026-12-26-solver-state-space.md` (plus the files of the chosen option) and `git commit -m "docs: autosolve in the README, comparison with the old solver"`.
 
 ---

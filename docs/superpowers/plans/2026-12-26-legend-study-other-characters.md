@@ -86,13 +86,13 @@ Characters of `cards.py` (card numbers; `H` = hero, `M` = monster):
 - Consumes: `display.action_symbols = dict(hit='✱', rotate='⟳', delay='<-', quicken='->', heal='+', push='>>', pull='<<')` and the words of `display.action_text`.
 - Produces: a legend whose keys are exactly the action words that `action_text` prints: `hit`, `block` (the reaction), `heal`, `delay`, `quicken`, `rotate`, `flip`, `dodge`, `push`, `pull`.
 
-- [ ] **Step 1: Write the failing test** in `tests/test_display_actions.py`: `test_legend_uses_the_card_text_words` runs `play_a_game.Printer().game_started(...)` (or `play_a_game.main` on the `win` golden input, whichever the existing tests already do; copy their way) and asserts that the output contains `hit` and `heal` and `block`, and does NOT contain `damage`, `shield` or `revive`.
-- [ ] **Step 2: Run it, expect FAIL:** `.venv/Scripts/python -m pytest tests/test_display_actions.py::test_legend_uses_the_card_text_words -q`
-- [ ] **Step 3: Change the legend dict** to the new words. The symbols stay (`hit='✱'`, `block='⛨'`, `heal='+'`, `rotate='⟳'`, `delay='<-'`, `quicken='->'`, `flip='↩'`, `dodge='X'`, `push='>>'`, `pull='<<'`). Build it from `display.action_symbols` where the key exists there, so that the two cannot drift apart. Leave the other legend lines as they are.
-- [ ] **Step 4: Run the test, expect PASS. Run the fast gate:** the golden tests now FAIL on the changed legend line only. Check with `git diff --no-index` that the only change in the new output is the legend (use `tests/golden/record_golden.py --help` for the flags).
-- [ ] **Step 5: Commit the fix** (code + the new test, no golden files): `git add play_a_game.py display.py tests/test_display_actions.py` then `git commit -m "fix: start legend uses hit, block and heal like the card text"`.
-- [ ] **Step 6: Re-record the golden transcripts** with `.venv/Scripts/python tests/golden/record_golden.py --rebuild-cases` (read `tests/baseline/README.md` for the exact flow). Run the whole fast gate, `compare.py --check`, `compare.py --replay` (baselines must NOT change: this is text only).
-- [ ] **Step 7: Commit the re-record:** `git add tests/golden` and `git commit -m "test: re-record golden transcripts with the new legend"`.
+- [x] **Step 1: Write the failing test** in `tests/test_display_actions.py`: `test_legend_uses_the_card_text_words` runs `play_a_game.Printer().game_started(...)` (or `play_a_game.main` on the `win` golden input, whichever the existing tests already do; copy their way) and asserts that the output contains `hit` and `heal` and `block`, and does NOT contain `damage`, `shield` or `revive`.
+- [x] **Step 2: Run it, expect FAIL:** `.venv/Scripts/python -m pytest tests/test_display_actions.py::test_legend_uses_the_card_text_words -q`
+- [x] **Step 3: Change the legend dict** to the new words. The symbols stay (`hit='✱'`, `block='⛨'`, `heal='+'`, `rotate='⟳'`, `delay='<-'`, `quicken='->'`, `flip='↩'`, `dodge='X'`, `push='>>'`, `pull='<<'`). Build it from `display.action_symbols` where the key exists there, so that the two cannot drift apart. Leave the other legend lines as they are.
+- [x] **Step 4: Run the test, expect PASS. Run the fast gate:** the golden tests now FAIL on the changed legend line only. Check with `git diff --no-index` that the only change in the new output is the legend (use `tests/golden/record_golden.py --help` for the flags).
+- [x] **Step 5: Commit the fix** (code + the new test, no golden files): `git add play_a_game.py display.py tests/test_display_actions.py` then `git commit -m "fix: start legend uses hit, block and heal like the card text"`.
+- [x] **Step 6: Re-record the golden transcripts** with `.venv/Scripts/python tests/golden/record_golden.py --rebuild-cases` (read `tests/baseline/README.md` for the exact flow). Run the whole fast gate, `compare.py --check`, `compare.py --replay` (baselines must NOT change: this is text only).
+- [x] **Step 7: Commit the re-record:** `git add tests/golden` and `git commit -m "test: re-record golden transcripts with the new legend"`.
 
 ### Task 2: Two small solver fixes
 
@@ -104,13 +104,13 @@ Characters of `cards.py` (card numbers; `H` = hero, `M` = monster):
 - Consumes: `solve(start_hash, max_turns)` returns `{'start','max_turns','found','turns','hero','monster','chain'}`; `main(argv)`.
 - Produces: the same API; no change of the result for a deck that needs at least one turn.
 
-- [ ] **Step 1: Write the failing tests** in `tests/test_solver.py`:
+- [x] **Step 1: Write the failing tests** in `tests/test_solver.py`:
   - `test_already_finished_start_deck_needs_zero_turns`: `solve('1A6C')`... use a start deck that is already a win (monster life 0, hero > 0), for example one built with the helpers of `tests/rules/helpers.py` (a hero card healthy, an ogre card exhausted: take `1A6C`, confirm with `hb.get_status`). Assert `found is True` and `turns == 0` and `len(chain) == 1`.
   - `test_no_win_message_has_correct_plural`: run `main(['--hash', <hash>, '--max-turns', '1'])` on a deck that cannot win in 0 turns, capture stdout, assert it contains `fewer than 1 turn ` and not `1 turns`; and the success line for `turns == 1` reads `1 turn`, for more `N turns`.
-- [ ] **Step 2: Run, expect FAIL.**
-- [ ] **Step 3: Fix** `solve()` (a start deck that already satisfies the win test returns turns 0 before the search) and the two messages (singular/plural helper, one private function `_turns(n) -> str`).
-- [ ] **Step 4: Run** the fast gate and the slow tier (`pytest -m slow -q`): the 3 solver baselines must be unchanged.
-- [ ] **Step 5: Commit:** `git add find_shortest_by_recursion.py tests/test_solver.py` and `git commit -m "fix: solver counts an already won deck as zero turns, singular and plural in its messages"`.
+- [x] **Step 2: Run, expect FAIL.**
+- [x] **Step 3: Fix** `solve()` (a start deck that already satisfies the win test returns turns 0 before the search) and the two messages (singular/plural helper, one private function `_turns(n) -> str`).
+- [x] **Step 4: Run** the fast gate and the slow tier (`pytest -m slow -q`): the 3 solver baselines must be unchanged.
+- [x] **Step 5: Commit:** `git add find_shortest_by_recursion.py tests/test_solver.py` and `git commit -m "fix: solver counts an already won deck as zero turns, singular and plural in its messages"`.
 
 ### Task 3: Study tool and the report for cards 1-9
 
@@ -121,17 +121,17 @@ Characters of `cards.py` (card numbers; `H` = hero, `M` = monster):
 - Consumes: `simulate.run(seed, decks, policy, max_turns, hashes=None, progress=True)` (returns the list of games; read `simulate.summary(games)` for the outcome counts: win / loss / stuck, turns) and `simulate.POLICIES`.
 - Produces: `study.study(seeds: list[int], decks: int, policies=simulate.POLICIES, max_turns=200) -> dict` with `{policy: {'win': n, 'loss': n, 'stuck': n, 'games': n, 'mean_turns_win': float|None}}`, and `study.format_table(result) -> str` (a Markdown table). CLI: `python study.py --seeds 2026 2027 2028 --decks 50 --out docs/study/<file>.md`. No time stamps in the output: the same arguments give byte-identical text.
 
-- [ ] **Step 1: Write the failing tests** in `tests/test_study.py`:
+- [x] **Step 1: Write the failing tests** in `tests/test_study.py`:
   - `test_study_is_deterministic`: two calls of `study.study([7], 4, ['first','active'])` give equal dicts.
   - `test_counts_add_up`: for each policy `win + loss + stuck == games`.
   - `test_format_table_has_one_row_per_policy`: the text has a header row and 4 policy rows.
   (use small numbers: the fast tier must stay fast; each test under 5 seconds.)
-- [ ] **Step 2: Run, expect FAIL** (`ModuleNotFoundError: study`).
-- [ ] **Step 3: Implement `study.py`** on top of `simulate.run`/`simulate.summary`. Do not copy game logic. Do not write into `tests/baseline/`. Progress lines go to stderr.
-- [ ] **Step 4: Run the tests, expect PASS.**
-- [ ] **Step 5: Run the real study** (seeds 2026, 2027, 2028; 50 decks each; all four policies): `PYTHONIOENCODING=utf-8 .venv/Scripts/python study.py --seeds 2026 2027 2028 --decks 50 --out docs/study/2026-12-26-cards-1-9.md`. It takes a few minutes: run it in the background. The known reference is seed 2026, 50 decks, policy `active`: 2 wins, 47 losses, 1 stuck (from the baseline file `tests/baseline/sim-seed2026-active.json`): the new table must agree for that seed.
-- [ ] **Step 6: Write the short report** at the top of the same file (plain words, under 40 lines): the table; one paragraph on what changed against the old rules (the `active` policy hit its own cards: before the fixes 4 wins in 50 decks, after 2); the number of stuck games and one example hash; what the numbers mean (the policies are naive, so this is about the engine, not about the best play). Add a question list for the user if something looks wrong (for example: a policy that never wins in 150 decks).
-- [ ] **Step 7: Run the fast gate and commit:** `git add study.py tests/test_study.py docs/study/2026-12-26-cards-1-9.md` and `git commit -m "feat: study tool and report of the policies on cards 1-9"`.
+- [x] **Step 2: Run, expect FAIL** (`ModuleNotFoundError: study`).
+- [x] **Step 3: Implement `study.py`** on top of `simulate.run`/`simulate.summary`. Do not copy game logic. Do not write into `tests/baseline/`. Progress lines go to stderr.
+- [x] **Step 4: Run the tests, expect PASS.**
+- [x] **Step 5: Run the real study** (seeds 2026, 2027, 2028; 50 decks each; all four policies): `PYTHONIOENCODING=utf-8 .venv/Scripts/python study.py --seeds 2026 2027 2028 --decks 50 --out docs/study/2026-12-26-cards-1-9.md`. It takes a few minutes: run it in the background. The known reference is seed 2026, 50 decks, policy `active`: 2 wins, 47 losses, 1 stuck (from the baseline file `tests/baseline/sim-seed2026-active.json`): the new table must agree for that seed.
+- [x] **Step 6: Write the short report** at the top of the same file (plain words, under 40 lines): the table; one paragraph on what changed against the old rules (the `active` policy hit its own cards: before the fixes 4 wins in 50 decks, after 2); the number of stuck games and one example hash; what the numbers mean (the policies are naive, so this is about the engine, not about the best play). Add a question list for the user if something looks wrong (for example: a policy that never wins in 150 decks).
+- [x] **Step 7: Run the fast gate and commit:** `git add study.py tests/test_study.py docs/study/2026-12-26-cards-1-9.md` and `git commit -m "feat: study tool and report of the policies on cards 1-9"`.
 
 ### Task 4: Character registry and a gate that says which cards are playable
 
@@ -149,16 +149,16 @@ Characters of `cards.py` (card numbers; `H` = hero, `M` = monster):
 - `deck.validate_hash` raises `ValueError(unimplemented_reason(n))` for the first card that is not implemented; the old message for numbers outside 1-36 stays readable (`'Card numbers must be in the range 1 to 36.'`).
 - `simulate.random_deck_hash(seed, index, characters=('warrior','ogre'))`: the default gives exactly the old deck for every seed (the 4 baselines prove it).
 
-- [ ] **Step 1: Write the failing tests:**
+- [x] **Step 1: Write the failing tests:**
   - `test_characters_agree_with_card_data`: for every n in `cards.cards` the name in `CHARACTERS` is the header name; every card belongs to exactly one character.
   - `test_validate_hash_refuses_unimplemented_card`: `deck.validate_hash('10A6A')` raises `ValueError` and the message contains `huntress`.
   - `test_validate_hash_keeps_old_range_message`: `validate_hash('37A')` message contains `1 to 36`.
   - `test_random_deck_hash_default_is_unchanged`: `simulate.random_deck_hash(2026, 0)` equals the value of the current code (copy it from the baseline manifest file `tests/baseline/sim-seed2026-first.json`, first game's start hash).
   - `test_random_deck_hash_with_characters`: with `characters=('huntress','ogre')` all card numbers are from 6-14 and the length is 9 (5 + 4).
-- [ ] **Step 2: Run, expect FAIL.**
-- [ ] **Step 3: Implement.** `simulate.py`: keep the module constant name `CARD_NUMBERS` working for old imports (it is used by tests) and add the parameter. `--characters` takes a comma list, default `warrior,ogre`; refuse a character not in `IMPLEMENTED` with `parser.error`.
-- [ ] **Step 4: Run the fast gate, `compare.py --check`, `--replay`, the `--verify` command:** all must be green and unchanged.
-- [ ] **Step 5: Commit:** `git add characters.py deck.py simulate.py tests/test_characters.py tests/test_deck.py tests/test_simulate.py` and `git commit -m "feat: character registry, the deck gate names the cards that are not implemented"`.
+- [x] **Step 2: Run, expect FAIL.**
+- [x] **Step 3: Implement.** `simulate.py`: keep the module constant name `CARD_NUMBERS` working for old imports (it is used by tests) and add the parameter. `--characters` takes a comma list, default `warrior,ogre`; refuse a character not in `IMPLEMENTED` with `parser.error`.
+- [x] **Step 4: Run the fast gate, `compare.py --check`, `--replay`, the `--verify` command:** all must be green and unchanged.
+- [x] **Step 5: Commit:** `git add characters.py deck.py simulate.py tests/test_characters.py tests/test_deck.py tests/test_simulate.py` and `git commit -m "feat: character registry, the deck gate names the cards that are not implemented"`.
 
 ### Task 5: The menu label of a block reaction does not clash with the huntress maneuver
 
@@ -170,9 +170,9 @@ Characters of `cards.py` (card numbers; `H` = hero, `M` = monster):
 - Consumes: the action list of a deck, `deck.actions[...]` entries like `('rotate', i, 'self')`, and `play_a_game.menu_action_text`. Today a block's reaction and the huntress's `maneuver` both end up as the text ` ⟳ N` with N >= 1, and the label `(block ⟳ N)` is guessed from the text with `re.fullmatch(r' ⟳ ([1-9]\d*)', text)`.
 - Produces: the engine marks the reaction explicitly: `block_results` in `hit_deck` (and the dodge branch) record the action as `('block', i, 'self')`-style or carry a marker such as `('rotate', i, 'self', 'reaction')`; choose ONE form, keep `play_action` accepting it, and make `display.action_text` print `block ⟳ N` / `dodge ⟳ N` for it. The label code in `play_a_game.py` then reads the marker, not the text.
 
-- [ ] **Step 1: Write the failing test:** a hand-built deck in which a hero maneuver (huntress card 10 top, an ally card at place 2) and a block reaction can both occur: assert the maneuver's menu text is `⟳ rotate ally ...`/`maneuver ...` (whatever `display.action_text` gives for `maneuver`) and the block's is `(block ⟳ N)`. For cards 1-9 only the block case exists: assert the 4 golden transcripts do not change (they must be byte-identical: this task is a refactor for cards 1-9).
-- [ ] **Step 2: Run, expect FAIL.** **Step 3: Implement.** **Step 4: Fast gate, `compare.py --check/--replay` green and baselines/golden unchanged** (if a baseline changes, the marker leaked into the compared data: fix the marker, never re-record here).
-- [ ] **Step 5: Commit:** `git commit -m "refactor: the engine marks block reactions, the menu label no longer guesses from text"` (explicit `git add` of the changed files).
+- [x] **Step 1: Write the failing test:** a hand-built deck in which a hero maneuver (huntress card 10 top, an ally card at place 2) and a block reaction can both occur: assert the maneuver's menu text is `⟳ rotate ally ...`/`maneuver ...` (whatever `display.action_text` gives for `maneuver`) and the block's is `(block ⟳ N)`. For cards 1-9 only the block case exists: assert the 4 golden transcripts do not change (they must be byte-identical: this task is a refactor for cards 1-9).
+- [x] **Step 2: Run, expect FAIL.** **Step 3: Implement.** **Step 4: Fast gate, `compare.py --check/--replay` green and baselines/golden unchanged** (if a baseline changes, the marker leaked into the compared data: fix the marker, never re-record here).
+- [x] **Step 5: Commit:** `git commit -m "refactor: the engine marks block reactions, the menu label no longer guesses from text"` (explicit `git add` of the changed files).
 
 ---
 
