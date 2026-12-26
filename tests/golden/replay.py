@@ -26,5 +26,8 @@ def run_play_a_game(stdin):
     env = dict(os.environ, PYTHONIOENCODING='utf-8')
     proc = subprocess.run([sys.executable, os.path.join(ROOT, 'play_a_game.py')],
                           input=stdin.encode('utf-8'), capture_output=True, env=env, cwd=ROOT, timeout=120)
-    norm = lambda b: b.decode('utf-8').replace('\r\n', '\n')
+
+    def norm(b):
+        return b.decode('utf-8').replace('\r\n', '\n')
+
     return proc.returncode, norm(proc.stdout), norm(proc.stderr)

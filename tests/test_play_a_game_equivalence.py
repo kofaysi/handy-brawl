@@ -21,7 +21,7 @@ def test_replayed_choices_give_the_same_game(policy):
     assert code == 0, stderr
 
     lines = stdout.splitlines()
-    reports = [m for m in map(REPORT.search, (l for l in lines if 'length of game' in l)) if m]
+    reports = [m for m in map(REPORT.search, (line for line in lines if 'length of game' in line)) if m]
     assert reports, stdout[-500:]
     report = reports[-1]
     assert report.group(1) == g['final']
