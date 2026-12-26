@@ -4,6 +4,8 @@ import os
 
 import pytest
 
+import autosolve
+import deck
 import find_shortest_by_recursion as solver
 
 REFERENCE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'solver_reference')
@@ -15,15 +17,37 @@ def reference(d_hash):
         return json.load(f)
 
 
-def test_solve_matches_the_recorded_old_result():
-    # the reference was recorded by the old script, on the same engine, before it became a solver
+def test_solve_agrees_with_the_recorded_old_result_on_turns_and_hero():
+    # the reference was recorded by the old depth-first script. Its chain is not compared: one step of it was a
+    # "monster does nothing" that the game menu forbids. The number of turns and the life are the same.
     ref = reference(FAST_HASH)
     result = solver.solve(FAST_HASH)
     assert result['found'] is True
     assert result['start'] == FAST_HASH
     assert result['max_turns'] == 12
-    for key in ('turns', 'hero', 'monster', 'chain'):
+    for key in ('turns', 'hero', 'monster'):
         assert result[key] == ref[key], key
+
+
+def test_solution_chain_is_a_legal_game():
+    chain = solver.solve(FAST_HASH)['chain']
+    assert chain[0] == FAST_HASH and len(chain) == 9
+    for here, after in zip(chain, chain[1:]):
+        assert after in {d.hash_str for d in autosolve.successors(deck.Deck(here))}
+
+
+def test_already_finished_start_deck_needs_zero_turns(capsys):
+    result = solver.solve('1A6C')
+    assert (result['found'], result['turns'], result['chain']) == (True, 0, ['1A6C'])
+    solver.main(['--hash', '1A6C'])
+    assert '0 turns, hero life 1.0' in capsys.readouterr().out
+
+
+def test_message_has_the_right_singular_and_plural(capsys):
+    assert autosolve._turns(1) == '1 turn' and autosolve._turns(2) == '2 turns'
+    solver.main(['--hash', FAST_HASH, '--max-turns', '1'])
+    out = capsys.readouterr().out
+    assert 'fewer than 1 turn ' in out and '1 turns' not in out
 
 
 def test_solve_twice_gives_the_same_result():
@@ -54,7 +78,7 @@ def test_hash_or_seed_is_required():
 def test_no_win_exits_0_with_a_message(capsys, tmp_path):
     out = tmp_path / 'r.json'
     assert solver.main(['--hash', FAST_HASH, '--max-turns', '1', '--out', str(out)]) == 0
-    assert 'no winning game found with fewer than 1 turns' in capsys.readouterr().out
+    assert 'no winning game found with fewer than 1 turn ' in capsys.readouterr().out
     assert json.loads(out.read_text(encoding='utf-8'))['found'] is False
 
 
@@ -64,15 +88,15 @@ def test_out_file_is_written_and_stable(tmp_path):
     assert solver.main(['--hash', FAST_HASH, '--out', str(second)]) == 0
     assert first.read_bytes() == second.read_bytes()
     written = json.loads(first.read_text(encoding='utf-8'))
-    assert written['found'] is True and written['chain'] == reference(FAST_HASH)['chain']
+    assert written['found'] is True and written['turns'] == 8 and len(written['chain']) == 9
 
 
-def test_result_depends_on_max_turns_as_documented():
-    # the search is not exhaustive (visited decks are skipped, the bound is exclusive): pin what it does today
-    for max_turns in (8, 9):
-        assert solver.solve(FAST_HASH, max_turns)['found'] is False, max_turns
-    result = solver.solve(FAST_HASH, 12)
-    assert (result['found'], result['turns'], result['hero']) == (True, 8, 1.5)
+def test_max_turns_is_an_exact_bound():
+    # the search is exact now: it looks at the games of FEWER than max_turns turns, and the best game takes 8
+    assert solver.solve(FAST_HASH, 8)['found'] is False
+    for max_turns in (9, 12):
+        result = solver.solve(FAST_HASH, max_turns)
+        assert (result['found'], result['turns'], result['hero']) == (True, 8, 1.5), max_turns
 
 
 def test_empty_out_name_exits_2():

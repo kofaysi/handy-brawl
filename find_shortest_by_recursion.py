@@ -1,19 +1,21 @@
 """
 Solve a deck for zero (0) monster life by finding the lowest number of turns
-and so the highest life score for hero using recursion.
+and so the highest life score for hero.
 
-The search tries every outcome of every turn, so the time grows quickly with the number of cards:
-a deck of 5 cards takes about a second, a deck of 7 cards about a minute, a deck of 9 cards much longer.
+This script keeps its name, its arguments and its result file. The search itself is autosolve.solve(): an exact
+breadth-first search over decks that plays by the menu of the game (the monster may not "do nothing" when it
+has another outcome). The old depth-first search was not exhaustive and offered the monster "do nothing", so its
+games could not be played; see docs/study/2026-12-26-solver-state-space.md.
+
+The time grows quickly with the number of cards: a deck of 5 cards takes about a second, 6 cards about 10 seconds,
+7 cards or more can be too much for an exact search. For big decks use `autosolve.py --method beam`.
 
 Examples:
     python find_shortest_by_recursion.py --hash 1A6A2A8A3A
-    python find_shortest_by_recursion.py --seed 2026 --deck-index 3 --max-turns 10   # 9 cards: slow
+    python find_shortest_by_recursion.py --hash 1A6A2A8A3A --max-turns 9
     python find_shortest_by_recursion.py --hash 1A6A2A8A3A --out results/solve-1A6A2A8A3A.json
 
-The search is not exhaustive: it skips the decks it has already visited and its bound shrinks as wins are found,
-so the result can depend on --max-turns (a larger value can even give a longer game). The default 12 is the value
-of the old script.
-
+--max-turns: only the games with FEWER turns than this are looked at (default 12).
 Only the cards 1-9 (the warrior and the ogre), each card once, can be solved.
 The result file is a pure function of (hash, max-turns, engine code): no time stamps, so two runs are
 byte-identical. The time taken is printed only.
@@ -25,81 +27,27 @@ import pprint
 import sys
 import time
 
+import autosolve
 import deck
-import handybrawl as hb
 import simulate
 
 DEFAULT_MAX_TURNS = 12
 
 
-class SearchState:
-    """What the recursion shares: the start deck and the best (shortest) winning game found so far."""
-
-    def __init__(self, start, winner_game_length):
-        self.start = start
-        self.winner_game_length = winner_game_length
-        self.winner = None  # the final deck of the best game, None while no winning game has been found
-
-
-def play_card_recursive(deck, state):
-    decks_new = hb.play_card(deck)
-
-    decks_new.sort(key=lambda d: (hb.get_status(d).get('hero'), -hb.get_status(d).get('monster')), reverse=True)
-
-    for deck_i in decks_new:
-        deck_i_new = hb.make_copy(deck_i)
-        deck_i_new.cards = hb.back_shift(deck_i_new.cards)
-        status = hb.get_status(deck_i)
-
-        if deck_i_new.hash_str not in hb.game_turns and deck_i_new.hash_str != state.start.hash_str:
-            hb.game_turns[deck_i_new.hash_str] = deck.hash_str
-            game_deck_i_new = hb.recreate_game(deck_i_new.hash_str)
-            # hb.report_game_status(game_deck_i_new)
-
-            if status.get('hero') == 0 or status.get('monster') == 0:
-                # a win needs a hero left: all cards exhausted at once is a LOSS (R13, book p. 5),
-                # the same rule as in game.py (outcome = 'win' if monster == 0 and hero > 0)
-                if status.get('monster') == 0 and status.get('hero') > 0:
-                    hb.report_game_status(game_deck_i_new)
-                    if len(game_deck_i_new) - 1 < state.winner_game_length:
-                        state.winner_game_length = len(game_deck_i_new) - 1
-                        state.winner = hb.make_copy(deck_i_new)
-            elif len(game_deck_i_new) < state.winner_game_length:
-                # print(len(game_deck_i_new) - 1)
-                try:
-                    # make a new turn with the deck, expect +1 on len(recreate_game())
-                    play_card_recursive(deck_i_new, state)
-                except RecursionError:
-                    print(deck_i_new.hash_str, ':', status, 'recursion overflow')
-    return state.winner
-
-
 def solve(start_hash, max_turns=DEFAULT_MAX_TURNS):
     """
     Search the game with the least turns and, among those, the highest life of the hero.
-    The search looks at the games shorter than `max_turns` turns (as the old script did with its 12).
+    The search looks at the games shorter than `max_turns` turns.
 
     :param start_hash: the hash of the start deck, e.g. '1A6A2A8A3A'
-    :param max_turns: the bound of the search
+    :param max_turns: the bound of the search (the games with fewer turns are looked at)
     :return: {'start', 'max_turns', 'found', 'turns', 'hero', 'monster', 'chain'}; `chain` is the list of the
              deck hashes of the best game, from the start deck to the final one ([] and None values if not found)
     :raises ValueError: if the hash is not a deck that can be solved
     """
-    start_hash = deck.validate_hash(start_hash.strip().upper())
-    hb.game_turns.clear()  # the chain of decks of the previous search must not leak into this one
-    state = SearchState(deck.Deck(start_hash), max_turns)
-    print('Searching for the first possible winning outcome. '
-          'Then searching further for the solution with the highest hero\'s life.')
-
-    winner = play_card_recursive(state.start, state)
-
-    result = {'start': start_hash, 'max_turns': max_turns, 'found': winner is not None,
-              'turns': None, 'hero': None, 'monster': None, 'chain': []}
-    if winner is not None:
-        chain = hb.recreate_game(winner.hash_str)
-        status = hb.get_status(winner)
-        result.update(turns=len(chain) - 1, hero=status['hero'], monster=status['monster'], chain=chain)
-    return result
+    sol = autosolve.solve(start_hash, 'shortest', max_depth=max_turns - 1)
+    return {'start': sol.start, 'max_turns': max_turns, 'found': sol.found, 'turns': sol.turns,
+            'hero': sol.hero, 'monster': sol.monster, 'chain': list(sol.chain)}
 
 
 def make_parser():
@@ -109,8 +57,7 @@ def make_parser():
     p.add_argument('--seed', type=int, help='seed of the run, with --deck-index: the same deck as simulate.py')
     p.add_argument('--deck-index', type=int, help='number of the deck of the seed, with --seed')
     p.add_argument('--max-turns', type=int, default=DEFAULT_MAX_TURNS,
-                   help=f'search the games with fewer than this number of turns (default {DEFAULT_MAX_TURNS}); '
-                        'the search is not exhaustive, so the result can depend on this value')
+                   help=f'search the games with fewer than this number of turns (default {DEFAULT_MAX_TURNS})')
     p.add_argument('--out', help='write the result as JSON to this file')
     return p
 
@@ -142,10 +89,10 @@ def main(argv=None):
     if result['found']:
         print('The game with the least turns and the highest hero life flows the following:')
         pprint.pprint(result['chain'])
-        print(f"{result['turns']} turns, hero life {result['hero']}, monster life {result['monster']}")
+        print(f"{autosolve._turns(result['turns'])}, hero life {result['hero']}, monster life {result['monster']}")
     else:
-        print(f'no winning game found with fewer than {args.max_turns} turns '
-              '(the search skips decks it has already visited, so a different --max-turns may find one)')
+        print(f'no winning game found with fewer than {autosolve._turns(args.max_turns)} '
+              '(the search is exact: there is none inside this bound)')
     if args.out:
         os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
         with open(args.out, 'w', encoding='utf-8', newline='\n') as f:
