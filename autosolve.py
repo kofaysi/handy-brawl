@@ -211,7 +211,7 @@ def _softmax(weights: list[float]) -> list[float]:
     return [x / total for x in e]
 
 
-def solve_nrpa(start_hash: str, objective: str = 'shortest', level: int = 2, iterations: int = 30, seed: int = 0,
+def solve_nrpa(start_hash: str, objective: str = 'shortest', level: int = 3, iterations: int = 20, seed: int = 0,
                max_rollouts: int = 5000, max_turns: int = 60) -> Solution:
     """
     Nested rollout policy adaptation: random games whose choices are learned from the best game found so far.
@@ -219,6 +219,7 @@ def solve_nrpa(start_hash: str, objective: str = 'shortest', level: int = 2, ite
     choosing among the menu options with the probability exp(weight); level L repeats level L-1 `iterations` times
     and pulls the policy toward the best game. The answer is the best game of the whole run. `proven` is always
     False. Only random.Random(seed) is used, so the same arguments give the same line.
+    A run plays iterations ** level games (8,000 by default); `max_rollouts` only cuts it shorter.
 
     :raises ValueError: for a hash that cannot be solved, an unknown objective or a bad number
     """
@@ -357,8 +358,8 @@ def make_parser() -> argparse.ArgumentParser:
                    help='shortest: fewest turns; safest: most hero life (default shortest)')
     p.add_argument('--method', choices=('bfs', 'beam', 'nrpa'), default='bfs',
                    help='bfs: exact (default); beam and nrpa: fast, not proven')
-    p.add_argument('--level', type=int, default=2, help='nesting level of --method nrpa (default 2)')
-    p.add_argument('--iterations', type=int, default=30, help='iterations per level of --method nrpa (default 30)')
+    p.add_argument('--level', type=int, default=3, help='nesting level of --method nrpa (default 3)')
+    p.add_argument('--iterations', type=int, default=20, help='iterations per level of --method nrpa (default 20)')
     p.add_argument('--rollouts', type=int, default=5000, help='most games played by --method nrpa (default 5000)')
     p.add_argument('--search-seed', type=int, default=0, help='random seed of --method nrpa (default 0)')
     p.add_argument('--beam-width', type=int, default=1000, help='decks kept per layer by --method beam (default 1000)')
