@@ -45,19 +45,24 @@ import time
 
 import deck as deck_module
 import game
+import characters as characters_module
 import handybrawl as hb
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CARD_NUMBERS = list(range(1, 10))  # the warrior (1-5) and the ogre (6-9), the only fully implemented characters
+CARD_NUMBERS = list(range(1, 10))  # the warrior (1-5) and the ogre (6-9): the default characters
+DEFAULT_CHARACTERS = ('warrior', 'ogre')
 POLICIES = ('first', 'last', 'active', 'random')
 FORMAT_VERSION = 1
 
 
 # ---------------------------------------------------------------- decks
 
-def random_deck_hash(seed, index):
-    """The start deck number `index` of the run `seed`: a seeded shuffle of the cards 1-9, all in section A."""
-    numbers = CARD_NUMBERS[:]
+def random_deck_hash(seed, index, characters=DEFAULT_CHARACTERS):
+    """
+    The start deck number `index` of the run `seed`: a seeded shuffle of the cards of the characters (by default
+    the warrior and the ogre: the cards 1-9), all in section A. The characters are not checked here.
+    """
+    numbers = sorted(n for name in characters for n in characters_module.CHARACTERS[name])
     random.Random(f'{seed}:{index}:deck').shuffle(numbers)
     return ''.join(f'{n}A' for n in numbers)
 
@@ -132,10 +137,10 @@ def play_game(start_hash, policy, rng, max_turns):
 
 # ---------------------------------------------------------------- a run
 
-def run(seed, decks, policy, max_turns, hashes=None, progress=True):
+def run(seed, decks, policy, max_turns, hashes=None, progress=True, characters=DEFAULT_CHARACTERS):
     """Simulate a list of decks, return the list of games."""
     if hashes is None:
-        hashes = [random_deck_hash(seed, i) for i in range(decks)]
+        hashes = [random_deck_hash(seed, i, characters) for i in range(decks)]
     games = []
     for index, start_hash in enumerate(hashes):
         rng = random.Random(f'{seed}:{index}:{policy}:policy')
@@ -167,8 +172,8 @@ def git_state():
         return None
 
 
-def manifest(seed, decks, policy, max_turns, hashes, games):
-    return {
+def manifest(seed, decks, policy, max_turns, hashes, games, characters=DEFAULT_CHARACTERS):
+    man = {
         'format': FORMAT_VERSION,
         'seed': seed,
         'decks': len(games),
@@ -179,6 +184,9 @@ def manifest(seed, decks, policy, max_turns, hashes, games):
         'python': platform.python_version(),
         'games_sha256': hashlib.sha256(canonical_json(games).encode('utf-8')).hexdigest(),
     }
+    if tuple(characters) != DEFAULT_CHARACTERS:  # the baselines were recorded without this key
+        man['characters'] = list(characters)
+    return man
 
 
 def write_result(path, man, games):
@@ -203,7 +211,7 @@ def summary(games):
 def verify(args):
     """Run the same simulation in sub-processes with different hash seeds, compare the bytes of the results."""
     base = [sys.executable, os.path.abspath(__file__), '--seed', str(args.seed), '--decks', str(args.decks),
-            '--policy', args.policy, '--max-turns', str(args.max_turns), '--quiet']
+            '--policy', args.policy, '--max-turns', str(args.max_turns), '--characters', args.characters, '--quiet']
     for h in args.hash or []:
         base += ['--hash', h]
     results = {}
@@ -227,6 +235,8 @@ def make_parser():
     p = argparse.ArgumentParser(description='Seeded, reproducible simulation of Handy Brawl games.')
     p.add_argument('--seed', type=int, default=2026, help='seed of the run (default 2026)')
     p.add_argument('--decks', type=int, default=10, help='number of random decks (default 10)')
+    p.add_argument('--characters', default=','.join(DEFAULT_CHARACTERS),
+                   help='the characters of the random decks, comma separated (default warrior,ogre)')
     p.add_argument('--hash', action='append', metavar='HASH',
                    help='simulate this deck instead of random ones, may be repeated, e.g. 1A6A2A7A3A8A4A9A5A')
     p.add_argument('--policy', choices=POLICIES, default='active', help='menu policy (default active)')
@@ -245,12 +255,20 @@ def main(argv=None):
         hashes = [deck_module.validate_hash(h.strip().upper()) for h in args.hash] if args.hash else None
     except ValueError as e:
         parser.error(str(e))
+    characters = tuple(c.strip() for c in args.characters.split(',') if c.strip())
+    for name in characters:
+        if name not in characters_module.CHARACTERS:
+            parser.error(f'unknown character {name!r}; known: {", ".join(characters_module.CHARACTERS)}')
+        if name not in characters_module.IMPLEMENTED:
+            parser.error(f'the character {name!r} is not implemented yet; '
+                         f'playable: {", ".join(sorted(characters_module.IMPLEMENTED))}')
     if args.verify:
         return verify(args)
 
-    games = run(args.seed, args.decks, args.policy, args.max_turns, hashes, progress=not args.quiet)
+    games = run(args.seed, args.decks, args.policy, args.max_turns, hashes, progress=not args.quiet,
+                characters=characters)
     out = args.out or os.path.join(HERE, 'results', f'sim-seed{args.seed}-{args.policy}.json')
-    man = manifest(args.seed, args.decks, args.policy, args.max_turns, hashes, games)
+    man = manifest(args.seed, args.decks, args.policy, args.max_turns, hashes, games, characters)
     write_result(out, man, games)
 
     counts, mean = summary(games)

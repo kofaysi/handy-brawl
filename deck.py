@@ -3,6 +3,8 @@ Definition of the deck class.
 """
 import re
 
+import characters
+
 
 def hash2deck(d_hash):
     """
@@ -59,9 +61,10 @@ def validate_hash(d_hash: str) -> str:
         raise ValueError(f'This is not a deck hash: {d_hash!r}. '
                          f'Use card numbers with optional sections A-D, for example 1A6A2A7A3A8A4A9A5A.')
     numbers = [card[0] for card in hash2deck(d_hash)]
-    if not all(1 <= n <= 9 for n in numbers):
-        raise ValueError('Card numbers must be in the range 1 to 9. '
-                         'Other characters are not implemented yet.')
+    for n in numbers:
+        reason = characters.unimplemented_reason(n)
+        if reason:
+            raise ValueError(reason)
     if len(set(numbers)) != len(numbers):
         raise ValueError('Each card number can be used only once.')
     return d_hash
