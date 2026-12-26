@@ -182,7 +182,8 @@ def make_next(d):
 
 
 def make_copy(d):
-    d_new = deck.Deck(d.hash_str)
+    # the cards are copied one by one: the lists inside are shared by decks made with back_shift()
+    d_new = deck.Deck([[card[0], card[1]] for card in d.cards])
     d_new.actions = list(d.actions)
     d_new.prev = d.prev
     return d_new
@@ -542,10 +543,16 @@ def get_unique_items(lst) -> 'list':
     :param lst: a list of items possibly containing duplicates
     :return: a list of unique items
     """
-    return list(dict.fromkeys(lst))
+    unique = {}
+    for item in lst:
+        unique.setdefault(item.hash_str, item)  # equal cards <=> equal hash_str
+    return list(unique.values())
 
 
 score = {'healthy': 1., 'wounded': 0.5, 'exhausted': 0.}
+
+
+_card_status = {}  # (card number, section) -> (side, life score): the card data never change while the program runs
 
 
 # @CountCalls
@@ -559,8 +566,13 @@ def get_status(d):
     """
     status = {'hero': 0., 'monster': 0.}
     for card in d.cards:
-        card_type = cards[card[0]]['header'].get('type')
-        card_score = score.get(cards[card[0]][card[1]][0].get('life'))
+        key = (card[0], card[1])
+        try:
+            card_type, card_score = _card_status[key]
+        except KeyError:
+            card_type = cards[card[0]]['header'].get('type')
+            card_score = score.get(cards[card[0]][card[1]][0].get('life'))
+            _card_status[key] = (card_type, card_score)
         status[card_type] += card_score
 
     return status
@@ -908,7 +920,7 @@ def play_card(d):
         decks_new_i = [d]
 
     # sort results by their decreasing her status, and increasing monster status
-    decks_new_i.sort(key=lambda d_i: (get_status(d_i).get('hero'), -get_status(d_i).get('monster'), d_i.hash_str), reverse=True)
+    decks_new_i.sort(key=_menu_key, reverse=True)
 
     # the hero has an option not to apply any action and do nothing
     # if cards[deck.cards[0][0]]['header']['type'] == 'hero':
@@ -929,6 +941,12 @@ def play_card(d):
                 pass
 
     return decks_new_i
+
+
+def _menu_key(d_i):
+    """The sort key of the outcomes: hero status, minus the monster status, and the hash as the last tie-break."""
+    status = get_status(d_i)
+    return status.get('hero'), -status.get('monster'), d_i.hash_str
 
 
 def condition(d, c):

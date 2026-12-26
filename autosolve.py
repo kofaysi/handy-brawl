@@ -49,9 +49,7 @@ class Solution:
 def after_turn(d: deck.Deck) -> deck.Deck:
     """A fresh deck with the cards of `d` after its top card went to the bottom (as game.play does after a choice).
     The copy has no `prev` and no `actions`: a search keeps many decks and must not keep their histories alive."""
-    new = deck.Deck(d.hash_str)
-    new.cards = hb.back_shift(new.cards)
-    return new
+    return deck.Deck([[card[0], card[1]] for card in hb.back_shift(d.cards)])
 
 
 def successors(d: deck.Deck) -> list[deck.Deck]:
