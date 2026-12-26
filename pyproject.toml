@@ -1,0 +1,6 @@
+[tool.ruff]
+line-length = 120
+extend-exclude = ["gamerules", ".superpowers"]
+
+[tool.ruff.lint]
+select = ["E", "F", "B"]
