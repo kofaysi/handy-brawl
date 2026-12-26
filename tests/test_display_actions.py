@@ -164,7 +164,8 @@ def test_reaction_text_survives_copy_deepcopy_and_pickle():
 
 def test_action_text_shows_nested_actions():
     assert display.action_text(pay_fire(2, hit(3, ANY))) == 'pay fire 2 -> \u2731 hit 3 any'
-    assert display.action_text(pay_fire(2, hit(3, ANY), hit(1, ANY))) == 'pay fire 2 -> \u2731 hit 3 any, \u2731 hit 1 any'
+    text = display.action_text(pay_fire(2, hit(3, ANY), hit(1, ANY)))
+    assert text == 'pay fire 2 -> \u2731 hit 3 any, \u2731 hit 1 any'
 
 
 def test_action_text_never_raises_for_an_unknown_action():

@@ -123,7 +123,8 @@ def test_objectives_are_checked():
 
 # ---------------------------------------------------------------- Task 2: play the solution, command line
 
-@pytest.mark.parametrize('h, objective, kwargs', [('1A6A2A', 'shortest', {}), ('1A6A2A7A', 'safest', {}), ('1A2A6A', 'safest', {})])
+@pytest.mark.parametrize('h, objective, kwargs', [
+    ('1A6A2A', 'shortest', {}), ('1A6A2A7A', 'safest', {}), ('1A2A6A', 'safest', {})])
 def test_playing_the_solution_reaches_the_predicted_result(h, objective, kwargs):
     sol = autosolve.solve(h, objective, **kwargs)
     assert sol.found

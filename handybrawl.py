@@ -105,7 +105,8 @@ def adjust_deck(d, p, t):
 
     :param d: the current deck
     :param p: number of positions to take the action by: p > 0: delay (towards the bottom),
-              p < 0: quicken (towards the front); the action table passes the amount for delay and minus the amount for quicken
+              p < 0: quicken (towards the front); the action table passes the amount for delay
+              and minus the amount for quicken
     :param t: target side
     :return: new decks
     """

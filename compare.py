@@ -3,7 +3,8 @@ Compare two simulation result files written by simulate.py, or check the current
 recorded baseline.
 
     python compare.py tests/baseline/sim-seed2026-active.json results/new-active.json
-    python compare.py --check                      # re-run every baseline in tests/baseline, compare, exit 1 if different
+    python compare.py --check                      # re-run every baseline in tests/baseline, compare;
+                                                   # exit 1 if different
     python compare.py --check --only active        # a single policy
     python compare.py A.json B.json --game 12      # the details of one game
     python compare.py --replay                     # every recorded state through the current engine, any menu order
@@ -156,7 +157,8 @@ def print_game_detail(index, a, b, kind, turn, detail, out):
     if kind == 'start':
         print(f'{head}: different start decks: {a.get("start")} vs {b.get("start")}', file=out)
     elif kind == 'length':
-        print(f'{head}: after turn {turn - 1} one game ends: {detail["turns"][0]} vs {detail["turns"][1]} turns', file=out)
+        print(f'{head}: after turn {turn - 1} one game ends: '
+              f'{detail["turns"][0]} vs {detail["turns"][1]} turns', file=out)
     elif kind == 'result':
         print(f'{head}: all turns equal, different: {", ".join(detail["fields"])}', file=out)
         for key in detail['fields']:
@@ -173,7 +175,8 @@ def print_game_detail(index, a, b, kind, turn, detail, out):
             ka, kb = list(map(entry_key, ma)), list(map(entry_key, mb))
             only_a = [e for e in ma if entry_key(e) not in kb]
             only_b = [e for e in mb if entry_key(e) not in ka]
-            print(f'      menu entries: A {len(ma)}, B {len(mb)}; only in A: {len(only_a)}, only in B: {len(only_b)}', file=out)
+            print(f'      menu entries: A {len(ma)}, B {len(mb)}; '
+                  f'only in A: {len(only_a)}, only in B: {len(only_b)}', file=out)
             for e in only_a[:3]:
                 print(f'      only A: {short(e)}', file=out)
             for e in only_b[:3]:
@@ -199,7 +202,8 @@ def compare_files(fa, fb, show=3, only_game=None, out=sys.stdout):
             print(f'   WARNING: the games in {name} do not match its games_sha256: the file has been edited?', file=out)
     changed = [f'{k}: {ma.get(k)!r} vs {mb.get(k)!r}' for k in PARAM_KEYS if ma.get(k) != mb.get(k)]
     if changed:
-        print('   WARNING, different parameters, the games are not expected to be equal: ' + '; '.join(changed), file=out)
+        print('   WARNING, different parameters, the games are not expected to be equal: ' + '; '.join(changed),
+              file=out)
     if ma.get('format') != mb.get('format'):
         print('   WARNING: different file formats, the comparison may be meaningless', file=out)
 
@@ -213,7 +217,8 @@ def compare_files(fa, fb, show=3, only_game=None, out=sys.stdout):
         show = 1
 
     if len(ga) != len(gb):
-        print(f'   the number of games differs: {len(ga)} vs {len(gb)}; comparing the first {min(len(ga), len(gb))}', file=out)
+        print(f'   the number of games differs: {len(ga)} vs {len(gb)}; '
+              f'comparing the first {min(len(ga), len(gb))}', file=out)
     pairs = list(zip(ga, gb, strict=False))
     diffs = [(a, b, diff_game(a, b)) for a, b in pairs]
     diffs = [(a, b, d) for a, b, d in diffs if d is not None]
@@ -221,7 +226,8 @@ def compare_files(fa, fb, show=3, only_game=None, out=sys.stdout):
     games_equal = not diffs and len(ga) == len(gb)
 
     if games_equal:
-        print(f'\nIDENTICAL: all {len(pairs)} games are equal (games_sha256 {ma.get("games_sha256", "")[:16]})', file=out)
+        print(f'\nIDENTICAL: all {len(pairs)} games are equal '
+              f'(games_sha256 {ma.get("games_sha256", "")[:16]})', file=out)
         return True
 
     kinds = {}
@@ -236,7 +242,8 @@ def compare_files(fa, fb, show=3, only_game=None, out=sys.stdout):
 
     if only_game is None:
         st = compare_states(ga, gb)
-        print(f'\nStates visited by both files: {st["both"]} (only in A: {st["only_a"]}, only in B: {st["only_b"]})', file=out)
+        print(f'\nStates visited by both files: {st["both"]} '
+              f'(only in A: {st["only_a"]}, only in B: {st["only_b"]})', file=out)
         print(f'  same outcomes and action text: {st["identical"]}', file=out)
         print(f'  same outcome decks, other action text: {st["actions"]}', file=out)
         print(f'  DIFFERENT outcome decks: {st["outcomes"]}', file=out)
