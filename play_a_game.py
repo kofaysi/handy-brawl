@@ -168,16 +168,19 @@ class Printer(game.Listener):
         print(display.card_status_symbols)
         action_description = "The action is described by card indexes (0, 1,...) and symbols at the and of the line:"
         print(action_description)
-        card_action_symbols = dict(
-            damage='✱',
+        # the words of the card text (display.action_text); the symbols come from display where they exist there
+        card_action_symbols = {name: display.action_symbols.get(name, symbol) for name, symbol in dict(
+            hit='✱',
+            block='⛨',
+            heal='+',
             rotate='⟳',
             delay='<-',
             quicken='->',
             flip='↩',
-            shield="⛨",
             dodge='X',
-            revive='+'
-        )
+            push='>>',
+            pull='<<',
+        ).items()}
         print(card_action_symbols)
         self._print_deck(start, hb.get_status(start))
 

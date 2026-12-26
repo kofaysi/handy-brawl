@@ -95,3 +95,15 @@ def test_output_to_cp1252_pipe_does_not_crash():
     assert proc.returncode == 0, err
     out = proc.stdout.decode('cp1252')
     assert 'Playing ' in out and '?' in out  # the symbols are replaced by `?`
+
+
+def test_legend_uses_the_card_text_words(capsys):
+    # the start legend names the actions with the words of the card text, not with older words
+    import deck
+    import play_a_game
+    play_a_game.Printer().started(deck.Deck('1A6A2A7A'))
+    out = capsys.readouterr().out
+    for word in ('hit', 'block', 'heal'):
+        assert word in out
+    for old in ('damage', 'shield', 'revive'):
+        assert old not in out
