@@ -774,7 +774,7 @@ def play_card(d):
             continue
         decks = [d]
         decks_new_j = []
-        for j, action in enumerate(row):
+        for action in row:
             if decks_new_j:
                 # the monster shall make all the available actions
                 decks = decks_new_j[:]

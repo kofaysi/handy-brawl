@@ -286,7 +286,7 @@ def solve_nrpa(start_hash: str, objective: str = 'shortest', level: int = 3, ite
         for here, hashes, k in steps:
             probs = _softmax([policy.get((here, h), 0.0) for h in hashes])
             new[(here, hashes[k])] = new.get((here, hashes[k]), 0.0) + NRPA_ALPHA
-            for h, p in zip(hashes, probs):
+            for h, p in zip(hashes, probs, strict=True):
                 new[(here, h)] = new.get((here, h), 0.0) - NRPA_ALPHA * p
         return new
 

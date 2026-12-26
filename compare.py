@@ -56,7 +56,7 @@ def load(path):
             data = json.load(f)
         manifest, games = data['manifest'], data['games']
     except (OSError, ValueError, KeyError, TypeError) as e:
-        raise ValueError(f'{path}: not a simulate.py result file ({type(e).__name__}: {e})')
+        raise ValueError(f'{path}: not a simulate.py result file ({type(e).__name__}: {e})') from e
     digest = hashlib.sha256(canonical_json(games).encode('utf-8')).hexdigest()
     return {'path': path, 'manifest': manifest, 'games': games,
             'consistent': digest == manifest.get('games_sha256')}
@@ -166,7 +166,7 @@ def print_game_detail(index, a, b, kind, turn, detail, out):
         print(f'{head}: first difference at turn {turn} ({ta.get("actor")}, {ta.get("side")}): {kind}', file=out)
         ma, mb = ta.get('menu') or [], tb.get('menu') or []
         if kind == 'menu-order':
-            i = next(i for i, (x, y) in enumerate(zip(ma, mb)) if x != y)
+            i = next(i for i, (x, y) in enumerate(zip(ma, mb, strict=False)) if x != y)
             print(f'      menu has {len(ma)} entries, the first one in another place is #{i}:', file=out)
             print(f'      A: {short(ma[i])}\n      B: {short(mb[i])}', file=out)
         elif kind in ('menu-actions', 'menu-outcomes'):
@@ -214,7 +214,7 @@ def compare_files(fa, fb, show=3, only_game=None, out=sys.stdout):
 
     if len(ga) != len(gb):
         print(f'   the number of games differs: {len(ga)} vs {len(gb)}; comparing the first {min(len(ga), len(gb))}', file=out)
-    pairs = list(zip(ga, gb))
+    pairs = list(zip(ga, gb, strict=False))
     diffs = [(a, b, diff_game(a, b)) for a, b in pairs]
     diffs = [(a, b, d) for a, b, d in diffs if d is not None]
     identical = len(pairs) - len(diffs)

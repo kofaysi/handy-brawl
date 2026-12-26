@@ -32,7 +32,7 @@ def test_solve_agrees_with_the_recorded_old_result_on_turns_and_hero():
 def test_solution_chain_is_a_legal_game():
     chain = solver.solve(FAST_HASH)['chain']
     assert chain[0] == FAST_HASH and len(chain) == 9
-    for here, after in zip(chain, chain[1:]):
+    for here, after in zip(chain, chain[1:], strict=False):
         assert after in {d.hash_str for d in autosolve.successors(deck.Deck(here))}
 
 

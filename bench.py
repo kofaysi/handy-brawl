@@ -106,7 +106,7 @@ def measure(repeat, only=None):
         if only and name != only:
             continue
         last = []
-        seconds = best_of(repeat, lambda: last.append(fn()))
+        seconds = best_of(repeat, lambda last=last, fn=fn: last.append(fn()))
         results[name] = {'seconds': seconds, 'digest': digest(last[-1])}
     return results
 
@@ -124,7 +124,7 @@ def print_report(label, results, reference, against):
 
 def print_table(out_dir, labels):
     data = [load(out_dir, label) for label in labels]
-    missing = [label for label, d in zip(labels, data) if d is None]
+    missing = [label for label, d in zip(labels, data, strict=True) if d is None]
     if missing:
         print(f'Unknown label: {", ".join(missing)}', file=sys.stderr)
         return 2
