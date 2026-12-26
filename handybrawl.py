@@ -5,7 +5,8 @@ The deck is represented as a list with lists (cards) from top (start=0) to botto
 
 This module turns a deck (a deck.Deck) into every deck that can follow it: play_card() plays the top card,
 and play_action() runs one action of a card row. The actions (hit, push, delay, heal...) are the *_deck
-functions of this file; play_action() holds the table that connects an action name to its function.
+functions of this file; the section "the action table" at the end connects an action name to its function
+(the registry is in registry.py).
 The cards themselves (their sides, lives, rows and reactions) are data in cards.py.
 
 Variables:
@@ -19,6 +20,7 @@ The engine has no terminal display code and needs no colorama; colours and symbo
 """
 
 from cards import CARDS
+from registry import handler, play_action
 import deck
 
 game_turns = dict()
@@ -103,7 +105,7 @@ def adjust_deck(d, p, t):
 
     :param d: the current deck
     :param p: number of positions to take the action by: p > 0: delay (towards the bottom),
-              p < 0: quicken (towards the front); play_action passes a[1] for delay and -a[1] for quicken
+              p < 0: quicken (towards the front); the action table passes the amount for delay and minus the amount for quicken
     :param t: target side
     :return: new decks
     """
@@ -201,10 +203,7 @@ def move_deck(d, r, t):
             ds_new.append(move_card(d, i, end_position))
             reactions = d.section(i).reactions.get('dodge')
             if reactions:
-                if reactions[0][2] == 'self':
-                    ds_new.extend(_mark_reaction(play_action(d, (reactions[0][0], i, reactions[0][2])), 'dodge'))
-                else:
-                    ds_new.extend(_mark_reaction(play_action(d, reactions), 'dodge'))
+                ds_new.extend(play_reaction(d, reactions, actor=i, kind='dodge'))
             if d.side(0) == 'monster':
                 break
     return ds_new if ds_new != [d] else []
@@ -263,6 +262,24 @@ def _mark_reaction(decks, kind):
     return decks
 
 
+def play_reaction(d, actions, actor, kind):
+    """
+    The actions after the arrow of a block or a dodge of the card `actor`, one after the other: each action is
+    played on every deck made so far. The rotations of the reaction are marked with `kind` ('block' or 'dodge',
+    see ReactionText); with kind=None nothing is marked (the arrow of the huntress was never marked).
+
+    :param d: the current deck
+    :param actions: the actions after the arrow (cardmodel.Action)
+    :param actor: the index of the card that reacts
+    :param kind: 'block', 'dodge' or None
+    :return: list of decks
+    """
+    decks = [d]
+    for action in actions:
+        decks = [d_new for deck_j in decks for d_new in play_action(deck_j, action, actor)]
+    return _mark_reaction(decks, kind) if kind else decks
+
+
 def rotate_card(d, i=0):
     """
     rotate() the i-th card in the deck, default is the top card (i=0)
@@ -313,9 +330,7 @@ def hit_deck(d, r=0, t='enemy'):
         reactions = d.section(i).reactions.get('shield')
         if not reactions:
             return []
-        if reactions[0][2] == 'self':
-            return _mark_reaction(play_action(d, (reactions[0][0], i, reactions[0][2])), 'block')
-        return _mark_reaction(play_action(d, reactions), 'block')
+        return play_reaction(d, reactions, actor=i, kind='block')
 
     ds_new = []
     if r == 'inf' or r > len(d.cards) - 1:  # the infinite hit range or correction for overshoot
@@ -366,10 +381,7 @@ def hit_deck(d, r=0, t='enemy'):
             if d.side(0) == 'monster':
                 found_hero = True
             if reactions:
-                if reactions[0][2] == 'self':
-                    ds_new.extend(_mark_reaction(play_action(d, (reactions[0][0], i, reactions[0][2])), 'dodge'))
-                else:
-                    ds_new.extend(_mark_reaction(play_action(d, reactions), 'dodge'))
+                ds_new.extend(play_reaction(d, reactions, actor=i, kind='dodge'))
 
     # Damage the targets. A hero card may take the damage instead of using a block (the block is optional).
     # A monster card is not damaged when a monster block was used (the block is a must).
@@ -591,10 +603,7 @@ def arrow_deck(d, n=1, e=-3):
             if shield_found:
                 reactions = d.section(i).reactions.get('shield')
                 if reactions:
-                    if reactions[0][2] == 'self':
-                        d_new = play_action(d, (reactions[0][0], i, reactions[0][2]))[0]
-                    else:
-                        d_new = play_action(d, reactions)[0]
+                    d_new = play_reaction(d, reactions, actor=i, kind=None)[0]
             else:
                 d_new = hit_card(d_new, i)
             ds_new.append(d_new)
@@ -606,10 +615,8 @@ def arrow_deck(d, n=1, e=-3):
                         if shield_found:
                             reactions = d.section(j).reactions.get('shield')
                             if reactions:
-                                if reactions[0][2] == 'self':
-                                    d_new = play_action(d, (reactions[0][0], i, reactions[0][2]))[0]
-                                else:
-                                    d_new = play_action(d, reactions)[0]
+                                # rules pending: the inner loop acts with the card i, not j (as before the refactor)
+                                d_new = play_reaction(d, reactions, actor=i, kind=None)[0]
                         else:
                             d_new = hit_card(d_new, j)
                         ds_new.append(d_new)
@@ -827,16 +834,6 @@ def _menu_key(d_i):
     return status.get('hero'), -status.get('monster'), d_i.hash_str
 
 
-def condition(d, c):
-    """
-
-    :param d:
-    :param c:
-    :return:
-    """
-    pass
-
-
 def death_deck(d, t):
     """
 
@@ -868,32 +865,82 @@ def claws_deck(d, r, t):
     pass
 
 
-def play_action(deck, action):
-    """
 
-    :param deck: deck
-    :param action: action
-    :return: list of decks
-    """
+# ---------------------------------------------------------------- the action table
+# One small named function per action name: the deck, the action and the card that acts (registry.py).
+# Without a handler (flip, the conditions pay fire / count rage / wounded / swarm, ablaze, fireball) the action is
+# refused with NotImplementedError.
 
-    switcher = {
-        'hit': lambda d, a: hit_deck(d, r=a[1], t=a[2]),  # deck, range, target
-        'push': lambda d, a: move_deck(d, r=a[1], t=a[2]),  # deck, range, target
-        'pull': lambda d, a: move_deck(d, r=-a[1], t=a[2]),  # deck, range, target
-        'delay': lambda d, a: adjust_deck(d, p=a[1], t=a[2]),  # deck, by positions, target
-        'quicken': lambda d, a: adjust_deck(d, p=-a[1], t=a[2]),  # deck, by positions, target
-        'rotate': lambda d, a: [rotate_card(d, i=a[1] or 0)],  # deck; no index (None): the top card
-        'heal': lambda d, a: revive_deck(d, a[0], t=a[2]),  # deck, action, target
-        'resurrect': lambda d, a: revive_deck(d, a[0]),  # deck, action
-        'arrow': lambda d, a: arrow_deck(d, n=a[1]),  # deck, number of targets
-        'maneuver': lambda d, a: maneuver_deck(d),  # deck
-        'inspire': lambda d, a: inspire_deck(d, t=a[2]),  # deck, target
-        'teleport': lambda d, a: teleport_deck(d, t=a[2]),  # deck, target
-        'count rage': lambda d, a: condition(d, c=a),  # deck, condition with actions
-        'pay fire': lambda d, a: condition(d, c=a),  # deck, condition with actions
-        'death': lambda d, a: death_deck(d, t=a[2]),  # deck, target
-        'void': lambda d, a: void_deck(d, t=a[2]),  # deck, target
-        'claws': lambda d, a: claws_deck(d, r=a[1], t=a[2]),  # deck, range, target
-    }
+@handler('hit')
+def _play_hit(d, a, actor):
+    return hit_deck(d, r=a.amount, t=a.target)  # range, target
 
-    return switcher.get(action[0])(deck, action)
+
+@handler('push')
+def _play_push(d, a, actor):
+    return move_deck(d, r=a.amount, t=a.target)  # range, target
+
+
+@handler('pull')
+def _play_pull(d, a, actor):
+    return move_deck(d, r=-a.amount, t=a.target)  # range, target
+
+
+@handler('delay')
+def _play_delay(d, a, actor):
+    return adjust_deck(d, p=a.amount, t=a.target)  # by positions, target
+
+
+@handler('quicken')
+def _play_quicken(d, a, actor):
+    return adjust_deck(d, p=-a.amount, t=a.target)  # by positions, target
+
+
+@handler('rotate')
+def _play_rotate(d, a, actor):
+    return [rotate_card(d, i=actor)]
+
+
+@handler('heal')
+def _play_heal(d, a, actor):
+    return revive_deck(d, a.name, t=a.target)
+
+
+@handler('resurrect')
+def _play_resurrect(d, a, actor):
+    return revive_deck(d, a.name)  # rules pending: the target of the action is ignored (as before the refactor)
+
+
+@handler('arrow')
+def _play_arrow(d, a, actor):
+    return arrow_deck(d, n=a.amount)  # number of targets
+
+
+@handler('maneuver')
+def _play_maneuver(d, a, actor):
+    return maneuver_deck(d)
+
+
+@handler('inspire')
+def _play_inspire(d, a, actor):
+    return inspire_deck(d, t=a.target)
+
+
+@handler('teleport')
+def _play_teleport(d, a, actor):
+    return teleport_deck(d, t=a.target)
+
+
+@handler('death')
+def _play_death(d, a, actor):
+    return death_deck(d, t=a.target)  # rules pending: the function is empty
+
+
+@handler('void')
+def _play_void(d, a, actor):
+    return void_deck(d, t=a.target)  # rules pending: the function is empty
+
+
+@handler('claws')
+def _play_claws(d, a, actor):
+    return claws_deck(d, r=a.amount, t=a.target)  # rules pending: the function is empty
