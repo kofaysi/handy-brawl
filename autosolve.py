@@ -11,10 +11,17 @@ A result says whether it is `proven`: the exact optimum (inside `max_depth`, whe
 stopped at `max_states` decks proves nothing.
 """
 
+import argparse
+import os
+import sys
+import time
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import deck
+import game
 import handybrawl as hb
+import simulate
 
 OBJECTIVES = ('shortest', 'safest')
 DEFAULT_MAX_STATES = 1_000_000
@@ -48,8 +55,13 @@ def after_turn(d: deck.Deck) -> deck.Deck:
 
 
 def successors(d: deck.Deck) -> list[deck.Deck]:
-    """The decks that can follow the deck `d` at the start of the next turn, in the engine's order."""
-    return [after_turn(o) for o in hb.play_card(d)]
+    """
+    The decks that can follow the deck `d` at the start of the next turn: the options of the menu of game.play(),
+    in its order. The monster may not choose "do nothing" when it has another outcome (game.order_menu).
+    """
+    outcomes = hb.play_card(d)
+    lowest = game.order_menu(outcomes)
+    return [after_turn(o) for o in outcomes[lowest:]]
 
 
 def outcome(status: dict) -> str | None:
@@ -146,3 +158,98 @@ def solve(start_hash: str, objective: str = 'shortest', max_states: int = DEFAUL
     start_hash = _check(start_hash, objective)
     start_hash, parent, wins, depth, capped = _search(start_hash, objective, max_states, max_depth)
     return _answer(start_hash, objective, parent, wins, len(parent), depth, proven=not capped)
+
+
+def chooser(solution: Solution) -> Callable[[game.Menu], int]:
+    """
+    A `choose(menu)` for game.play() that follows the game of `solution`: it takes the menu index whose outcome
+    leads to the next deck of the chain. A menu that is not on the line is an error, never a silent other choice.
+    """
+    chain = solution.chain
+
+    def choose(menu: game.Menu) -> int:
+        here = menu.played.hash_str
+        if here not in chain or here == chain[-1]:
+            raise LookupError(f'The deck {here} is not on the line of the solution (start {solution.start}).')
+        want = chain[chain.index(here) + 1]
+        for i in menu.candidates:
+            if after_turn(menu.decks[i]).hash_str == want:
+                return i
+        raise LookupError(f'No menu option of the deck {here} leads to {want}.')
+
+    return choose
+
+
+def _turns(n: int) -> str:
+    return f'{n} turn' if n == 1 else f'{n} turns'
+
+
+def _report(sol: Solution, max_depth: int | None) -> str:
+    stopped = f'not proven: stopped at {sol.states} decks'
+    if sol.found:
+        return f'found a win in {_turns(sol.turns)}, hero life {sol.hero} ({"proven" if sol.proven else stopped})'
+    if sol.proven:
+        inside = f' inside {_turns(max_depth)}' if max_depth is not None else ''
+        return f'no win exists{inside} (proven)'
+    return f'no win found ({stopped})'
+
+
+def make_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(
+        description='Solve a deck by itself: the game with the fewest turns, or the one that ends with the most '
+                    'hero life.')
+    p.add_argument('--hash', metavar='HASH', help='the start deck, e.g. 1A6A2A8A3A (cards 1-9, each card once)')
+    p.add_argument('--seed', type=int, help='seed of the run, with --deck-index: the same deck as simulate.py')
+    p.add_argument('--deck-index', type=int, help='number of the deck of the seed, with --seed')
+    p.add_argument('--objective', choices=OBJECTIVES, default='shortest',
+                   help='shortest: fewest turns; safest: most hero life (default shortest)')
+    p.add_argument('--max-states', type=int, default=DEFAULT_MAX_STATES,
+                   help=f'stop after this many decks (default {DEFAULT_MAX_STATES}); the result is then not proven')
+    p.add_argument('--max-depth', type=int, help='look only at games of at most this many turns')
+    p.add_argument('--play', action='store_true', help='play the game found, as a human game is printed')
+    p.add_argument('--out', help='write the result as JSON to this file')
+    return p
+
+
+def main(argv=None) -> int:
+    parser = make_parser()
+    args = parser.parse_args(argv)
+    if args.hash is not None:
+        if args.seed is not None or args.deck_index is not None:
+            parser.error('use either --hash or --seed with --deck-index, not both')
+        start_hash = args.hash
+    elif args.seed is not None and args.deck_index is not None:
+        start_hash = simulate.random_deck_hash(args.seed, args.deck_index)
+    else:
+        parser.error('give the deck: --hash HASH, or --seed S with --deck-index I')
+    if args.max_states < 1:
+        parser.error('--max-states must be at least 1')
+    if args.max_depth is not None and args.max_depth < 1:
+        parser.error('--max-depth must be at least 1')
+    if args.out is not None and not args.out.strip():
+        parser.error('--out needs a file name')
+    try:
+        start_hash = _check(start_hash, args.objective)
+    except ValueError as e:
+        parser.error(str(e))
+
+    t_start = time.time()
+    sol = solve(start_hash, args.objective, args.max_states, args.max_depth)
+    t_end = time.time()
+
+    print(_report(sol, args.max_depth))
+    if args.out:
+        os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+        with open(args.out, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(simulate.canonical_json(sol.to_dict()) + '\n')
+        print('result written to', args.out)
+    if args.play and sol.found:
+        import play_a_game  # only here: it is the printer of a human game
+        game.play(deck.Deck(sol.start), chooser(sol), play_a_game.Printer())
+    # the time is printed only: it is not part of the result file
+    print(f'The time of the search: {(t_end - t_start) * 1000:.0f} ms')
+    return 0 if sol.found else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

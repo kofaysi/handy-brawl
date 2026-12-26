@@ -75,6 +75,21 @@ def side_of(d: Deck) -> str:
     return hb.cards[d.cards[0][0]]['header']['type']
 
 
+def order_menu(decks_new: list[Deck]) -> int:
+    """
+    Put the outcomes of a turn in the order of the menu (in place) and return the first selectable index.
+    The order is decreasing hero status, increasing monster status (stable sort), "do nothing" first.
+    The monster may not choose "do nothing" (index 0) when it has another outcome: its menu starts at index 1.
+    """
+    decks_new.sort(key=lambda dx: (hb.get_status(dx).get('hero'), -hb.get_status(dx).get('monster')), reverse=True)
+    # place the "no change, no action, do nothing" deck first
+    for i, deck_new_i in enumerate(decks_new):
+        if deck_new_i.actions[0] is None:
+            decks_new.insert(0, decks_new.pop(i))
+            break
+    return min(1, len(decks_new) - 1) if side_of(decks_new[0]) == 'monster' else 0
+
+
 def play(start: Deck, choose: Callable[[Menu], int], listener: Listener | None = None,
          max_turns: int | None = None) -> GameResult:
     """
@@ -102,17 +117,10 @@ def play(start: Deck, choose: Callable[[Menu], int], listener: Listener | None =
     while True:
         if decks_new is not None:
             if turn['menu'] is None:
-                # sort results by their decreasing hero status and increasing monster status (stable sort)
-                decks_new.sort(key=lambda dx: (hb.get_status(dx).get('hero'), -hb.get_status(dx).get('monster')),
-                               reverse=True)
-                # place the "no change, no action, do nothing" deck first
-                for i, deck_new_i in enumerate(decks_new):
-                    if deck_new_i.actions[0] is None:
-                        decks_new.insert(0, decks_new.pop(i))
-                        break
+                lowest = order_menu(decks_new)
                 # copy the actions: the engine keeps appending to the very same list objects later
                 turn['menu'] = [[d.hash_str, list(d.actions)] for d in decks_new]
-                turn['lowest'] = min(1, len(decks_new) - 1) if side_of(decks_new[0]) == 'monster' else 0
+                turn['lowest'] = lowest
                 turn['picks'] = []
 
             side = side_of(decks_new[0])

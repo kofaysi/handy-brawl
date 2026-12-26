@@ -8,20 +8,23 @@ import pytest
 
 import autosolve
 import deck
+import game
 import handybrawl as hb
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def brute(start_hash, limit):
-    """A plain search without any visited set: every path of at most `limit` turns.
+    """A plain search without any visited set: every path of at most `limit` turns of the menus of game.play().
     Returns the list of (turns, hero) of every win reached (the same win may be listed many times)."""
     wins = []
 
     def walk(d, turns):
         if turns == limit:
             return
-        for outcome in hb.play_card(d):
+        outcomes = hb.play_card(d)
+        lowest = game.order_menu(outcomes)  # the menu of the game: a monster may not "do nothing"
+        for outcome in outcomes[lowest:]:
             nxt = hb.make_copy(outcome)
             nxt.cards = hb.back_shift(nxt.cards)
             status = hb.get_status(nxt)
@@ -45,7 +48,7 @@ def safest_of(wins):
     return best, min(t for t, h in wins if h == best)
 
 
-@pytest.mark.parametrize('h, limit, turns, hero', [('1A6A', 6, 6, 0.5), ('1A2A6A', 3, 3, 1.5)])
+@pytest.mark.parametrize('h, limit, turns, hero', [('1A2A6A', 3, 3, 1.5), ('1A6A2A', 5, 5, 2.0)])
 def test_tiny_deck_matches_a_plain_search(h, limit, turns, hero):
     assert shortest_of(brute(h, limit)) == (turns, hero)
     sol = autosolve.solve(h, 'shortest')
@@ -56,6 +59,7 @@ def test_tiny_deck_matches_a_plain_search(h, limit, turns, hero):
 
 def test_safest_matches_a_plain_search_inside_a_depth_bound():
     best_hero, turns = safest_of(brute('1A6A2A', 7))
+    assert (best_hero, turns) == (2.0, 5)
     sol = autosolve.solve('1A6A2A', 'safest', max_depth=7)
     assert (sol.hero, sol.turns) == (best_hero, turns)
     assert sol.proven is True
@@ -77,6 +81,10 @@ def test_deck_without_a_win_is_proven_unwinnable_when_exhausted():
     # the only hero card is exhausted: a loss before any card is played
     sol = autosolve.solve('1C6A')
     assert (sol.found, sol.proven, sol.turns, sol.chain) == (False, True, None, ())
+    # 1A6A: the search runs out of decks (10 of them) and no game of it is won
+    assert brute('1A6A', 12) == []
+    sol = autosolve.solve('1A6A', 'safest')
+    assert (sol.found, sol.proven, sol.states) == (False, True, 10)
 
 
 def test_cap_stops_without_a_false_proof():
@@ -111,3 +119,71 @@ def test_invalid_hash_is_refused():
 def test_objectives_are_checked():
     with pytest.raises(ValueError):
         autosolve.solve('1A6A', 'fastest')
+
+
+# ---------------------------------------------------------------- Task 2: play the solution, command line
+
+@pytest.mark.parametrize('h, objective, kwargs', [('1A6A2A', 'shortest', {}), ('1A6A2A7A', 'safest', {}), ('1A2A6A', 'safest', {})])
+def test_playing_the_solution_reaches_the_predicted_result(h, objective, kwargs):
+    sol = autosolve.solve(h, objective, **kwargs)
+    assert sol.found
+    result = game.play(deck.Deck(h), autosolve.chooser(sol))
+    assert result.outcome == 'win'
+    assert len(result.turns) == sol.turns
+    assert hb.get_status(result.final)['hero'] == sol.hero
+
+
+def test_chooser_refuses_a_menu_off_the_line():
+    sol = autosolve.solve('1A6A2A')
+    other = deck.Deck('1A2A6A')
+    menu = game.Menu(hb.play_card(other), other, 'hero', 0, [0, 1])
+    with pytest.raises(LookupError):
+        autosolve.chooser(sol)(menu)
+
+
+def test_cli_prints_proven_and_writes_a_result_file(tmp_path, capsys):
+    out1, out2 = tmp_path / 'a.json', tmp_path / 'b.json'
+    assert autosolve.main(['--hash', '1A6A2A', '--objective', 'safest', '--out', str(out1)]) == 0
+    text = capsys.readouterr().out
+    assert 'found a win in' in text and '(proven)' in text
+    assert json.loads(out1.read_text(encoding='utf-8'))['found'] is True
+    autosolve.main(['--hash', '1A6A2A', '--objective', 'safest', '--out', str(out2)])
+    assert out1.read_bytes() == out2.read_bytes()
+
+
+def test_cli_says_not_proven_when_the_cap_stops_it(capsys):
+    assert autosolve.main(['--hash', '1A6A2A7A3A', '--objective', 'safest', '--max-states', '500']) == 1
+    text = capsys.readouterr().out
+    assert 'not proven: stopped at 500 decks' in text
+    assert 'no win exists' not in text
+
+
+def test_cli_plays_the_line(capsys):
+    assert autosolve.main(['--hash', '1A2A6A', '--play']) == 0
+    assert 'Welcome to the new game' in capsys.readouterr().out
+
+
+def test_cli_exit_code_is_1_without_a_win(capsys):
+    assert autosolve.main(['--hash', '1A6A']) == 1
+    assert 'no win exists (proven)' in capsys.readouterr().out
+
+
+def test_cli_singular_turn_text(capsys):
+    assert autosolve._turns(1) == '1 turn' and autosolve._turns(2) == '2 turns' and autosolve._turns(0) == '0 turns'
+
+
+@pytest.mark.parametrize('argv', [['--hash', '1A6A', '--seed', '1'], ['--hash', '1A6A', '--max-states', '0'],
+                                  ['--hash', '10A6A'], ['--seed', '1'], []])
+def test_cli_refuses_bad_arguments(argv):
+    with pytest.raises(SystemExit) as e:
+        autosolve.main(argv)
+    assert e.value.code == 2
+
+
+def test_successors_follow_the_menu_of_the_game():
+    # a monster top card may not "do nothing" when it has another outcome (the menu starts at index 1)
+    monster_deck = deck.Deck('6A2A1B')
+    assert '2A1B6A' not in {s.hash_str for s in autosolve.successors(monster_deck)}
+    # a hero may do nothing: the deck of "do nothing" is offered
+    hero_deck = deck.Deck('1A6A2A')
+    assert '6A2A1A' in {s.hash_str for s in autosolve.successors(hero_deck)}
