@@ -20,14 +20,14 @@ first win. So the exact search proves things for decks of 6 cards or less, and o
 
 ## How good are the lines of beam search and NRPA
 
-- Beam search found a win for **all 10** nine-card decks (seed 2026, decks 0-9), in 3 seconds on average with width
-  1000: `shortest` games of 11 to 19 turns, `safest` games of 11 to 42 turns with hero life 1.5 to 4.0.
+- Beam search found a win for **all 10** nine-card decks (seed 2026, decks 0-9), in 3 seconds on average for `shortest` (about 10 seconds for `safest`) with
+  width 1000: `shortest` games of 11 to 19 turns, `safest` games of 11 to 42 turns with hero life 1.5 to 4.0.
   A width of 5000 is 4-6 times slower and gives about the same turns.
 - On the decks that the exact search finished, beam 1000 found the exact `shortest` game (5 and 6 cards). For
   `safest` it is not always the best: 6 cards, exact hero 3.0, beam 10000 found 2.5.
 - NRPA (8,000 games) found a win in 9 of 10 nine-card decks, but the games are long (16 to 30 turns for
   `shortest`) and it takes about 75 seconds per deck. With 50,653 games it wins 10 of 10, but still with longer
-  games than beam, and 4 minutes per deck. On the 6-card deck it found no win at all.
+  games than beam, and 4 to 7 minutes per deck. On the 6-card deck it found no win at all.
 - Conclusion of the numbers: beam search is better than NRPA here, in quality and in time, for these decks.
 
 ## What I recommend

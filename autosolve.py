@@ -6,6 +6,8 @@ The rulebook forces the monster (it takes the first row that changes something, 
 every real choice belongs to the one player. So a deck is a puzzle for one player, and the deck hash is the
 whole state of it. The search is a breadth-first search over decks with one "seen" set: the first visit of a deck
 is by a shortest path, so a later arrival can only be longer.
+One detail: game.play() does not record the start deck in hb.game_turns, so the game accepts one return to the
+start deck; the search never goes back to it, because a return can only make a line longer. The optimum is the same.
 
 A result says whether it is `proven`: the exact optimum (inside `max_depth`, when one is given). A search that
 stopped at `max_states` decks proves nothing.

@@ -279,9 +279,18 @@ class ReactionText(str):
         obj.kind = kind
         return obj
 
+    def __getnewargs__(self):
+        # copy, deepcopy and pickle call __new__(cls, text, kind) again
+        return str(self), self.kind
+
 
 def _mark_reaction(decks, kind):
-    """Mark the rotation texts in the actions of the decks made by a reaction (block or dodge) of a card."""
+    """
+    Mark the rotation texts in the actions of the decks made by a reaction (block or dodge) of a card.
+    The decks come from a fresh play_action() (make_next() starts with `actions = []`), so their actions are only
+    the ones of the reaction: a rotation that an earlier action made (the huntress maneuver) is never in the list.
+    Keep it so when a reaction can start a chain of actions: then mark only the reaction's own rotation.
+    """
     for d in decks:
         d.actions = [ReactionText(a, kind) if isinstance(a, str) and a.startswith(' ⟳ ') else a for a in d.actions]
     return decks
@@ -556,12 +565,12 @@ def revive_card(d, i):
 def get_unique_items(lst) -> 'list':
     """
     Get unique deck items out of the lst (list).
-    Because __eq__() is overwritten to compare hash_str attributes, the two objects are compared.
+    The items must be Decks (they have `hash_str`): two decks are the same when their hash_str is the same.
     The first occurrence of each item is kept and the original order is preserved,
     so the result does not depend on PYTHONHASHSEED (a set() would order the decks by their randomised hash).
 
-    :param lst: a list of items possibly containing duplicates
-    :return: a list of unique items
+    :param lst: a list of decks possibly containing duplicates
+    :return: a list of unique decks
     """
     unique = {}
     for item in lst:

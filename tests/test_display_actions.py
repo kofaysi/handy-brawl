@@ -150,3 +150,13 @@ def test_the_marker_does_not_change_the_text_or_the_json():
     marked = hb.ReactionText(' ⟳ 2', 'block')
     assert marked == ' ⟳ 2' and str(marked) == ' ⟳ 2'
     assert json.dumps([marked]) == json.dumps([' ⟳ 2'])
+
+
+def test_reaction_text_survives_copy_deepcopy_and_pickle():
+    # review finding: a str subclass whose __new__ needs `kind` broke copy, deepcopy and pickle
+    import copy
+    import pickle
+    import handybrawl as hb
+    original = hb.ReactionText(' ⟳ 2', 'block')
+    for clone in (copy.copy(original), copy.deepcopy(original), pickle.loads(pickle.dumps(original))):
+        assert clone == original and isinstance(clone, hb.ReactionText) and clone.kind == 'block'
