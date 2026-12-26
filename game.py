@@ -70,11 +70,6 @@ def card_str(card) -> str:
     return f'{card[0]}{card[1]}'
 
 
-def side_of(d: Deck) -> str:
-    """'hero' or 'monster': the owner of the top card of the deck."""
-    return hb.cards[d.cards[0][0]]['header']['type']
-
-
 def order_menu(decks_new: list[Deck]) -> int:
     """
     Put the outcomes of a turn in the order of the menu (in place) and return the first selectable index.
@@ -87,7 +82,7 @@ def order_menu(decks_new: list[Deck]) -> int:
         if deck_new_i.actions[0] is None:
             decks_new.insert(0, decks_new.pop(i))
             break
-    return min(1, len(decks_new) - 1) if side_of(decks_new[0]) == 'monster' else 0
+    return min(1, len(decks_new) - 1) if decks_new[0].side() == 'monster' else 0
 
 
 def play(start: Deck, choose: Callable[[Menu], int], listener: Listener | None = None,
@@ -123,7 +118,7 @@ def play(start: Deck, choose: Callable[[Menu], int], listener: Listener | None =
                 turn['lowest'] = lowest
                 turn['picks'] = []
 
-            side = side_of(decks_new[0])
+            side = decks_new[0].side()
             lowest = turn['lowest']
             auto = not ((side == 'monster' and len(decks_new) > 2) or (side == 'hero' and len(decks_new) > 1))
             candidates = [i for i in range(lowest, len(decks_new)) if i not in rejected]
@@ -169,7 +164,7 @@ def play(start: Deck, choose: Callable[[Menu], int], listener: Listener | None =
                 break
             # no win or defeat: play the top card
             turn = {'n': len(turns) + 1, 'before': new.hash_str, 'actor': card_str(new.cards[0]),
-                    'side': side_of(new), 'menu': None}
+                    'side': new.side(), 'menu': None}
             rejected = set()
             decks_new = hb.play_card(new)
             prev = new
