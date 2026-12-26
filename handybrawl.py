@@ -18,13 +18,30 @@ Variables:
 The engine has no terminal display code and needs no colorama; colours and symbols live in display.py.
 """
 
-from cards import cards
+from cards import cards, CARDS
 import deck
 
 game_turns = dict()
 
 
 sections = ['A', 'B', 'C', 'D']
+
+
+def _front_card_blocks(d, feature):
+    """
+    True if the card behind the top card has the feature (webs, venom) that stops the top hero card.
+    rules pending: never fired before this refactor either. The old code compared the set of features with a
+    string, which is always False. The characters plan decides the rule (then: `feature in features`).
+    """
+    return d.section(1).features == feature
+
+
+def _trap_triggers(d, j):
+    """
+    True if the card j has the feature that hurts an enemy card moving over it.
+    rules pending: never fired before this refactor either (the old code looked for 'traps', the feature is 'trap').
+    """
+    return 'traps' in d.section(j).features
 
 
 def rotate(f):
@@ -284,22 +301,16 @@ def hit_deck(d, r=0, t='enemy'):
     :param t: the target colour of the hit icon: 'any', 'enemy' or 'ally'
     :return: the new decks
     """
-    is_webs = cards[d.cards[1][0]][d.cards[1][1]][0].get('feature') == 'webs'
-    first_card_type = cards[d.cards[0][0]]['header']['type']
+    is_webs = _front_card_blocks(d, 'webs')
+    first_card_type = d.side(0)
 
     # the next card displays feature 'venom' and prevents from activating the top hero card
     if first_card_type == 'hero' and is_webs:
         return []
 
-    def card_type(i):
-        return cards[d.cards[i][0]]['header']['type']
-
-    def section(i):
-        return cards[d.cards[i][0]][d.cards[i][1]][0]
-
     def block_results(i):
         # the block card i does the actions after the arrow (a block with no arrow gives no new deck)
-        reactions = section(i).get('shield')
+        reactions = d.section(i).reactions.get('shield')
         if not reactions:
             return []
         if reactions[0][2] == 'self':
@@ -319,19 +330,19 @@ def hit_deck(d, r=0, t='enemy'):
 
     # the cards that the hit may target: not exhausted, of the colour t
     targets = [i for i in hit_list
-               if section(i)['life'] != 'exhausted'
+               if d.section(i).life != 'exhausted'
                and (t == 'any'
-                    or (t == 'enemy' and card_type(i) != first_card_type)
-                    or (t == 'ally' and card_type(i) == first_card_type))]
+                    or (t == 'enemy' and d.side(i) != first_card_type)
+                    or (t == 'ally' and d.side(i) == first_card_type))]
     if first_card_type == 'monster':
         targets = targets[:1]  # the monster hits only the closest target
-    hero_targets = [i for i in targets if card_type(i) == 'hero']
-    monster_targets = [i for i in targets if card_type(i) == 'monster']
+    hero_targets = [i for i in targets if d.side(i) == 'hero']
+    monster_targets = [i for i in targets if d.side(i) == 'monster']
 
     # Block of a hero card: it answers a hit on a hero card. The hero MAY use any one block in range.
     if hero_targets:
         for i in hit_list:
-            if card_type(i) == 'hero' and 'shield' in section(i):
+            if d.side(i) == 'hero' and 'shield' in d.section(i).reactions:
                 ds_new.extend(block_results(i))
 
     # Block of a monster card: it answers a hit on a monster card. The monster MUST use the furthest
@@ -339,7 +350,7 @@ def hit_deck(d, r=0, t='enemy'):
     monster_blocked = False
     if monster_targets:
         for i in reversed(in_range):
-            if card_type(i) == 'monster' and 'shield' in section(i):
+            if d.side(i) == 'monster' and 'shield' in d.section(i).reactions:
                 ds_new.extend(block_results(i))
                 monster_blocked = True
                 break
@@ -348,11 +359,11 @@ def hit_deck(d, r=0, t='enemy'):
     found_hero = False
     for i in hit_list:
         # Reaction: Dodge: Don't target
-        dodge_found = 'dodge' in cards[d.cards[i][0]][d.cards[i][1]][0]
-        if not found_hero and cards[d.cards[0][0]]['header']['type'] != cards[d.cards[i][0]]['header']['type'] \
+        dodge_found = 'dodge' in d.section(i).reactions
+        if not found_hero and not d.is_ally(i) \
                 and dodge_found:
-            reactions = cards[d.cards[i][0]][d.cards[i][1]][0].get('dodge')
-            if cards[d.cards[0][0]]['header']['type'] == 'monster':
+            reactions = d.section(i).reactions.get('dodge')
+            if d.side(0) == 'monster':
                 found_hero = True
             if reactions:
                 if reactions[0][2] == 'self':
@@ -365,7 +376,7 @@ def hit_deck(d, r=0, t='enemy'):
     # Dodge (huntress, not cards 1-9) is kept as before: on a hero's turn it stops all hits.
     if first_card_type == 'monster' or not dodge_found:
         for i in targets:
-            if card_type(i) == 'monster' and monster_blocked:
+            if d.side(i) == 'monster' and monster_blocked:
                 continue
             d_new = hit_card(d, i)
             if d_new != d:
@@ -388,10 +399,10 @@ def hit_card(d, i):
     :param i: the i-th card in the deck [0, 1...]
     :return: new deck (single)
     """
-    expected_life = 'wounded' if cards[d.cards[i][0]][d.cards[i][1]][0]['life'] == 'healthy' else 'exhausted'
+    expected_life = 'wounded' if d.section(i).life == 'healthy' else 'exhausted'
 
     d_new = make_next(d)
-    d_new.cards[i][1] = sections[[cards[d.cards[i][0]][f][0]['life'] for f in sections].index(expected_life)]
+    d_new.cards[i][1] = sections[[CARDS[d.cards[i][0]].sections[f].life for f in sections].index(expected_life)]
     d_new.add_action([' ✱ ' + str(i)])
     return d_new
 
@@ -417,8 +428,8 @@ def revive_deck(d, a, t='ally'):
     :param t: the target of the heal icon; only a heal with 'any' reaches the cards of both sides
     :return: new decks
     """
-    is_webs = cards[d.cards[1][0]][d.cards[1][1]][0].get('feature') == 'webs'
-    first_card_type = cards[d.cards[0][0]]['header']['type']
+    is_webs = _front_card_blocks(d, 'webs')
+    first_card_type = d.side(0)
 
     # the next card displays feature 'venom' and prevents from activating the top hero card
     if first_card_type == 'hero' and is_webs:
@@ -427,12 +438,12 @@ def revive_deck(d, a, t='ally'):
     ds_new = []
     any_side = a == 'heal' and t == 'any'
     for i in range(1, len(d.cards)):
-        if any_side or cards[d.cards[0][0]]['header']['type'] == cards[d.cards[i][0]]['header']['type']:
-            if (a == 'heal' and cards[d.cards[i][0]][d.cards[i][1]][0]['life'] == 'wounded') \
-                    or (a == 'resurrect' and cards[d.cards[i][0]][d.cards[i][1]][0]['life'] == 'exhausted'):
+        if any_side or d.is_ally(i):
+            if (a == 'heal' and d.section(i).life == 'wounded') \
+                    or (a == 'resurrect' and d.section(i).life == 'exhausted'):
                 d_new = revive_card(d, i)
                 ds_new.append(d_new)
-                if cards[d.cards[0][0]]['header']['type'] == 'monster':
+                if d.side(0) == 'monster':
                     break
 
     return ds_new
@@ -492,8 +503,8 @@ def get_status(d):
         try:
             card_type, card_score = _card_status[key]
         except KeyError:
-            card_type = cards[card[0]]['header'].get('type')
-            card_score = score.get(cards[card[0]][card[1]][0].get('life'))
+            card_type = CARDS[card[0]].side
+            card_score = score.get(CARDS[card[0]].sections[card[1]].life)
             _card_status[key] = (card_type, card_score)
         status[card_type] += card_score
 
@@ -518,8 +529,8 @@ def maneuver_deck(d):
     :param d: the current deck
     :return: list of new decks
     """
-    is_webs = cards[d.cards[1][0]][d.cards[1][1]][0].get('feature') == 'webs'
-    first_card_type = cards[d.cards[0][0]]['header']['type']
+    is_webs = _front_card_blocks(d, 'webs')
+    first_card_type = d.side(0)
 
     # the next card displays feature 'venom' and prevents from activating the top hero card
     if first_card_type == 'hero' and is_webs:
@@ -528,9 +539,9 @@ def maneuver_deck(d):
     ds_new = []
     for i in range(1, len(d.cards) - 1):
         section_rotated = rotate(d.cards[i][1])
-        if cards[d.cards[0][0]]['header']['type'] == cards[d.cards[i][0]]['header']['type']:
-            life_rotated = cards[d.cards[i][0]][section_rotated][0]['life']
-            life_current = cards[d.cards[i][0]][d.cards[i][1]][0]['life']
+        if d.is_ally(i):
+            life_rotated = CARDS[d.cards[i][0]].sections[section_rotated].life
+            life_current = d.section(i).life
             if lives.index(life_current) >= lives.index(life_rotated):
                 d_new = rotate_card(d, i)
                 ds_new.append(d_new)
@@ -557,8 +568,8 @@ def arrow_deck(d, n=1, e=-3):
     :return: new decks
     """
     # the next card displays feature 'webs' and prevents from activating the top hero card
-    is_webs = cards[d.cards[1][0]][d.cards[1][1]][0].get('feature') == 'webs'
-    first_card_type = cards[d.cards[0][0]]['header']['type']
+    is_webs = _front_card_blocks(d, 'webs')
+    first_card_type = d.side(0)
 
     # the next card displays feature 'venom' and prevents from activating the top hero card
     if first_card_type == 'hero' and is_webs:
@@ -575,10 +586,10 @@ def arrow_deck(d, n=1, e=-3):
 
     for i in target_list:
         d_new = make_next(d)
-        shield_found = 'shield' in cards[d.cards[i][0]][d.cards[i][1]][0]
-        if cards[d.cards[i][0]]['header']['type'] == 'monster':
+        shield_found = 'shield' in d.section(i).reactions
+        if d.side(i) == 'monster':
             if shield_found:
-                reactions = cards[d.cards[i][0]][d.cards[i][1]][0].get('shield')
+                reactions = d.section(i).reactions.get('shield')
                 if reactions:
                     if reactions[0][2] == 'self':
                         d_new = play_action(d, (reactions[0][0], i, reactions[0][2]))[0]
@@ -590,10 +601,10 @@ def arrow_deck(d, n=1, e=-3):
             if n == 2:  # double arrow
                 for j in target_list:
                     if i < j \
-                            and cards[d.cards[j][0]]['header']['type'] == 'monster':
-                        shield_found = 'shield' in cards[d.cards[j][0]][d.cards[j][1]][0]
+                            and d.side(j) == 'monster':
+                        shield_found = 'shield' in d.section(j).reactions
                         if shield_found:
-                            reactions = cards[d.cards[j][0]][d.cards[j][1]][0].get('shield')
+                            reactions = d.section(j).reactions.get('shield')
                             if reactions:
                                 if reactions[0][2] == 'self':
                                     d_new = play_action(d, (reactions[0][0], i, reactions[0][2]))[0]

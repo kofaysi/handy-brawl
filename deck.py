@@ -4,6 +4,7 @@ Definition of the deck class.
 import re
 
 import characters
+from cards import CARDS
 
 
 def hash2deck(d_hash):
@@ -107,6 +108,19 @@ class Deck:
         :return: int hash
         """
         return ''.join([str(card[0]) + card[1] for card in self.cards])
+
+    def side(self, i=0):
+        """'hero' or 'monster': the side of the i-th card (default: the top card)."""
+        return CARDS[self.cards[i][0]].side
+
+    def section(self, i=0):
+        """The section (cardmodel.Section) of the i-th card that is face up (default: the top card)."""
+        card = self.cards[i]
+        return CARDS[card[0]].sections[card[1]]
+
+    def is_ally(self, i):
+        """True if the i-th card has the same side as the top card."""
+        return CARDS[self.cards[i][0]].side == CARDS[self.cards[0][0]].side
 
     def add_action(self, action):
         self.actions += [element for element in action]
