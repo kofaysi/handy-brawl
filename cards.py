@@ -1,912 +1,290 @@
 """
-content of the file
-    A tuple of all cards ordered by the number of the cards
+The cards of the game, written as data with the constructors of cardmodel.py.
 
-deck : tuple
-    A deck consists of a tuple of cards.
-    The deck is represented as a tuple of tuples (cards) from top (start=0) to bottom (end=len(deck)-1).
+    CARDS: dict[int, Card]   the cards by number, ordered by number
 
-card : tuple
-    A card consists of a tuple of one header (dict) and four sections.
+How the data is built (Card, Section, Action, the lists of known actions, features, reactions and properties):
+see cardmodel.py. How to add a card, an action or a feature: docs/extending-the-engine.md.
+Cards of a character that is not implemented yet are listed here as well; characters.py says which are playable.
 
-header (to the card) : dict
-    The card header (dict) identifies and specifies the card and contains the following keys:
-    - name : str ('warrior', 'ogre', 'huntress', 'vampire', 'pyromancer', 'spider')
-    - type : str ('hero', 'monster')
-    - number : int, the card number
-
-section : tuple
-    A section consists of a list of one header and one or more rows (of actions).
-
-header (to the section) : dict
-    The section header (dict) identifies and specifies the section and contains the following keys:
-
-    - section : str ('A', 'B', 'C', 'D')
-    - life : str ('healthy', 'wounded', 'exhausted')
-    - feature : set of str (optional)
-    - reaction : str (optional)
-    - shield : str (optional)
-    - other named feature : str (optional)
-
-row (of actions) : tuple
-    A row of actions consists of a tuple of consecutive actions.
-    Do not forget to nest also single actions by using additional comma, ((str, int, str),)
-
-action : tuple(str, int, str)
-    An action is a tuple of an action (str), range or number of positions (int) and target side (str).
-    The second and/or the third element may be None, depending on the action.
-    The following action names are recognised (as expected by the end of the development):
-
-    - hit
-    - rotate
-    - delay
-    - delay ally
-    - delay hero
-    - quicken
-    - quicken ally
-    - quicken enemy
-    - pull
-    - pull ally
-    - pull enemy
-    - push
-    - push ally
-    - push enemy
-    - heal
-    - rotate
-    - maneuver
-    - arrow
-    - inspire
-    - revive
-    - teleport ally
-    - teleport enemy
-    - teleport any
-    - fireball
-    - ablaze
-    - void
-    - death
-    - condition, this is a special action
-        for which the second item in the tuple is a list of actions:
-        example (condition, (('fire', 2, 'ally'), ('ablaze', None, 'enemy'), ('hit', 2, 'enemy'),))
-
-    The second item is the range of the action
-    - integer
-    - 0 (zero) denotes the card with the action listed
-    - 'inf'
-    - None, if multiple or other, see action definition
-
-    The following targets are recognised
-    - 'enemy'
-    - 'ally'
-    - 'any'
-    - 'both' (for 'teleport')
-    - 'all' (for 'ablaze')
+This module must not import the engine or colorama (the engine imports this module).
 """
+from cardmodel import (HERO, MONSTER, HEALTHY, WOUNDED, EXHAUSTED, ANY, ENEMY, ALLY, SELF, BOTH, ALL, HERO_TARGET, INF,
+                       hit, delay, quicken, push, pull, heal, resurrect, maneuver, rotate, flip, arrow, inspire,
+                       teleport, ablaze, fireball, claws, void, death, pay_fire, count_rage, wounded_count, swarm,
+                       sec, card, legacy_view)
 
-cards = {1: {  # card 1
-    'header': dict(name='warrior', type='hero'),
-    'A': (
-        dict(life='healthy'),
-        (('hit', 2, 'any'),),
-        (('delay', 2, 'any'), ('rotate', 0, 'self'))
-    ),
-    'B': (
-        dict(life='healthy', shield=(('rotate', None, 'self'),)),
-        (('delay', 1, 'any'), ('hit', 2, 'any')),
-        (('delay', 2, 'any'),)
-    ),
-    'C': (
-        dict(life='exhausted'),
-        (('hit', 2, 'any'), ),
-        (('delay', 2, 'any'), )
-    ),
-    'D': (
-        dict(life='wounded'),
-        (('delay', 3, 'any'), ('hit', 2, 'any'), ('hit', 2, 'any'), ('rotate', 0, 'self')),
-        (('quicken', 2, 'any'),)
-    )
-}, 2: {
-    'header': dict(name='warrior', type='hero'),
-    'A': (
-        dict(life='healthy'),
-        (('hit', 2, 'any'), ('rotate', 0, 'self')),
-        (('delay', 2, 'any'),)
-    ),
-    'B': (
-        dict(life='healthy', shield=(('rotate', None, 'self'),)),
-        (('heal', 'any', 'any'), ('rotate', 0, 'self')),
-        (('quicken', 2, 'any'),)
-    ),
-    'C': (
-        dict(life='exhausted'),
-        (('quicken', 2, 'any'),),
-        (('delay', 2, 'any'),)
-    ),
-    'D': (
-        dict(life='wounded'),
-        (('heal', 'any', 'any'), ('heal', 'any', 'any'), ('rotate', 0, 'self')),
-        (('delay', 3, 'any'),)
-    )
-}, 3: {
-    'header': dict(name='warrior', type='hero'),
-    'A': (
-        dict(life='healthy'),
-        (('quicken', 2, 'any'), ('rotate', 0, 'self')),
-        (('delay', 2, 'any'), ('rotate', 0, 'self'))
-    ),
-    'B': (
-        dict(life='healthy'),
-        (('hit', 4, 'any'), ('hit', 4, 'any'), ('rotate', 0, 'self'))
-    ),
-    'C': (
-        dict(life='exhausted'),
-        (('quicken', 2, 'any'),),
-        (('delay', 2, 'any'),)
-    ),
-    'D': (
-        dict(life='wounded'),
-        (('hit', 4, 'any'),),
-        (('delay', 1, 'any'),)
-    )
-}, 4: {
-    'header': dict(name='warrior', type='hero'),
-    'A': (
-        dict(life='healthy', shield=(('rotate', None, 'self'),)),
-        (('hit', 4, 'any'),),
-        (('quicken', 2, 'any'),)
-    ),
-    'B': (
-        dict(life='healthy'),
-        (('hit', 2, 'any'),),
-        (('delay', 1, 'any'), ('quicken', 1, 'any'), ('rotate', 0, 'self'))
-    ),
-    'C': (
-        dict(life='wounded'),
-        (('hit', 4, 'any'),),
-        (('quicken', 1, 'any'), ('quicken', 1, 'any'))
-    ),
-    'D': (
-        dict(life='exhausted'),
-        (('hit', 2, 'any'),),
-        (('heal', 'any', 'any'),)
-    )
-}, 5: {
-    'header': dict(name='warrior', type='hero'),
-    'A': (
-        dict(life='healthy', shield=(('rotate', None, 'self'),)),
-        (('quicken', 2, 'any'), ('hit', 2, 'any'))
-    ),
-    'B': (
-        dict(life='healthy'),
-        (('hit', 2, 'any'), ('rotate', 0, 'self')),
-        (('quicken', 2, 'any'), ('rotate', 0, 'self'))
-    ),
-    'C': (
-        dict(life='wounded'),
-        (('delay', 3, 'any'), ('hit', 2, 'any'), ('hit', 2, 'any'), ('rotate', 0, 'self')),
-        (('quicken', 2, 'any'),)
-    ),
-    'D': (
-        dict(life='exhausted'),
-        (('hit', 4, 'any'),),
-        (('quicken', 1, 'any'),)
-    )
-}, 6: {  # card 6
-    'header': dict(name='ogre', type='monster'),
-    'A': (
-        dict(life='healthy', shield=(('rotate', None, 'self'),)),
-        (('pull', 5, 'enemy'), ('hit', 1, 'enemy'))
-    ),
-    'B': (
-        dict(life='healthy'),
-        (('hit', 4, 'enemy'), ('push', 3, 'enemy'), ('rotate', 0, 'self')),
-    ),
-    'C': (
-        dict(life='exhausted'),
-        (('hit', 5, 'enemy'),),
-    ),
-    'D': (
-        dict(life='wounded', feature={'heavy'}, shield=()),
-        (('hit', 'inf', 'enemy'), ('hit', 'inf', 'enemy'), ('rotate', 0, 'self')),
-    )
-}, 7: {
-    'header': dict(name='ogre', type='monster'),
-    'A': (
-        dict(life='healthy', feature={'heavy'}),
-        (('hit', 4, 'enemy'), ('rotate', 0, 'self')),
-    ),
-    'B': (
-        dict(life='healthy', shield=(('rotate', None, 'self'),)),
-        (('heal', 'any', 'ally'), ('rotate', 0, 'self')),
-        (('hit', 7, 'enemy'), ('rotate', 0, 'self'))
-    ),
-    'C': (
-        dict(life='exhausted'),
-        (('hit', 5, 'enemy'), ('pull', 4, 'ally')),
-    ),
-    'D': (
-        dict(life='wounded'),
-        (('push', 3, 'enemy'), ('hit', 5, 'enemy'))
-    )
-}, 8: {
-    'header': dict(name='ogre', type='monster'),
-    'A': (
-        dict(life='healthy', shield=(('rotate', None, 'self'),)),
-        (('hit', 4, 'enemy'), ('rotate', 0, 'self')),
-    ),
-    'B': (
-        dict(life='healthy', feature={'heavy'}),
-        (('heal', 'any', 'ally'), ('rotate', 0, 'self')),
-        (('hit', 5, 'enemy'), ('rotate', 0, 'self'))
-    ),
-    'C': (
-        dict(life='exhausted'),
-        (('pull', 6, 'enemy'), ('hit', 1, 'enemy')),
-    ),
-    'D': (
-        dict(life='wounded'),
-        (('pull', 4, 'enemy'), ('hit', 1, 'enemy'))
-    )
-}, 9: {
-    'header': dict(name='ogre', type='monster'),
-    'A': (
-        dict(life='healthy'),
-        (('push', 3, 'enemy'), ('push', 3, 'enemy'), ('rotate', 0, 'self'))
-    ),
-    'B': (
-        dict(life='healthy', shield=(('rotate', None, 'self'),)),
-        (('hit', 5, 'enemy'), ('rotate', 0, 'self')),
-    ),
-    'C': (
-        dict(life='exhausted', feature={'heavy'}),
-        (('hit', 'inf', 'enemy'),),
-    ),
-    'D': (
-        dict(life='wounded'),
-        (('heal', 'any', 'ally'), ('heal', 'any', 'ally'), ('heal', 'any', 'ally'), ('rotate', 0, 'self')),
-        (('pull', 5, 'ally'),)
-    )
-}, 10: {
-    'header': dict(name='huntress', type='hero'),
-    'A': (
-        dict(life='healthy', feature={'trap'}),
-        (('arrow', 1, 'enemy'), ('rotate', 0, 'self')),
-        (('delay', 2, 'ally'), ('maneuver', 'any', 'ally'))
-    ),
-    'B': (
-        dict(life='healthy', feature={'trap'}),
-        (('quicken', 2, 'enemy'), ('maneuver', 'any', 'ally'), ('rotate', 0, 'self')),
-        (('heal', 'any', 'ally'),)
-    ),
-    'C': (
-        dict(life='exhausted', feature={'trap'}),
-        (('maneuver', 'any', 'ally'),),
-        (('hit', 1, 'enemy'),),
-        (('delay', 1, 'any'),)
-    ),
-    'D': (
-        dict(life='wounded', feature={'trap'}),
-        (('arrow', 2, 'enemy'),),
-        (('maneuver', 'any', 'ally'),),
-        (('quicken', 1, 'any'),)
-    )
-}, 11: {
-    'header': dict(name='huntress', type='hero'),
-    'A': (
-        dict(life='healthy', dodge=(('rotate', None, 'self'),)),
-        (('arrow', 1, 'enemy'), ('rotate', 0, 'self')),
-        (('quicken', 2, 'enemy'), ('maneuver', 'any', 'ally'), ('rotate', 0, 'self')),
-        (('hit', 1, 'enemy'), ('rotate', 0, 'self'))
-    ),
-    'B': (
-        dict(life='healthy'),
-        (('delay', 2, 'hero'),),
-        (('quicken', 2, 'enemy'),),
-        (('maneuver', 'any', 'ally'), ('maneuver', 'any', 'ally'))
-    ),
-    'C': (
-        dict(life='wounded'),
-        (('hit', 1, 'enemy'), ('hit', 1, 'enemy'), ('rotate', 0, 'self')),
-        (('quicken', 2, 'enemy'), ('maneuver', 'any', 'ally'))
-    ),
-    'D': (
-        dict(life='exhausted'),
-        (('hit', 1, 'enemy'), ('maneuver', 'any', 'ally'), ('delay', 2, 'hero'))
-    )
-}, 12: {
-    'header': dict(name='huntress', type='hero'),
-    'A': (
-        dict(life='healthy', dodge=(('rotate', None, 'self'),)),
-        (('maneuver', 'any', 'ally'), ('quicken', 2, 'enemy'), ('rotate', 0, 'self')),
-        (('delay', 1, 'any'), ('rotate', 0, 'self'))
-    ),
-    'B': (
-        dict(life='healthy', feature={'trap'}),
-        (('arrow', 2, 'enemy'),),
-        (('delay', 2, 'hero'), ('maneuver', 'any', 'ally'))
-    ),
-    'C': (
-        dict(life='wounded', feature={'trap'}),
-        (('delay', 2, 'hero'), ('arrow', 1, 'enemy')),
-        (('maneuver', 'any', 'ally'),)
-    ),
-    'D': (
-        dict(life='exhausted', feature={'trap'}),
-        (('delay', 2, 'hero'), ('quicken', 2, 'enemy')),
-        (('maneuver', 'any', 'ally'), ('hit', 1, 'enemy'))
-    )
-}, 13: {
-    'header': dict(name='huntress', type='hero'),
-    'A': (
-        dict(life='healthy', feature={'trap'}),
-        (('maneuver', 'any', 'ally'), ('rotate', 0, 'self')),
-        (('hit', 1, 'enemy'),),
-        (('delay', 1, 'any'),)
-    ),
-    'B': (
-        dict(life='healthy'),
-        (('arrow', 1, 'enemy'), ('rotate', 0, 'self')),
-        (('maneuver', 'any', 'ally'), ('hit', 1, 'enemy'), ('rotate', 0, 'self')),
-        (('quicken', 2, 'enemy'),)
-    ),
-    'C': (
-        dict(life='exhausted', feature={'trap'}),
-        (('arrow', 1, 'enemy'),),
-        (('maneuver', 'any', 'ally'),),
-        (('delay', 1, 'any'),)
-    ),
-    'D': (
-        dict(life='wounded'),
-        (('arrow', 1, 'enemy'),),
-        (('quicken', 2, 'enemy'), ('maneuver', 'any', 'ally'))
-    )
-}, 14: {
-    'header': dict(name='huntress', type='hero'),
-    'A': (
-        dict(life='healthy', dodge=(('rotate', None, 'self'),)),
-        (('arrow', 1, 'enemy'), ('rotate', 0, 'self')),
-        (('quicken', 2, 'enemy'), ('rotate', 0, 'self'))
-    ),
-    'B': (
-        dict(life='healthy'),
-        (('arrow', 2, 'enemy'),),
-        (('delay', 2, 'hero'), ('maneuver', 'any', 'ally')),
-        (('heal', 'any', 'ally'),)
-    ),
-    'C': (
-        dict(life='wounded', feature={'trap'}),
-        (('delay', 2, 'hero'), ('quicken', 2, 'enemy')),
-        (('maneuver', 'any', 'ally'), ('hit', 1, 'enemy'))
-    ),
-    'D': (
-        dict(life='exhausted'),
-        (('arrow', 1, 'enemy'),),
-        (('delay', 2, 'hero'),),
-        (('heal', 'any', 'ally'),)
-    )
-}, 15: {
-    'header': dict(name='vampire', type='monster'),
-    'A': (
-        dict(life='healthy'),
-        (('hit', 1, 'enemy'), ('hit', 1, 'enemy'), ('flip', 0, 'self')),
-        (('hit', 6, 'enemy'), ('rotate', 0, 'self'))
-    ),
-    'B': (
-        dict(life='healthy'),
-        (('pull', 3, 'ally'), ('pull', 3, 'ally')),
-        (('hit', 3, 'enemy'), ('hit', 3, 'enemy'), ('hit', 3, 'enemy'), ('rotate', 0, 'self'))
-    ),
-    'C': (
-        dict(life='wounded'),
-        (('hit', 1, 'enemy'), ('hit', 1, 'enemy'), ('rotate', 0, 'self')),
-        (('hit', 5, 'enemy'),)
-    ),
-    'D': (
-        dict(life='exhausted'),
-        (('push', 3, 'enemy'),),
-        (('hit', 5, 'enemy'),)
-    )
-}, 16: {
-    'header': dict(name='vampire', type='monster'),
-    'A': (
-        dict(life='healthy'),
-        (('inspire', 'any', 'ally'), ('rotate', 0, 'self'))
-    ),
-    'B': (
-        dict(life='healthy'),
-        (('inspire', 'any', 'ally'), ('rotate', 0, 'self'))
-    ),
-    'C': (
-        dict(life='wounded'),
-        (('push', 2, 'enemy'),),
-        (('hit', 5, 'enemy'),)
-    ),
-    'D': (
-        dict(life='exhausted'),
-        (('inspire', 'any', 'ally'),)
-    )
-}, 17: {
-    'header': dict(name='vampire', type='monster'),
-    'A': (
-        dict(life='healthy'),
-        (('pull', 3, 'enemy'), ('hit', 1, 'enemy'), ('push', 3, 'enemy'), ('rotate', 0, 'self')),
-        (('hit', 5, 'enemy'), ('rotate', 0, 'self'))
-    ),
-    'B': (
-        dict(life='healthy'),
-        (('hit', 'inf', 'enemy'), ('hit', 'inf', 'enemy'), ('flip', 0, 'self'))
-    ),
-    'C': (
-        dict(life='exhausted'),
-        (('hit', 5, 'enemy'),),
-        (('pull', 5, 'ally'),)
-    ),
-    'D': (
-        dict(life='wounded'),
-        (('pull', 5, 'ally'), ('flip', 0, 'self')),
-        (('pull', 'inf', 'ally'),)
-    )
-}, 18: {
-    'header': dict(name='vampire', type='monster'),
-    'A': (
-        dict(life='healthy', feature={'heavy'}, shield=()),
-        (('wounded', '>2', (('resurrect', 'any', 'ally'), ('resurrect', 'any', 'ally'), ('resurrect', 'any', 'ally'),
-                            ('rotate', 0, 'self'))),),
-        (('hit', 'inf', 'enemy'), ('push', 5, 'enemy'))
-    ),
-    'B': (
-        dict(life='healthy', feature={'heavy'}, shield=()),
-        (('wounded', '>2', (('resurrect', 'any', 'ally'), ('resurrect', 'any', 'ally'), ('resurrect', 'any', 'ally'),
-                            ('flip', 0, 'self'))),),
-        (('push', 'inf', 'enemy'), ('push', 'inf', 'enemy'))
-    ),
-    'C': (
-        dict(life='exhausted'),
-        (('push', 'inf', 'enemy'), ('push', 'inf', 'enemy'))
-    ),
-    'D': (
-        dict(life='wounded', feature={'heavy'}, shield=()),
-        (('wounded', '>2', (('resurrect', 'any', 'ally'), ('resurrect', 'any', 'ally'), ('resurrect', 'any', 'ally'),
-                            ('rotate', 0, 'self'))),),
-        (('push', 'inf', 'enemy'),)
-    )
-}, 19: {
-    'header': dict(name='pyromancer', type='hero'),
-    'A': (
-        dict(life='healthy', fire=(('rotate', 0, 'self'),)),
-        (('pay fire', 2, (('heal', 'any', 'ally'), ('heal', 'any', 'ally'), ('rotate', 0, 'self'))),),
-        (('pay fire', 1, (('maneuver', 'any', 'ally'), ('maneuver', 'any', 'ally'), ('delay', 2, 'any'),
-                          ('rotate', 0, 'self'))),),
-        (('delay', 1, 'any'), ('quicken', 1, 'any'))
-    ),
-    'B': (
-        dict(life='wounded'),
-        (('pay fire', 3, (('ablaze', None, 'all'), ('rotate', 0, 'self'))),),
-        (('pay fire', 2, (('hit', 3, 'any'), ('hit', 3, 'any'))),),
-        (('delay', 1, 'any'), ('quicken', 1, 'any'), ('rotate', 0, 'self'))
-    ),
-    'C': (
-        dict(life='exhausted'),
-        (('pay fire', 3, (('teleport', 'any', 'enemy'), ('hit', 2, 'any'))),),
-        (('pay fire', 2, (('teleport', 'any', 'both'), ('rotate', 0, 'self'))),),
-        (('teleport', 'any', 'ally'), ('rotate', 0, 'self'))
-    ),
-    'D': (
-        dict(life='exhausted', fire=(('rotate', 0, 'self'),)),
-        (('pay fire', 4, (('resurrect', 'any', 'ally'), ('rotate', 0, 'self'))),),
-        (('maneuver', 'any', 'ally'), ('delay', 2, 'any'))
-    )
-}, 20: {
-    'header': dict(name='pyromancer', type='hero'),
-    'A': (
-        dict(life='healthy'),
-        (('pay fire', 2, (('ablaze', None, 'all'),)),),
-        (('pay fire', 1, (('hit', 4, 'any'),)),),
-        (('heal', 'any', 'ally'), ('maneuver', 'any', 'ally'), ('rotate', 0, 'self'))
-    ),
-    'B': (
-        dict(life='wounded', fire=(('rotate', 0, 'self'),)),
-        (('pay fire', 2, (('ablaze', None, 'all'), ('rotate', 0, 'self'))),),
-        (('pay fire', 1, (('fireball', None, 'any'),)),),
-        (('delay', 1, 'any'), ('quicken', 1, 'any'))
-    ),
-    'C': (
-        dict(life='exhausted', fire=(('rotate', 0, 'self'),)),
-        (('pay fire', 4, (('hit', 6, 'any'), ('hit', 6, 'any'), ('hit', 6, 'any'))),),
-        (('pay fire', 2, (('resurrect', 'any', 'any'), ('heal', 'any', 'ally'), ('rotate', 0, 'self'))),),
-        (('delay', 1, 'any'), ('quicken', 1, 'any'))
-    ),
-    'D': (
-        dict(life='exhausted'),
-        (('pay fire', 2, (('fireball', None, 'any'), ('rotate', 0, 'self'))),),
-        (('pay fire', 1, (('hit', 3, 'any'),)),),
-        (('heal', 'any', 'ally'), ('maneuver', 'any', 'ally'))
-    )
-}, 21: {
-    'header': dict(name='pyromancer', type='hero'),
-    'A': (
-        dict(life='healthy'),
-        (('pay fire', 2, (('fireball', None, 'any'), ('rotate', 0, 'self'))),),
-        (('pay fire', 1, (('heal', 'any', 'ally'), ('heal', 'any', 'ally'), ('rotate', 0, 'self'))),),
-        (('heal', 'any', 'ally'), ('maneuver', 'any', 'ally'), ('rotate', 0, 'self'))
-    ),
-    'B': (
-        dict(life='wounded', fire=(('rotate', 0, 'self'),)),
-        (('pay fire', 2, (('resurrect', 'any', 'any'), ('rotate', 0, 'self'))),),
-        (('pay fire', 1, (('delay', 1, 'any'), ('quicken', 1, 'any'))),),
-        (('heal', 'any', 'ally'), ('maneuver', 'any', 'ally'))
-    ),
-    'C': (
-        dict(life='exhausted'),
-        (('pay fire', 3, (('flip', 0, 'self'),)),),
-        (('pay fire', 2, (('teleport', 'any', 'both'),)),),
-        (('delay', 2, 'any'), ('maneuver', 'any', 'ally'), ('rotate', 0, 'self'))
-    ),
-    'D': (
-        dict(life='exhausted', fire=(('rotate', 0, 'self'),)),
-        (('pay fire', 3, (('resurrect', 'any', 'ally'),)),),
-        (('pay fire', 2, (('ablaze', None, 'all'),)),),
-        (('heal', 'any', 'ally'), ('rotate', 0, 'self'))
-    )
-}, 22: {
-    'header': dict(name='pyromancer', type='hero'),
-    'A': (
-        dict(life='healthy', fire=(('rotate', 0, 'self'),)),
-        (('pay fire', 2, (('teleport', 'any', 'both'),)),),
-        (('pay fire', 2, (('teleport', 'any', 'ally'),)),),
-        (('delay', 1, 'any'), ('quicken', 1, 'any'))
-    ),
-    'B': (
-        dict(life='wounded'),
-        (('pay fire', 2, (('hit', 5, 'any'), ('heal', 'any', 'ally'))),),
-        (('pay fire', 1, (('teleport', 'any', 'enemy'), ('rotate', 0, 'self'))),),
-        (('maneuver', 'any', 'ally'), ('heal', 'any', 'ally'))
-    ),
-    'C': (
-        dict(life='exhausted', fire=(('rotate', 0, 'self'),)),
-        (('pay fire', 2, (('fireball', None, 'any'), ('maneuver', 'any', 'ally'), ('rotate', 0, 'self'))),),
-        (('pay fire', 1, (('hit', 1, 'any'), ('rotate', 0, 'self'))),),
-        (('maneuver', 'any', 'ally'), ('maneuver', 'any', 'ally'))
-    ),
-    'D': (
-        dict(life='exhausted'),
-        (('pay fire', 2, (('ablaze', None, 'all'),)),),
-        (('pay fire', 1, (('delay', 2, 'any'), ('quicken', 2, 'any'))),),
-        (('delay', 1, 'any'), ('quicken', 1, 'any'), ('rotate', 0, 'self'))
-    )
-}, 23: {
-    'header': dict(name='pyromancer', type='hero'),
-    'A': (
-        dict(life='healthy', fire=(('rotate', 0, 'self'),)),
-        (('pay fire', 3, (('fireball', None, 'any'), ('fireball', None, 'any'))),),
-        (('pay fire', 2, (('ablaze', None, 'all'), ('heal', 'any', 'ally'), ('flip', 0, 'self'))),),
-        (('delay', 1, 'any'), ('maneuver', 'any', 'ally'))
-    ),
-    'B': (
-        dict(life='wounded'),
-        (('pay fire', 2, (('resurrect', 'any', 'ally'), ('rotate', 0, 'self'))),),
-        (('pay fire', 2, (('hit', 5, 'any'), ('rotate', 0, 'self'))),),
-        (('teleport', 'any', 'ally'),)
-    ),
-    'C': (
-        dict(life='exhausted', fire=(('rotate', 0, 'self'),)),
-        (('pay fire', 2, (('ablaze', None, 'all'),)),),
-        (('pay fire', 1, (('heal', 'any', 'ally'), ('delay', 1, 'any'), ('rotate', 0, 'self'))),),
-        (('quicken', 1, 'any'), ('maneuver', 'any', 'ally'))
-    ),
-    'D': (
-        dict(life='exhausted'),
-        (('pay fire', 2, (('hit', 3, 'any'), ('flip', 0, 'self'))),),
-        (('teleport', 'any', 'ally'), ('rotate', 0, 'self'))
-    )
-}, 24: {
-    'header': dict(name='spider', type='monster'),
-    'A': (
-        dict(life='healthy', feature={'venom'}),
-        (('swarm', None, (('hit', 3, 'enemy'), ('pull', 3, 'ally'))),),
-        (('hit', 5, 'enemy'), ('rotate', 0, 'self'))
-    ),
-    'B': (
-        dict(life='healthy', feature={'venom'}),
-        (('swarm', None, (('hit', 2, 'enemy'), ('push', 2, 'enemy'))),),
-        (('push', 3, 'enemy'), ('hit', 2, 'enemy'))
-    ),
-    'C': (
-        dict(life='exhausted', feature={'webs'}),
-        (('swarm', None, (('heal', 'any', 'ally'),)),),
-        (('hit', 'inf', 'enemy'),)
-    ),
-    'D': (
-        dict(life='wounded', feature={'venom'}),
-        (('swarm', None, (('pull', 4, 'ally'), ('push', 3, 'enemy'))),),
-        (('hit', 3, 'enemy'),),
-        (('resurrect', 'any', 'ally'),)
-    )
-}, 25: {
-    'header': dict(name='spider', type='monster'),
-    'A': (
-        dict(life='healthy', feature={'venom'}),
-        (('swarm', None, (('heal', 'any', 'ally'), ('rotate', 0, 'self'))),),
-        (('push', 3, 'enemy'), ('hit', 3, 'enemy'))
-    ),
-    'B': (
-        dict(life='healthy', feature={'venom'}),
-        (('swarm', None, (('hit', 3, 'enemy'), ('push', 2, 'enemy'))),),
-        (('hit', 5, 'enemy'), ('rotate', 0, 'self'))
-    ),
-    'C': (
-        dict(life='exhausted', feature={'venom'}),
-        (('swarm', None, (('push', 3, 'enemy'), ('pull', 5, 'ally'))),),
-        (('push', 5, 'enemy'), ('hit', 2, 'enemy'))
-    ),
-    'D': (
-        dict(life='wounded', feature={'webs'}),
-        (('swarm', None, (('hit', 5, 'enemy'),)),),
-        (('hit', 5, 'enemy'),)
-    )
-}, 26: {
-    'header': dict(name='spider', type='monster'),
-    'A': (
-        dict(life='healthy', feature={'venom'}),
-        (('swarm', None, (('hit', 'inf', 'enemy'),)),),
-        (('pull', 4, 'enemy'), ('hit', 2, 'enemy'), ('rotate', 0, 'self')),
-        (('hit', 5, 'enemy'),)
-    ),
-    'B': (
-        dict(life='healthy', feature={'webs'}),
-        (('swarm', None, (('hit', 4, 'enemy'),)),),
-        (('push', 'inf', 'enemy'), ('push', 'inf', 'enemy'), ('push', 'inf', 'ally'), ('rotate', 0, 'self'))
-    ),
-    'C': (
-        dict(life='exhausted', feature={'webs'}),
-        (('swarm', None, (('resurrect', 'any', 'ally'),)),),
-        (('heal', 'any', 'self'), ('push', 2, 'enemy')),
-        (('hit', 4, 'enemy'), ('push', 4, 'enemy')),
-    ),
-    'D': (
-        dict(life='wounded', feature={'venom'}),
-        (('swarm', None, (('hit', 3, 'enemy'),)),),
-        (('pull', 6, 'enemy'), ('pull', 6, 'enemy'))
-    )
-}, 27: {
-    'header': dict(name='spider', type='monster'),
-    'A': (
-        dict(life='healthy', feature={'webs'}),
-        (('swarm', None, (('hit', 5, 'enemy'),)),),
-        (('hit', 3, 'enemy'), ('rotate', 0, 'self')),
-        (('push', 3, 'enemy'), ('push', 3, 'enemy'))
-    ),
-    'B': (
-        dict(life='healthy', feature={'venom'}, shield=(('rotate', None, 'self'),)),
-        (('swarm', None, (('hit', 5, 'enemy'), ('hit', 5, 'enemy'))),)
-    ),
-    'C': (
-        dict(life='exhausted', feature={'venom'}),
-        (('swarm', None, (('hit', 'inf', 'enemy'),)),),
-        (('hit', 5, 'enemy'), ('pull', 5, 'ally'))
-    ),
-    'D': (
-        dict(life='wounded', feature={'webs'}),
-        (('swarm', None, (('hit', 'inf', 'enemy'),)),),
-        (('hit', 5, 'enemy'), ('pull', 5, 'ally'))
-    )
-}, 28: {
-    'header': dict(name='cursed', type='hero'),
-    'A': (
-        dict(life='healthy'),
-        (('delay', 1, 'ally'), ('heal', 'any', 'self')),
-        (('maneuver', 'any', 'ally'), ('inspire', 'any', 'enemy'), ('maneuver', 'any', 'ally')),
-        (('hit', 'inf', 'ally'), ('quicken', 1, 'enemy'))
-    ),
-    'B': (
-        dict(life='exhausted'),
-        (('inspire', 'any', 'enemy'), ('heal', 'any', 'self')),
-        (('teleport', 'any', 'enemy'),)
-    ),
-    'C': (
-        dict(life='wounded', shield=(('rotate', None, 'self'),), type={'werewolf'}),
-        (('claws', 3, 'enemy'), ('rotate', 0, 'self'))
-    ),
-    'D': (
-        dict(life='wounded'),
-        (('delay', 2, 'ally'), ('rotate', 0, 'self')),
-        (('quicken', 2, 'enemy'),),
-        (('maneuver', 'any', 'ally'),)
-    )
-}, 29: {
-    'header': dict(name='cursed', type='hero'),
-    'A': (
-        dict(life='healthy'),
-        (('hit', 'inf', 'ally'), ('quicken', 1, 'enemy')),
-        (('delay', 1, 'any'), ('quicken', 1, 'any'), ('maneuver', 'any', 'ally')),
-        (('inspire', 'any', 'enemy'), ('quicken', 2, 'any'))
-    ),
-    'B': (
-        dict(life='exhausted'),
-        (('maneuver', 'any', 'ally'), ('quicken', 2, 'enemy'), ('inspire', 'any', 'enemy')),
-        (('heal', 'any', 'self'),)
-    ),
-    'C': (
-        dict(life='wounded', shield=(('rotate', None, 'self'),), type={'werewolf'}),
-        (('claws', 3, 'enemy'), ('rotate', 0, 'self')),
-        (('pull', 'inf', 'enemy'), ('hit', 1, 'enemy'), ('hit', 1, 'enemy'), ('hit', 1, 'enemy'))
-    ),
-    'D': (
-        dict(life='wounded'),
-        (('inspire', 'any', 'enemy'), ('maneuver', 'any', 'ally'), ('rotate', 0, 'self')),
-        (('delay', 2, 'ally'), ('quicken', 2, 'enemy'))
-    )
-}, 30: {
-    'header': dict(name='cursed', type='hero'),
-    'A': (
-        dict(life='healthy'),
-        (('quicken', 2, 'any'), ('quicken', 2, 'any'), ('inspire', 'any', 'enemy')),
-        (('delay', 1, 'ally'), ('hit', 'inf', 'ally'))
-    ),
-    'B': (
-        dict(life='exhausted'),
-        (('maneuver', 'any', 'ally'), ('quicken', 2, 'enemy'), ('inspire', 'any', 'enemy')),
-        (('heal', 'any', 'eny'), ('inspire', 'any', 'enemy'))
-    ),
-    'C': (
-        dict(life='wounded', shield=(('rotate', None, 'self'),), type={'werewolf'}),
-        (('hit', 2, 'enemy'), ('hit', 2, 'enemy'), ('rotate', 0, 'self')),
-        (('claws', 4, 'enemy'), )
-    ),
-    'D': (
-        dict(life='wounded'),
-        (('maneuver', 'any', 'ally'), ('heal', 'any', 'any'), ('rotate', 0, 'self')),
-        (('delay', 1, 'ally'), ('quicken', 1, 'enemy')),
-        (('teleport', 'any', 'both'),)
-    )
-}, 31: {
-    'header': dict(name='cursed', type='hero'),
-    'A': (
-        dict(life='healthy'),
-        (('heal', 'any', 'enemy'), ('maneuver', 'any', 'ally')),
-        (('quicken', 2, 'enemy'), ('delay', 2, 'ally'), ('inspire', 'any', 'enemy')),
-        (('hit', 'inf', 'enemy'), ('quicken', 1, 'enemy'))
-    ),
-    'B': (
-        dict(life='healthy'),
-        (('teleport', 'any', 'enemy'), ('inspire', 'any', 'enemy')),
-        (('teleport', 'any', 'both'), ('maneuver', 'any', 'ally'))
-    ),
-    'C': (
-        dict(life='wounded', shield=(('rotate', None, 'self'),), type={'werewolf'}),
-        (('hit', 2, 'enemy'), ('hit', 2, 'enemy'), ('push', 2, 'enemy'), ('rotate', 0, 'self')),
-        (('hit', 'inf', 'enemy'), ('hit', 'inf', 'enemy'))
-    ),
-    'D': (
-        dict(life='wounded'),
-        (('heal', 'any', 'enemy'), ('rotate', 0, 'self')),
-        (('teleport', 'any', 'both'), ('maneuver', 'any', 'ally')),
-        (('hit', 'inf', 'enemy'), ('delay', 1, 'enemy'))
-    )
-}, 32: {
-    'header': dict(name='werewolf', type='monster'),
-    'A': (
-        dict(life='healthy'),
-        (('teleport', 'any', 'enemy'), ('inspire', 'any', 'enemy')),
-        (('maneuver', 'any', 'ally'), ('heal', 'any', 'enemy'), ('rotate', 0, 'self')),
-        (('hit', 'inf', 'ally'), ('delay', 1, 'enemy'))
-    ),
-    'B': (
-        dict(life='exhausted'),
-        (('hit', 'inf', 'ally'), ('inspire', 'any', 'enemy'), ('maneuver', 'any', 'ally')),
-        (('quicken', 1, 'any'), ('delay', 1, 'any'))
-    ),
-    'C': (
-        dict(life='wounded', shield=(('rotate', None, 'self'),), type={'werewolf'}),
-        (('pull', 6, 'enemy'), ('hit', 3, 'enemy'), ('hit', 3, 'enemy'), ('hit', 3, 'enemy'), ('rotate', 0, 'self')),
-        (('hit', 'inf', 'enemy'),)
-    ),
-    'D': (
-        dict(life='wounded'),
-        (('inspire', 'any', 'enemy'), ('inspire', 'any', 'enemy'), ('delay', 1, 'any')),
-        (('teleport', 'any', 'enemy'), ('maneuver', 'any', 'ally')),
-        (('heal', 'any', 'enemy'), ('rotate', 0, 'self'))
-    )
-}, 33: {
-    'header': dict(name='demon', type='monster'),
-    'A': (
-        dict(life='healthy'),
-        (('count rage', '>3', (('pull', 'inf', 'enemy'), ('hit', 1, 'enemy'), ('hit', 1, 'enemy'))),),
-        (('count rage', '>2', (('pull', 'inf', 'enemy'), ('hit', 1, 'enemy'))),),
-        (('push', 3, 'enemy'), ('push', 3, 'enemy'))
-    ),
-    'B': (
-        dict(life='healthy', rage=2),
-        (('count rage', '>3', (('pull', 5, 'ally'), ('rotate', 0, 'self'))),),
-        (('count rage', '>2', (('pull', 5, 'ally'), ('push', 5, 'enemy'))),),
-        (('hit', 3, 'enemy'), ('push', 3, 'enemy'))
-    ),
-    'C': (
-        dict(life='exhausted', rage=2, shield=(('rotate', None, 'self'),)),
-        (('count rage', '>4', (('void', 'any', 'enemy'),)),),
-        (('count rage', '>2', (('hit', 1, 'enemy'), ('hit', 2, 'enemy'), ('hit', 3, 'enemy'))),),
-        (('hit', 2, 'enemy'), ('hit', 2, 'enemy'), ('rotate', 0, 'self'))
-    ),
-    'D': (
-        dict(life='exhausted', rage=1, shield=(('rotate', None, 'self'),)),
-        (('count rage', '>4', (('death', 'all', 'enemy'),)),),
-        (('count rage', '>3', (('claws', 4, 'enemy'), ('rotate', 0, 'self'))),),
-        (('quicken', 5, 'ally'), ('rotate', 0, 'self'))
-    )
-}, 34: {
-    'header': dict(name='demon', type='monster'),
-    'A': (
-        dict(life='healthy'),
-        (('count rage', '>5', (('death', 'all', 'enemy'),)),),
-        (('count rage', '>3', (('void', 'any', 'enemy'),)),),
-        (('hit', 'inf', 'enemy'),)
-    ),
-    'B': (
-        dict(life='healthy', rage=1),
-        (('count rage', '>4', (('void', 'any', 'enemy'), ('rotate', 0, 'self'))),),
-        (('count rage', '>4', (('hit', 'inf', 'enemy'),)),),
-        (('claws', 3, 'enemy'),)
-    ),
-    'C': (
-        dict(life='wounded', rage=2, shield=(('rotate', None, 'self'),)),
-        (('count rage', '>4', (('death', 'all', 'enemy'),)),),
-        (('count rage', '>3', (('pull', 5, 'enemy'), ('hit', 1, 'enemy'), ('hit', 1, 'enemy'), ('push', 1, 'enemy'))),),
-        (('pull', 5, 'enemy'), ('hit', 1, 'enemy'), ('hit', 1, 'enemy'))
-    ),
-    'D': (
-        dict(life='exhausted', rage=1, shield=(('rotate', None, 'self'),)),
-        (('count rage', '>4', (('death', 'all', 'enemy'),)),),
-        (('count rage', '>2', (('hit', 'inf', 'enemy'), ('push', 'inf', 'enemy'), ('rotate', 0, 'self'))),),
-        (('hit', 'inf', 'enemy'), ('rotate', 0, 'self'))
-    )
-}, 35: {
-    'header': dict(name='demon', type='monster'),
-    'A': (
-        dict(life='healthy'),
-        (('count rage', '>5', (('claws', 'inf', 'enemy'),)),),
-        (('count rage', '>2', (('claws', 'inf', 'enemy'),)),),
-        (('claws', 2, 'enemy'),),
-    ),
-    'B': (
-        dict(life='healthy'),
-        (('count rage', '>4', (('claws', 6, 'enemy'), ('rotate', 0, 'self'))),),
-        (('count rage', '>3', (('claws', 4, 'enemy'), ('rotate', 0, 'self'))),),
-        (('hit', 'inf', 'enemy'),)
-    ),
-    'C': (
-        dict(life='exhausted', rage=1, shield=(('rotate', None, 'self'),)),
-        (('count rage', '>4', (('death', 'all', 'enemy'),)),),
-        (('claws', 4, 'enemy'), ('rotate', 0, 'self'))
-    ),
-    'D': (
-        dict(life='exhausted', rage=1, shield=(('rotate', None, 'self'),)),
-        (('count rage', '>5', (('death', 'all', 'enemy'),)),),
-        (('count rage', '>3', (('hit', 'inf', 'enemy'), ('hit', 'inf', 'enemy'), ('rotate', 0, 'self'))),),
-        (('hit', 'inf', 'enemy'), ('rotate', 0, 'self'))
-    )
-}, 36: {
-    'header': dict(name='demon', type='monster'),
-    'A': (
-        dict(life='healthy', rage=0),
-        (('count rage', '>3', (('void', 'any', 'enemy'),)),),
-        (('count rage', '>2', (('hit', 4, 'enemy'), ('hit', 4, 'enemy'))),),
-        (('hit', 'inf', 'enemy'),)
-    ),
-    'B': (
-        dict(life='exhausted', rage=1),
-        (('count rage', '>4', (('hit', 'inf', 'enemy'), ('hit', 'inf', 'enemy'), ('rotate', 0, 'self'))),),
-        (('count rage', '>3', (('hit', 'inf', 'enemy'), ('rotate', 0, 'self'))),),
-        (('hit', 4, 'enemy'),)
-    ),
-    'C': (
-        dict(life='healthy', rage=3, shield=(('rotate', None, 'self'),)),
-        (('count rage', '>5', (('death', 'all', 'enemy'),)),),
-        (('count rage', '>3', (('void', 'any', 'enemy'),)),),
-        (('pull', 5, 'ally'), ('rotate', 0, 'self'))
-    ),
-    'D': (
-        dict(life='exhausted', rage=1, shield=(('rotate', None, 'self'),)),
-        (('count rage', '>4', (('void', 'any', 'enemy'),)),),
-        (('count rage', '>3', (('pull', 5, 'enemy'), ('hit', 1, 'enemy'), ('pull', 5, 'enemy'), ('hit', 1, 'enemy'),
-                               ('rotate', 0, 'self'))),),
-        (('pull', 5, 'enemy'), ('hit', 1, 'enemy'), ('rotate', 0, 'self'))
-    )}}
+CARDS = {c.number: c for c in (
+    # card 1
+    card(1, 'warrior', HERO,
+        sec('A', HEALTHY, [hit(2, ANY)], [delay(2, ANY), rotate()]),
+        sec('B', HEALTHY, [delay(1, ANY), hit(2, ANY)], [delay(2, ANY)], shield=[rotate()]),
+        sec('C', EXHAUSTED, [hit(2, ANY)], [delay(2, ANY)]),
+        sec('D', WOUNDED, [delay(3, ANY), hit(2, ANY), hit(2, ANY), rotate()], [quicken(2, ANY)])),
+    # card 2
+    card(2, 'warrior', HERO,
+        sec('A', HEALTHY, [hit(2, ANY), rotate()], [delay(2, ANY)]),
+        sec('B', HEALTHY, [heal(ANY), rotate()], [quicken(2, ANY)], shield=[rotate()]),
+        sec('C', EXHAUSTED, [quicken(2, ANY)], [delay(2, ANY)]),
+        sec('D', WOUNDED, [heal(ANY), heal(ANY), rotate()], [delay(3, ANY)])),
+    # card 3
+    card(3, 'warrior', HERO,
+        sec('A', HEALTHY, [quicken(2, ANY), rotate()], [delay(2, ANY), rotate()]),
+        sec('B', HEALTHY, [hit(4, ANY), hit(4, ANY), rotate()]),
+        sec('C', EXHAUSTED, [quicken(2, ANY)], [delay(2, ANY)]),
+        sec('D', WOUNDED, [hit(4, ANY)], [delay(1, ANY)])),
+    # card 4
+    card(4, 'warrior', HERO,
+        sec('A', HEALTHY, [hit(4, ANY)], [quicken(2, ANY)], shield=[rotate()]),
+        sec('B', HEALTHY, [hit(2, ANY)], [delay(1, ANY), quicken(1, ANY), rotate()]),
+        sec('C', WOUNDED, [hit(4, ANY)], [quicken(1, ANY), quicken(1, ANY)]),
+        sec('D', EXHAUSTED, [hit(2, ANY)], [heal(ANY)])),
+    # card 5
+    card(5, 'warrior', HERO,
+        sec('A', HEALTHY, [quicken(2, ANY), hit(2, ANY)], shield=[rotate()]),
+        sec('B', HEALTHY, [hit(2, ANY), rotate()], [quicken(2, ANY), rotate()]),
+        sec('C', WOUNDED, [delay(3, ANY), hit(2, ANY), hit(2, ANY), rotate()], [quicken(2, ANY)]),
+        sec('D', EXHAUSTED, [hit(4, ANY)], [quicken(1, ANY)])),
+    # card 6
+    card(6, 'ogre', MONSTER,
+        sec('A', HEALTHY, [pull(5, ENEMY), hit(1, ENEMY)], shield=[rotate()]),
+        sec('B', HEALTHY, [hit(4, ENEMY), push(3, ENEMY), rotate()]),
+        sec('C', EXHAUSTED, [hit(5, ENEMY)]),
+        sec('D', WOUNDED, [hit(INF, ENEMY), hit(INF, ENEMY), rotate()], features=('heavy',), shield=[])),
+    # card 7
+    card(7, 'ogre', MONSTER,
+        sec('A', HEALTHY, [hit(4, ENEMY), rotate()], features=('heavy',)),
+        sec('B', HEALTHY, [heal(ALLY), rotate()], [hit(7, ENEMY), rotate()], shield=[rotate()]),
+        sec('C', EXHAUSTED, [hit(5, ENEMY), pull(4, ALLY)]),
+        sec('D', WOUNDED, [push(3, ENEMY), hit(5, ENEMY)])),
+    # card 8
+    card(8, 'ogre', MONSTER,
+        sec('A', HEALTHY, [hit(4, ENEMY), rotate()], shield=[rotate()]),
+        sec('B', HEALTHY, [heal(ALLY), rotate()], [hit(5, ENEMY), rotate()], features=('heavy',)),
+        sec('C', EXHAUSTED, [pull(6, ENEMY), hit(1, ENEMY)]),
+        sec('D', WOUNDED, [pull(4, ENEMY), hit(1, ENEMY)])),
+    # card 9
+    card(9, 'ogre', MONSTER,
+        sec('A', HEALTHY, [push(3, ENEMY), push(3, ENEMY), rotate()]),
+        sec('B', HEALTHY, [hit(5, ENEMY), rotate()], shield=[rotate()]),
+        sec('C', EXHAUSTED, [hit(INF, ENEMY)], features=('heavy',)),
+        sec('D', WOUNDED, [heal(ALLY), heal(ALLY), heal(ALLY), rotate()], [pull(5, ALLY)])),
+    # card 10
+    card(10, 'huntress', HERO,
+        sec('A', HEALTHY, [arrow(1), rotate()], [delay(2, ALLY), maneuver()], features=('trap',)),
+        sec('B', HEALTHY, [quicken(2, ENEMY), maneuver(), rotate()], [heal(ALLY)], features=('trap',)),
+        sec('C', EXHAUSTED, [maneuver()], [hit(1, ENEMY)], [delay(1, ANY)], features=('trap',)),
+        sec('D', WOUNDED, [arrow(2)], [maneuver()], [quicken(1, ANY)], features=('trap',))),
+    # card 11
+    card(11, 'huntress', HERO,
+        sec('A', HEALTHY, [arrow(1), rotate()], [quicken(2, ENEMY), maneuver(), rotate()], [hit(1, ENEMY), rotate()],
+            dodge=[rotate()]),
+        sec('B', HEALTHY, [delay(2, HERO_TARGET)], [quicken(2, ENEMY)], [maneuver(), maneuver()]),
+        sec('C', WOUNDED, [hit(1, ENEMY), hit(1, ENEMY), rotate()], [quicken(2, ENEMY), maneuver()]),
+        sec('D', EXHAUSTED, [hit(1, ENEMY), maneuver(), delay(2, HERO_TARGET)])),
+    # card 12
+    card(12, 'huntress', HERO,
+        sec('A', HEALTHY, [maneuver(), quicken(2, ENEMY), rotate()], [delay(1, ANY), rotate()], dodge=[rotate()]),
+        sec('B', HEALTHY, [arrow(2)], [delay(2, HERO_TARGET), maneuver()], features=('trap',)),
+        sec('C', WOUNDED, [delay(2, HERO_TARGET), arrow(1)], [maneuver()], features=('trap',)),
+        sec('D', EXHAUSTED, [delay(2, HERO_TARGET), quicken(2, ENEMY)], [maneuver(), hit(1, ENEMY)],
+            features=('trap',))),
+    # card 13
+    card(13, 'huntress', HERO,
+        sec('A', HEALTHY, [maneuver(), rotate()], [hit(1, ENEMY)], [delay(1, ANY)], features=('trap',)),
+        sec('B', HEALTHY, [arrow(1), rotate()], [maneuver(), hit(1, ENEMY), rotate()], [quicken(2, ENEMY)]),
+        sec('C', EXHAUSTED, [arrow(1)], [maneuver()], [delay(1, ANY)], features=('trap',)),
+        sec('D', WOUNDED, [arrow(1)], [quicken(2, ENEMY), maneuver()])),
+    # card 14
+    card(14, 'huntress', HERO,
+        sec('A', HEALTHY, [arrow(1), rotate()], [quicken(2, ENEMY), rotate()], dodge=[rotate()]),
+        sec('B', HEALTHY, [arrow(2)], [delay(2, HERO_TARGET), maneuver()], [heal(ALLY)]),
+        sec('C', WOUNDED, [delay(2, HERO_TARGET), quicken(2, ENEMY)], [maneuver(), hit(1, ENEMY)], features=('trap',)),
+        sec('D', EXHAUSTED, [arrow(1)], [delay(2, HERO_TARGET)], [heal(ALLY)])),
+    # card 15
+    card(15, 'vampire', MONSTER,
+        sec('A', HEALTHY, [hit(1, ENEMY), hit(1, ENEMY), flip()], [hit(6, ENEMY), rotate()]),
+        sec('B', HEALTHY, [pull(3, ALLY), pull(3, ALLY)], [hit(3, ENEMY), hit(3, ENEMY), hit(3, ENEMY), rotate()]),
+        sec('C', WOUNDED, [hit(1, ENEMY), hit(1, ENEMY), rotate()], [hit(5, ENEMY)]),
+        sec('D', EXHAUSTED, [push(3, ENEMY)], [hit(5, ENEMY)])),
+    # card 16
+    card(16, 'vampire', MONSTER,
+        sec('A', HEALTHY, [inspire(ALLY), rotate()]),
+        sec('B', HEALTHY, [inspire(ALLY), rotate()]),
+        sec('C', WOUNDED, [push(2, ENEMY)], [hit(5, ENEMY)]),
+        sec('D', EXHAUSTED, [inspire(ALLY)])),
+    # card 17
+    card(17, 'vampire', MONSTER,
+        sec('A', HEALTHY, [pull(3, ENEMY), hit(1, ENEMY), push(3, ENEMY), rotate()], [hit(5, ENEMY), rotate()]),
+        sec('B', HEALTHY, [hit(INF, ENEMY), hit(INF, ENEMY), flip()]),
+        sec('C', EXHAUSTED, [hit(5, ENEMY)], [pull(5, ALLY)]),
+        sec('D', WOUNDED, [pull(5, ALLY), flip()], [pull(INF, ALLY)])),
+    # card 18
+    card(18, 'vampire', MONSTER,
+        sec('A', HEALTHY, [wounded_count(2, resurrect(ALLY), resurrect(ALLY), resurrect(ALLY), rotate())],
+            [hit(INF, ENEMY), push(5, ENEMY)], features=('heavy',), shield=[]),
+        sec('B', HEALTHY, [wounded_count(2, resurrect(ALLY), resurrect(ALLY), resurrect(ALLY), flip())],
+            [push(INF, ENEMY), push(INF, ENEMY)], features=('heavy',), shield=[]),
+        sec('C', EXHAUSTED, [push(INF, ENEMY), push(INF, ENEMY)]),
+        sec('D', WOUNDED, [wounded_count(2, resurrect(ALLY), resurrect(ALLY), resurrect(ALLY), rotate())],
+            [push(INF, ENEMY)], features=('heavy',), shield=[])),
+    # card 19
+    card(19, 'pyromancer', HERO,
+        sec('A', HEALTHY, [pay_fire(2, heal(ALLY), heal(ALLY), rotate())],
+            [pay_fire(1, maneuver(), maneuver(), delay(2, ANY), rotate())], [delay(1, ANY), quicken(1, ANY)],
+            fire=[rotate()]),
+        sec('B', WOUNDED, [pay_fire(3, ablaze(), rotate())], [pay_fire(2, hit(3, ANY), hit(3, ANY))],
+            [delay(1, ANY), quicken(1, ANY), rotate()]),
+        sec('C', EXHAUSTED, [pay_fire(3, teleport(ENEMY), hit(2, ANY))], [pay_fire(2, teleport(BOTH), rotate())],
+            [teleport(ALLY), rotate()]),
+        sec('D', EXHAUSTED, [pay_fire(4, resurrect(ALLY), rotate())], [maneuver(), delay(2, ANY)], fire=[rotate()])),
+    # card 20
+    card(20, 'pyromancer', HERO,
+        sec('A', HEALTHY, [pay_fire(2, ablaze())], [pay_fire(1, hit(4, ANY))], [heal(ALLY), maneuver(), rotate()]),
+        sec('B', WOUNDED, [pay_fire(2, ablaze(), rotate())], [pay_fire(1, fireball())],
+            [delay(1, ANY), quicken(1, ANY)], fire=[rotate()]),
+        sec('C', EXHAUSTED, [pay_fire(4, hit(6, ANY), hit(6, ANY), hit(6, ANY))],
+            [pay_fire(2, resurrect(ANY), heal(ALLY), rotate())], [delay(1, ANY), quicken(1, ANY)], fire=[rotate()]),
+        sec('D', EXHAUSTED, [pay_fire(2, fireball(), rotate())], [pay_fire(1, hit(3, ANY))], [heal(ALLY), maneuver()])),
+    # card 21
+    card(21, 'pyromancer', HERO,
+        sec('A', HEALTHY, [pay_fire(2, fireball(), rotate())], [pay_fire(1, heal(ALLY), heal(ALLY), rotate())],
+            [heal(ALLY), maneuver(), rotate()]),
+        sec('B', WOUNDED, [pay_fire(2, resurrect(ANY), rotate())], [pay_fire(1, delay(1, ANY), quicken(1, ANY))],
+            [heal(ALLY), maneuver()], fire=[rotate()]),
+        sec('C', EXHAUSTED, [pay_fire(3, flip())], [pay_fire(2, teleport(BOTH))],
+            [delay(2, ANY), maneuver(), rotate()]),
+        sec('D', EXHAUSTED, [pay_fire(3, resurrect(ALLY))], [pay_fire(2, ablaze())], [heal(ALLY), rotate()],
+            fire=[rotate()])),
+    # card 22
+    card(22, 'pyromancer', HERO,
+        sec('A', HEALTHY, [pay_fire(2, teleport(BOTH))], [pay_fire(2, teleport(ALLY))],
+            [delay(1, ANY), quicken(1, ANY)], fire=[rotate()]),
+        sec('B', WOUNDED, [pay_fire(2, hit(5, ANY), heal(ALLY))], [pay_fire(1, teleport(ENEMY), rotate())],
+            [maneuver(), heal(ALLY)]),
+        sec('C', EXHAUSTED, [pay_fire(2, fireball(), maneuver(), rotate())], [pay_fire(1, hit(1, ANY), rotate())],
+            [maneuver(), maneuver()], fire=[rotate()]),
+        sec('D', EXHAUSTED, [pay_fire(2, ablaze())], [pay_fire(1, delay(2, ANY), quicken(2, ANY))],
+            [delay(1, ANY), quicken(1, ANY), rotate()])),
+    # card 23
+    card(23, 'pyromancer', HERO,
+        sec('A', HEALTHY, [pay_fire(3, fireball(), fireball())], [pay_fire(2, ablaze(), heal(ALLY), flip())],
+            [delay(1, ANY), maneuver()], fire=[rotate()]),
+        sec('B', WOUNDED, [pay_fire(2, resurrect(ALLY), rotate())], [pay_fire(2, hit(5, ANY), rotate())],
+            [teleport(ALLY)]),
+        sec('C', EXHAUSTED, [pay_fire(2, ablaze())], [pay_fire(1, heal(ALLY), delay(1, ANY), rotate())],
+            [quicken(1, ANY), maneuver()], fire=[rotate()]),
+        sec('D', EXHAUSTED, [pay_fire(2, hit(3, ANY), flip())], [teleport(ALLY), rotate()])),
+    # card 24
+    card(24, 'spider', MONSTER,
+        sec('A', HEALTHY, [swarm(hit(3, ENEMY), pull(3, ALLY))], [hit(5, ENEMY), rotate()], features=('venom',)),
+        sec('B', HEALTHY, [swarm(hit(2, ENEMY), push(2, ENEMY))], [push(3, ENEMY), hit(2, ENEMY)],
+            features=('venom',)),
+        sec('C', EXHAUSTED, [swarm(heal(ALLY))], [hit(INF, ENEMY)], features=('webs',)),
+        sec('D', WOUNDED, [swarm(pull(4, ALLY), push(3, ENEMY))], [hit(3, ENEMY)], [resurrect(ALLY)],
+            features=('venom',))),
+    # card 25
+    card(25, 'spider', MONSTER,
+        sec('A', HEALTHY, [swarm(heal(ALLY), rotate())], [push(3, ENEMY), hit(3, ENEMY)], features=('venom',)),
+        sec('B', HEALTHY, [swarm(hit(3, ENEMY), push(2, ENEMY))], [hit(5, ENEMY), rotate()], features=('venom',)),
+        sec('C', EXHAUSTED, [swarm(push(3, ENEMY), pull(5, ALLY))], [push(5, ENEMY), hit(2, ENEMY)],
+            features=('venom',)),
+        sec('D', WOUNDED, [swarm(hit(5, ENEMY))], [hit(5, ENEMY)], features=('webs',))),
+    # card 26
+    card(26, 'spider', MONSTER,
+        sec('A', HEALTHY, [swarm(hit(INF, ENEMY))], [pull(4, ENEMY), hit(2, ENEMY), rotate()], [hit(5, ENEMY)],
+            features=('venom',)),
+        sec('B', HEALTHY, [swarm(hit(4, ENEMY))], [push(INF, ENEMY), push(INF, ENEMY), push(INF, ALLY), rotate()],
+            features=('webs',)),
+        sec('C', EXHAUSTED, [swarm(resurrect(ALLY))], [heal(SELF), push(2, ENEMY)], [hit(4, ENEMY), push(4, ENEMY)],
+            features=('webs',)),
+        sec('D', WOUNDED, [swarm(hit(3, ENEMY))], [pull(6, ENEMY), pull(6, ENEMY)], features=('venom',))),
+    # card 27
+    card(27, 'spider', MONSTER,
+        sec('A', HEALTHY, [swarm(hit(5, ENEMY))], [hit(3, ENEMY), rotate()], [push(3, ENEMY), push(3, ENEMY)],
+            features=('webs',)),
+        sec('B', HEALTHY, [swarm(hit(5, ENEMY), hit(5, ENEMY))], features=('venom',), shield=[rotate()]),
+        sec('C', EXHAUSTED, [swarm(hit(INF, ENEMY))], [hit(5, ENEMY), pull(5, ALLY)], features=('venom',)),
+        sec('D', WOUNDED, [swarm(hit(INF, ENEMY))], [hit(5, ENEMY), pull(5, ALLY)], features=('webs',))),
+    # card 28
+    card(28, 'cursed', HERO,
+        sec('A', HEALTHY, [delay(1, ALLY), heal(SELF)], [maneuver(), inspire(ENEMY), maneuver()],
+            [hit(INF, ALLY), quicken(1, ENEMY)]),
+        sec('B', EXHAUSTED, [inspire(ENEMY), heal(SELF)], [teleport(ENEMY)]),
+        sec('C', WOUNDED, [claws(3, ENEMY), rotate()], shield=[rotate()], type={'werewolf'}),
+        sec('D', WOUNDED, [delay(2, ALLY), rotate()], [quicken(2, ENEMY)], [maneuver()])),
+    # card 29
+    card(29, 'cursed', HERO,
+        sec('A', HEALTHY, [hit(INF, ALLY), quicken(1, ENEMY)], [delay(1, ANY), quicken(1, ANY), maneuver()],
+            [inspire(ENEMY), quicken(2, ANY)]),
+        sec('B', EXHAUSTED, [maneuver(), quicken(2, ENEMY), inspire(ENEMY)], [heal(SELF)]),
+        sec('C', WOUNDED, [claws(3, ENEMY), rotate()],
+            [pull(INF, ENEMY), hit(1, ENEMY), hit(1, ENEMY), hit(1, ENEMY)], shield=[rotate()], type={'werewolf'}),
+        sec('D', WOUNDED, [inspire(ENEMY), maneuver(), rotate()], [delay(2, ALLY), quicken(2, ENEMY)])),
+    # card 30
+    card(30, 'cursed', HERO,
+        sec('A', HEALTHY, [quicken(2, ANY), quicken(2, ANY), inspire(ENEMY)], [delay(1, ALLY), hit(INF, ALLY)]),
+        sec('B', EXHAUSTED, [maneuver(), quicken(2, ENEMY), inspire(ENEMY)], [heal(ANY), inspire(ENEMY)]),
+        sec('C', WOUNDED, [hit(2, ENEMY), hit(2, ENEMY), rotate()], [claws(4, ENEMY)], shield=[rotate()],
+            type={'werewolf'}),
+        sec('D', WOUNDED, [maneuver(), heal(ANY), rotate()], [delay(1, ALLY), quicken(1, ENEMY)], [teleport(BOTH)])),
+    # card 31
+    card(31, 'cursed', HERO,
+        sec('A', HEALTHY, [heal(ENEMY), maneuver()], [quicken(2, ENEMY), delay(2, ALLY), inspire(ENEMY)],
+            [hit(INF, ENEMY), quicken(1, ENEMY)]),
+        sec('B', HEALTHY, [teleport(ENEMY), inspire(ENEMY)], [teleport(BOTH), maneuver()]),
+        sec('C', WOUNDED, [hit(2, ENEMY), hit(2, ENEMY), push(2, ENEMY), rotate()],
+            [hit(INF, ENEMY), hit(INF, ENEMY)], shield=[rotate()], type={'werewolf'}),
+        sec('D', WOUNDED, [heal(ENEMY), rotate()], [teleport(BOTH), maneuver()], [hit(INF, ENEMY), delay(1, ENEMY)])),
+    # card 32
+    card(32, 'werewolf', MONSTER,
+        sec('A', HEALTHY, [teleport(ENEMY), inspire(ENEMY)], [maneuver(), heal(ENEMY), rotate()],
+            [hit(INF, ALLY), delay(1, ENEMY)]),
+        sec('B', EXHAUSTED, [hit(INF, ALLY), inspire(ENEMY), maneuver()], [quicken(1, ANY), delay(1, ANY)]),
+        sec('C', WOUNDED, [pull(6, ENEMY), hit(3, ENEMY), hit(3, ENEMY), hit(3, ENEMY), rotate()], [hit(INF, ENEMY)],
+            shield=[rotate()], type={'werewolf'}),
+        sec('D', WOUNDED, [inspire(ENEMY), inspire(ENEMY), delay(1, ANY)], [teleport(ENEMY), maneuver()],
+            [heal(ENEMY), rotate()])),
+    # card 33
+    card(33, 'demon', MONSTER,
+        sec('A', HEALTHY, [count_rage(3, pull(INF, ENEMY), hit(1, ENEMY), hit(1, ENEMY))],
+            [count_rage(2, pull(INF, ENEMY), hit(1, ENEMY))], [push(3, ENEMY), push(3, ENEMY)]),
+        sec('B', HEALTHY, [count_rage(3, pull(5, ALLY), rotate())], [count_rage(2, pull(5, ALLY), push(5, ENEMY))],
+            [hit(3, ENEMY), push(3, ENEMY)], rage=2),
+        sec('C', EXHAUSTED, [count_rage(4, void())], [count_rage(2, hit(1, ENEMY), hit(2, ENEMY), hit(3, ENEMY))],
+            [hit(2, ENEMY), hit(2, ENEMY), rotate()], shield=[rotate()], rage=2),
+        sec('D', EXHAUSTED, [count_rage(4, death())], [count_rage(3, claws(4, ENEMY), rotate())],
+            [quicken(5, ALLY), rotate()], shield=[rotate()], rage=1)),
+    # card 34
+    card(34, 'demon', MONSTER,
+        sec('A', HEALTHY, [count_rage(5, death())], [count_rage(3, void())], [hit(INF, ENEMY)]),
+        sec('B', HEALTHY, [count_rage(4, void(), rotate())], [count_rage(4, hit(INF, ENEMY))], [claws(3, ENEMY)],
+            rage=1),
+        sec('C', WOUNDED, [count_rage(4, death())],
+            [count_rage(3, pull(5, ENEMY), hit(1, ENEMY), hit(1, ENEMY), push(1, ENEMY))],
+            [pull(5, ENEMY), hit(1, ENEMY), hit(1, ENEMY)], shield=[rotate()], rage=2),
+        sec('D', EXHAUSTED, [count_rage(4, death())], [count_rage(2, hit(INF, ENEMY), push(INF, ENEMY), rotate())],
+            [hit(INF, ENEMY), rotate()], shield=[rotate()], rage=1)),
+    # card 35
+    card(35, 'demon', MONSTER,
+        sec('A', HEALTHY, [count_rage(5, claws(INF, ENEMY))], [count_rage(2, claws(INF, ENEMY))], [claws(2, ENEMY)]),
+        sec('B', HEALTHY, [count_rage(4, claws(6, ENEMY), rotate())], [count_rage(3, claws(4, ENEMY), rotate())],
+            [hit(INF, ENEMY)]),
+        sec('C', EXHAUSTED, [count_rage(4, death())], [claws(4, ENEMY), rotate()], shield=[rotate()], rage=1),
+        sec('D', EXHAUSTED, [count_rage(5, death())], [count_rage(3, hit(INF, ENEMY), hit(INF, ENEMY), rotate())],
+            [hit(INF, ENEMY), rotate()], shield=[rotate()], rage=1)),
+    # card 36
+    card(36, 'demon', MONSTER,
+        sec('A', HEALTHY, [count_rage(3, void())], [count_rage(2, hit(4, ENEMY), hit(4, ENEMY))], [hit(INF, ENEMY)],
+            rage=0),
+        sec('B', EXHAUSTED, [count_rage(4, hit(INF, ENEMY), hit(INF, ENEMY), rotate())],
+            [count_rage(3, hit(INF, ENEMY), rotate())], [hit(4, ENEMY)], rage=1),
+        sec('C', HEALTHY, [count_rage(5, death())], [count_rage(3, void())], [pull(5, ALLY), rotate()],
+            shield=[rotate()], rage=3),
+        sec('D', EXHAUSTED, [count_rage(4, void())],
+            [count_rage(3, pull(5, ENEMY), hit(1, ENEMY), pull(5, ENEMY), hit(1, ENEMY), rotate())],
+            [pull(5, ENEMY), hit(1, ENEMY), rotate()], shield=[rotate()], rage=1)),
+)}
+
+# TRANSITION ONLY (removed in Task 4 of the engine refactor): the old dict shape, for the engine and the tests.
+cards = {number: legacy_view(c) for number, c in CARDS.items()}
