@@ -234,9 +234,9 @@ def move_deck(d, r, t):
             reactions = cards[d.cards[i][0]][d.cards[i][1]][0].get('dodge')
             if reactions:
                 if reactions[0][2] == 'self':
-                    ds_new.extend(play_action(d, (reactions[0][0], i, reactions[0][2])))
+                    ds_new.extend(_mark_reaction(play_action(d, (reactions[0][0], i, reactions[0][2])), 'dodge'))
                 else:
-                    ds_new.extend(play_action(d, reactions))
+                    ds_new.extend(_mark_reaction(play_action(d, reactions), 'dodge'))
             if cards[d.cards[0][0]]['header']['type'] == 'monster':
                 break
     return ds_new if ds_new != [d] else []
@@ -265,6 +265,26 @@ def move_card(d, i, j):
         d_new.cards[j:i + 1] = back_shift(d.cards[j:i + 1], len(d_new.cards[j:i + 1]) - 1)
         d_new.add_action(['   ' + str(i) + "->" + str(j)])
     return d_new
+
+
+class ReactionText(str):
+    """
+    The text of an action that is the reaction of a card (a block or a dodge), e.g. ' ⟳ 2'.
+    It is a plain str for everything else (==, json, str()), but the menu can tell it from a rotation that an
+    action made (the huntress maneuver has the same text) by `kind`: 'block' or 'dodge'.
+    """
+
+    def __new__(cls, text, kind):
+        obj = super().__new__(cls, text)
+        obj.kind = kind
+        return obj
+
+
+def _mark_reaction(decks, kind):
+    """Mark the rotation texts in the actions of the decks made by a reaction (block or dodge) of a card."""
+    for d in decks:
+        d.actions = [ReactionText(a, kind) if isinstance(a, str) and a.startswith(' ⟳ ') else a for a in d.actions]
+    return decks
 
 
 # @CountCalls
@@ -326,8 +346,8 @@ def hit_deck(d, r=0, t='enemy'):
         if not reactions:
             return []
         if reactions[0][2] == 'self':
-            return play_action(d, (reactions[0][0], i, reactions[0][2]))
-        return play_action(d, reactions)
+            return _mark_reaction(play_action(d, (reactions[0][0], i, reactions[0][2])), 'block')
+        return _mark_reaction(play_action(d, reactions), 'block')
 
     ds_new = []
     if r == 'inf' or r > len(d.cards) - 1:  # the infinite hit range or correction for overshoot
@@ -379,9 +399,9 @@ def hit_deck(d, r=0, t='enemy'):
                 found_hero = True
             if reactions:
                 if reactions[0][2] == 'self':
-                    ds_new.extend(play_action(d, (reactions[0][0], i, reactions[0][2])))
+                    ds_new.extend(_mark_reaction(play_action(d, (reactions[0][0], i, reactions[0][2])), 'dodge'))
                 else:
-                    ds_new.extend(play_action(d, reactions))
+                    ds_new.extend(_mark_reaction(play_action(d, reactions), 'dodge'))
 
     # Damage the targets. A hero card may take the damage instead of using a block (the block is optional).
     # A monster card is not damaged when a monster block was used (the block is a must).

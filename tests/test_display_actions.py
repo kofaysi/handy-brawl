@@ -107,3 +107,46 @@ def test_legend_uses_the_card_text_words(capsys):
         assert word in out
     for old in ('damage', 'shield', 'revive'):
         assert old not in out
+
+
+# ---------------------------------------------------------------- the menu label of a reaction
+
+def _outcome_actions(hash_str):
+    import deck
+    import handybrawl as hb
+    return [a for o in hb.play_card(deck.Deck(hash_str)) for a in o.actions]
+
+
+def test_block_reaction_is_marked_by_the_engine_and_labelled_block():
+    import handybrawl as hb
+    import play_a_game
+    marked = [a for a in _outcome_actions('7D9A2A4A6A8A3A5A1A') if isinstance(a, hb.ReactionText)]
+    assert [(str(a), a.kind) for a in marked] == [(' ⟳ 2', 'block')]
+    assert play_a_game.menu_action_text(marked[0]) == 'block ⟳ 2'
+
+
+def test_dodge_reaction_is_marked_by_the_engine_and_labelled_dodge():
+    import handybrawl as hb
+    import play_a_game
+    marked = [a for a in _outcome_actions('6A11A12A14A') if isinstance(a, hb.ReactionText)]
+    assert marked and all(a.kind == 'dodge' for a in marked)
+    assert play_a_game.menu_action_text(marked[0]) == 'dodge ⟳ 1'
+
+
+def test_maneuver_rotation_is_not_labelled_block():
+    # the huntress maneuver rotates an ally card: the same text ' ⟳ 1' as a block reaction of card 1 would have
+    import handybrawl as hb
+    import play_a_game
+    actions = _outcome_actions('13A11A6A')
+    assert ' ⟳ 1' in actions
+    assert not any(isinstance(a, hb.ReactionText) for a in actions)
+    assert play_a_game.menu_action_text(' ⟳ 1') == ' ⟳ 1'
+    assert play_a_game.menu_action_text(' ⟳ 0') == ' ⟳ 0'
+
+
+def test_the_marker_does_not_change_the_text_or_the_json():
+    import json
+    import handybrawl as hb
+    marked = hb.ReactionText(' ⟳ 2', 'block')
+    assert marked == ' ⟳ 2' and str(marked) == ' ⟳ 2'
+    assert json.dumps([marked]) == json.dumps([' ⟳ 2'])

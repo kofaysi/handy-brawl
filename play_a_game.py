@@ -12,7 +12,6 @@ todo:
 
 # from cards import cards
 import handybrawl as hb
-import re
 import sys
 import deck
 import display
@@ -144,12 +143,13 @@ def build_actions_to_deck(d):
 
 def menu_action_text(action):
     """
-    The text of one action of a menu line. The rotation of a card in the deck (not the top card) is the block
-    reaction of that card: ' ⟳ 2' is shown as 'block ⟳ 2'. The rotation of the top card (' ⟳ 0') stays as it is.
+    The text of one action of a menu line. The engine marks the rotation that is the reaction of a card
+    (handybrawl.ReactionText): ' ⟳ 2' of a block is shown as 'block ⟳ 2', of a dodge as 'dodge ⟳ 2'.
+    Any other rotation (the top card ' ⟳ 0', the huntress maneuver ' ⟳ 1') stays as it is.
     """
+    kind = getattr(action, 'kind', None)
     text = str(action)
-    match = re.fullmatch(r' ⟳ ([1-9]\d*)', text)
-    return 'block' + text if match else text
+    return kind + text if kind else text
 
 
 def ask(menu: game.Menu) -> int:
