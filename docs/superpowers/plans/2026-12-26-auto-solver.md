@@ -198,7 +198,7 @@ Each extra card multiplies the numbers by about 3 to 5. A 9-card deck is probabl
   - `nrpa` with the defaults and with `--rollouts 50000`.
   Record: decks seen (or rollouts), depth, found, turns, hero life, proven, seconds. Where the exact search finished (5 and 6 cards), add the gap between the exact optimum and each anytime result.
 - [x] **Step 2: Write the short report** (under 40 lines, plain words): the table; one paragraph "what can be proven"; one paragraph "how good are the lines of beam and NRPA" (how many of the 10 nine-card decks got a win, and how many turns more than the best known); the growth per card.
-- [ ] **Step 3: STOP. Ask the user** (one question, with a recommendation written from the numbers). The options:
+- [x] **Step 3: STOP. Ask the user** (one question, with a recommendation written from the numbers). The options:
   - A: stop here: exact for small decks, anytime for big ones.
   - B: add an exact `shortest` search for big decks with a lower bound on the turns still needed (A*; Task 7a).
   - C: a compiled engine (Rust, C++ or Cython) with a 64-bit deck, to make the exact search possible for 9 cards (Task 7b; the rules would live in two places, tested against the Python engine).
@@ -221,10 +221,10 @@ Only for options B or C. The controller writes the steps after the answer, in th
 **Interfaces:**
 - Consumes: `tests/baseline/solver/solver-<hash>.json` (`turns`, `hero`) for `1A6A2A8A3A`, `2A6A1A7A3A8A`, `1A6A2A7A3A8A4A`.
 
-- [ ] **Step 1: Compare** the three recorded results of the old solver with `autosolve` (`shortest` and `safest`; the 7-card `safest` may be capped: say so). Add the table to the study document: the recorded value, the new value, and whether the old value is not the optimum (known: 2A6A1A7A3A8A, 11 against 10 turns; 1A6A2A8A3A, hero 1.5 against 3.0).
+- [x] **Step 1: Compare** the three recorded results of the old solver with `autosolve` (`shortest` and `safest`; the 7-card `safest` may be capped: say so). Add the table to the study document: the recorded value, the new value, and whether the old value is not the optimum (known: 2A6A1A7A3A8A, 11 against 10 turns; 1A6A2A8A3A, hero 1.5 against 3.0).
 - [x] **Step 2: STOP. Ask the user:** A = keep `find_shortest_by_recursion.py` and its baselines as they are, mark it "legacy, not exhaustive" in its docstring and in the README; B = make it call `autosolve.solve` and re-record the three solver baselines in a separate commit (`test: re-record solver baselines with the exact solver`; the changes must be exactly the differences of the table). Recommendation: B, because a baseline that pins a wrong optimum is misleading. If B: the open fixes of the old solver (zero turns for a won deck, singular and plural in its messages, Task 2 of plan `2026-12-26-legend-study-other-characters.md`) are done by the new module already: remove that Task 2 from that plan.
 - [x] **Step 3: README:** a short section "Solving a deck by itself" (`autosolve.py` examples for `shortest`, `safest`, `--play`, `--method beam` and `nrpa`; what `proven` means; the cap). Run all gates.
-- [ ] **Step 4: Commit:** `git add README.md docs/study/2026-12-26-solver-state-space.md` (plus the files of the chosen option) and `git commit -m "docs: autosolve in the README, comparison with the old solver"`.
+- [x] **Step 4: Commit:** `git add README.md docs/study/2026-12-26-solver-state-space.md` (plus the files of the chosen option) and `git commit -m "docs: autosolve in the README, comparison with the old solver"`.
 
 ---
 

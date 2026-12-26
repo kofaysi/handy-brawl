@@ -36,9 +36,30 @@ A: stop here. Exact search for decks of up to 6 cards, beam search (width 1000, 
 the second opinion. The next useful step is then the scored policy (option D), because the same score can rank
 the menu and can replace `default_score` of the beam search (this is a better beam, and a better menu).
 
-## Open questions for you
+## Decision (2026-12-26)
 
-See the options A-E in the plan, Task 6.
+The user chose A: stop here. Exact search for decks of up to 6 cards, beam search for bigger decks, NRPA as the
+second opinion. No A* search and no compiled engine for now. The tuned scoring policy (option D) can be a separate plan.
+
+## The old depth-first solver against the exact solver
+
+The old values are the baselines recorded before commit `5b5ea4b` (`--max-turns 12`). The new values come from
+`autosolve.py` (breadth-first, the menu rule of the game: the monster may not "do nothing").
+
+| deck | cards | objective | old solver | exact solver | the old value is |
+|---|---|---|---|---|---|
+| `1A6A2A8A3A` | 5 | `shortest` | 8 turns, hero 1.5 | 8 turns, hero 1.5 (proven) | the same |
+| `1A6A2A8A3A` | 5 | `safest` | (not offered) | 10 turns, hero 3.0 (proven) | the old line had hero 1.5, not the best |
+| `2A6A1A7A3A8A` | 6 | `shortest` | 11 turns, hero 2.0 | 12 turns, hero 1.0 (proven) | not a legal game (it uses a monster "do nothing") |
+| `2A6A1A7A3A8A` | 6 | `safest` | (not offered) | 19 turns, hero 3.0 (proven, 129 s) | |
+| `1A6A2A7A3A8A4A` | 7 | `shortest` | 11 turns, hero 2.0 | not found in 3 million decks (not proven, 219 s) | not checked |
+| `1A6A2A7A3A8A4A` | 7 | `safest` | (not offered) | not found in 3 million decks (not proven, 221 s) | |
+| `1A6A2A7A3A8A4A` | 7 | `shortest`, beam 1000 | | 11 turns, hero 3.0 (not proven, 1.3 s) | |
+| `1A6A2A7A3A8A4A` | 7 | `safest`, beam 1000 | | 11 turns, hero 3.0 (not proven, 7.7 s) | |
+
+For the 7-card deck the exact search does not finish, so the old value cannot be called right or wrong. The beam
+search gives a legal game of 11 turns with hero life 3.0: at most 11 turns are needed, and hero life 3.0 is possible.
+The old baseline of this deck was dropped; the 6-card deck `1A6A2A7A3A8A` (11 turns, hero 1.0) replaced it.
 
 ## Appendix: all runs
 
