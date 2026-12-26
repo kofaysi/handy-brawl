@@ -309,3 +309,19 @@ def test_cli_nrpa_says_not_proven(capsys):
                            '--rollouts', '500']) == 0
     text = capsys.readouterr().out
     assert 'found a win in' in text and 'not proven' in text and 'nrpa' in text
+
+
+def test_found_win_inside_a_depth_bound_is_not_called_plain_proven(capsys):
+    # review finding: with --max-depth the optimum is exact only inside the bound
+    assert autosolve.main(['--hash', '1A6A2A7A', '--objective', 'safest', '--max-depth', '12']) == 0
+    text = capsys.readouterr().out
+    assert 'proven inside 12 turns' in text and '(proven)' not in text
+
+
+def test_nrpa_default_budget_is_iterations_to_the_power_of_level(monkeypatch):
+    # review finding: the default cap of 5000 cut the 8,000 games of the default run (and the docs say 8,000)
+    count = []
+    real = autosolve.game_score
+    monkeypatch.setattr(autosolve, 'game_score', lambda *a, **k: count.append(1) or real(*a, **k))
+    autosolve.solve_nrpa('1A6A2A', 'shortest', level=2, iterations=80)
+    assert len(count) == 80 ** 2

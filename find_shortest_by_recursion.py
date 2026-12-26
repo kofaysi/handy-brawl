@@ -34,20 +34,27 @@ import simulate
 DEFAULT_MAX_TURNS = 12
 
 
-def solve(start_hash, max_turns=DEFAULT_MAX_TURNS):
+def solve(start_hash, max_turns=DEFAULT_MAX_TURNS, max_states=autosolve.DEFAULT_MAX_STATES):
     """
     Search the game with the least turns and, among those, the highest life of the hero.
     The search looks at the games shorter than `max_turns` turns.
 
     :param start_hash: the hash of the start deck, e.g. '1A6A2A8A3A'
     :param max_turns: the bound of the search (the games with fewer turns are looked at)
+    :param max_states: the search stops after this many decks; the result then has `'proven': False`
     :return: {'start', 'max_turns', 'found', 'turns', 'hero', 'monster', 'chain'}; `chain` is the list of the
-             deck hashes of the best game, from the start deck to the final one ([] and None values if not found)
+             deck hashes of the best game, from the start deck to the final one ([] and None values if not found).
+             The key `proven` (False) is there only when the search was stopped by `max_states`: it is left out
+             of an exact result, so the recorded baselines stay the same.
     :raises ValueError: if the hash is not a deck that can be solved
     """
-    sol = autosolve.solve(start_hash, 'shortest', max_depth=max_turns - 1)
-    return {'start': sol.start, 'max_turns': max_turns, 'found': sol.found, 'turns': sol.turns,
-            'hero': sol.hero, 'monster': sol.monster, 'chain': list(sol.chain)}
+    sol = autosolve.solve(start_hash, 'shortest', max_states=max_states, max_depth=max_turns - 1)
+    result = {'start': sol.start, 'max_turns': max_turns, 'found': sol.found, 'turns': sol.turns,
+              'hero': sol.hero, 'monster': sol.monster, 'chain': list(sol.chain)}
+    if not sol.proven:
+        result['proven'] = False
+        result['states'] = sol.states
+    return result
 
 
 def make_parser():
@@ -58,6 +65,9 @@ def make_parser():
     p.add_argument('--deck-index', type=int, help='number of the deck of the seed, with --seed')
     p.add_argument('--max-turns', type=int, default=DEFAULT_MAX_TURNS,
                    help=f'search the games with fewer than this number of turns (default {DEFAULT_MAX_TURNS})')
+    p.add_argument('--max-states', type=int, default=autosolve.DEFAULT_MAX_STATES,
+                   help='stop after this many decks; the result is then not proven '
+                        f'(default {autosolve.DEFAULT_MAX_STATES})')
     p.add_argument('--out', help='write the result as JSON to this file')
     return p
 
@@ -77,19 +87,26 @@ def main(argv=None):
         parser.error('--out needs a file name')
     if args.max_turns < 1:
         parser.error('--max-turns must be at least 1')
+    if args.max_states < 1:
+        parser.error('--max-states must be at least 1')
     try:
         start_hash = deck.validate_hash(start_hash.strip().upper())
     except ValueError as e:
         parser.error(str(e))
 
     t_start = time.time()
-    result = solve(start_hash, args.max_turns)
+    result = solve(start_hash, args.max_turns, args.max_states)
     t_end = time.time()
 
     if result['found']:
         print('The game with the least turns and the highest hero life flows the following:')
         pprint.pprint(result['chain'])
         print(f"{autosolve._turns(result['turns'])}, hero life {result['hero']}, monster life {result['monster']}")
+        if result.get('proven') is False:
+            print(f"not proven: the search stopped at {result['states']} decks, a better game may exist")
+    elif result.get('proven') is False:
+        print(f"no winning game found, but not proven: the search stopped at {result['states']} decks "
+              '(raise --max-states, or use autosolve.py --method beam)')
     else:
         print(f'no winning game found with fewer than {autosolve._turns(args.max_turns)} '
               '(the search is exact: there is none inside this bound)')

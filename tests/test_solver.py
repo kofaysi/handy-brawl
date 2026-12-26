@@ -111,3 +111,28 @@ def test_all_cards_exhausted_is_not_a_win():
     result = solver.solve('1D7D')
     assert result['found'] is False
     assert result['chain'] == []
+
+
+def test_capped_search_is_not_reported_as_exact(capsys, tmp_path):
+    # review finding: a search stopped by the cap on decks must never say "there is none"
+    result = solver.solve(FAST_HASH, max_states=50)
+    assert result['found'] is False and result['proven'] is False
+    out = tmp_path / 'r.json'
+    assert solver.main(['--hash', FAST_HASH, '--max-states', '50', '--out', str(out)]) == 0
+    text = capsys.readouterr().out
+    assert 'not proven' in text and 'there is none' not in text
+    assert json.loads(out.read_text(encoding='utf-8'))['proven'] is False
+
+
+def test_proven_result_has_no_proven_key_so_the_baselines_stay_the_same():
+    result = solver.solve(FAST_HASH)
+    assert 'proven' not in result
+    assert 'proven' not in solver.solve(FAST_HASH, max_turns=1)
+
+
+def test_found_but_not_proven_is_said(capsys):
+    # the cap stops the search inside the layer of the first win: it is a win, but maybe not the best one
+    result = solver.solve('1A6A2A7A3A', max_states=15000)
+    assert result['found'] is True and result['proven'] is False
+    solver.main(['--hash', '1A6A2A7A3A', '--max-states', '15000'])
+    assert 'not proven' in capsys.readouterr().out

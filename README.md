@@ -88,8 +88,8 @@ python autosolve.py --seed 2026 --deck-index 0 --method beam   # 9 cards: fast, 
 python autosolve.py --seed 2026 --deck-index 0 --method nrpa   # another fast search, slower, usually worse
 ```
 
-The answer says whether it is `proven`: the exact optimum. The exact search is proven up to 6 cards; from 7 cards on
-it stops at `--max-states` decks (default 1 million) and says `not proven`. `--method beam` (width `--beam-width`)
+The answer says whether it is `proven`: the exact optimum. The exact search is proven for `shortest` up to 6 cards; `safest` of 6 cards needs more than the default cap
+(`--max-states 1500000`). From 7 cards on it stops at `--max-states` decks (default 1 million) and says `not proven`. `--method beam` (width `--beam-width`)
 finds a win for 9-card decks in seconds but proves nothing. Measured limits and numbers:
 `docs/study/2026-12-26-solver-state-space.md`. `find_shortest_by_recursion.py` is the older name of the exact
 search with a bound `--max-turns`.

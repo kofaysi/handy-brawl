@@ -212,19 +212,19 @@ def _softmax(weights: list[float]) -> list[float]:
 
 
 def solve_nrpa(start_hash: str, objective: str = 'shortest', level: int = 3, iterations: int = 20, seed: int = 0,
-               max_rollouts: int = 5000, max_turns: int = 60) -> Solution:
+               max_rollouts: int | None = None, max_turns: int = 60) -> Solution:
     """
     Nested rollout policy adaptation: random games whose choices are learned from the best game found so far.
     A policy maps a move (deck before the turn, deck after the turn) to a weight; a rollout plays one game by
     choosing among the menu options with the probability exp(weight); level L repeats level L-1 `iterations` times
     and pulls the policy toward the best game. The answer is the best game of the whole run. `proven` is always
     False. Only random.Random(seed) is used, so the same arguments give the same line.
-    A run plays iterations ** level games (8,000 by default); `max_rollouts` only cuts it shorter.
+    A run plays iterations ** level games (8,000 by default); `max_rollouts` (default: no cap) cuts it shorter.
 
     :raises ValueError: for a hash that cannot be solved, an unknown objective or a bad number
     """
     start_hash = _check(start_hash, objective)
-    if level < 0 or iterations < 1 or max_rollouts < 1 or max_turns < 1:
+    if level < 0 or iterations < 1 or (max_rollouts is not None and max_rollouts < 1) or max_turns < 1:
         raise ValueError('level must be 0 or more; iterations, max_rollouts and max_turns at least 1.')
     start = deck.Deck(start_hash)
     status = hb.get_status(start)
@@ -296,7 +296,7 @@ def solve_nrpa(start_hash: str, objective: str = 'shortest', level: int = 3, ite
         policy = dict(policy)
         top = (-math.inf, [])
         for _ in range(iterations):
-            if rollouts >= max_rollouts:
+            if max_rollouts is not None and rollouts >= max_rollouts:
                 break
             result = nrpa(lvl - 1, policy)
             if result[0] >= top[0]:
@@ -340,7 +340,13 @@ def _report(sol: Solution, max_depth: int | None, method: str = 'bfs') -> str:
     stopped = f'not proven: stopped at {sol.states} decks' if method == 'bfs' \
         else f'not proven: {method} search, {sol.states} decks seen'
     if sol.found:
-        return f'found a win in {_turns(sol.turns)}, hero life {sol.hero} ({"proven" if sol.proven else stopped})'
+        if not sol.proven:
+            note = stopped
+        elif max_depth is not None:
+            note = f'proven inside {_turns(max_depth)}'
+        else:
+            note = 'proven'
+        return f'found a win in {_turns(sol.turns)}, hero life {sol.hero} ({note})'
     if sol.proven:
         inside = f' inside {_turns(max_depth)}' if max_depth is not None else ''
         return f'no win exists{inside} (proven)'
@@ -360,7 +366,8 @@ def make_parser() -> argparse.ArgumentParser:
                    help='bfs: exact (default); beam and nrpa: fast, not proven')
     p.add_argument('--level', type=int, default=3, help='nesting level of --method nrpa (default 3)')
     p.add_argument('--iterations', type=int, default=20, help='iterations per level of --method nrpa (default 20)')
-    p.add_argument('--rollouts', type=int, default=5000, help='most games played by --method nrpa (default 5000)')
+    p.add_argument('--rollouts', type=int, default=None,
+                   help='most games played by --method nrpa (default: all of iterations ** level)')
     p.add_argument('--search-seed', type=int, default=0, help='random seed of --method nrpa (default 0)')
     p.add_argument('--beam-width', type=int, default=1000, help='decks kept per layer by --method beam (default 1000)')
     p.add_argument('--max-states', type=int, default=DEFAULT_MAX_STATES,

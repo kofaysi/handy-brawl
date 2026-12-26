@@ -14,7 +14,8 @@ appendix table below.
 | `1A6A2A7A3A8A4A` | 7 | not found in 2 million decks (122 s) | not found in 2 million decks (220 s) |
 | 9 cards (seed 2026, decks 0-4) | 9 | not found in 1 million decks (about 70 s each) | not tried |
 
-Up to 6 cards the answer is exact. From 7 cards on, the exact search with a cap of 1-2 million decks ends before the
+Up to 6 cards the answer is exact, but `safest` of 6 cards needs 1.39 million decks, more than the default
+`--max-states` (1 million): run it with `--max-states 1500000` or more, else it says `not proven`. From 7 cards on, the exact search with a cap of 1-2 million decks ends before the
 first win. So the exact search proves things for decks of 6 cards or less, and only the anytime searches work above.
 
 ## How good are the lines of beam search and NRPA
