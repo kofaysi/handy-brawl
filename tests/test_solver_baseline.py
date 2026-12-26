@@ -28,4 +28,4 @@ def test_solver_result_is_reproduced(path):
 def test_baseline_files_are_present():
     # fast tier: an empty baseline directory would otherwise pass the slow tier with 0 tests
     assert [os.path.basename(p) for p in FILES] == [
-        'solver-1A6A2A7A3A8A4A.json', 'solver-1A6A2A8A3A.json', 'solver-2A6A1A7A3A8A.json']
+        'solver-1A6A2A7A3A8A.json', 'solver-1A6A2A8A3A.json', 'solver-2A6A1A7A3A8A.json']

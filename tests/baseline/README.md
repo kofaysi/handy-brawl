@@ -41,13 +41,17 @@ The reproducibility of the engine itself is checked by `python simulate.py --see
 
 | deck | cards | result | time of the recording |
 |------|-------|--------|-----------------------|
-| `1A6A2A8A3A` | 5 | 8 turns, hero life 1.5 | about 2 s |
-| `2A6A1A7A3A8A` | 6 | 11 turns, hero life 2.0 | about 9 s |
-| `1A6A2A7A3A8A4A` | 7 | 11 turns, hero life 2.0 | about 50-70 s |
+| `1A6A2A8A3A` | 5 | 8 turns, hero life 1.5 | about 1 s |
+| `2A6A1A7A3A8A` | 6 | no game with fewer than 12 turns (the best game takes 12: the old baseline's 11 turns was not a legal game) | about 15 s |
+| `1A6A2A7A3A8A` | 6 | 11 turns, hero life 1.0 | about 9 s |
 
-The seeded decks of `simulate.py` (`--seed 2026 --deck-index 0..2`) have 9 cards and did not finish within 5 minutes,
-so the baseline uses short decks chosen by hand (the 6-card deck is a rearrangement of the 7-card one without card 4).
-The solver is not exhaustive: the files pin the default run only, the result can differ with another `--max-turns`.
+The solver is exact now (`autosolve.solve`, breadth-first, with the menu of the game: the monster may not "do
+nothing"). It was re-recorded on 2026-12-26: the old depth-first solver was not exhaustive and its games contained
+steps that the game forbids (see `docs/study/2026-12-26-solver-state-space.md`). The old 7-card baseline
+(`1A6A2A7A3A8A4A`) was dropped: an exact search does not finish for 7 cards (2 million decks without a win), so it
+cannot be reproduced; the 6-card deck `1A6A2A7A3A8A` replaced it. The seeded decks of `simulate.py` have 9 cards:
+use `autosolve.py --method beam` for them.
+The files pin the default run (`--max-turns 12`).
 
 ```
 pytest -m slow -q                 # about 1 minute: re-runs the solver for every file and compares
@@ -64,5 +68,5 @@ The solver baseline depends on the **engine rules**: it changes whenever the rul
 ```
 python find_shortest_by_recursion.py --hash 1A6A2A8A3A --out tests/baseline/solver/solver-1A6A2A8A3A.json
 python find_shortest_by_recursion.py --hash 2A6A1A7A3A8A --out tests/baseline/solver/solver-2A6A1A7A3A8A.json
-python find_shortest_by_recursion.py --hash 1A6A2A7A3A8A4A --out tests/baseline/solver/solver-1A6A2A7A3A8A4A.json
+python find_shortest_by_recursion.py --hash 1A6A2A7A3A8A --out tests/baseline/solver/solver-1A6A2A7A3A8A.json
 ```
