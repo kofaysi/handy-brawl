@@ -25,7 +25,7 @@ Each colour represents one of the characters.
 The life status is represented by square symbols:
 {'healthy': '◼', 'wounded': '⬓', 'exhausted': '◻'}
 The action is described by card indexes (0, 1,...) and symbols at the and of the line:
-{'damage': '✱', 'rotate': '⟳', 'delay': '<-', 'quicken': '->', 'flip': '↩', 'shield': '⛨', 'dodge': 'X', 'revive': '+'}
+{'hit': '✱', 'block': '⛨', 'heal': '+', 'rotate': '⟳', 'delay': '<-', 'quicken': '->', 'flip': '↩', 'dodge': 'X', 'push': '>>', 'pull': '<<'}
       [32m 6A◼[0m [32m 9A◼[0m [32m 7A◼[0m [34m 5A◼[0m [32m 8A◼[0m [34m 4A◼[0m [34m 1A◼[0m [34m 3A◼[0m [34m 2A◼[0m 
 {'hero': 5.0, 'monster': 4.0}
 Playing 2A (warrior, healthy):
