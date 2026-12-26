@@ -43,23 +43,51 @@ second opinion. No A* search and no compiled engine for now. The tuned scoring p
 
 ## The old depth-first solver against the exact solver
 
-The old values are the baselines recorded before commit `5b5ea4b` (`--max-turns 12`). The new values come from
-`autosolve.py` (breadth-first, the menu rule of the game: the monster may not "do nothing").
+This section is the comparison of the two solvers. It was measured on 2026-12-26 (Task 8 of the auto-solver plan).
+Keep it: it explains why the three solver baselines in `tests/baseline/solver/` were re-recorded.
 
-| deck | cards | objective | old solver | exact solver | the old value is |
+**The two solvers.**
+- *Old solver* (`find_shortest_by_recursion.py` before commit `da9edd0`): depth-first search with one "seen" set for all
+  branches. It reaches a deck first by an arbitrary, often long path and then refuses the shorter path later, so it is
+  not exhaustive. It also let the monster "do nothing" at every monster turn, which the game forbids
+  (`game.order_menu`). So some of its lines cannot be played in the real game. It only knew `shortest`.
+- *Exact solver* (`autosolve.py`, `--method bfs`, the default): breadth-first search. The first visit of a deck is by a
+  shortest path, so the result is the true optimum, with the menu rule of the game. `proven` means exactly that.
+
+**How to read the table.**
+- `turns` = the number of turns of the game. `hero` = the hero life at the win (higher is safer).
+- `shortest` = fewest turns, then most hero life. `safest` = most hero life, then fewest turns.
+- `proven` = the exact optimum. `not proven` = the search stopped at the cap (`--max-states`) or it is a heuristic
+  (beam search), so the line is real and playable but a better one may exist.
+- "Old solver" values are the baselines before commit `5b5ea4b` (`--max-turns 12`). The old solver had no `safest`,
+  so that column is empty for it.
+- Two different 6-card decks appear in this study: `2A6A1A7A3A8A` (here) and `1A6A2A7A3A8A` (the new baseline).
+
+| deck | cards | objective | old solver | exact solver | what it means |
 |---|---|---|---|---|---|
-| `1A6A2A8A3A` | 5 | `shortest` | 8 turns, hero 1.5 | 8 turns, hero 1.5 (proven) | the same |
-| `1A6A2A8A3A` | 5 | `safest` | (not offered) | 10 turns, hero 3.0 (proven) | the old line had hero 1.5, not the best |
-| `2A6A1A7A3A8A` | 6 | `shortest` | 11 turns, hero 2.0 | 12 turns, hero 1.0 (proven) | not a legal game (it uses a monster "do nothing") |
-| `2A6A1A7A3A8A` | 6 | `safest` | (not offered) | 19 turns, hero 3.0 (proven, 129 s) | |
-| `1A6A2A7A3A8A4A` | 7 | `shortest` | 11 turns, hero 2.0 | not found in 3 million decks (not proven, 219 s) | not checked |
-| `1A6A2A7A3A8A4A` | 7 | `safest` | (not offered) | not found in 3 million decks (not proven, 221 s) | |
-| `1A6A2A7A3A8A4A` | 7 | `shortest`, beam 1000 | | 11 turns, hero 3.0 (not proven, 1.3 s) | |
-| `1A6A2A7A3A8A4A` | 7 | `safest`, beam 1000 | | 11 turns, hero 3.0 (not proven, 7.7 s) | |
+| `1A6A2A8A3A` | 5 | `shortest` | 8 turns, hero 1.5 | 8 turns, hero 1.5 (proven) | Both agree. |
+| `1A6A2A8A3A` | 5 | `safest` | - | 10 turns, hero 3.0 (proven) | Two more turns give twice the hero life (1.5 against 3.0). |
+| `2A6A1A7A3A8A` | 6 | `shortest` | 11 turns, hero 2.0 | 12 turns, hero 1.0 (proven) | The old line was not a legal game (a monster "do nothing"). The real best is 12. |
+| `2A6A1A7A3A8A` | 6 | `safest` | - | 19 turns, hero 3.0 (proven, 129 s) | Needs `--max-states 1500000` or more. |
+| `1A6A2A7A3A8A4A` | 7 | `shortest` | 11 turns, hero 2.0 | no win in 3 million decks (not proven, 219 s) | The exact search is too small for 7 cards. The old value cannot be checked. |
+| `1A6A2A7A3A8A4A` | 7 | `safest` | - | no win in 3 million decks (not proven, 221 s) | The same. |
+| `1A6A2A7A3A8A4A` | 7 | `shortest`, beam 1000 | - | 11 turns, hero 3.0 (not proven, 1.3 s) | A legal game: at most 11 turns are needed. |
+| `1A6A2A7A3A8A4A` | 7 | `safest`, beam 1000 | - | 11 turns, hero 3.0 (not proven, 7.7 s) | Hero 3.0 is possible; a higher value may exist. |
 
-For the 7-card deck the exact search does not finish, so the old value cannot be called right or wrong. The beam
-search gives a legal game of 11 turns with hero life 3.0: at most 11 turns are needed, and hero life 3.0 is possible.
-The old baseline of this deck was dropped; the 6-card deck `1A6A2A7A3A8A` (11 turns, hero 1.0) replaced it.
+**What follows from it.** (1) A baseline that pins a wrong optimum is misleading, so the old 6-card value (11) was
+replaced by the proven 12. (2) The 7-card deck cannot be solved exactly in Python: each extra card multiplies the
+number of decks by 3 to 5. Use `--method beam` there. (3) The old 7-card baseline was dropped, and the 6-card deck
+`1A6A2A7A3A8A` (11 turns, hero 1.0) took its place in `tests/baseline/solver/`.
+
+**How to measure it again** (from the repo root; the times are for one development PC):
+
+```
+.venv/Scripts/python autosolve.py --hash 1A6A2A8A3A --objective shortest
+.venv/Scripts/python autosolve.py --hash 2A6A1A7A3A8A --objective safest --max-states 3000000
+.venv/Scripts/python autosolve.py --hash 1A6A2A7A3A8A4A --method beam --beam-width 1000
+```
+
+The old values can be read from git: `git show 5b5ea4b^:tests/baseline/solver/solver-<hash>.json`.
 
 ## Appendix: all runs
 
