@@ -22,19 +22,19 @@
 
 **The "this deck has been played already" question.** Two different things share the idea:
 - `game.py` (a human or a policy plays): the rule is per game. It only stops the player from walking in a circle. Because the deck hash is the whole state and the game has no randomness, going back to a deck already seen in this game never helps a win. It is a heuristic, not a book rule, and it does not change any shortest or safest result.
-- The old solver (`find_shortest_by_recursion.py`): the visited set is shared by all branches, but the depth-first search reaches a deck first by an arbitrary, often long path, and then refuses the later shorter path. That is why it is not exhaustive: measured on 2026-12-26, the 6-card deck `2A6A1A7A3A8A` has a win in 10 turns, the solver baseline says 11; the 5-card deck `1A6A2A8A3A` has a win with hero life 3.0, the baseline says 1.5.
+- The old solver (`find_shortest_by_recursion.py`): the visited set is shared by all branches, but the depth-first search reaches a deck first by an arbitrary, often long path, and then refuses the later shorter path. That is why it is not exhaustive. It also offers the monster "do nothing" at every monster turn, which the game loop forbids (`game.order_menu`): measured with the exact solver on 2026-12-26 (Task 1 and 2 of this plan), the 6-card deck `2A6A1A7A3A8A` needs 12 turns (hero life 1.0) in the real game, while the solver baseline says 11 turns (hero life 2.0), a game that cannot be played. For the 5-card deck `1A6A2A8A3A` both agree on the shortest game (8 turns, hero life 1.5).
 - In a breadth-first search the same "seen" set is exactly right: the first visit of a deck is by a shortest path, so a later arrival can only be longer. This plan uses it that way.
 
-**The size of the problem (measured on 2026-12-26 with the engine as it is).**
+**The size of the problem (measured on 2026-12-26 with the real menu rule, after Task 3).**
 
-| deck | cards | decks reached (all) | time | first win | best hero at a win |
+| deck | cards | decks reached | time | `shortest` | `safest` |
 |---|---|---|---|---|---|
-| `1A6A2A7A` | 4 | 5,780 | 0.9 s | 8 turns | 2.0 |
-| `1A6A2A7A3A` | 5 | 116,738 | 15 s | 7 turns | 3.0 |
-| `1A6A2A8A3A` | 5 | 116,774 | 17 s | 8 turns | 3.0 |
-| `2A6A1A7A3A8A` | 6 | over 528,000 after 10 turns, not finished | 42 s | 10 turns | 2.0 (so far) |
+| `1A6A2A7A` | 4 | 2,873 (all) | 0.3 s | 10 turns, hero 1.0 | 18 turns, hero 2.0 |
+| `1A6A2A7A3A` | 5 | 73,511 (all) | 5.7 s | 8 turns, hero 1.5 (18,076 decks, 0.7 s) | 10 turns, hero 3.0 |
+| `2A6A1A7A3A8A` | 6 | 228,062 up to the first win | 14 s | 12 turns, hero 1.0 | not measured |
+| `1A6A2A7A3A8A4A` | 7 | no win in the first 2,000,000 decks | 122 s | not found | not measured |
 
-Each extra card multiplies the numbers by about 4 to 5. A 9-card deck is probably out of reach for an exhaustive search in Python (hundreds of millions of decks). So every result has a `proven` flag, the exact search has a cap, and the anytime searches (Tasks 4 and 5) give a line for big decks without a proof. Task 6 measures all three and asks the user what else to build for the big decks. My calls (the user can change them): the default cap is 1,000,000 decks (about 250 MB); `safest` on 7 or more cards is expected to hit the cap.
+Each extra card multiplies the numbers by about 3 to 5. A 9-card deck is probably out of reach for an exhaustive search in Python (hundreds of millions of decks). So every result has a `proven` flag, the exact search has a cap, and the anytime searches (Tasks 4 and 5) give a line for big decks without a proof. Task 6 measures all three and asks the user what else to build for the big decks. My calls (the user can change them): the default cap is 1,000,000 decks (about 250 MB); `safest` on 7 or more cards is expected to hit the cap.
 
 **Why these two anytime searches (and not others).** A game is a list of menu picks and replays exactly, so a search can work on `game.play`-style sequences without a second copy of the rules.
 - *Beam search*: layer by layer like the exact search, but only the best `beam_width` decks of each layer go on. Simple, fast, deterministic; it can miss the only way to win when the score points the wrong way.
