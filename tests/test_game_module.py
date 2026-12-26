@@ -111,3 +111,23 @@ def test_every_menu_is_reported_before_its_deck_is_played():
             assert kinds[i - 1] in ('menu', 'auto')
         if kind == 'auto':
             assert kinds[i - 1] == 'menu'
+
+
+def test_order_menu_uses_the_engine_key():
+    import handybrawl as hb
+    outcomes = hb.play_card(deck.Deck('1A6A2A7A3A'))
+    expected = sorted(outcomes, key=hb.menu_key, reverse=True)
+    for i, d in enumerate(expected):
+        if d.is_pass:
+            expected.insert(0, expected.pop(i))
+            break
+    menu = list(outcomes)
+    game.order_menu(menu)
+    assert [d.hash_str for d in menu] == [d.hash_str for d in expected]
+    assert menu[0].is_pass
+
+
+def test_is_pass_marks_only_do_nothing():
+    import handybrawl as hb
+    outcomes = hb.play_card(deck.Deck('1A6A2A'))
+    assert [d.is_pass for d in outcomes].count(True) == 1

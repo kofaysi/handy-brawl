@@ -77,7 +77,7 @@ def choose_option(policy, rng, decks, candidates):
         return candidates[-1]
     if policy == 'active':
         for i in candidates:
-            if decks[i].actions[0] is not None:  # not the "do nothing" outcome
+            if not decks[i].is_pass:  # not the "do nothing" outcome
                 return i
         return candidates[0]
     if policy == 'random':
@@ -86,24 +86,6 @@ def choose_option(policy, rng, decks, candidates):
 
 
 # ---------------------------------------------------------------- one game
-
-def recreate_game(final_hash):
-    """
-    The same walk as hb.recreate_game() (what play_a_game.py reports at the end of a game),
-    but it stops, if the chain of decks runs in a circle (revisiting the start deck makes one),
-    where hb.recreate_game() would never return.
-
-    :return: (list of hashes from the first to the last, True if a circle has been cut)
-    """
-    chain, seen, d_hash = [], set(), final_hash
-    while d_hash:
-        if d_hash in seen:
-            return chain[::-1], True
-        seen.add(d_hash)
-        chain.append(d_hash)
-        d_hash = hb.game_turns.get(d_hash)
-    return chain[::-1], False
-
 
 def play_game(start_hash, policy, rng, max_turns):
     """
@@ -120,7 +102,7 @@ def play_game(start_hash, policy, rng, max_turns):
     turns = result.turns
     final = result.final
     status = hb.get_status(final)
-    chain, cyclic = recreate_game(final.hash_str)
+    chain, cyclic = hb.walk_chain(hb.game_turns, final.hash_str)
     return {
         'start': start_hash,
         'policy': policy,

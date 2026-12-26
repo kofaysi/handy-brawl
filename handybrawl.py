@@ -696,13 +696,26 @@ def recreate_game(d_hash):
 
     :return: list of hashes of decks starting by the hash of the start deck and ending by d_hash.
     """
-    game = []
-    seen = set()
-    while d_hash and d_hash not in seen:
+    return walk_chain(game_turns, d_hash)[0]
+
+
+def walk_chain(turns, last):
+    """
+    Walk back from the deck hash `last` to the start deck of the game: turns[result] = origin.
+    A chain that runs in a circle (the game returned to a deck it had before) is cut at the first repeated deck.
+
+    :param turns: dict, deck hash of a result -> deck hash of its origin
+    :param last: the hash of the last deck
+    :return: (list of hashes from the first deck to `last`, True if a circle has been cut)
+    """
+    chain, seen, d_hash = [], set(), last
+    while d_hash:
+        if d_hash in seen:
+            return chain[::-1], True
         seen.add(d_hash)
-        game.append(d_hash)
-        d_hash = game_turns.get(d_hash)
-    return game[::-1]
+        chain.append(d_hash)
+        d_hash = turns.get(d_hash)
+    return chain[::-1], False
 
 
 def report_game_status(game):
@@ -805,7 +818,7 @@ def play_card(d):
         decks_new_i = [d]
 
     # sort results by their decreasing her status, and increasing monster status
-    decks_new_i.sort(key=_menu_key, reverse=True)
+    decks_new_i.sort(key=menu_key, reverse=True)
 
     # the hero has an option not to apply any action and do nothing
     # if cards[deck.cards[0][0]]['header']['type'] == 'hero':
@@ -828,8 +841,11 @@ def play_card(d):
     return decks_new_i
 
 
-def _menu_key(d_i):
-    """The sort key of the outcomes: hero status, minus the monster status, and the hash as the last tie-break."""
+def menu_key(d_i):
+    """
+    The sort key of the outcomes of a turn: hero status, minus the monster status, and the hash as the last
+    tie-break. play_card() and game.order_menu() both order the menu by it.
+    """
     status = get_status(d_i)
     return status.get('hero'), -status.get('monster'), d_i.hash_str
 

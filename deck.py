@@ -122,6 +122,11 @@ class Deck:
         """True if the i-th card has the same side as the top card."""
         return CARDS[self.cards[i][0]].side == CARDS[self.cards[0][0]].side
 
+    @property
+    def is_pass(self):
+        """True for the outcome "do nothing": its first action is None."""
+        return self.actions[0] is None
+
     def add_action(self, action):
         self.actions += [element for element in action]
 

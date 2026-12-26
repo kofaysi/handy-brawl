@@ -73,13 +73,13 @@ def card_str(card) -> str:
 def order_menu(decks_new: list[Deck]) -> int:
     """
     Put the outcomes of a turn in the order of the menu (in place) and return the first selectable index.
-    The order is decreasing hero status, increasing monster status (stable sort), "do nothing" first.
+    The order is hb.menu_key (decreasing hero status, increasing monster status, then the hash), "do nothing" first.
     The monster may not choose "do nothing" (index 0) when it has another outcome: its menu starts at index 1.
     """
-    decks_new.sort(key=lambda dx: (hb.get_status(dx).get('hero'), -hb.get_status(dx).get('monster')), reverse=True)
+    decks_new.sort(key=hb.menu_key, reverse=True)
     # place the "no change, no action, do nothing" deck first
     for i, deck_new_i in enumerate(decks_new):
-        if deck_new_i.actions[0] is None:
+        if deck_new_i.is_pass:
             decks_new.insert(0, decks_new.pop(i))
             break
     return min(1, len(decks_new) - 1) if decks_new[0].side() == 'monster' else 0

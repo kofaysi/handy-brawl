@@ -27,3 +27,9 @@ def test_recreate_game_stops_on_a_circle():
     proc = subprocess.run([sys.executable, '-c', code], cwd=ROOT, capture_output=True, text=True, timeout=5)
     assert proc.returncode == 0, proc.stderr
     assert proc.stdout.strip() == "['B', 'A']"
+
+
+def test_walk_chain_cuts_a_circle():
+    import handybrawl as hb
+    assert hb.walk_chain({'A': 'B', 'B': 'A'}, 'A') == (['B', 'A'], True)
+    assert hb.walk_chain({'C': 'B', 'B': 'A'}, 'C') == (['A', 'B', 'C'], False)
