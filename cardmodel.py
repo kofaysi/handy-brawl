@@ -140,10 +140,14 @@ def wounded_count(threshold, *then): return Action('wounded', f'>{threshold}', N
 def swarm(*then): return Action('swarm', None, None, tuple(then))
 
 
-def sec(face, life, *rows, features=(), shield=None, dodge=None, fire=None, **props):
-    """A section. A row is a list of actions. A reaction is a list of the actions after the arrow ([] for none)."""
-    reactions = {name: tuple(actions) for name, actions in (('shield', shield), ('dodge', dodge), ('fire', fire))
-                 if actions is not None}
+def sec(face, life, *rows, features=(), **named):
+    """
+    A section. A row is a list of actions. A named argument is a reaction when its name is in REACTIONS
+    (shield=[rotate()]: the actions after the arrow, [] for none) and a property of the section otherwise
+    (rage=2). An unknown name is found by validate_card().
+    """
+    reactions = {name: tuple(actions) for name, actions in named.items() if name in REACTIONS and actions is not None}
+    props = {name: value for name, value in named.items() if name not in REACTIONS}
     return Section(face, life, frozenset(features), reactions, props, tuple(tuple(row) for row in rows))
 
 
