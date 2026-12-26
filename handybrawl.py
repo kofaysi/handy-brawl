@@ -132,7 +132,7 @@ def adjust_deck(d, p, t):
                     and d.is_ally(i_adjusted)) \
                         or ((t == 'enemy' or t == 'any')
                             and not d.is_ally(i_adjusted)
-                            and not ('heavy' in d.section(i_adjusted).features)):
+                            and 'heavy' not in d.section(i_adjusted).features):
                     d_new = move_card(d_adjusted, i_adjusted, j)
                     trap_exists = _trap_triggers(d, j)
                     if not d.is_ally(j) and trap_exists:

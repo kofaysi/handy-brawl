@@ -9,7 +9,7 @@ Cards of a character that is not implemented yet are listed here as well; charac
 
 This module must not import the engine or colorama (the engine imports this module).
 """
-from cardmodel import (HERO, MONSTER, HEALTHY, WOUNDED, EXHAUSTED, ANY, ENEMY, ALLY, SELF, BOTH, ALL, HERO_TARGET, INF,
+from cardmodel import (HERO, MONSTER, HEALTHY, WOUNDED, EXHAUSTED, ANY, ENEMY, ALLY, SELF, BOTH, HERO_TARGET, INF,
                        hit, delay, quicken, push, pull, heal, resurrect, maneuver, rotate, flip, arrow, inspire,
                        teleport, ablaze, fireball, claws, void, death, pay_fire, count_rage, wounded_count, swarm,
                        sec, card)
