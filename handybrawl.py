@@ -35,6 +35,8 @@ def _front_card_blocks(d, feature):
     rules pending: never fired before this refactor either. The old code compared the set of features with a
     string, which is always False. The characters plan decides the rule (then: `feature in features`).
     """
+    if len(d) < 2:  # a one card deck (the tail of an inspire) has no card behind the top card
+        return False
     return d.section(1).features == feature
 
 
@@ -159,6 +161,16 @@ def make_copy(d):
     d_new.actions = list(d.actions)
     d_new.prev = d.prev
     return d_new
+
+
+def _tail(d, i):
+    """A new deck of copies of the cards from the i-th card down. The deck d does not change."""
+    return deck.Deck([[card[0], card[1]] for card in d.cards[i:]])
+
+
+def _range_of(amount, d):
+    """The range as an int: 'inf' is the whole deck below the top card, an int stays as it is."""
+    return len(d) - 1 if amount == 'inf' else amount
 
 
 def move_deck(d, r, t):
@@ -638,6 +650,7 @@ def teleport_deck(d, t):
     :param d: the current deck
     # todo change 'any' to 'both' for teleporting one enemy and one ally, correct the code accordingly
     :param t: the target of teleport ('ally', 'enemy', 'any')
+    :return: the new decks
     """
     ds_new = []
     is_venom = _front_card_blocks(d, 'venom')
@@ -649,37 +662,42 @@ def teleport_deck(d, t):
 
     for i in range(len(d)):
         for j in range(i+1, len(d)):
-            if i < j \
-                    and ((t == 'both' and d.side(i) != d.side(j))
-                         or (t == 'ally' and first_card_type == d.side(i) == d.side(j))
-                         or (t == 'enemy' and first_card_type != d.side(i) == d.side(j))):
-                d_new = d.copy()
-                d_new[i], d_new[j] = d_new[j], d_new[i]
+            if ((t == 'both' and d.side(i) != d.side(j))
+                    or (t == 'ally' and first_card_type == d.side(i) == d.side(j))
+                    or (t == 'enemy' and first_card_type != d.side(i) == d.side(j))):
+                d_new = make_next(d)
+                d_new.cards[i], d_new.cards[j] = d_new.cards[j], d_new.cards[i]
+                d_new.add_action([f'{i}<->{j}'])
                 ds_new.append(d_new)
     return ds_new
 
 
 def inspire_deck(d, t='enemy'):
     """
-    Apply play_card() for the part of the deck and concatenate results with the origin
+    Play the card i of the deck as if the cards above it did not exist.
+    Collect every possible optional result (new deck).
 
     Game rules applicable:
         Inspire: Activate other closest ally card from the middle of the deck.
             Treat all the cards above it as if they didn't exist.
+    The text says "other" card: the top card does not inspire itself, so i starts at 1.
+    rules pending: the characters plan confirms this with the user.
 
     :param d: the current deck
     :param t: target
+    :return: the new decks
     """
     ds_new = []
     is_monster_turn = d.side(0) == 'monster'
-    for i, _ in enumerate(d):
+    for i in range(1, len(d)):
         if (t == 'ally' and d.is_ally(i)) or \
                 (t == 'enemy' and not d.is_ally(i)) or \
                 t == 'any':
-            ds_new_i = play_card(d[i:])
-            for d_new_i in ds_new_i:
-                d_new = d[:i] + d_new_i
-                if d_new != d:
+            for d_new_i in play_card(_tail(d, i)):
+                d_new = make_next(d)
+                d_new.cards = [[card[0], card[1]] for card in d.cards[:i]] + d_new_i.cards
+                d_new.actions = list(d_new_i.actions)
+                if deck_changed(d, d_new, 0):
                     ds_new.append(d_new)
             if is_monster_turn:
                 return ds_new
@@ -852,41 +870,25 @@ def menu_key(d_i):
 
 
 def death_deck(d, t):
-    """
-
-    :param d:
-    :param t:
-    :return:
-    """
-    pass
+    """The action 'death': rules pending, so it is refused."""
+    raise NotImplementedError("The action 'death' is not implemented yet.")
 
 
 def void_deck(d, t):
-    """
-
-    :param d:
-    :param t:
-    :return:
-    """
-    pass
+    """The action 'void': rules pending, so it is refused."""
+    raise NotImplementedError("The action 'void' is not implemented yet.")
 
 
 def claws_deck(d, r, t):
-    """
-
-    :param d:
-    :param r:
-    :param t:
-    :return:
-    """
-    pass
+    """The action 'claws': rules pending, so it is refused."""
+    raise NotImplementedError("The action 'claws' is not implemented yet.")
 
 
 
 # ---------------------------------------------------------------- the action table
 # One small named function per action name: the deck, the action and the card that acts (registry.py).
 # Without a handler (flip, the conditions pay fire / count rage / wounded / swarm, ablaze, fireball) the action is
-# refused with NotImplementedError.
+# refused with NotImplementedError. The functions of claws, void and death refuse it the same way (rules pending).
 
 @handler('hit')
 def _play_hit(d, a, actor):
@@ -895,12 +897,12 @@ def _play_hit(d, a, actor):
 
 @handler('push')
 def _play_push(d, a, actor):
-    return move_deck(d, r=a.amount, t=a.target)  # range, target
+    return move_deck(d, r=_range_of(a.amount, d), t=a.target)  # range, target
 
 
 @handler('pull')
 def _play_pull(d, a, actor):
-    return move_deck(d, r=-a.amount, t=a.target)  # range, target
+    return move_deck(d, r=-_range_of(a.amount, d), t=a.target)  # range, target
 
 
 @handler('delay')
@@ -950,14 +952,14 @@ def _play_teleport(d, a, actor):
 
 @handler('death')
 def _play_death(d, a, actor):
-    return death_deck(d, t=a.target)  # rules pending: the function is empty
+    return death_deck(d, t=a.target)  # rules pending: the function says it is not implemented
 
 
 @handler('void')
 def _play_void(d, a, actor):
-    return void_deck(d, t=a.target)  # rules pending: the function is empty
+    return void_deck(d, t=a.target)  # rules pending: the function says it is not implemented
 
 
 @handler('claws')
 def _play_claws(d, a, actor):
-    return claws_deck(d, r=a.amount, t=a.target)  # rules pending: the function is empty
+    return claws_deck(d, r=a.amount, t=a.target)  # rules pending: the function says it is not implemented

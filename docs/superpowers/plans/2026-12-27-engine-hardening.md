@@ -78,22 +78,27 @@
 - Consumes: `registry.HANDLERS`, `registry.play_action(deck, action, actor=0)`, `cardmodel.ACTION_SPECS`, `Deck.cards`, `hb.make_next(d) -> Deck`, `Deck.add_action(list)`.
 - Produces: `hb._range_of(amount: int | str, d: Deck) -> int` (`'inf'` becomes `len(d) - 1`, an int stays); `hb._tail(d: Deck, i: int) -> Deck` (a fresh `Deck` of copies of `d.cards[i:]`); every handler returns `list[Deck]` or raises `NotImplementedError`.
 
-- [ ] **Step 1: Write the failing tests** in `tests/test_handlers_smoke.py`.
+- [x] **Step 1: Write the failing tests** in `tests/test_handlers_smoke.py`.
   - `test_every_handler_gives_decks_or_not_implemented`: for each `name` in `registry.HANDLERS`, build one `Action` from `ACTION_SPECS[name]` for every combination of one amount kind (`1` for `int`, `'inf'`, `'any'`, `'all'`, `None`) and every target in the spec, and run `play_action` on `Deck('1A6A2A7A3A')` (hero on top) and `Deck('6A1A7A2A3A')` (monster on top). Assert the result is a `list` of `Deck`, or that `NotImplementedError` was raised. Collect all failures in one list and assert it is empty, so one run shows every crash.
   - `test_stubs_are_refused_readably`: `claws`, `void`, `death` raise `NotImplementedError` with the action name in the message (`match="'claws'"` and so on).
   - `test_push_and_pull_accept_inf`: `play_action(Deck('1A6A2A'), Action('push', 'inf', 'enemy'))` and the same for `'pull'` return a list; with `'inf'` the result equals the result with the integer `len(deck) - 1`.
   - `test_teleport_swaps_two_allies`: build one hero card with `cardmodel.card(...)` whose only action is `teleport('ally')`, monkeypatch `cards.CARDS` the way `tests/rules/test_warrior_ogre_actions.py` does (read its first 60 lines for the pattern), deck of three hero cards; assert the outcomes contain the decks with each pair of ally positions swapped, and that every such outcome has a non-empty `actions`.
   - `test_inspire_runs_the_other_card_and_terminates`: a hero card whose row is `inspire(ALLY)` on top of a hero card whose row is `hit(1, ENEMY)`, a monster below; assert it returns decks (no `RecursionError`: the top card must not inspire itself) and that the result contains the deck where the monster card is wounded.
   - `test_inspire_leaves_the_cards_above_the_inspired_one_untouched`: the cards above the inspired card are in the outcome in their old order and faces.
-- [ ] **Step 2: Run to see them fail.** Run: `.venv/Scripts/python -m pytest tests/test_handlers_smoke.py -v`. Expected: FAIL with `TypeError: 'Deck' object is not iterable`, `AttributeError: ... 'copy'`, `None` results, and `TypeError` for `'inf'`.
-- [ ] **Step 3: Implement.**
+  *(Done. Note: the monkeypatch pattern named in the plan is not in `test_warrior_ogre_actions.py`; I used `monkeypatch.setitem(cards.CARDS, ...)` with made-up cards 91 and up. The amount combinations are only the kinds the spec allows (a hit with `'all'` is not a real card). Extra tests: `_range_of`, `_tail`, the teleport text in a menu line, and a teleport that leaves the start deck alone.)*
+- [x] **Step 2: Run to see them fail.** Run: `.venv/Scripts/python -m pytest tests/test_handlers_smoke.py -v`. Expected: FAIL with `TypeError: 'Deck' object is not iterable`, `AttributeError: ... 'copy'`, `None` results, and `TypeError` for `'inf'`.
+  *(Done. RED: 12 of 12 failed before the code change, as expected.)*
+- [x] **Step 3: Implement.**
   - `teleport_deck(d, t) -> list[Deck]`: for each allowed pair `(i, j)` (the loop and the `t` conditions stay as they are), `d_new = make_next(d)`, swap `d_new.cards[i]` and `d_new.cards[j]`, `d_new.add_action([f'{i}<->{j}'])`. Remove the dead `if i < j` (it repeats the range).
   - `inspire_deck(d, t='enemy') -> list[Deck]`: same loop, but start at index 1 (the text of the rule is "other closest ally card": the top card never inspires itself; **rules pending**, the characters plan confirms it with the user for the huntress). For each `i` build `tail = _tail(d, i)`, run `play_card(tail)`, and for each outcome build the result as `make_next(d)` with `cards = [copy of d.cards[:i]] + outcome.cards` and `actions = outcome.actions`. Skip a result equal to `d` (`deck_changed(d, d_new, 0)` is False). The monster stops after the first card `i` (as today).
   - `_range_of(amount, d)` and use it in `_play_push` and `_play_pull` (`move_deck(d, r=_range_of(a.amount, d), ...)` and `-_range_of(...)`); `move_deck` itself is unchanged.
   - `death_deck`, `void_deck`, `claws_deck`: `raise NotImplementedError(f'The action {name!r} is not implemented yet.')`. Check the registered handlers `_play_death/_play_void/_play_claws` still say `# rules pending`.
   - Check `display.py`/`play_a_game.menu_action_text` renders the text `'i<->j'` without an error (see `tests/test_display_actions.py` for the format; add one case there if the renderer would fail on it).
-- [ ] **Step 4: Run the tests and the full gate.** Expected: the new tests PASS; the gate of "Global Constraints" is green and `compare.py --check` is identical (no card 1-9 reaches these functions).
-- [ ] **Step 5: Commit:** `git add handybrawl.py tests/test_handlers_smoke.py` (and `tests/test_display_actions.py` if changed), `git commit -m "fix: inspire, teleport, push/pull with inf and the stub actions no longer crash on a real deck"`.
+  *(Done. Note: two findings. (1) `_front_card_blocks` crashed with `IndexError` on a one card deck, which an inspire of the last card makes (the tail has one card). It now returns False for a deck of fewer than two cards; the rule is unchanged (`# rules pending` stays). (2) `menu_action_text` already shows `'i<->j'` without an error, so `tests/test_display_actions.py` is not changed; the case is in `test_handlers_smoke.py`. The stub functions use the literal name in the message, not `{name!r}`.)*
+- [x] **Step 4: Run the tests and the full gate.** Expected: the new tests PASS; the gate of "Global Constraints" is green and `compare.py --check` is identical (no card 1-9 reaches these functions).
+  *(Done. 316 tests pass; ruff, `compare.py --check`, `--replay` and the simulate verify are green; baselines identical.)*
+- [x] **Step 5: Commit:** `git add handybrawl.py tests/test_handlers_smoke.py` (and `tests/test_display_actions.py` if changed), `git commit -m "fix: inspire, teleport, push/pull with inf and the stub actions no longer crash on a real deck"`.
+  *(Done. Committed.)*
 
 ### Task 2: One gate for the webs and venom features
 
