@@ -49,6 +49,57 @@ def normalize_hash(s_hash: str) -> str:
     return s_hash
 
 
+# A user types this mark first to say: the cards are in the order of the screen.
+SCREEN_MARK = '<'
+# The life symbols that the screen prints after a card, like 5A◼. Keep in step with display.card_status_symbols.
+LIFE_SYMBOLS = '◼⬓◻'
+
+_CARD = r'\d+[ABCD]'
+
+
+def reverse_hash(d_hash: str) -> str:
+    """
+    Gives the same cards in the opposite order. Each card stays whole.
+    Example: '1A6A2B' -> '2B6A1A'.
+
+    :param d_hash: a canonical hash
+    :raises ValueError: if the text is not made of cards like 12A
+    """
+    if not re.fullmatch(f'(?:{_CARD})+', d_hash):
+        raise ValueError(f'This is not a canonical deck hash: {d_hash!r}.')
+    return ''.join(reversed(re.findall(_CARD, d_hash)))
+
+
+def parse_typed_hash(text: str) -> tuple[str, bool]:
+    """
+    Reads a deck typed or pasted by a user, in one of two orders.
+
+    Hash order is the old form, the top card is last, like the hash:
+        '1 6 2' -> ('1A6A2A', False)
+    Screen order has the top card first, like the deck line on the screen.
+    It starts with the mark '<' or has life symbols, like a pasted line:
+        '< 1 6 2' -> ('2A6A1A', True)
+        ' 1A◼  6A◼  2A◼ ' -> ('2A6A1A', True)
+    A pasted menu line is also read: its number and its action groups are dropped.
+
+    The result is not checked, use validate_hash() for that.
+
+    :return: the canonical hash and True if the text was read as screen order
+    """
+    text = re.sub(r'\x1b\[[0-9;]*m', '', text).strip()
+    screen = text.startswith(SCREEN_MARK) or any(c in text for c in LIFE_SYMBOLS)
+    if screen:
+        if text.startswith(SCREEN_MARK):
+            text = text[len(SCREEN_MARK):]
+        text = re.sub(r'^\s*\d+\s*:', '', text)
+        text = text.split('(')[0]
+        text = re.sub(f'[{LIFE_SYMBOLS}]', '', text)
+    d_hash = normalize_hash(text)
+    if screen and re.fullmatch(f'(?:{_CARD})+', d_hash):
+        d_hash = reverse_hash(d_hash)
+    return d_hash, screen
+
+
 def validate_hash(d_hash: str) -> str:
     """
     Checks a canonical hash of a deck that is going to be played.
