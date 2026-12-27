@@ -104,18 +104,18 @@ CARDS = {c.number: c for c in (
     # card 15
     card(15, 'vampire', MONSTER,
         sec('A', HEALTHY, [hit(1, ENEMY), hit(1, ENEMY), flip()], [hit(6, ENEMY), rotate()]),
-        sec('B', HEALTHY, [pull(3, ALLY), pull(3, ALLY)], [hit(3, ENEMY), hit(3, ENEMY), hit(3, ENEMY), rotate()]),
+        sec('B', HEALTHY, [pull(3, ALLY), pull(3, ALLY)], [hit(3, ENEMY), hit(3, ENEMY), hit(3, ENEMY), flip()]),
         sec('C', WOUNDED, [hit(1, ENEMY), hit(1, ENEMY), rotate()], [hit(5, ENEMY)]),
         sec('D', EXHAUSTED, [push(3, ENEMY)], [hit(5, ENEMY)])),
     # card 16
     card(16, 'vampire', MONSTER,
         sec('A', HEALTHY, [inspire(ALLY), rotate()]),
-        sec('B', HEALTHY, [inspire(ALLY), rotate()]),
+        sec('B', HEALTHY, [inspire(ALLY), inspire(ALLY), rotate()]),
         sec('C', WOUNDED, [push(2, ENEMY)], [hit(5, ENEMY)]),
         sec('D', EXHAUSTED, [inspire(ALLY)])),
     # card 17
     card(17, 'vampire', MONSTER,
-        sec('A', HEALTHY, [pull(3, ENEMY), hit(1, ENEMY), push(3, ENEMY), rotate()], [hit(5, ENEMY), rotate()]),
+        sec('A', HEALTHY, [pull(3, ENEMY), hit(1, ENEMY), push(3, ENEMY), rotate()], [pull(5, ALLY), rotate()]),
         sec('B', HEALTHY, [hit(INF, ENEMY), hit(INF, ENEMY), flip()]),
         sec('C', EXHAUSTED, [hit(5, ENEMY)], [pull(5, ALLY)]),
         sec('D', WOUNDED, [pull(5, ALLY), flip()], [pull(INF, ALLY)])),
@@ -127,7 +127,7 @@ CARDS = {c.number: c for c in (
             [push(INF, ENEMY), push(INF, ENEMY)], features=('heavy',), shield=[]),
         sec('C', EXHAUSTED, [push(INF, ENEMY), push(INF, ENEMY)]),
         sec('D', WOUNDED, [wounded_count(2, resurrect(ALLY), resurrect(ALLY), resurrect(ALLY), rotate())],
-            [push(INF, ENEMY)], features=('heavy',), shield=[])),
+            [hit(INF, ENEMY)], features=('heavy',), shield=[])),
     # card 19
     card(19, 'pyromancer', HERO,
         sec('A', HEALTHY, [pay_fire(2, heal(ALLY), heal(ALLY), rotate())],

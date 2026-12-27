@@ -34,10 +34,10 @@ Huntress (`huntress-check.md`): the trap hurts enemy cards that are moved over i
 | Table | ok | diff | fixed | intended | unclear | untested | rows |
 |---|---|---|---|---|---|---|---|
 | Rules (R) | 8 | 3 | 1 | 0 | 0 | 1 | 13 |
-| Card data (C) | 11 | 5 | 0 | 0 | 0 | 0 | 16 |
+| Card data (C) | 11 | 1 | 4 | 0 | 0 | 0 | 16 |
 
 Decisions of the user (2026-12-27, asked one at a time): `bug` for R1, R10, R11, R13, C2, C6, C9, C13 (with R10),
-C16. Every other row is `ok` or `untested` (R12: the resurrect is tried with the fix of R11).
+C16. Every other row is `ok` or `untested` (R12: the resurrect is tried with the fix of R11). C2, C6, C9, C16 are `fixed` (Task 10.2); C13 stays `diff` for Task 10.3 (with R10).
 
 ## Fix plan
 
@@ -87,21 +87,21 @@ cards 17 and 18: A, B healthy, C exhausted, D wounded. The code has the same liv
 | Id | Card and section | Printed card | `cards.py` (line) | Test | Status | Decision |
 |---|---|---|---|---|---|---|
 | C1 | 15 A | healthy; row 1: hit 1, hit 1, flip; row 2: hit 6, rot | l.106, same as printed | planned | ok | |
-| C2 | 15 B | healthy; row 1: pull 3 ally, pull 3 ally; row 2: hit 3, hit 3, hit 3, **flip** | l.107: the last icon is `rotate()` | planned | diff | bug. |
+| C2 | 15 B | healthy; row 1: pull 3 ally, pull 3 ally; row 2: hit 3, hit 3, hit 3, **flip** | l.107: the last icon is `rotate()` | `tests/rules/test_vampire_actions.py`: `test_vampire_card_data_of_the_changed_sections_is_the_printed_v25_card`, `test_vampire_15b_row_2_hits_three_times_and_flips_to_15d` | fixed | bug. Fixed: the last icon of row 2 is `flip()`. |
 | C3 | 15 C | wounded; row 1: hit 1, hit 1, rot; row 2: hit 5 | l.108, same as printed | planned | ok | |
 | C4 | 15 D | exhausted; row 1: push 3; row 2: hit 5 | l.109, same as printed | planned | ok | |
 | C5 | 16 A | healthy; row 1: inspire, rot | l.112, same as printed | planned | ok | |
-| C6 | 16 B | healthy; row 1: **inspire, inspire**, rot | l.113: `inspire(ALLY), rotate()` (one inspire) | planned | diff | bug. |
+| C6 | 16 B | healthy; row 1: **inspire, inspire**, rot | l.113: `inspire(ALLY), rotate()` (one inspire) | `tests/rules/test_vampire_actions.py`: `test_vampire_card_data_of_the_changed_sections_is_the_printed_v25_card`, `test_vampire_16b_two_inspires_in_a_row_activate_the_same_ally_twice` | fixed | bug. Fixed: row 1 is `inspire, inspire, rotate`. |
 | C7 | 16 C | wounded; row 1: push 2; row 2: hit 5 | l.114, same as printed | planned | ok | |
 | C8 | 16 D | exhausted; row 1: inspire | l.115, same as printed | planned | ok | |
-| C9 | 17 A | healthy; row 1: pull 3 (enemy), hit 1, push 3, rot; row 2: **pull 5 ally (teal), rot** | l.118: row 2 is `hit(5, ENEMY), rotate()` | planned | diff | bug. |
+| C9 | 17 A | healthy; row 1: pull 3 (enemy), hit 1, push 3, rot; row 2: **pull 5 ally (teal), rot** | l.118: row 2 is `hit(5, ENEMY), rotate()` | `tests/rules/test_vampire_actions.py`: `test_vampire_card_data_of_the_changed_sections_is_the_printed_v25_card`, `test_vampire_17a_row_2_pulls_the_furthest_ally_in_range_5_and_rotates` | fixed | bug. Fixed: row 2 is `pull(5, ALLY), rotate()`. |
 | C10 | 17 B | healthy; row 1: hit inf, hit inf, flip | l.119, same as printed | planned | ok | |
 | C11 | 17 C | exhausted; row 1: hit 5; row 2: pull 5 ally | l.120, same as printed | planned | ok | |
 | C12 | 17 D | wounded; row 1: pull 5 ally, flip; row 2: pull inf ally | l.121, same as printed | planned | ok | |
 | C13 | 18 A | healthy, block (no action after it), **Invulnerability**; row 1: condition exhausted 2+, resurrect x3, rot; row 2: hit inf, push 5 | l.124-125: the feature is `heavy`, wrong (see R10); the condition is R11 | planned | diff | bug (with R10). |
 | C14 | 18 B | healthy, block, heavy; row 1: condition exhausted 2+, resurrect x3, flip; row 2: push inf, push inf | l.126-127, same as printed (the condition: R11) | planned | ok | |
 | C15 | 18 C | exhausted; row 1: push inf, push inf | l.128, same as printed | planned | ok | |
-| C16 | 18 D | wounded, block, heavy; row 1: condition exhausted 2+, resurrect x3, rot; row 2: **hit inf** | l.129-130: row 2 is `push(INF, ENEMY)` | planned | diff | bug. |
+| C16 | 18 D | wounded, block, heavy; row 1: condition exhausted 2+, resurrect x3, rot; row 2: **hit inf** | l.129-130: row 2 is `push(INF, ENEMY)` | `tests/rules/test_vampire_actions.py`: `test_vampire_card_data_of_the_changed_sections_is_the_printed_v25_card` | fixed | bug. Fixed: row 2 is `hit(INF, ENEMY)`. Row 1 (the condition) is built in Task 10.4. |
 
 The tombstone lives, the blocks and the other features (heavy on 18 B and 18 D) are the same as printed in all
 16 sections. Condition rows: only the name and the amount differ (R11).
