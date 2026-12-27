@@ -233,8 +233,10 @@ Create one task per group of `bug` decisions of Task 6 and run each as described
 
 Monster. Pairs with the warrior (cards 1-5) and the huntress. Actions: `hit`, `push`, `pull`, `flip`, `inspire`, a block on card 18, `rotate`.
 
-- [ ] **Step 1:** write `docs/rules/vampire-check.md`. Rows: `flip` (what flips: the card's own side? `flip` in `handybrawl.py` line 73 and its uses: check against the rule text), `inspire` (rule: activate another ally card from the middle of the deck; "treat all the cards above it as if they didn't exist"; `inspire_deck` has a `t='enemy'` default and `is_monster_turn` early return: check `'any'` vs `'enemy'` in the card data), `push`/`pull` (distance, heavy cards, blocked by the end of the deck), the block of card 18 with the rules decided in Part A (mandatory, furthest in range, monster side), and every card side against the printed card.
-- [ ] **Step 2: Gate G-V1:** one row at a time with the user. **Step 3:** commit the table: `docs: rules check of the vampire`.
+- [x] **Step 1:** write `docs/rules/vampire-check.md`. Rows: `flip` (what flips: the card's own side? `flip` in `handybrawl.py` line 73 and its uses: check against the rule text), `inspire` (rule: activate another ally card from the middle of the deck; "treat all the cards above it as if they didn't exist"; `inspire_deck` has a `t='enemy'` default and `is_monster_turn` early return: check `'any'` vs `'enemy'` in the card data), `push`/`pull` (distance, heavy cards, blocked by the end of the deck), the block of card 18 with the rules decided in Part A (mandatory, furthest in range, monster side), and every card side against the printed card.
+  *(Done. Note: 13 R rows and 16 C rows; the printed cards were read at 200 and 400 dpi. Findings: card 18 A has the feature Invulnerability (the code has heavy), the condition on 18 is Exhaustion (code: `wounded_count` with `>2`, no handler), the flip has no handler, four data rows differ (15 B, 16 B, 17 A, 18 D). Commit f5d1af7.)*
+- [x] **Step 2: Gate G-V1:** one row at a time with the user. **Step 3:** commit the table: `docs: rules check of the vampire`.
+  *(Done (Step 3, the commit, too). Note: eight questions, all answered A (bug): R1 (flip A<->C, B<->D), R10, R11, R13 (the ogre trap + monster pull case left over from the huntress work: the pulled card also stops when the damage made it heavy), C2, C6, C9, C16. Fix groups are in the table, section Fix plan.)*
 
 ### Task 10: Fix tasks, vampire; then close the vampire
 
