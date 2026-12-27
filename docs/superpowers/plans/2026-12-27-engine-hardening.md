@@ -1,6 +1,8 @@
 # Engine Hardening Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+>
+> **When the plan is done:** mark every finished step `- [x]` in this file, then move the file to `docs/superpowers/plans/done/` with `git mv` and commit both changes (`docs: mark <plan> done and move it to done`).
 
 **Goal:** Remove the crashes and the design burdens that a code review of the engine found (2026-12-27), before the characters 10-36 are added, without changing one result for the cards 1-9.
 

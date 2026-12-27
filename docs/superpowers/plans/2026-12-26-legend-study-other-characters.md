@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 >
+> **When the plan is done:** mark every finished step `- [x]` in this file, then move the file to `docs/superpowers/plans/done/` with `git mv` and commit both changes (`docs: mark <plan> done and move it to done`).
+>
 > **This plan has real stops.** Tasks 6, 9, 11 and 13 (the rules checks) need the user's decision, row by row. They are NOT "rulings, not stalls" items: stop and ask the user, in the style described in "Rules-check style" below. Do not guess a rule.
 
 **Goal:** (1) Make the start legend of `play_a_game.py` use the same words as the card text. (2) Play the cards 1-9 with the new rules and write down what happens. (3) Bring the other characters (huntress, vampire, pyromancer, spider, cursed, werewolf, demon: cards 10-36) into the engine, one character at a time, after a one-by-one rules check with the user.
