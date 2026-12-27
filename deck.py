@@ -138,6 +138,7 @@ class Deck:
             self.cards = []
         else:
             raise TypeError(f'A deck is made from a hash (str) or a list of cards, not {type(parameter).__name__}')
+        self._hash = None   # the cached hash_str, cleared by set_face() and set_cards()
         # self.origin = Deck()  # The origin can be assigned without initialisation.
         self.actions = []
         self.prev = None
@@ -160,14 +161,25 @@ class Deck:
     @property
     def hash_str(self):
         """
-        The method is a property. Use assignment
+        The hash of the deck as text, like '1A6A2A'. It is a property, and it is cached:
+        the cache is cleared by set_face() and set_cards().
             new = Deck(other.hash_str)
-        to get the hash_str for a new deck
-            new.hash_str
 
-        :return: int hash
+        :return: str hash
         """
-        return ''.join([str(card[0]) + card[1] for card in self.cards])
+        if self._hash is None:
+            self._hash = ''.join([str(card[0]) + card[1] for card in self.cards])
+        return self._hash
+
+    def set_face(self, i, face):
+        """Turn the i-th card to the face (section letter 'A'-'D'). Use this, never write to `cards[i][1]`."""
+        self.cards[i][1] = face
+        self._hash = None
+
+    def set_cards(self, cards):
+        """Give the deck another list of [number, face] cards. Use this, never write to `cards`."""
+        self.cards = cards
+        self._hash = None
 
     def side(self, i=0):
         """'hero' or 'monster': the side of the i-th card (default: the top card)."""

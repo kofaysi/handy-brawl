@@ -33,7 +33,7 @@ def states():
             lowest = game.order_menu(menu)
             pick = rng.choice(menu[lowest:])
             d = deck.Deck(pick.hash_str)
-            d.cards = hb.back_shift(d.cards)
+            d.set_cards(hb.back_shift(d.cards))
             status = hb.get_status(d)
             if status['hero'] == 0 or status['monster'] == 0:
                 break
@@ -80,7 +80,7 @@ def test_make_copy_is_independent():
     copy = hb.make_copy(source)
     assert copy.hash_str == source.hash_str and copy.prev is source.prev
     before = source.hash_str
-    copy.cards[0][1] = 'D' if copy.cards[0][1] != 'D' else 'C'
+    copy.set_face(0, 'D' if copy.cards[0][1] != 'D' else 'C')
     copy.actions.append(('x',))
     assert source.hash_str == before
     assert source.actions == [('hit', 1, 'any')]

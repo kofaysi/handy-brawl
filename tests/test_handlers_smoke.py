@@ -71,7 +71,7 @@ def test_tail_is_a_fresh_deck_of_copies():
     start = Deck('1A6A2A')
     tail = hb._tail(start, 1)
     assert tail.hash_str == '6A2A'
-    tail.cards[0][1] = 'B'
+    tail.set_face(0, 'B')
     assert start.hash_str == '1A6A2A'
 
 

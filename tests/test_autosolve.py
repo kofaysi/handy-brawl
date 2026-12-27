@@ -26,7 +26,7 @@ def brute(start_hash, limit):
         lowest = game.order_menu(outcomes)  # the menu of the game: a monster may not "do nothing"
         for outcome in outcomes[lowest:]:
             nxt = hb.make_copy(outcome)
-            nxt.cards = hb.back_shift(nxt.cards)
+            nxt.set_cards(hb.back_shift(nxt.cards))
             status = hb.get_status(nxt)
             if status['hero'] == 0 or status['monster'] == 0:
                 if status['monster'] == 0 and status['hero'] > 0:

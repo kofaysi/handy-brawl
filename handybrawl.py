@@ -215,10 +215,11 @@ def move_card(d, i, j):
     d_new = make_next(d)
 
     if i < j:
-        d_new.cards[i:j + 1] = back_shift(d_new.cards[i:j + 1])
+        d_new.set_cards(d_new.cards[:i] + back_shift(d_new.cards[i:j + 1]) + d_new.cards[j + 1:])
         d_new.add_action([Event('move_down', card=i, to=j)])
     else:
-        d_new.cards[j:i + 1] = back_shift(d.cards[j:i + 1], len(d_new.cards[j:i + 1]) - 1)
+        # the cards of d_new, not of d: the new deck must not share a card with its input
+        d_new.set_cards(d_new.cards[:j] + back_shift(d_new.cards[j:i + 1], i - j) + d_new.cards[i + 1:])
         d_new.add_action([Event('move_up', card=i, to=j)])
     return d_new
 
@@ -267,7 +268,7 @@ def rotate_card(d, i=0):
     :return: list of multiple new decks
     """
     d_new = make_next(d)
-    d_new.cards[i][1] = rotate(d_new.cards[i][1])
+    d_new.set_face(i, rotate(d_new.cards[i][1]))
     d_new.add_action([Event('rotate', card=i)])
     return d_new
 
@@ -384,7 +385,7 @@ def hit_card(d, i):
     expected_life = 'wounded' if d.section(i).life == 'healthy' else 'exhausted'
 
     d_new = make_next(d)
-    d_new.cards[i][1] = sections[[CARDS[d.cards[i][0]].sections[f].life for f in sections].index(expected_life)]
+    d_new.set_face(i, sections[[CARDS[d.cards[i][0]].sections[f].life for f in sections].index(expected_life)])
     d_new.add_action([Event('hit', card=i)])
     return d_new
 
@@ -437,7 +438,7 @@ def revive_card(d, i):
     :return: a new card
     """
     d_new = make_next(d)
-    d_new.cards[i][1] = 'A'
+    d_new.set_face(i, 'A')
     d_new.add_action([Event('revive', card=i)])
     return d_new
 
@@ -596,7 +597,9 @@ def teleport_deck(d, t):
                     or (t == 'ally' and first_card_type == d.side(i) == d.side(j))
                     or (t == 'enemy' and first_card_type != d.side(i) == d.side(j))):
                 d_new = make_next(d)
-                d_new.cards[i], d_new.cards[j] = d_new.cards[j], d_new.cards[i]
+                cards = list(d_new.cards)
+                cards[i], cards[j] = cards[j], cards[i]
+                d_new.set_cards(cards)
                 d_new.add_action([Event('swap', card=i, to=j)])
                 ds_new.append(d_new)
     return ds_new
@@ -625,7 +628,7 @@ def inspire_deck(d, t='enemy'):
                 t == 'any':
             for d_new_i in play_card(_tail(d, i)):
                 d_new = make_next(d)
-                d_new.cards = [[card[0], card[1]] for card in d.cards[:i]] + d_new_i.cards
+                d_new.set_cards([[card[0], card[1]] for card in d.cards[:i]] + d_new_i.cards)
                 d_new.actions = list(d_new_i.actions)
                 if deck_changed(d, d_new, 0):
                     ds_new.append(d_new)

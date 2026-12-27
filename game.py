@@ -153,7 +153,7 @@ def play(start: Deck, choose: Callable[[Menu], int], listener: Listener | None =
 
             # a copy: the menu stays untouched and the engine may return the played deck itself as an outcome
             new = hb.make_copy(decks_new[option])
-            new.cards = hb.back_shift(new.cards)
+            new.set_cards(hb.back_shift(new.cards))
 
         status = hb.get_status(new)
         if decks_new is not None:  # the start deck is reported by started()
