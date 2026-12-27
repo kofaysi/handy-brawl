@@ -9,7 +9,7 @@ Cards of a character that is not implemented yet are listed here as well; charac
 
 This module must not import the engine or colorama (the engine imports this module).
 """
-from cardmodel import (HERO, MONSTER, HEALTHY, WOUNDED, EXHAUSTED, ANY, ENEMY, ALLY, SELF, BOTH, HERO_TARGET, INF,
+from cardmodel import (HERO, MONSTER, HEALTHY, WOUNDED, EXHAUSTED, ANY, ENEMY, ALLY, SELF, BOTH, INF,
                        hit, delay, quicken, push, pull, heal, resurrect, maneuver, rotate, flip, arrow, inspire,
                        teleport, ablaze, fireball, claws, void, death, pay_fire, count_rage, wounded_count, swarm,
                        sec, card)
@@ -72,35 +72,35 @@ CARDS = {c.number: c for c in (
     # card 10
     card(10, 'huntress', HERO,
         sec('A', HEALTHY, [arrow(1), rotate()], [delay(2, ALLY), maneuver()], features=('trap',)),
-        sec('B', HEALTHY, [quicken(2, ENEMY), maneuver(), rotate()], [heal(ALLY)], features=('trap',)),
-        sec('C', EXHAUSTED, [maneuver()], [hit(1, ENEMY)], [delay(1, ANY)], features=('trap',)),
+        sec('B', HEALTHY, [quicken(2, ENEMY), maneuver(), rotate()], [heal(ANY)], features=('trap',)),
+        sec('C', EXHAUSTED, [maneuver()], [hit(1, ANY)], [delay(1, ANY)], features=('trap',)),
         sec('D', WOUNDED, [arrow(2)], [maneuver()], [quicken(1, ANY)], features=('trap',))),
     # card 11
     card(11, 'huntress', HERO,
-        sec('A', HEALTHY, [arrow(1), rotate()], [quicken(2, ENEMY), maneuver(), rotate()], [hit(1, ENEMY), rotate()],
+        sec('A', HEALTHY, [arrow(1), rotate()], [quicken(2, ENEMY), maneuver(), rotate()], [hit(1, ANY), rotate()],
             dodge=[rotate()]),
-        sec('B', HEALTHY, [delay(2, HERO_TARGET)], [quicken(2, ENEMY)], [maneuver(), maneuver()]),
-        sec('C', WOUNDED, [hit(1, ENEMY), hit(1, ENEMY), rotate()], [quicken(2, ENEMY), maneuver()]),
-        sec('D', EXHAUSTED, [hit(1, ENEMY), maneuver(), delay(2, HERO_TARGET)])),
+        sec('B', HEALTHY, [delay(2, ALLY)], [quicken(2, ENEMY)], [maneuver(), maneuver()]),
+        sec('C', WOUNDED, [hit(1, ANY), hit(1, ANY), rotate()], [quicken(2, ENEMY), maneuver()]),
+        sec('D', EXHAUSTED, [hit(1, ANY), maneuver(), delay(2, ALLY)])),
     # card 12
     card(12, 'huntress', HERO,
         sec('A', HEALTHY, [maneuver(), quicken(2, ENEMY), rotate()], [delay(1, ANY), rotate()], dodge=[rotate()]),
-        sec('B', HEALTHY, [arrow(2)], [delay(2, HERO_TARGET), maneuver()], features=('trap',)),
-        sec('C', WOUNDED, [delay(2, HERO_TARGET), arrow(1)], [maneuver()], features=('trap',)),
-        sec('D', EXHAUSTED, [delay(2, HERO_TARGET), quicken(2, ENEMY)], [maneuver(), hit(1, ENEMY)],
+        sec('B', HEALTHY, [arrow(2)], [delay(2, ALLY), maneuver()], features=('trap',)),
+        sec('C', WOUNDED, [delay(2, ALLY), arrow(1)], [maneuver()], features=('trap',)),
+        sec('D', EXHAUSTED, [delay(2, ALLY), quicken(2, ENEMY)], [maneuver(), hit(1, ANY)],
             features=('trap',))),
     # card 13
     card(13, 'huntress', HERO,
-        sec('A', HEALTHY, [maneuver(), rotate()], [hit(1, ENEMY)], [delay(1, ANY)], features=('trap',)),
-        sec('B', HEALTHY, [arrow(1), rotate()], [maneuver(), hit(1, ENEMY), rotate()], [quicken(2, ENEMY)]),
+        sec('A', HEALTHY, [maneuver(), rotate()], [hit(1, ANY)], [delay(1, ANY)], features=('trap',)),
+        sec('B', HEALTHY, [arrow(1), rotate()], [maneuver(), hit(1, ANY), rotate()], [quicken(2, ENEMY)]),
         sec('C', EXHAUSTED, [arrow(1)], [maneuver()], [delay(1, ANY)], features=('trap',)),
         sec('D', WOUNDED, [arrow(1)], [quicken(2, ENEMY), maneuver()])),
     # card 14
     card(14, 'huntress', HERO,
         sec('A', HEALTHY, [arrow(1), rotate()], [quicken(2, ENEMY), rotate()], dodge=[rotate()]),
-        sec('B', HEALTHY, [arrow(2)], [delay(2, HERO_TARGET), maneuver()], [heal(ALLY)]),
-        sec('C', WOUNDED, [delay(2, HERO_TARGET), quicken(2, ENEMY)], [maneuver(), hit(1, ENEMY)], features=('trap',)),
-        sec('D', EXHAUSTED, [arrow(1)], [delay(2, HERO_TARGET)], [heal(ALLY)])),
+        sec('B', HEALTHY, [arrow(2)], [delay(2, ALLY), maneuver()], [heal(ANY)]),
+        sec('C', WOUNDED, [delay(2, ALLY), quicken(2, ENEMY)], [maneuver(), hit(1, ANY)], features=('trap',)),
+        sec('D', EXHAUSTED, [arrow(1)], [delay(2, ALLY)], [heal(ANY)])),
     # card 15
     card(15, 'vampire', MONSTER,
         sec('A', HEALTHY, [hit(1, ENEMY), hit(1, ENEMY), flip()], [hit(6, ENEMY), rotate()]),

@@ -36,7 +36,6 @@ ALLY = 'ally'
 SELF = 'self'
 BOTH = 'both'
 ALL = 'all'
-HERO_TARGET = 'hero'
 
 # amounts
 INF = 'inf'
@@ -93,7 +92,7 @@ def _spec(name, amounts, targets=(), nested=False):
 
 ACTION_SPECS = {s.name: s for s in (
     _spec('hit', 'int inf', (ALLY, ANY, ENEMY)),
-    _spec('delay', 'int', (ALLY, ANY, ENEMY, HERO_TARGET)),
+    _spec('delay', 'int', (ALLY, ANY, ENEMY)),
     _spec('quicken', 'int', (ALLY, ANY, ENEMY)),
     _spec('push', 'int inf', (ALLY, ENEMY)),
     _spec('pull', 'int inf', (ALLY, ENEMY)),
