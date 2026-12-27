@@ -10,6 +10,7 @@ import handybrawl as hb
 import registry
 from cardmodel import ACTION_SPECS, ANY, Action, rotate
 from deck import Deck
+from events import Event
 
 
 def test_unknown_action_is_refused_readably():
@@ -58,9 +59,9 @@ def test_a_plain_tuple_is_still_an_action():
 
 def test_deepcopy_and_pickle_of_decks_and_cards():
     outcome = hb.play_card(Deck('1A6A2A'))[-1]
-    reaction = hb.ReactionText(' \u27f3 2', 'block')
+    reaction = Event('rotate', card=2, reaction='block')
     for thing in (outcome, reaction, cards.CARDS[1], rotate()):
         for clone in (copy.deepcopy(thing), pickle.loads(pickle.dumps(thing))):
             assert clone == thing
-    assert copy.deepcopy(reaction).kind == 'block'
-    assert pickle.loads(pickle.dumps(reaction)).kind == 'block'
+    assert copy.deepcopy(reaction).reaction == 'block'
+    assert pickle.loads(pickle.dumps(reaction)).reaction == 'block'

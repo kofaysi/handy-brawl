@@ -40,8 +40,8 @@ def states():
 
 
 def digest(outcomes):
-    """The outcomes in the order the engine returns them, with their actions."""
-    text = '\n'.join(f'{o.hash_str}|{o.actions!r}' for o in outcomes)
+    """The outcomes in the order the engine returns them, with their actions (as the plain values of the old log)."""
+    text = '\n'.join(f'{o.hash_str}|{[a.plain for a in o.actions]!r}' for o in outcomes)
     return hashlib.sha256(text.encode('utf-8')).hexdigest()
 
 

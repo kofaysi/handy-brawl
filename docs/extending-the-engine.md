@@ -25,7 +25,7 @@ Without a handler the action is refused with `NotImplementedError: The action 's
 
 1. `cardmodel.py`: add the name to `REACTIONS`. Then `sec('A', HEALTHY, counter=[rotate()])` works.
 2. `handybrawl.py`: write the code that offers the reaction. `play_reaction(d, actions, actor, kind)` plays the
-   actions after the arrow; `kind` is the name that the menu shows (see `ReactionText`).
+   actions after the arrow; `kind` is the name that the menu shows (it goes to `Event.reaction`, see `events.py`).
 
 ## A new feature (like heavy, venom, webs, trap)
 

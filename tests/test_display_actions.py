@@ -8,6 +8,7 @@ import sys
 import cards
 import display
 from cardmodel import ANY, Action, hit, pay_fire
+from events import Event
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -118,48 +119,42 @@ def _outcome_actions(hash_str):
 
 
 def test_block_reaction_is_marked_by_the_engine_and_labelled_block():
-    import handybrawl as hb
     import play_a_game
-    marked = [a for a in _outcome_actions('7D9A2A4A6A8A3A5A1A') if isinstance(a, hb.ReactionText)]
-    assert [(str(a), a.kind) for a in marked] == [(' ⟳ 2', 'block')]
+    marked = [a for a in _outcome_actions('7D9A2A4A6A8A3A5A1A') if a.reaction]
+    assert [(str(a), a.reaction) for a in marked] == [(' ⟳ 2', 'block')]
     assert play_a_game.menu_action_text(marked[0]) == 'block ⟳ 2'
 
 
 def test_dodge_reaction_is_marked_by_the_engine_and_labelled_dodge():
-    import handybrawl as hb
     import play_a_game
-    marked = [a for a in _outcome_actions('6A11A12A14A') if isinstance(a, hb.ReactionText)]
-    assert marked and all(a.kind == 'dodge' for a in marked)
+    marked = [a for a in _outcome_actions('6A11A12A14A') if a.reaction]
+    assert marked and all(a.reaction == 'dodge' for a in marked)
     assert play_a_game.menu_action_text(marked[0]) == 'dodge ⟳ 1'
 
 
 def test_maneuver_rotation_is_not_labelled_block():
     # the huntress maneuver rotates an ally card: the same text ' ⟳ 1' as a block reaction of card 1 would have
-    import handybrawl as hb
     import play_a_game
     actions = _outcome_actions('13A11A6A')
-    assert ' ⟳ 1' in actions
-    assert not any(isinstance(a, hb.ReactionText) for a in actions)
-    assert play_a_game.menu_action_text(' ⟳ 1') == ' ⟳ 1'
-    assert play_a_game.menu_action_text(' ⟳ 0') == ' ⟳ 0'
+    assert ' ⟳ 1' in [a.text for a in actions]
+    assert not any(a.reaction for a in actions)
+    assert play_a_game.menu_action_text(Event('rotate', card=1)) == ' ⟳ 1'
+    assert play_a_game.menu_action_text(Event('rotate', card=0)) == ' ⟳ 0'
 
 
 def test_the_marker_does_not_change_the_text_or_the_json():
     import json
-    import handybrawl as hb
-    marked = hb.ReactionText(' ⟳ 2', 'block')
-    assert marked == ' ⟳ 2' and str(marked) == ' ⟳ 2'
-    assert json.dumps([marked]) == json.dumps([' ⟳ 2'])
+    marked = Event('rotate', card=2, reaction='block')
+    assert str(marked) == ' ⟳ 2' and marked.text == ' ⟳ 2'
+    assert json.dumps([marked.plain]) == json.dumps([' ⟳ 2'])
 
 
-def test_reaction_text_survives_copy_deepcopy_and_pickle():
-    # review finding: a str subclass whose __new__ needs `kind` broke copy, deepcopy and pickle
+def test_reaction_event_survives_copy_deepcopy_and_pickle():
     import copy
     import pickle
-    import handybrawl as hb
-    original = hb.ReactionText(' ⟳ 2', 'block')
+    original = Event('rotate', card=2, reaction='block')
     for clone in (copy.copy(original), copy.deepcopy(original), pickle.loads(pickle.dumps(original))):
-        assert clone == original and isinstance(clone, hb.ReactionText) and clone.kind == 'block'
+        assert clone == original and isinstance(clone, Event) and clone.reaction == 'block'
 
 
 def test_action_text_shows_nested_actions():

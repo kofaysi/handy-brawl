@@ -149,12 +149,12 @@ def build_actions_to_deck(d):
 def menu_action_text(action):
     """
     The text of one action of a menu line. The engine marks the rotation that is the reaction of a card
-    (handybrawl.ReactionText): ' ⟳ 2' of a block is shown as 'block ⟳ 2', of a dodge as 'dodge ⟳ 2'.
+    (Event.reaction): ' ⟳ 2' of a block is shown as 'block ⟳ 2', of a dodge as 'dodge ⟳ 2'.
     Any other rotation (the top card ' ⟳ 0', the huntress maneuver ' ⟳ 1') stays as it is.
     """
-    kind = getattr(action, 'kind', None)
-    text = str(action)
-    return kind + text if kind else text
+    reaction = action.reaction
+    text = action.text
+    return reaction + text if reaction else text
 
 
 def ask(menu: game.Menu) -> int:

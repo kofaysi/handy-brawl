@@ -14,9 +14,12 @@ The engine keeps no game state (the visited decks of a game belong to game.play(
 It has no terminal display code and needs no colorama; colours and symbols live in display.py.
 """
 
+from dataclasses import replace
+
 from cards import CARDS
 from registry import handler, play_action
 import deck
+from events import Event
 
 sections = ['A', 'B', 'C', 'D']
 
@@ -213,39 +216,24 @@ def move_card(d, i, j):
 
     if i < j:
         d_new.cards[i:j + 1] = back_shift(d_new.cards[i:j + 1])
-        d_new.add_action([str(j) + "<-" + str(i) + '   '])
+        d_new.add_action([Event('move_down', card=i, to=j)])
     else:
         d_new.cards[j:i + 1] = back_shift(d.cards[j:i + 1], len(d_new.cards[j:i + 1]) - 1)
-        d_new.add_action(['   ' + str(i) + "->" + str(j)])
+        d_new.add_action([Event('move_up', card=i, to=j)])
     return d_new
-
-
-class ReactionText(str):
-    """
-    The text of an action that is the reaction of a card (a block or a dodge), e.g. ' ⟳ 2'.
-    It is a plain str for everything else (==, json, str()), but the menu can tell it from a rotation that an
-    action made (the huntress maneuver has the same text) by `kind`: 'block' or 'dodge'.
-    """
-
-    def __new__(cls, text, kind):
-        obj = super().__new__(cls, text)
-        obj.kind = kind
-        return obj
-
-    def __getnewargs__(self):
-        # copy, deepcopy and pickle call __new__(cls, text, kind) again
-        return str(self), self.kind
 
 
 def _mark_reaction(decks, kind):
     """
-    Mark the rotation texts in the actions of the decks made by a reaction (block or dodge) of a card.
+    Mark the rotation events in the actions of the decks made by a reaction (block or dodge) of a card:
+    the event gets `reaction=kind`, so the menu can tell it from a rotation that an action made
+    (the huntress maneuver has the same text).
     The decks come from a fresh play_action() (make_next() starts with `actions = []`), so their actions are only
     the ones of the reaction: a rotation that an earlier action made (the huntress maneuver) is never in the list.
     Keep it so when a reaction can start a chain of actions: then mark only the reaction's own rotation.
     """
     for d in decks:
-        d.actions = [ReactionText(a, kind) if isinstance(a, str) and a.startswith(' ⟳ ') else a for a in d.actions]
+        d.actions = [replace(a, reaction=kind) if a.kind == 'rotate' else a for a in d.actions]
     return decks
 
 
@@ -253,7 +241,7 @@ def play_reaction(d, actions, actor, kind):
     """
     The actions after the arrow of a block or a dodge of the card `actor`, one after the other: each action is
     played on every deck made so far. The rotations of the reaction are marked with `kind` ('block' or 'dodge',
-    see ReactionText); with kind=None nothing is marked (the arrow of the huntress was never marked).
+    see _mark_reaction); with kind=None nothing is marked (the arrow of the huntress was never marked).
 
     :param d: the current deck
     :param actions: the actions after the arrow (cardmodel.Action)
@@ -280,7 +268,7 @@ def rotate_card(d, i=0):
     """
     d_new = make_next(d)
     d_new.cards[i][1] = rotate(d_new.cards[i][1])
-    d_new.add_action([' ⟳ ' + str(i)])
+    d_new.add_action([Event('rotate', card=i)])
     return d_new
 
 
@@ -397,7 +385,7 @@ def hit_card(d, i):
 
     d_new = make_next(d)
     d_new.cards[i][1] = sections[[CARDS[d.cards[i][0]].sections[f].life for f in sections].index(expected_life)]
-    d_new.add_action([' ✱ ' + str(i)])
+    d_new.add_action([Event('hit', card=i)])
     return d_new
 
 
@@ -450,7 +438,7 @@ def revive_card(d, i):
     """
     d_new = make_next(d)
     d_new.cards[i][1] = 'A'
-    d_new.add_action([' + ' + str(i)])
+    d_new.add_action([Event('revive', card=i)])
     return d_new
 
 
@@ -609,7 +597,7 @@ def teleport_deck(d, t):
                     or (t == 'enemy' and first_card_type != d.side(i) == d.side(j))):
                 d_new = make_next(d)
                 d_new.cards[i], d_new.cards[j] = d_new.cards[j], d_new.cards[i]
-                d_new.add_action([f'{i}<->{j}'])
+                d_new.add_action([Event('swap', card=i, to=j)])
                 ds_new.append(d_new)
     return ds_new
 
@@ -722,11 +710,11 @@ def play_card(d):
                            for d in play_action(deck_j, action)]
             if decks_new_j:
                 decks_new_j = get_unique_items(decks_new_j)
-        # if no valid result has been generated, use the input as the outcome and set the empty actions to [(None,)]
+        # if no valid result has been generated, use the input as the outcome; its empty actions become [Event('stay')]
         if not decks_new_j:
             # the input itself is never changed: its copy (same cards, actions and prev) gets the action
             decks_new_j = [make_copy(d_j) if d_j is d else d_j for d_j in decks]
-            [d_j.add_action([(None,)]) for d_j in decks_new_j if d_j.actions == []]
+            [d_j.add_action([Event('stay')]) for d_j in decks_new_j if d_j.actions == []]
         # collect deck_changed bools
         decks_new_j_changed = [deck_changed(d_j, d) for d_j in decks_new_j]
 
@@ -754,7 +742,7 @@ def play_card(d):
     if is_hero and not decks_new_i:
         d_same = make_copy(d)
         if d_same.actions == []:
-            d_same.add_action([(None,)])
+            d_same.add_action([Event('stay')])
         decks_new_i = [d_same]
 
     # sort results by their decreasing her status, and increasing monster status
@@ -763,7 +751,7 @@ def play_card(d):
     # the hero has an option not to apply any action and do nothing
     # if cards[deck.cards[0][0]]['header']['type'] == 'hero':
     d_new = make_next(d)
-    d_new.add_action([None])
+    d_new.add_action([Event('none')])
     decks_new_i.append(d_new)
 
     decks_new_i = get_unique_items(decks_new_i[:])

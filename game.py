@@ -126,7 +126,7 @@ def play(start: Deck, choose: Callable[[Menu], int], listener: Listener | None =
             if turn['menu'] is None:
                 lowest = order_menu(decks_new)
                 # copy the actions: the engine keeps appending to the very same list objects later
-                turn['menu'] = [[d.hash_str, list(d.actions)] for d in decks_new]
+                turn['menu'] = [[d.hash_str, [a.plain for a in d.actions]] for d in decks_new]
                 turn['lowest'] = lowest
                 turn['picks'] = []
 

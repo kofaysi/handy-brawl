@@ -184,8 +184,8 @@ class Deck:
 
     @property
     def is_pass(self):
-        """True for the outcome "do nothing": its first action is None."""
-        return self.actions[0] is None
+        """True for the outcome "do nothing": its first action is the event 'none'."""
+        return self.actions[0].kind == 'none'
 
     def add_action(self, action):
         self.actions += [element for element in action]
