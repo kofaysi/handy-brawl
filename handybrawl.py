@@ -500,7 +500,7 @@ def maneuver_deck(d):
     :return: list of new decks
     """
     ds_new = []
-    for i in range(1, len(d.cards) - 1):
+    for i in range(1, len(d.cards)):
         section_rotated = rotate(d.cards[i][1])
         if d.is_ally(i):
             life_rotated = CARDS[d.cards[i][0]].sections[section_rotated].life

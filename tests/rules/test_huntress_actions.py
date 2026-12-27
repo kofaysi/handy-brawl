@@ -223,3 +223,35 @@ def test_huntress_double_arrow_each_arrow_resolves_its_own_block():
     assert '12B1A8A6B7C' in outs
     # 8A is never damaged: the block is a must
     assert not any('8D' in o for o in outs)
+
+
+# ---------------------------------------------------------------- maneuver (R4, R5, R6)
+
+def test_huntress_maneuver_may_rotate_the_last_card_of_the_deck():
+    # R5, p. 12: "You may rotate any other card in the deck" - the last card is a legal target.
+    # Deck 11B 6A 7A 1A. Card 11 side B: row 1 delay 2 (green): the only ally is the last card, it cannot move
+    # further down; row 2 quicken 2 (black): 6A is at place 1 and 7A is heavy: no result; row 3: maneuver,
+    # maneuver. Card 1 sides A and B are both healthy (the rotation 1A -> 1B does not raise the health).
+    outs = outcomes('11B6A7A1A')
+    assert '11B6A7A1B' in outs
+
+
+def test_huntress_maneuver_rotating_to_a_lower_health_is_allowed():
+    # R4, p. 12: "it may stay the same or decrease". Card 4 side C is wounded, side D is exhausted:
+    # the rotation C -> D lowers the health, so it is allowed (4C is the last card, see R5).
+    assert '11B6A7A4D' in outcomes('11B6A7A4C')
+
+
+def test_huntress_maneuver_never_raises_the_health():
+    # R4, p. 12: "its health level doesn't increase". Card 4 side D is exhausted; the rotation D -> C would
+    # make it wounded (a higher health): refused. Nothing else can happen in this deck.
+    outs = outcomes('11B6A7A4D')
+    assert not any('4C' in o for o in outs)
+    assert set(outs) == {'11B6A7A4D'}
+
+
+def test_huntress_maneuver_is_for_allies_only():
+    # R6, p. 5 (green icon = allies only): the deck 11B 6B 7A has no hero except the active card, so the
+    # maneuver has no target and no monster card is rotated; rows 1 and 2 have no target either
+    # (7A is heavy, 6B stands at place 1).
+    assert set(outcomes('11B6B7A')) == {'11B6B7A'}
