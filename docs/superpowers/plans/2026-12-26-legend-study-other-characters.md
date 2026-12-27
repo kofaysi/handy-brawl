@@ -2,7 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 >
-> **When the plan is done:** mark every finished step `- [x]` in this file, then move the file to `docs/superpowers/plans/done/` with `git mv` and commit both changes (`docs: mark <plan> done and move it to done`).
+> **Keep this file up to date while you run it, not at the end.** Mark each step `- [x]` as soon as it is done. Right after the step, add a short note in italics, like `*(Done. Note: ...)*`. The note says what differed from the plan: an automatic decision (a ruling) and why, a correction, a finding, the commit. If the step went exactly as written, `*(Done.)*` is enough. Someone who reads the plan afterwards must understand what really happened.
+>
+> **When the plan is done:** move the file to `docs/superpowers/plans/done/` with `git mv` and commit it (`docs: mark <plan> done and move it to done`).
 >
 > **This plan has real stops.** Tasks 6, 9, 11 and 13 (the rules checks) need the user's decision, row by row. They are NOT "rulings, not stalls" items: stop and ask the user, in the style described in "Rules-check style" below. Do not guess a rule.
 
