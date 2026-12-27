@@ -81,6 +81,7 @@ def parse_typed_hash(text: str) -> tuple[str, bool]:
         '< 1 6 2' -> ('2A6A1A', True)
         ' 1A◼  6A◼  2A◼ ' -> ('2A6A1A', True)
     A pasted menu line is also read: its number and its action groups are dropped.
+    With the mark, a '?' is dropped too (a pipe turns the life symbols into '?').
 
     The result is not checked, use validate_hash() for that.
 
@@ -93,7 +94,7 @@ def parse_typed_hash(text: str) -> tuple[str, bool]:
             text = text[len(SCREEN_MARK):]
         text = re.sub(r'^\s*\d+\s*:', '', text)
         text = text.split('(')[0]
-        text = re.sub(f'[{LIFE_SYMBOLS}]', '', text)
+        text = re.sub(f'[{LIFE_SYMBOLS}?]', '', text)
     d_hash = normalize_hash(text)
     if screen and re.fullmatch(f'(?:{_CARD})+', d_hash):
         d_hash = reverse_hash(d_hash)

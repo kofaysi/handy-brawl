@@ -101,3 +101,10 @@ def test_a_bad_screen_input_is_left_to_validate_hash(text, message):
 def test_life_symbols_match_the_display():
     import display
     assert set(deck.LIFE_SYMBOLS) == set(display.card_status_symbols.values())
+
+
+def test_parse_a_piped_screen_line_needs_the_mark():
+    # A pipe or a log can turn the life symbols into '?'.
+    assert deck.parse_typed_hash('< 5A?  9A? ') == ('9A5A', True)
+    # Without the mark a '?' does not mean screen order, the old path is unchanged.
+    assert deck.parse_typed_hash('5A? 9A?')[1] is False

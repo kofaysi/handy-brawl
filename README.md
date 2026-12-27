@@ -60,6 +60,7 @@ You can also paste a deck line from the screen (the line with the symbols `â—¼ â
 To continue from a point of a game, paste the line after "The new deck to play is:".
 A menu line can be pasted too, but it shows the deck before the top card goes to the bottom.
 Text after a `(` in a pasted line is ignored.
+If the symbols were replaced by `?` (a pipe or a log), start the line with `<`. The `?` is then ignored.
 
 ## Setup
 
