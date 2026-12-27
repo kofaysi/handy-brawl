@@ -530,40 +530,43 @@ def arrow_deck(d, n=1, e=-3):
     :param e: number (int) of the cards att the end of the deck to be targeted possibly
     :return: new decks
     """
-    ds_new = []
     if e < 0:
-        # targeting positions at the end of the deck
-        # start resolving damages from the targets closest to the bottom of the deck
-        target_list = reversed(range(len(d) + e, len(d)))
+        # the last -e cards of the deck, never the active card (place 0)
+        targets = list(range(max(1, len(d) + e), len(d)))
     else:
         # target positions at the beginning of the deck (possible future actions)
-        target_list = reversed(list(range(1, e + 1)))
+        targets = list(range(1, min(e, len(d) - 1) + 1))
+    # start resolving damages from the targets closest to the bottom of the deck
+    targets.reverse()
 
-    for i in target_list:
-        d_new = make_next(d)
-        shield_found = 'shield' in d.section(i).reactions
-        if d.side(i) == 'monster':
-            if shield_found:
-                reactions = d.section(i).reactions.get('shield')
-                if reactions:
-                    d_new = play_reaction(d, reactions, actor=i, kind=None)[0]
-            else:
-                d_new = hit_card(d_new, i)
-            ds_new.append(d_new)
-            if n == 2:  # double arrow
-                for j in target_list:
-                    if i < j \
-                            and d.side(j) == 'monster':
-                        shield_found = 'shield' in d.section(j).reactions
-                        if shield_found:
-                            reactions = d.section(j).reactions.get('shield')
-                            if reactions:
-                                # rules pending: the inner loop acts with the card i, not j (as before the refactor)
-                                d_new = play_reaction(d, reactions, actor=i, kind=None)[0]
-                        else:
-                            d_new = hit_card(d_new, j)
-                        ds_new.append(d_new)
-    return ds_new
+    def one_arrow(deck, i):
+        """The decks after one arrow on the card i of `deck` (p. 11). A target is a card of either side."""
+        reactions = deck.section(i).reactions.get('shield')
+        if deck.side(i) == 'monster':
+            if reactions is None:
+                return [hit_card(deck, i)]
+            # the block of the target card is a must; a block with no actions changes nothing
+            return play_reaction(deck, reactions, actor=i, kind=None) if reactions else [deck]
+        # a hero card: the block is a choice of the player, so the damage and the block are both results
+        results = [hit_card(deck, i)]
+        if reactions:
+            results.extend(play_reaction(deck, reactions, actor=i, kind=None))
+        return results
+
+    # a card that is exhausted cannot be damaged
+    targets = [i for i in targets if d.section(i).life != 'exhausted']
+
+    ds_new = []
+    for i in targets:
+        ds_new.extend(one_arrow(d, i))
+    if n == 2:
+        # double arrow: the second arrow on a different card closer to the top than the first (p. 9)
+        for i in targets:
+            for d_first in one_arrow(d, i):
+                for j in targets:
+                    if j < i:
+                        ds_new.extend(one_arrow(d_first, j))
+    return get_unique_items(ds_new)
 
 
 def teleport_deck(d, t):

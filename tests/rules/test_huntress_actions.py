@@ -138,3 +138,88 @@ def test_huntress_dodge_card_never_removes_the_hits_of_the_hero_on_other_cards()
     assert '4A11A6B7D' in outs   # the hit on 7A
     # no dodge result of 11A (A -> B) on the hero's own turn
     assert '4A11B6B7A' not in outs
+
+
+# ---------------------------------------------------------------- arrow (R1, R2, R3)
+
+def test_huntress_arrow_may_damage_a_hero_card_among_the_bottom_3_cards():
+    # R1, p. 11 Arrow ("Choose any one card from the bottom 3 cards of the deck and damage it") and its example:
+    # "Last card is a HERO card. You can damage it, but it's probably not the best idea."
+    # Deck 10A 6D 8B 1A: the bottom 3 are 6D, 8B and 1A (places 1, 2, 3). 10A row 1 = arrow, rotate (10A -> 10B).
+    # 1A is a healthy warrior: wounded face D.
+    assert '10B6D8B1D' in outcomes('10A6D8B1A')
+
+
+def test_huntress_arrow_never_targets_the_active_card_in_a_deck_of_3_cards():
+    # R1, p. 11: the bottom 3 cards of a deck of 3 are the whole deck, but the card in the first place is the
+    # active card, it is not a target (the hit rules of p. 9 also start at the card behind the active one).
+    # Deck 10A 6B 1A: the arrow offers 6B -> 6D (healthy ogre, no block) and 1A -> 1D, then 10A rotates to 10B.
+    outs = outcomes('10A6B1A')
+    assert '10B6D1A' in outs
+    assert '10B6B1D' in outs
+    # the active card 10 is never damaged: it shows side A or B (healthy) in every result
+    assert all(o.startswith('10A') or o.startswith('10B') for o in outs)
+
+
+def test_huntress_arrow_target_block_negates_the_damage_other_blocks_do_not_help():
+    # R2, p. 11: "If a targeted enemy has an active block, they must use it to negate the damage. Another block
+    # cannot assist in negating damage inflicted on another card."
+    # Deck 10A 1A 8A 6B 7D: bottom 3 = 8A (block: rotate), 6B (healthy, no block), 7D (wounded, no block).
+    # Arrow on 8A: the block is a must: 8A rotates to 8B, nobody is damaged (no 8D). Then 10A -> 10B.
+    outs = outcomes('10A1A8A6B7D')
+    assert '10B1A8B6B7D' in outs
+    assert '10B1A8D6B7D' not in outs
+    # arrow on 6B: the block of 8A (another card) does not help: 6B -> 6D (wounded)
+    assert '10B1A8A6D7D' in outs
+    # arrow on 7D (wounded) -> exhausted face C
+    assert '10B1A8A6B7C' in outs
+
+
+def test_huntress_arrow_on_a_hero_card_with_a_block_may_use_the_block_or_take_the_damage():
+    # R2 + p. 10 (a hero block is the choice of the player). Deck 10A 6B 4A: 4A (healthy warrior) has a block
+    # (rotate: 4A -> 4B). The arrow on 4A gives the damage (4C, wounded) and the block (4B, no damage).
+    outs = outcomes('10A6B4A')
+    assert '10B6B4C' in outs
+    assert '10B6B4B' in outs
+
+
+def test_huntress_double_arrow_takes_different_cards_the_second_closer_to_the_top():
+    # R3, p. 9 (Double actions: "the second action's target must be closer to the top of the deck than first
+    # action's target") and the help card (Double arrow: "Two arrow actions that must target different cards
+    # (targeting only one card is allowed)").
+    # Deck 12B 1A 6B 8B 7D: 12B row 1 = double arrow, no rotate. Bottom 3 = 6B, 8B, 7D (places 2, 3, 4), all
+    # healthy/wounded without block: 6B -> 6D, 8B -> 8D, 7D (wounded) -> 7C (exhausted).
+    outs = outcomes('12B1A6B8B7D')
+    # one arrow: 3 results
+    assert '12B1A6D8B7D' in outs
+    assert '12B1A6B8D7D' in outs
+    assert '12B1A6B8B7C' in outs
+    # two arrows: the first on a (closer to the bottom), the second on b closer to the top: 3 pairs
+    assert '12B1A6D8D7D' in outs   # 8B then 6B
+    assert '12B1A6D8B7C' in outs   # 7D then 6B
+    assert '12B1A6B8D7C' in outs   # 7D then 8B
+
+
+def test_huntress_double_arrow_never_damages_the_same_card_twice():
+    # R3, help card: the two arrows "must target different cards". 6B twice would be 6C (exhausted face);
+    # 8B twice would be 8C. In the deck 12B 1A 6B 8B 7D no result has such a card.
+    outs = outcomes('12B1A6B8B7D')
+    assert not any('6C' in o or '8C' in o for o in outs)
+
+
+def test_huntress_double_arrow_each_arrow_resolves_its_own_block():
+    # R3 + R2, p. 11: the block of the targeted card negates its damage; no other block assists.
+    # Deck 12B 1A 8A 6B 7D: 8A (place 2) has a block (rotate), 6B (place 3) and 7D (place 4) have none.
+    outs = outcomes('12B1A8A6B7D')
+    # pair 7D, then 8A: 7D -> 7C, the block of 8A rotates it to 8B, no damage on it
+    assert '12B1A8B6B7C' in outs
+    # pair 6B, then 8A: 6B -> 6D, 8A -> 8B
+    assert '12B1A8B6D7D' in outs
+    # pair 7D, then 6B: both damaged, the block of 8A does not help
+    assert '12B1A8A6D7C' in outs
+    # the singles
+    assert '12B1A8B6B7D' in outs
+    assert '12B1A8A6D7D' in outs
+    assert '12B1A8A6B7C' in outs
+    # 8A is never damaged: the block is a must
+    assert not any('8D' in o for o in outs)
