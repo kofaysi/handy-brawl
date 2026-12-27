@@ -52,7 +52,7 @@ def colour_card_hash(c):
 
 
 # symbol first, then the word (the word keeps the text readable when a symbol is replaced by `?` in a pipe)
-action_symbols = dict(hit='✱', rotate='⟳', delay='<-', quicken='->', heal='+', push='>>', pull='<<')
+action_symbols = dict(hit='✱', rotate='⟳', delay='<-', quicken='->', heal='+', push='>>', pull='<<', flip='↩')
 
 
 def action_text(action):
@@ -79,6 +79,8 @@ def action_text(action):
         symbol = action_symbols.get(name)
         if name == 'rotate':
             return symbol + ' rotate'  # the rotation is always of the card itself
+        if name == 'flip':
+            return symbol + ' flip'  # the flip is always of the card itself
         parts = [name] if symbol is None else [symbol, name]
         if rng == 'any' and symbol is not None:
             if target is not None:

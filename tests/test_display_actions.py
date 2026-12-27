@@ -226,3 +226,18 @@ def test_describe_card_uses_typed_cards():
     assert display.describe_card([7, 'A']) == (
         "Playing 7A (ogre, healthy, heavy):\n"
         "  row 1:  \u2731 hit 4 enemy    \u27f3 rotate")
+
+
+def test_flip_action_text_and_menu_text():
+    # the flip acts on its own card, like the rotate: '↩ flip' (no target), the menu text of its event ' ↩ N'
+    import play_a_game
+    from cardmodel import flip
+    assert display.action_text(flip()) == '\u21a9 flip'
+    assert display.describe_card([15, 'A']) == (
+        "Playing 15A (vampire, healthy):\n"
+        "  row 1:  \u2731 hit 1 enemy    \u2731 hit 1 enemy    \u21a9 flip\n"
+        "  row 2:  \u2731 hit 6 enemy    \u27f3 rotate")
+    assert play_a_game.menu_action_text(Event('flip', card=0)) == ' \u21a9 0'
+    # the flip of a played turn shows in the menu line of the result
+    outs = [d for d in hb.play_card(deck.Deck('15A1A2A6A')) if d.hash_str == '15C1C2A6A']
+    assert [a.text for a in reversed(outs[0].actions)] == [' \u2731 1', ' \u2731 1', ' \u21a9 0']

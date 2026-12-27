@@ -106,6 +106,21 @@ def rotate(f):
     return sections_rotated[sections.index(f)]
 
 
+def flip(f):
+    """
+    flip the card along the long edge: the top half stays the top half, so the face A becomes C and B becomes D
+
+    Game rules applicable:
+        Flip: Flip THIS card along the long edge (rulebook 2.5, p. 14). A <-> C and B <-> D (decided by the user,
+        docs/rules/vampire-check.md R1).
+
+    :param f: the section of the card to be flipped
+    :return: the new section
+    """
+    sections_flipped = ['C', 'D', 'A', 'B']
+    return sections_flipped[sections.index(f)]
+
+
 def back_shift(tup, n=1):
     """
     Send n (int) top cards to the bottom of the deck, one-by-one
@@ -670,6 +685,20 @@ def _shift_event(event, i):
                    to=None if event.to is None else event.to + i)
 
 
+def flip_card(d, i=0):
+    """
+    flip() the i-th card in the deck, default is the top card (i=0)
+
+    :param d: the current deck
+    :param i: the i-th card in the deck (the card that acts)
+    :return: the new deck
+    """
+    d_new = make_next(d)
+    d_new.set_face(i, flip(d_new.cards[i][1]))
+    d_new.add_action([Event('flip', card=i)])
+    return d_new
+
+
 def inspire_deck(d, t='enemy'):
     """
     Play the card i of the deck as if the cards above it did not exist.
@@ -864,7 +893,7 @@ def claws_deck(d, r, t):
 
 # ---------------------------------------------------------------- the action table
 # One small named function per action name: the deck, the action and the card that acts (registry.py).
-# Without a handler (flip, the conditions pay fire / count rage / wounded / swarm, ablaze, fireball) the action is
+# Without a handler (the conditions pay fire / count rage / wounded / swarm, ablaze, fireball) the action is
 # refused with NotImplementedError. The functions of claws, void and death refuse it the same way (rules pending).
 
 @handler('hit')
@@ -895,6 +924,11 @@ def _play_quicken(d, a, actor):
 @handler('rotate')
 def _play_rotate(d, a, actor):
     return [rotate_card(d, i=actor)]
+
+
+@handler('flip')
+def _play_flip(d, a, actor):
+    return [flip_card(d, i=actor)]
 
 
 @handler('heal')

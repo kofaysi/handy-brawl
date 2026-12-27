@@ -79,3 +79,11 @@ def test_menu_labels_are_unchanged():
     assert play_a_game.menu_action_text(dodge[0]) == 'dodge \u27f3 1'
     assert maneuver and play_a_game.menu_action_text(maneuver[0]) == ' \u27f3 1'
     assert play_a_game.menu_action_text(Event('none')) == 'None'
+
+
+def test_flip_event_text_is_the_symbol_and_the_place_of_the_card():
+    # the legend of play_a_game.py names the flip with the symbol ↩
+    assert Event('flip', card=0).text == ' \u21a9 0'
+    assert Event('flip', card=2).text == ' \u21a9 2'
+    assert str(Event('flip', card=1)) == Event('flip', card=1).text
+    assert Event('flip', card=1).plain == ' \u21a9 1'

@@ -9,6 +9,7 @@ kinds:
     move_down   the card `card` moved to the place `to` below it         text '3<-1   '
     move_up     the card `card` moved to the place `to` above it         text '   3->1'
     rotate      the card `card` was rotated                              text ' ⟳ 2'
+    flip        the card `card` was flipped (A<->C, B<->D)               text ' ↩ 2'
     hit         the card `card` was hit                                  text ' ✱ 2'
     revive      the card `card` was turned back to its start face        text ' + 2'
     swap        the cards `card` and `to` changed their places           text '1<->3'
@@ -38,6 +39,8 @@ class Event:
             return f'   {self.card}->{self.to}'
         if kind == 'rotate':
             return f' \u27f3 {self.card}'
+        if kind == 'flip':
+            return f' \u21a9 {self.card}'
         if kind == 'hit':
             return f' \u2731 {self.card}'
         if kind == 'revive':
