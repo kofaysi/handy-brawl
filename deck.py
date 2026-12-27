@@ -74,9 +74,9 @@ def parse_typed_hash(text: str) -> tuple[str, bool]:
     """
     Reads a deck typed or pasted by a user, in one of two orders.
 
-    Hash order is the old form, the top card is last, like the hash:
+    Hash order is the old form, the top card is first, like the hash:
         '1 6 2' -> ('1A6A2A', False)
-    Screen order has the top card first, like the deck line on the screen.
+    Screen order has the top card last (on the right), like the deck line on the screen.
     It starts with the mark '<' or has life symbols, like a pasted line:
         '< 1 6 2' -> ('2A6A1A', True)
         ' 1A◼  6A◼  2A◼ ' -> ('2A6A1A', True)
