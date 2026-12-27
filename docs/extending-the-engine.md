@@ -31,6 +31,9 @@ Without a handler the action is refused with `NotImplementedError: The action 's
 
 1. `cardmodel.py`: add the name to `FEATURES`. Write it on a section: `sec(..., features=('flying',))`.
 2. `handybrawl.py`: read it with `d.section(i).features` (`'flying' in d.section(i).features`).
+3. A feature that stops actions (like webs and venom): add it to `FEATURE_STOPS` in `cardmodel.py` with the
+   names of the actions it stops. `registry.play_action` stops them in one place (`registry.is_stopped`);
+   the action functions need no check of their own.
 
 ## A new section property (like rage)
 

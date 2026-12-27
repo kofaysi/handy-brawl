@@ -43,6 +43,12 @@ INF = 'inf'
 ANYWHERE = 'any'  # the range of heal, maneuver, inspire...
 
 FEATURES = ('heavy', 'venom', 'webs', 'trap')
+
+# The actions that a feature on the card behind a hero top card stops (see registry.is_stopped).
+# Webs stops the actions that change the rotation of cards, venom those that change their position.
+ROTATION_ACTIONS = frozenset({'hit', 'arrow', 'maneuver', 'heal', 'resurrect', 'fireball', 'ablaze'})
+POSITION_ACTIONS = frozenset({'delay', 'quicken', 'teleport'})
+FEATURE_STOPS = {'webs': ROTATION_ACTIONS, 'venom': POSITION_ACTIONS}
 REACTIONS = ('shield', 'dodge', 'fire')
 PROPS = ('rage', 'type')
 

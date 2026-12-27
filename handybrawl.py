@@ -29,23 +29,12 @@ game_turns = dict()
 sections = ['A', 'B', 'C', 'D']
 
 
-def _front_card_blocks(d, feature):
-    """
-    True if the card behind the top card has the feature (webs, venom) that stops the top hero card.
-    rules pending: never fired before this refactor either. The old code compared the set of features with a
-    string, which is always False. The characters plan decides the rule (then: `feature in features`).
-    """
-    if len(d) < 2:  # a one card deck (the tail of an inspire) has no card behind the top card
-        return False
-    return d.section(1).features == feature
-
-
 def _trap_triggers(d, j):
     """
     True if the card j has the feature that hurts an enemy card moving over it.
     rules pending: never fired before this refactor either (the old code looked for 'traps', the feature is 'trap').
     """
-    return 'traps' in d.section(j).features
+    return 'traps' in d.section(j).features  # rules pending: the typo is kept; the characters plan decides
 
 
 def rotate(f):
@@ -112,13 +101,6 @@ def adjust_deck(d, p, t):
     :param t: target side
     :return: new decks
     """
-    is_venom = _front_card_blocks(d, 'venom')
-    first_card_type = d.side(0)
-
-    # the next card displays feature 'venom' and prevents from activating the top hero card
-    if first_card_type == 'hero' and is_venom:
-        return []
-
     ds_new = []
     if p < 0:
         adjust_range = range(p, 0)  # negative index changes: quicken (towards the front)
@@ -331,12 +313,7 @@ def hit_deck(d, r=0, t='enemy'):
     :param t: the target colour of the hit icon: 'any', 'enemy' or 'ally'
     :return: the new decks
     """
-    is_webs = _front_card_blocks(d, 'webs')
     first_card_type = d.side(0)
-
-    # the next card displays feature 'venom' and prevents from activating the top hero card
-    if first_card_type == 'hero' and is_webs:
-        return []
 
     def block_results(i):
         # the block card i does the actions after the arrow (a block with no arrow gives no new deck)
@@ -453,13 +430,6 @@ def revive_deck(d, a, t='ally'):
     :param t: the target of the heal icon; only a heal with 'any' reaches the cards of both sides
     :return: new decks
     """
-    is_webs = _front_card_blocks(d, 'webs')
-    first_card_type = d.side(0)
-
-    # the next card displays feature 'venom' and prevents from activating the top hero card
-    if first_card_type == 'hero' and is_webs:
-        return []
-
     ds_new = []
     any_side = a == 'heal' and t == 'any'
     for i in range(1, len(d.cards)):
@@ -554,13 +524,6 @@ def maneuver_deck(d):
     :param d: the current deck
     :return: list of new decks
     """
-    is_webs = _front_card_blocks(d, 'webs')
-    first_card_type = d.side(0)
-
-    # the next card displays feature 'venom' and prevents from activating the top hero card
-    if first_card_type == 'hero' and is_webs:
-        return []
-
     ds_new = []
     for i in range(1, len(d.cards) - 1):
         section_rotated = rotate(d.cards[i][1])
@@ -592,14 +555,6 @@ def arrow_deck(d, n=1, e=-3):
     :param e: number (int) of the cards att the end of the deck to be targeted possibly
     :return: new decks
     """
-    # the next card displays feature 'webs' and prevents from activating the top hero card
-    is_webs = _front_card_blocks(d, 'webs')
-    first_card_type = d.side(0)
-
-    # the next card displays feature 'venom' and prevents from activating the top hero card
-    if first_card_type == 'hero' and is_webs:
-        return []
-
     ds_new = []
     if e < 0:
         # targeting positions at the end of the deck
@@ -653,12 +608,7 @@ def teleport_deck(d, t):
     :return: the new decks
     """
     ds_new = []
-    is_venom = _front_card_blocks(d, 'venom')
     first_card_type = d.side(0)
-
-    # the next card displays feature 'venom' and prevents from activating the top hero card
-    if first_card_type == 'hero' and is_venom:
-        return []
 
     for i in range(len(d)):
         for j in range(i+1, len(d)):

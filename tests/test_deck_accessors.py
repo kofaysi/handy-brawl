@@ -1,6 +1,6 @@
 """Guards for Deck.side, Deck.section, Deck.is_ally and the pending front-card rules."""
 import cards
-import handybrawl as hb
+import registry
 import simulate
 from deck import Deck
 
@@ -20,8 +20,8 @@ def test_is_ally():
 
 def test_front_card_rules_are_pending():
     # rules pending: the characters plan flips this once the user has decided the webs rule
-    assert hb._front_card_blocks(Deck('1A27A'), 'webs') is False
-    assert hb._front_card_blocks(Deck('1A27A'), 'venom') is False
+    assert registry.feature_in_front(Deck('1A27A'), 'webs') is False
+    assert registry.feature_in_front(Deck('1A27A'), 'venom') is False
 
 
 def test_card_data_is_not_changed_by_a_game():

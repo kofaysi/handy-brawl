@@ -15,7 +15,7 @@ How to add an action: docs/extending-the-engine.md.
 """
 from typing import TYPE_CHECKING, Callable
 
-from cardmodel import Action
+from cardmodel import FEATURE_STOPS, Action
 
 if TYPE_CHECKING:
     from deck import Deck
@@ -37,6 +37,36 @@ def handler(*names: str):
     return register
 
 
+# the names of all stopped actions: one set lookup is the whole cost of the gate for any other action
+_STOPPABLE = frozenset().union(*FEATURE_STOPS.values())
+
+
+def feature_in_front(deck: 'Deck', feature: str) -> bool:
+    """
+    True if the card behind the top card has the feature (webs, venom).
+    A deck of fewer than two cards has no card behind the top card (the tail of an inspire can have one card).
+    """
+    if len(deck) < 2:
+        return False
+    # rules pending: the characters plan decides the rule (then: feature in features).
+    # Today's behaviour is kept: a set of features is never equal to a string, so this is always False.
+    return deck.section(1).features == feature
+
+
+def is_stopped(deck: 'Deck', action_name: str) -> bool:
+    """
+    True if the action is stopped: the top card is a hero and the card behind it has a feature that stops it
+    (webs: hit, arrow, maneuver, heal, resurrect, fireball, ablaze; venom: delay, quicken, teleport).
+    The table is cardmodel.FEATURE_STOPS.
+    """
+    if deck.side(0) != 'hero':
+        return False
+    for feature, stopped in FEATURE_STOPS.items():
+        if action_name in stopped and feature_in_front(deck, feature):
+            return True
+    return False
+
+
 def play_action(deck: 'Deck', action: Action, actor: int = 0) -> list:
     """
     Play one action on a deck.
@@ -44,7 +74,7 @@ def play_action(deck: 'Deck', action: Action, actor: int = 0) -> list:
     :param deck: the deck
     :param action: a cardmodel.Action (a plain tuple name, amount, target is accepted as well)
     :param actor: the index of the card that acts
-    :return: the list of the decks that can follow
+    :return: the list of the decks that can follow; none if a feature stops the action (see is_stopped)
     :raises NotImplementedError: for an action name without a handler
     """
     if type(action) is tuple:
@@ -52,4 +82,6 @@ def play_action(deck: 'Deck', action: Action, actor: int = 0) -> list:
     fn = HANDLERS.get(action.name)
     if fn is None:
         raise NotImplementedError(f'The action {action.name!r} is not implemented yet.')
+    if action.name in _STOPPABLE and is_stopped(deck, action.name):
+        return []
     return fn(deck, action, actor)
