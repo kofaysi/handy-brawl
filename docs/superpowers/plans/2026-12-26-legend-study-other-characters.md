@@ -222,9 +222,12 @@ Create one task per group of `bug` decisions of Task 6 and run each as described
 
 ### Task 8: Close the huntress
 
-- [ ] **Step 1:** add `'huntress'` to `characters.IMPLEMENTED`; test `test_huntress_cards_are_playable` (`deck.validate_hash('10A6A11A7A12A8A13A9A14A')` returns the hash) and the smoke test (20 seeded decks, `--characters huntress,ogre`, no exceptions).
-- [ ] **Step 2:** run `play_a_game.py` by hand with the hash above; one `Menu` for each action word must print readable text (`display.action_text` for `arrow`, `maneuver`, `dodge`; extend it and `tests/test_display_actions.py` if a word has no symbol: this belongs to this task, not a later one). Add a golden transcript for one huntress game (`tests/golden/record_golden.py`: read how cases are added) in the same commit as its input file.
-- [ ] **Step 3:** all gates, README update, commit: `feat: the huntress is playable`.
+- [x] **Step 1:** add `'huntress'` to `characters.IMPLEMENTED`; test `test_huntress_cards_are_playable` (`deck.validate_hash('10A6A11A7A12A8A13A9A14A')` returns the hash) and the smoke test (20 seeded decks, `--characters huntress,ogre`, no exceptions).
+  *(Done. Note: the tests that used a huntress card as the 'not implemented' example now use the vampire (15A).)*
+- [x] **Step 2:** run `play_a_game.py` by hand with the hash above; one `Menu` for each action word must print readable text (`display.action_text` for `arrow`, `maneuver`, `dodge`; extend it and `tests/test_display_actions.py` if a word has no symbol: this belongs to this task, not a later one). Add a golden transcript for one huntress game (`tests/golden/record_golden.py`: read how cases are added) in the same commit as its input file.
+  *(Done. Note: the arrow's block rotation now prints `block ⟳ N` (arrow_deck marks kind='block'); `arrow` and `maneuver` stay words without symbols, a short huntress legend is printed only for games with a huntress card; golden case `huntress` added (a loss, mixed deck, policy active, seed 7); the four old goldens are unchanged.)*
+- [x] **Step 3:** all gates, README update, commit: `feat: the huntress is playable`.
+  *(Done. Note: commit 8e169f7. Ruling: the intro text of play_a_game.py ('warrior and ogre, 1 to 9') and its hash examples stay until all characters are playable (end of Task 13), then one deliberate golden re-record.)*
 
 ### Task 9: Check task, vampire (cards 15-18) against v2.5
 
