@@ -131,3 +131,73 @@ def test_is_pass_marks_only_do_nothing():
     import handybrawl as hb
     outcomes = hb.play_card(deck.Deck('1A6A2A'))
     assert [d.is_pass for d in outcomes].count(True) == 1
+
+
+def test_outcome_of():
+    assert game.outcome_of({'hero': 2.0, 'monster': 0.0}) == 'win'
+    # book p. 5: all cards exhausted at once is a loss
+    assert game.outcome_of({'hero': 0.0, 'monster': 0.0}) == 'loss'
+    assert game.outcome_of({'hero': 0.0, 'monster': 1.5}) == 'loss'
+    assert game.outcome_of({'hero': 1.0, 'monster': 1.0}) is None
+
+
+def test_autosolve_uses_the_game_rule():
+    # the solver has no copy of the win/loss rule: it calls game.outcome_of
+    import autosolve
+    assert not hasattr(autosolve, 'outcome')
+    assert autosolve.game is game
+
+
+def test_two_games_do_not_share_visited_decks():
+    r1 = game.play(deck.Deck(HASH), first_candidate, max_turns=8)
+    before = dict(r1.visited)
+    r2 = game.play(deck.Deck(STUCK_HASH), first_candidate, max_turns=8)
+    assert r1.visited is not r2.visited
+    assert r1.visited == before
+    assert r1.visited and r2.visited
+
+
+def test_a_game_inside_a_game_leaves_the_open_game_alone():
+    import autosolve
+    import handybrawl as hb
+    seen = []
+
+    def choose(menu):
+        mine = dict(menu.visited)
+        # a solver run and a menu build in the middle of an open game
+        game.order_menu(hb.play_card(menu.played))
+        if not seen:   # the solver is slow: once is enough
+            autosolve.solve('1A6A2A8A3A')
+        inner = game.play(deck.Deck(STUCK_HASH), first_candidate, max_turns=3)
+        assert inner.visited is not menu.visited
+        assert menu.visited == mine
+        seen.append(len(mine))
+        return menu.candidates[0]
+
+    result = game.play(deck.Deck(HASH), choose, max_turns=8)
+    assert seen, 'the fixture game must have a real choice'
+    # the games inside did not touch it: the same game with a plain policy has the same visited decks
+    assert result.visited == game.play(deck.Deck(HASH), first_candidate, max_turns=8).visited
+
+
+def test_the_menu_and_the_result_share_the_visited_dict_of_the_game():
+    menus = []
+
+    def choose(menu):
+        menus.append(menu)
+        return menu.candidates[0]
+
+    result = game.play(deck.Deck(HASH), choose, max_turns=10)
+    assert menus
+    assert all(m.visited is result.visited for m in menus)
+    # the start deck is not recorded: a chain walked back from the final deck ends at it
+    import handybrawl as hb
+    chain, cyclic = hb.walk_chain(result.visited, result.final.hash_str)
+    assert cyclic or chain[0] == HASH
+
+
+def test_hb_has_no_module_level_game_state():
+    import handybrawl as hb
+    assert not hasattr(hb, 'game_turns')
+    assert not hasattr(hb, 'recreate_game')
+    assert not hasattr(hb, 'report_game_status')

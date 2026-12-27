@@ -10,22 +10,13 @@ functions of this file; the section "the action table" at the end connects an ac
 (the registry is in registry.py).
 The cards themselves (their sides, lives, rows and reactions) are data in cards.py.
 
-Variables:
-
-- game_turns : dict
-    Dictionary to store the hashes of the game turns, game_turns[result] = origin.
-    There can be multiple origins, but only one result is counted, when executing or comparing multiple games.
-    The deck hash with no existing key with the same name, is the starting/first deck.
-
-The engine has no terminal display code and needs no colorama; colours and symbols live in display.py.
+The engine keeps no game state (the visited decks of a game belong to game.play()) and prints nothing.
+It has no terminal display code and needs no colorama; colours and symbols live in display.py.
 """
 
 from cards import CARDS
 from registry import handler, play_action
 import deck
-
-game_turns = dict()
-
 
 sections = ['A', 'B', 'C', 'D']
 
@@ -655,20 +646,6 @@ def inspire_deck(d, t='enemy'):
     return ds_new
 
 
-def recreate_game(d_hash):
-    """
-    Recreate the game sequence of the given deck hash.
-    The global dict game_turns is used to collect the deck chain.
-    The deck hash with no existing key with the same name, is the starting/first deck.
-
-    :param d_hash: a hash of the deck
-    If the chain runs in a circle (the game returned to the start deck), the walk stops at the first repeated deck.
-
-    :return: list of hashes of decks starting by the hash of the start deck and ending by d_hash.
-    """
-    return walk_chain(game_turns, d_hash)[0]
-
-
 def walk_chain(turns, last):
     """
     Walk back from the deck hash `last` to the start deck of the game: turns[result] = origin.
@@ -686,15 +663,6 @@ def walk_chain(turns, last):
         chain.append(d_hash)
         d_hash = turns.get(d_hash)
     return chain[::-1], False
-
-
-def report_game_status(game):
-    temp_deck = deck.Deck(game[-1])
-    print(len(game_turns), ':',
-          game[-1], ':',
-          get_status(temp_deck),
-          'start deck:', game[0],
-          'length of game:', len(game) - 1)
 
 
 def play_hero_row(d, row):

@@ -51,7 +51,7 @@ def test_message_has_the_right_singular_and_plural(capsys):
 
 
 def test_solve_twice_gives_the_same_result():
-    # the module state (the chain of decks hb.game_turns) must not leak from one call to the next
+    # the module state (the visited decks of a game) must not leak from one call to the next
     assert solver.solve(FAST_HASH) == solver.solve(FAST_HASH)
 
 

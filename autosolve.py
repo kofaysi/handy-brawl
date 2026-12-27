@@ -6,7 +6,7 @@ The rulebook forces the monster (it takes the first row that changes something, 
 every real choice belongs to the one player. So a deck is a puzzle for one player, and the deck hash is the
 whole state of it. The search is a breadth-first search over decks with one "seen" set: the first visit of a deck
 is by a shortest path, so a later arrival can only be longer.
-One detail: game.play() does not record the start deck in hb.game_turns, so the game accepts one return to the
+One detail: game.play() does not record the start deck in its visited decks, so the game accepts one return to the
 start deck; the search never goes back to it, because a return can only make a line longer. The optimum is the same.
 
 A result says whether it is `proven`: the exact optimum (inside `max_depth`, when one is given). A search that
@@ -66,15 +66,6 @@ def successors(d: deck.Deck) -> list[deck.Deck]:
     return [after_turn(o) for o in outcomes[lowest:]]
 
 
-def outcome(status: dict) -> str | None:
-    """'win', 'loss' or None (the game goes on). All cards exhausted at once is a loss (book p. 5)."""
-    if status['monster'] == 0 and status['hero'] > 0:
-        return 'win'
-    if status['hero'] == 0 or status['monster'] == 0:
-        return 'loss'
-    return None
-
-
 def _chain(parent: dict, last: str) -> tuple[str, ...]:
     chain = []
     while last is not None:
@@ -111,7 +102,7 @@ def _search(start_hash, objective, max_states, max_depth, prune=None) -> tuple:
     parent = {start_hash: None}
     wins = []
     status = hb.get_status(start)
-    first = outcome(status)
+    first = game.outcome_of(status)
     if first == 'win':
         wins.append((start_hash, status['hero'], 0))
     layer = [start] if first is None else []
@@ -131,7 +122,7 @@ def _search(start_hash, objective, max_states, max_depth, prune=None) -> tuple:
                     break
                 parent[key] = d.hash_str
                 status = hb.get_status(new)
-                result = outcome(status)
+                result = game.outcome_of(status)
                 if result == 'win':
                     wins.append((key, status['hero'], depth + 1))
                 elif result is None:
@@ -230,7 +221,7 @@ def solve_nrpa(start_hash: str, objective: str = 'shortest', level: int = 3, ite
         raise ValueError('level must be 0 or more; iterations, max_rollouts and max_turns at least 1.')
     start = deck.Deck(start_hash)
     status = hb.get_status(start)
-    first = outcome(status)
+    first = game.outcome_of(status)
     if first is not None:
         won = first == 'win'
         return Solution(start_hash, objective, won, False, 0 if won else None, status['hero'] if won else None,
@@ -273,7 +264,7 @@ def solve_nrpa(start_hash: str, objective: str = 'shortest', level: int = 3, ite
             visited.add(here)
             chain.append(here)
             st = hb.get_status(d)
-            result = outcome(st)
+            result = game.outcome_of(st)
             if result:
                 break
         score = game_score(objective, result, len(steps), st)

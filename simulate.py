@@ -102,7 +102,7 @@ def play_game(start_hash, policy, rng, max_turns):
     turns = result.turns
     final = result.final
     status = hb.get_status(final)
-    chain, cyclic = hb.walk_chain(hb.game_turns, final.hash_str)
+    chain, cyclic = hb.walk_chain(result.visited, final.hash_str)
     return {
         'start': start_hash,
         'policy': policy,

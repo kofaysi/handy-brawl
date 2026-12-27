@@ -30,6 +30,7 @@ class Menu:
     lowest: int              # the first selectable index (0 for the hero, 1 for the monster, if it has a choice)
     candidates: list[int] = field(default_factory=list)  # selectable and not rejected yet, increasing
     auto: bool = False       # exactly one possible outcome: it is played without asking
+    visited: dict = field(default_factory=dict)  # the same dict object as GameResult.visited (game in progress)
 
 
 class Listener:
@@ -64,6 +65,17 @@ class GameResult:
     final: Deck              # the last deck of the game
     turns: list[dict] = field(default_factory=list)
     # one dict per turn: n, before, actor, side, menu, lowest, picks, auto, after, hero, monster
+    visited: dict = field(default_factory=dict)
+    # result hash -> origin hash of every deck played; the start deck is not a key (hb.walk_chain walks back)
+
+
+def outcome_of(status: dict) -> str | None:
+    """'win', 'loss' or None (the game goes on). All cards exhausted at once is a loss (book p. 5)."""
+    if status['monster'] == 0 and status['hero'] > 0:
+        return 'win'
+    if status['hero'] == 0 or status['monster'] == 0:
+        return 'loss'
+    return None
 
 
 def card_str(card) -> str:
@@ -97,7 +109,7 @@ def play(start: Deck, choose: Callable[[Menu], int], listener: Listener | None =
     :param max_turns: stop the game with the outcome 'max_turns' after this number of turns (None: no limit)
     """
     listener = listener or Listener()
-    hb.game_turns.clear()  # the engine keeps the visited decks in a module level dict
+    visited = {}         # result hash -> origin hash; it belongs to this game (the start deck is not recorded)
 
     prev = hb.make_copy(start)
     decks_new = None
@@ -122,7 +134,7 @@ def play(start: Deck, choose: Callable[[Menu], int], listener: Listener | None =
             lowest = turn['lowest']
             auto = not ((side == 'monster' and len(decks_new) > 2) or (side == 'hero' and len(decks_new) > 1))
             candidates = [i for i in range(lowest, len(decks_new)) if i not in rejected]
-            menu = Menu(decks_new, prev, side, lowest, candidates, auto)
+            menu = Menu(decks_new, prev, side, lowest, candidates, auto, visited)
             turn['auto'] = auto
             if not candidates:
                 # every outcome has been visited: play_a_game.py ends the game here
@@ -146,18 +158,17 @@ def play(start: Deck, choose: Callable[[Menu], int], listener: Listener | None =
         status = hb.get_status(new)
         if decks_new is not None:  # the start deck is reported by started()
             listener.deck_played(new, status)
-        if new.hash_str not in hb.game_turns:
+        if new.hash_str not in visited:
             if new != prev:
-                hb.game_turns[new.hash_str] = prev.hash_str
+                visited[new.hash_str] = prev.hash_str
             if turn is not None:
                 turn['after'] = new.hash_str
                 turn['hero'] = status['hero']
                 turn['monster'] = status['monster']
                 turns.append(turn)
                 turn = None
-            if status.get('hero') == 0 or status.get('monster') == 0:
-                # book p. 5: all cards exhausted (both sides at once) counts as a loss
-                outcome = 'win' if status['monster'] == 0 and status['hero'] > 0 else 'loss'
+            outcome = outcome_of(status)   # book p. 5: all cards exhausted (both sides at once) is a loss
+            if outcome is not None:
                 break
             if max_turns is not None and len(turns) >= max_turns:
                 outcome = 'max_turns'
@@ -173,6 +184,6 @@ def play(start: Deck, choose: Callable[[Menu], int], listener: Listener | None =
             rejected.add(option)
             listener.already_played(option)
 
-    result = GameResult(outcome, new, turns)
+    result = GameResult(outcome, new, turns, visited)
     listener.finished(result)
     return result

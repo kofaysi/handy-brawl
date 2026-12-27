@@ -180,15 +180,20 @@
 - Consumes: `hb.walk_chain(turns: dict, last: str) -> tuple[list[str], bool]` (stays in `handybrawl.py`).
 - Produces: `game.outcome_of(status: dict) -> str | None` (`'win'` when `monster == 0 and hero > 0`; `'loss'` when `hero == 0` or `monster == 0` otherwise; `None` while the game goes on: book p. 5, all cards exhausted is a loss); `GameResult.visited: dict[str, str]` (result hash -> origin hash, the old `game_turns`); `Menu.visited: dict[str, str]` (the same dict object, so a listener can report a chain in the middle of a game); `play_a_game.report_game_status(visited, last)` (the `print` moves out of the engine).
 
-- [ ] **Step 1: Write the failing tests** in `tests/test_game_module.py`.
+- [x] **Step 1: Write the failing tests** in `tests/test_game_module.py`.
   - `test_outcome_of`: `{'hero': 2.0, 'monster': 0.0}` -> `'win'`; `{'hero': 0.0, 'monster': 0.0}` -> `'loss'`; `{'hero': 0.0, 'monster': 1.5}` -> `'loss'`; `{'hero': 1.0, 'monster': 1.0}` -> `None`.
   - `test_autosolve_uses_the_game_rule`: `autosolve.outcome is game.outcome_of` (or the name `autosolve.outcome` no longer exists and `autosolve` imports `game.outcome_of`; pick one and test it).
   - `test_two_games_do_not_share_visited_decks`: play two different start decks one after the other with a first-choice policy; assert `r1.visited` and `r2.visited` are different dict objects and `r1.visited` did not grow during game 2. Add a case that calls `game.order_menu` and `autosolve.solve` in the middle of a `play()` (inside `choose`) and asserts the open game's `visited` is unchanged.
   - `test_hb_has_no_module_level_game_state`: `not hasattr(hb, 'game_turns')`.
-- [ ] **Step 2: Run to see them fail.**
-- [ ] **Step 3: Implement.** `play()` keeps a local `visited` dict (same logic as `hb.game_turns`, including the quirk that the start deck is not recorded: `autosolve.py` module text depends on it, keep that text true). Put it in `Menu` and `GameResult`. `simulate.py` reads `result.visited` instead of `hb.game_turns`. `play_a_game.py` (the two `hb.report_game_status(hb.recreate_game(...))` calls) uses `hb.walk_chain(menu.visited, ...)[0]` and its own `report_game_status`. Rewrite `tests/test_game_bookkeeping.py::test_recreate_game_stops_on_a_circle` to the `walk_chain` form (the circle case is already in `test_walk_chain_cuts_a_circle`; keep the subprocess test only if it still tests something) and fix the comment in `tests/test_solver.py:54`.
-- [ ] **Step 4: Run the full gate**, including `tests/golden` (`play_a_game.py` output must be byte-identical) and `compare.py --replay`.
-- [ ] **Step 5: Commit:** `git add game.py autosolve.py handybrawl.py play_a_game.py simulate.py tests/` and `git commit -m "refactor: one rule for win and loss, the visited decks belong to the game, no print in the engine"`.
+  *(Done. Note: `test_autosolve_uses_the_game_rule` uses the second form: `autosolve.outcome` no longer exists (`not hasattr`) and `autosolve.game is game`; the solver calls `game.outcome_of`. Extra tests: the menu and the result share one dict, and a game inside a game (a menu build, `autosolve.solve` and a second `play`) leaves the open game's `visited` alone.)*
+- [x] **Step 2: Run to see them fail.**
+  *(Done. 6 failed, 8 passed.)*
+- [x] **Step 3: Implement.** `play()` keeps a local `visited` dict (same logic as `hb.game_turns`, including the quirk that the start deck is not recorded: `autosolve.py` module text depends on it, keep that text true). Put it in `Menu` and `GameResult`. `simulate.py` reads `result.visited` instead of `hb.game_turns`. `play_a_game.py` (the two `hb.report_game_status(hb.recreate_game(...))` calls) uses `hb.walk_chain(menu.visited, ...)[0]` and its own `report_game_status`. Rewrite `tests/test_game_bookkeeping.py::test_recreate_game_stops_on_a_circle` to the `walk_chain` form (the circle case is already in `test_walk_chain_cuts_a_circle`; keep the subprocess test only if it still tests something) and fix the comment in `tests/test_solver.py:54`.
+  *(Done. Note: `test_recreate_game_stops_on_a_circle` was replaced by `test_report_game_status_stops_on_a_circle` (it calls `play_a_game.report_game_status` with a circle); the subprocess test tested only the removed `hb.recreate_game`, so it is gone. `Menu.visited` has a default so `game.Menu(...)` with five arguments still works.)*
+- [x] **Step 4: Run the full gate**, including `tests/golden` (`play_a_game.py` output must be byte-identical) and `compare.py --replay`.
+  *(Done. 338 passed, ruff clean, golden transcripts, check, replay and simulate verify identical, bench digests identical, no slowdown: simulate20 1.06x faster, solve5 same within 3 %.)*
+- [x] **Step 5: Commit:** `git add game.py autosolve.py handybrawl.py play_a_game.py simulate.py tests/` and `git commit -m "refactor: one rule for win and loss, the visited decks belong to the game, no print in the engine"`.
+  *(Done.)*
 
 ### Task 6: Structured action events
 

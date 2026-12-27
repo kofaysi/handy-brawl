@@ -162,6 +162,16 @@ def ask(menu: game.Menu) -> int:
     return request_number(minimum=menu.lowest, maximum=len(menu.decks) - 1)
 
 
+def report_game_status(visited, last):
+    """Print the chain of a finished game: the visited decks, the last deck, its status, the start deck, the length."""
+    chain = hb.walk_chain(visited, last)[0]
+    print(len(visited), ':',
+          chain[-1], ':',
+          hb.get_status(deck.Deck(chain[-1])),
+          'start deck:', chain[0],
+          'length of game:', len(chain) - 1)
+
+
 class Printer(game.Listener):
     """Prints the game to the terminal. The texts and their order are pinned by tests/golden/*.out."""
 
@@ -213,11 +223,11 @@ class Printer(game.Listener):
 
     def stuck(self, menu):
         print("Every possible deck has been played already in this game. The game ends here.")
-        hb.report_game_status(hb.recreate_game(menu.played.hash_str))
+        report_game_status(menu.visited, menu.played.hash_str)
 
     def finished(self, result):
         if result.outcome in ('win', 'loss'):
-            hb.report_game_status(hb.recreate_game(result.final.hash_str))
+            report_game_status(result.visited, result.final.hash_str)
 
 
 def main():
