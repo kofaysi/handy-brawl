@@ -111,7 +111,7 @@ def test_result_does_not_depend_on_hash_seed():
 
 def test_invalid_hash_is_refused():
     with pytest.raises(ValueError):
-        autosolve.solve('10A6A')
+        autosolve.solve('15A6A')
     with pytest.raises(ValueError):
         autosolve.solve('1A1A')
 
@@ -174,7 +174,7 @@ def test_cli_singular_turn_text(capsys):
 
 
 @pytest.mark.parametrize('argv', [['--hash', '1A6A', '--seed', '1'], ['--hash', '1A6A', '--max-states', '0'],
-                                  ['--hash', '10A6A'], ['--seed', '1'], []])
+                                  ['--hash', '15A6A'], ['--seed', '1'], []])
 def test_cli_refuses_bad_arguments(argv):
     with pytest.raises(SystemExit) as e:
         autosolve.main(argv)

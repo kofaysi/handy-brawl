@@ -14,5 +14,9 @@
   {
     "name": "bad_input",
     "stdin": "y\n1A1A\nxyz\n1 6 2 7 3 8 4 9 5\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n"
+  },
+  {
+    "name": "huntress",
+    "stdin": "y\n10A6A11A7A12A8A13A9A14A\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n"
   }
 ]

@@ -1,5 +1,7 @@
 # Rules check: huntress (cards 10-14)
 
+Status: the huntress is playable since the commit "feat: the huntress is playable".
+
 This file compares the engine (`handybrawl.py`, `registry.py`, `deck.py`) and the card data (`cards.py`)
 with the official rules, version 2.5, for the five huntress cards. Same format as `warrior-ogre-check.md`.
 
@@ -11,7 +13,7 @@ with the official rules, version 2.5, for the five huntress cards. Same format a
 Code line numbers are from commit `1289faf`.
 A trial deck like `4A 11A 6B 7A` lists the cards from the top; "place" is counted from 0 (the active card).
 The trial decks were played with `handybrawl.play_card` directly: `deck.validate_hash` still refuses the huntress
-until she is added to `characters.IMPLEMENTED` (Task 8).
+until she was added to `characters.IMPLEMENTED` (Task 8, done).
 
 Status: `ok` = the code does what the book says (checked by reading and by a small trial run),
 `diff` = the code does something else, `unclear` = the book does not say it clearly,

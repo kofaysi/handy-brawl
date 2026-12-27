@@ -303,7 +303,7 @@ def play_reaction(d, actions, actor, kind):
     """
     The actions after the arrow of a block or a dodge of the card `actor`, one after the other: each action is
     played on every deck made so far. The rotations of the reaction are marked with `kind` ('block' or 'dodge',
-    see _mark_reaction); with kind=None nothing is marked (the arrow of the huntress was never marked).
+    see _mark_reaction); with kind=None nothing is marked.
 
     :param d: the current deck
     :param actions: the actions after the arrow (cardmodel.Action)
@@ -607,11 +607,11 @@ def arrow_deck(d, n=1, e=-3):
             if reactions is None:
                 return [hit_card(deck, i)]
             # the block of the target card is a must; a block with no actions changes nothing
-            return play_reaction(deck, reactions, actor=i, kind=None) if reactions else [deck]
+            return play_reaction(deck, reactions, actor=i, kind='block') if reactions else [deck]
         # a hero card: the block is a choice of the player, so the damage and the block are both results
         results = [hit_card(deck, i)]
         if reactions:
-            results.extend(play_reaction(deck, reactions, actor=i, kind=None))
+            results.extend(play_reaction(deck, reactions, actor=i, kind='block'))
         return results
 
     # a card that is exhausted cannot be damaged

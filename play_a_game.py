@@ -11,6 +11,7 @@ todo:
 """
 
 import handybrawl as hb
+from cards import CARDS
 import sys
 import deck
 import display
@@ -172,6 +173,17 @@ def report_game_status(visited, last):
           'length of game:', len(chain) - 1)
 
 
+# printed at the start of a game that has a huntress card (a game of the cards 1-9 keeps its legend as it was)
+HUNTRESS_LEGEND = (
+    "The huntress actions:\n"
+    "  arrow N: hit one card of the bottom 3 cards (N = 2: two different cards), shown as ' ✱ card'.\n"
+    "  maneuver: rotate another card of the deck (its health does not rise), shown as ' ⟳ card'.\n"
+    "  dodge: a card with dodge turns away a hit on itself, shown as 'dodge ⟳ card'.\n"
+    "  block: a card with a block turns away a hit on itself, shown as 'block ⟳ card'.\n"
+    "  trap: an enemy card that is moved over a card with trap is hit, shown as ' ✱ card'."
+)
+
+
 class Printer(game.Listener):
     """Prints the game to the terminal. The texts and their order are pinned by tests/golden/*.out."""
 
@@ -197,6 +209,8 @@ class Printer(game.Listener):
             pull='<<',
         ).items()}
         print(card_action_symbols)
+        if any(CARDS[card[0]].name == 'huntress' for card in start.cards):
+            print(HUNTRESS_LEGEND)
         self._print_deck(start, hb.get_status(start))
 
     @staticmethod

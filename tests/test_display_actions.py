@@ -6,7 +6,9 @@ import sys
 
 
 import cards
+import deck
 import display
+import handybrawl as hb
 from cardmodel import ANY, Action, hit, pay_fire
 from events import Event
 
@@ -70,6 +72,26 @@ def test_every_action_of_cards_1_to_9_has_text():
             assert 'None' not in described
 
 
+def test_every_action_of_the_huntress_has_text():
+    words = set()
+    for number in range(10, 15):
+        for letter in 'ABCD':
+            section = cards.CARDS[number].sections[letter]
+            for row in section.rows:
+                for action in row:
+                    text = display.action_text(action)
+                    assert text.strip() and 'None' not in text, (number, letter, action)
+                    words.add(action.name)
+            assert 'None' not in display.describe_card([number, letter])
+    assert {'arrow', 'maneuver'} <= words
+    assert display.action_text(cards.CARDS[10].sections['A'].rows[0][0]) == 'arrow 1 enemy'
+    assert display.describe_card([11, 'A']) == (
+        "Playing 11A (huntress, healthy, dodge \u27f3):\n"
+        "  row 1:  arrow 1 enemy    \u27f3 rotate\n"
+        "  row 2:  -> quicken 2 enemy    maneuver any ally    \u27f3 rotate\n"
+        "  row 3:  \u2731 hit 1 any    \u27f3 rotate")
+
+
 def test_unknown_action_does_not_raise():
     assert display.action_text(('frobnicate', 3, 'enemy')) == 'frobnicate 3 enemy'
     assert display.action_text(('frobnicate', None, 'enemy')) == 'frobnicate enemy'
@@ -110,11 +132,26 @@ def test_legend_uses_the_card_text_words(capsys):
         assert old not in out
 
 
+def _legend(hash_str, capsys):
+    import deck
+    import play_a_game
+    play_a_game.Printer().started(deck.Deck(hash_str))
+    return capsys.readouterr().out
+
+
+def test_legend_explains_the_huntress_words_only_for_a_deck_with_a_huntress(capsys):
+    out = _legend('10A6A11A7A12A8A13A9A14A', capsys)
+    for word in ('arrow', 'maneuver', 'dodge', 'trap'):
+        assert word in out
+    plain = _legend('1A6A2A7A3A8A4A9A5A', capsys)  # a deck of the cards 1-9 keeps its old legend
+    for word in ('arrow', 'maneuver', 'trap'):
+        assert word not in plain
+    assert plain.count('\n') < out.count('\n')
+
+
 # ---------------------------------------------------------------- the menu label of a reaction
 
 def _outcome_actions(hash_str):
-    import deck
-    import handybrawl as hb
     return [a for o in hb.play_card(deck.Deck(hash_str)) for a in o.actions]
 
 
@@ -140,6 +177,23 @@ def test_maneuver_rotation_is_not_labelled_block():
     assert not any(a.reaction for a in actions)
     assert play_a_game.menu_action_text(Event('rotate', card=1)) == ' ⟳ 1'
     assert play_a_game.menu_action_text(Event('rotate', card=0)) == ' ⟳ 0'
+
+
+def test_a_maneuver_and_an_arrow_block_in_one_menu_have_different_labels():
+    # 13B (arrow 1, maneuver, ...) against the ogre 7B with a block: the menu holds the block of the target
+    # ('block ' + the rotation, made by the arrow) and the maneuver (the plain rotation of an ally card)
+    import play_a_game
+    outcomes = hb.play_card(deck.Deck('13B1A7B8A'))
+    block = [o for o in outcomes if any(a.reaction == 'block' for a in o.actions)]
+    # the arrow on 7B (place 2) and on 8A (place 3): both have a block
+    assert sorted([play_a_game.menu_action_text(a) for a in o.actions] for o in block) == [
+        [' \u27f3 0', 'block \u27f3 2'], [' \u27f3 0', 'block \u27f3 3']]
+    maneuver = [o for o in outcomes if [a.text for a in o.actions] == [' \u27f3 0', ' \u27f3 1']]
+    assert maneuver and not any(a.reaction for a in maneuver[0].actions)
+    actions = [a for o in outcomes for a in o.actions]
+    labels = {play_a_game.menu_action_text(a) for a in actions}
+    for a in actions:
+        assert play_a_game.menu_action_text(a).startswith('block') == (a.reaction == 'block')
 
 
 def test_the_marker_does_not_change_the_text_or_the_json():
