@@ -33,7 +33,7 @@ heavy cards and keep every distance 1..X (R27, R28); the hero heal with a white 
 | Rules (R) | 11 | 0 | 10 | 1 | 0 | 0 | 22 |
 | Card data (C) | 6 | 0 | 14 | 0 | 0 | 0 | 20 |
 
-The 14 differing card rows are three kinds of difference only (see "Card data, the three kinds" below):
+The 14 card rows that differed (all `fixed` now) were three kinds of difference only (see "Card data, the three kinds" below):
 hit colour (8 sides), heal colour (3 sides), delay target `hero` (8 sides, some sides have two kinds).
 
 Decisions of the user (2026-12-27, asked one at a time):
@@ -45,7 +45,8 @@ Decisions of the user (2026-12-27, asked one at a time):
 
 ## Fix plan
 
-Planned fix groups for Task 7, in this order (each with its failing test first, from the book):
+Fix groups of Task 7, in this order (each with its failing test first, from the book). All five are done
+(2026-12-27); the column `Code location` of a `fixed` row describes the code before the fix, the history of the finding.
 
 1. Card data K1, K2, K3 (14 sides; the delay of `HERO_TARGET` sides starts to work, which changes decks with a
    huntress only: cards 1-9 do not change).

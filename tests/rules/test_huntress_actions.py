@@ -101,8 +101,8 @@ def test_huntress_heal_white_returns_any_wounded_card_also_a_monster_to_its_star
 # ---------------------------------------------------------------- hit on a white icon (K1)
 
 def test_huntress_hit_white_damages_any_card_in_range_also_an_own_hero_card():
-    # K1, p. 9 (Hit: "Choose any card in range X and damage it") and p. 5 (white = any card; p. 11 Huntress
-    # example: a hero may damage its own HERO card).
+    # K1, p. 9 (Hit: "Choose any card in range X and damage it") and p. 5 (white = any card, so an own
+    # hero card is a legal target).
     # 13A row 2 is a single hit, range 1. Deck 13A 1A 6B 7A: 1A (place 1) is in range, healthy -> wounded (1D).
     assert '13A1D6B7A' in outcomes('13A1A6B7A')
     # the same hit on a monster: deck 13A 6B 1A, 6B (healthy, no block) -> 6D wounded.
