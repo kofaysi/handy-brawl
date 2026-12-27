@@ -341,29 +341,23 @@ def hit_deck(d, r=0, t='enemy'):
                 monster_blocked = True
                 break
 
-    dodge_found = False
-    found_hero = False
-    for i in hit_list:
-        # Reaction: Dodge: Don't target
-        dodge_found = 'dodge' in d.section(i).reactions
-        if not found_hero and not d.is_ally(i) \
-                and dodge_found:
+    # Dodge (huntress, p. 12): a reaction of the card that is TARGETED by the hit, not of any card in range.
+    # Only a target of the other side may dodge (a hit on an own card is an own-side action, no dodge, R12).
+    # The dodge is one more result next to the damage (the player chooses), it never removes the damage results.
+    for i in targets:
+        if d.side(i) != first_card_type:
             reactions = d.section(i).reactions.get('dodge')
-            if d.side(0) == 'monster':
-                found_hero = True
             if reactions:
                 ds_new.extend(play_reaction(d, reactions, actor=i, kind='dodge'))
 
     # Damage the targets. A hero card may take the damage instead of using a block (the block is optional).
     # A monster card is not damaged when a monster block was used (the block is a must).
-    # Dodge (huntress, not cards 1-9) is kept as before: on a hero's turn it stops all hits.
-    if first_card_type == 'monster' or not dodge_found:
-        for i in targets:
-            if d.side(i) == 'monster' and monster_blocked:
-                continue
-            d_new = hit_card(d, i)
-            if d_new != d:
-                ds_new.append(d_new)
+    for i in targets:
+        if d.side(i) == 'monster' and monster_blocked:
+            continue
+        d_new = hit_card(d, i)
+        if d_new != d:
+            ds_new.append(d_new)
     return get_unique_items(ds_new)
 
 

@@ -107,3 +107,34 @@ def test_huntress_hit_white_damages_any_card_in_range_also_an_own_hero_card():
     assert '13A1D6B7A' in outcomes('13A1A6B7A')
     # the same hit on a monster: deck 13A 6B 1A, 6B (healthy, no block) -> 6D wounded.
     assert '13A6D1A' in outcomes('13A6B1A')
+
+
+# ---------------------------------------------------------------- dodge belongs to the targeted card (R8, R9, R10)
+
+def test_huntress_dodge_belongs_to_the_targeted_card_only():
+    # R8, p. 12: dodge reacts "to any action that targets a card with active dodge"; p. 9: a monster hits the
+    # closest non-exhausted enemy in range. Deck 8A 1A 11A 6A: the ogre 8A (row 1: hit 4, rot) targets the
+    # warrior 1A (place 1, healthy, no dodge). 11A (dodge) is behind it and is NOT targeted: no dodge result.
+    # Results: 1A is wounded (1D) and 8A rotates (8B); or the monster does nothing (the start deck).
+    assert outcomes('8A1A11A6A') == sorted(['8B1D11A6A', '8A1A11A6A'])
+
+
+def test_huntress_dodge_of_the_target_is_one_more_result_next_to_the_damage():
+    # R8 + R10, p. 12 and p. 10 (the reaction is the choice of the player). Deck 8A 11A 1A 6A: the closest hero
+    # is the huntress 11A (healthy, dodge = rot, wounded face C), so she is the target. The player may let her
+    # take the hit (8B 11C ...), or dodge (11A rotates A -> B, nobody is damaged: 8B 11B ...), the monster may
+    # also do nothing (the start deck).
+    assert outcomes('8A11A1A6A') == sorted(['8B11C1A6A', '8B11B1A6A', '8A11A1A6A'])
+
+
+def test_huntress_dodge_card_never_removes_the_hits_of_the_hero_on_other_cards():
+    # R9, p. 12: the dodge only protects the card that has it. Deck 4A 11A 6B 7A: the warrior 4A (row 1: hit 4,
+    # white = any card) has 11A, 6B and 7A in range 3 (the last card is place 3). 6B and 7A are healthy ogres
+    # without a block; each hit wounds one card: 11A -> 11C, 6B -> 6D, 7A -> 7D.
+    # On a hero's turn no dodge result is made (R12: the own side is not dodged), the hit only damages.
+    outs = outcomes('4A11A6B7A')
+    assert '4A11C6B7A' in outs   # the hit on 11A (an ally with a dodge)
+    assert '4A11A6D7A' in outs   # the hit on 6B
+    assert '4A11A6B7D' in outs   # the hit on 7A
+    # no dodge result of 11A (A -> B) on the hero's own turn
+    assert '4A11B6B7A' not in outs
