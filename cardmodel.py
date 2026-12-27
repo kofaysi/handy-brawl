@@ -41,7 +41,7 @@ ALL = 'all'
 INF = 'inf'
 ANYWHERE = 'any'  # the range of heal, maneuver, inspire...
 
-FEATURES = ('heavy', 'venom', 'webs', 'trap')
+FEATURES = ('heavy', 'venom', 'webs', 'trap', 'invulnerability')
 
 # The actions that a feature on the card behind a hero top card stops (see registry.is_stopped).
 # Webs stops the actions that change the rotation of cards, venom those that change their position.

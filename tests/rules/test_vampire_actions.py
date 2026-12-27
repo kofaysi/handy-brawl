@@ -7,6 +7,9 @@ the engine. A deck is written from the top card down, e.g. '15A1A2A6A'.
 Sections of the vampire: A, B healthy; C, D wounded or exhausted (the life is in each section).
 Warrior 1: A healthy, D wounded, C exhausted. Ogre 6: A, B healthy, D wounded.
 """
+import dataclasses
+
+import cardmodel
 import cards
 import deck
 import handybrawl as hb
@@ -107,3 +110,122 @@ def test_vampire_16b_two_inspires_in_a_row_activate_the_same_ally_twice():
     #  is 1C (place 1 from 15D): it goes to the bottom: 15D 2A 1C.
     # Then 16B rotates to 16A. One inspire (the old data) would end as 16A 15D 1C 2A.
     assert outcomes('16B15C1A2A') == sorted(['16A15D2A1C', '16B15C1A2A'])
+
+
+# ---------------------------------------------------------------- Invulnerability (R10, C13)
+# Book p. 16: "A card with that feature cannot be targeted by any enemy action and cannot be damaged at all (not even
+# by area effects like Pyromancer's Ablaze). Allies can still target cards with Invulnerability feature."
+# Printed: card 18 side A only (the diamond with a person). 18 B and 18 D really show the weight (heavy).
+# Faces used (cards.py): hero 1A (row 1 hit 2 any; row 2 delay 2 any, rotate), 2A, 3A (row 1 quicken 2 any, rotate),
+# 10A (huntress, trap; row 1 arrow, rotate); ogre 7D (wounded, no block, no feature; exhausted face 7C);
+# vampire 15B (row 1 pull 3 ally, twice), 18A (healthy, invulnerability, block with no action; face after a hit 18D).
+# The block of 18A always protects 18A itself when a hit is aimed at it (a monster block is a must, p. 10), so the
+# tests of the damage also run with a copy of 18A without the block: then only the feature protects the card.
+
+def _without_block(monkeypatch):
+    """Card 18 side A as printed, but with no block: only the feature Invulnerability can protect it."""
+    section = cards.CARDS[18].sections['A']
+    monkeypatch.setitem(cards.CARDS[18].sections, 'A', dataclasses.replace(section, reactions={}))
+
+
+def test_vampire_18a_has_invulnerability_and_18b_18d_stay_heavy():
+    # C13, p. 16: printed 18 A = Invulnerability; 18 B and 18 D = heavy. 18 A keeps the block (no action after it).
+    sections = cards.CARDS[18].sections
+    assert sections['A'].features == frozenset({'invulnerability'})
+    assert sections['A'].reactions == {'shield': ()}
+    assert sections['B'].features == frozenset({'heavy'})
+    assert sections['D'].features == frozenset({'heavy'})
+    assert sections['C'].features == frozenset()
+    assert 'invulnerability' in cardmodel.FEATURES
+    assert cardmodel.validate_card(cards.CARDS[18]) == []
+
+
+def test_vampire_hit_of_a_hero_does_not_target_18a(monkeypatch):
+    # R10, p. 16 + p. 9. Deck 1A 18A 2A: 1A row 1 = hit 2 (white = any card). The cards in range 2 are 18A (place 1)
+    # and the hero 2A (place 2). 18A is no target: the only hit is on 2A (2A -> 2D). Row 2 = delay 2, rotate:
+    # nothing can be delayed (18A is no target, 2A is at the end), so only the rotate 1A -> 1B is left.
+    # Outcomes: the hit (row 1 has no rotate), the rotate alone (row 2), and "do nothing" (the start deck).
+    _without_block(monkeypatch)      # no block: only the feature may protect 18A
+    outs = outcomes('1A18A2A')
+    assert outs == sorted(['1A18A2D', '1B18A2A', '1A18A2A'])
+    assert not [h for h in outs if '18D' in h or '18C' in h]
+
+
+def test_vampire_the_block_of_18a_still_protects_other_monster_cards():
+    # R10 + R9, p. 10: the block of 18A has no action, but it is a must for a hit on a monster card in its range.
+    # Deck 1A 18A 7D: the hit 2 can only target 7D (18A is no target); the furthest monster block in range is 18A:
+    # it negates the damage, so 7D stays 7D. Row 2: delay 2 on 7D is impossible (end of deck), the rotate gives 1B.
+    outs = outcomes('1A18A7D')
+    assert outs == sorted(['1B18A7D', '1A18A7D'])
+    assert '1A18A7C' not in outs
+
+
+def test_vampire_arrow_does_not_target_18a(monkeypatch):
+    # R10, p. 16 + p. 9 (arrow: any one of the 3 bottom cards). Deck 10A 1A 18A: the cards in reach are 1A (place 1)
+    # and 18A (place 2). An arrow on 1A is possible (a hero is a target too): 1A -> 1D. 18A is no target (no
+    # outcome shows 18D or 18C). Row 1 = arrow, rotate: 10A -> 10B.
+    _without_block(monkeypatch)
+    outs = outcomes('10A1A18A')
+    assert '10B1D18A' in outs
+    assert not [h for h in outs if '18D' in h or '18C' in h]
+
+
+def test_vampire_double_arrow_does_not_target_18a(monkeypatch):
+    # R10. 12B row 1 = double arrow (two arrows on two different cards). Deck 12B 18A 7D 1A: the bottom 3 cards are
+    # 18A, 7D, 1A. 18A is no target, so 7D (-> 7C) and 1A (-> 1D) may be hit, never 18A. Row 1 of 12B is the
+    # double arrow alone (no rotate): both arrows give 12B 18A 7C 1D.
+    _without_block(monkeypatch)
+    outs = outcomes('12B18A7D1A')
+    assert '12B18A7C1D' in outs
+    assert not [h for h in outs if '18D' in h or '18C' in h]
+
+
+def test_vampire_delay_and_quicken_of_a_hero_do_not_move_18a():
+    # R10, p. 16 + p. 7 (delay / quicken: move ANY card). Only the cards that are no target move; 18A stays.
+    # Delay 2 (white = any) on 3A 18A 7D 2A: 18A (place 1) is no target; 7D (place 2) goes 1 place down (it ends
+    # at the bottom, 2A comes up); 2A (place 3) is at the end. Result: 3A 18A 2A 7D only.
+    decks = hb.play_action(deck.Deck('3A18A7D2A'), Action('delay', 2, 'any'))
+    assert [d.hash_str for d in decks] == ['3A18A2A7D']
+    # Quicken 2 (white = any) on 3A 7D 2A 18A: 7D (place 1) is next to the active card (0 steps); 2A (place 2) goes
+    # 1 place up; 18A (place 3) is no target. Result: 3A 2A 7D 18A only.
+    decks = hb.play_action(deck.Deck('3A7D2A18A'), Action('quicken', 2, 'any'))
+    assert [d.hash_str for d in decks] == ['3A2A7D18A']
+
+
+def test_vampire_hero_push_and_pull_of_enemies_do_not_move_18a():
+    # R10, p. 16 + p. 8. A hero action that pushes (closest enemy to the bottom) or pulls (furthest enemy behind the
+    # active card) an enemy: 18A is no target. Deck 3A 18A 7D 2A: push 3 enemy: 18A (place 1, the closest) is no
+    # target, so the closest target is 7D (place 2): 3A 18A 2A 7D. Pull 3 enemy on 3A 7D 2A 18A: 7D is next to the
+    # active card already (no change); 18A (the furthest) is no target: no deck at all.
+    pushed = hb.move_deck(deck.Deck('3A18A7D2A'), 3, 'enemy')
+    assert [d.hash_str for d in pushed] == ['3A18A2A7D']
+    assert hb.move_deck(deck.Deck('3A7D2A18A'), -3, 'enemy') == []
+
+
+def test_vampire_teleport_of_a_hero_does_not_swap_18a():
+    # R10, p. 16 (teleport swaps two cards; a teleport that swaps an enemy card targets it). Deck 3A 18A 7D 2A:
+    # teleport enemy (two enemy cards): the only two enemies are 18A and 7D: 18A is no target: no swap at all.
+    # Teleport both (one enemy, one ally): the pairs 3A-7D and 7D-2A only (the pairs 3A-18A and 18A-2A would
+    # swap 18A): 7D 18A 3A 2A and 3A 18A 2A 7D.
+    assert hb.teleport_deck(deck.Deck('3A18A7D2A'), 'enemy') == []
+    swapped = [d.hash_str for d in hb.teleport_deck(deck.Deck('3A18A7D2A'), 'both')]
+    assert swapped == ['7D18A3A2A', '3A18A2A7D']
+
+
+def test_vampire_allies_may_target_18a_pull_ally_brings_it_next_to_the_active_card():
+    # R10, p. 16: "Allies can still target cards with Invulnerability feature." 15B row 1 = pull 3 ally (twice).
+    # Deck 15B 1A 2A 18A: the furthest ally in range 3 is 18A (place 3): it goes behind the active card:
+    # 15B 18A 1A 2A. The second pull has the card there already. The vampire may also do nothing.
+    assert outcomes('15B1A2A18A') == sorted(['15B18A1A2A', '15B1A2A18A'])
+
+
+def test_vampire_trap_does_not_damage_18a_pulled_over_it(monkeypatch):
+    # R10 + R13, p. 13 and p. 16 ("cannot be damaged at all"). Deck 15B 10A 1A 18A: 15B pulls its ally 18A
+    # (place 3) 2 places up: step 1 passes 1A (no trap), step 2 passes the trap card 10A of the enemy hero.
+    # Without the feature that is 1 damage (18A -> 18D); 18A is invulnerable: no damage: 15B 18A 10A 1A.
+    # Checked with a copy of 18A without the block too (a block would negate the damage in any case).
+    assert '15B18A10A1A' in outcomes('15B10A1A18A')
+    _without_block(monkeypatch)
+    outs = outcomes('15B10A1A18A')
+    assert '15B18A10A1A' in outs
+    assert not [h for h in outs if '18D' in h or '18C' in h]

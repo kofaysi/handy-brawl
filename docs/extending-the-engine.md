@@ -34,6 +34,9 @@ Without a handler the action is refused with `NotImplementedError: The action 's
 3. A feature that stops actions (like webs and venom): add it to `FEATURE_STOPS` in `cardmodel.py` with the
    names of the actions it stops. `registry.play_action` stops them in one place (`registry.is_stopped`);
    the action functions need no check of their own.
+4. A feature that protects a card (Invulnerability): read it through `d.can_be_targeted(i)` in every function that
+   picks a target (hit, arrow, delay, quicken, push, pull, teleport) and through `d.is_invulnerable(i)` where damage
+   comes without a target (the trap).
 
 ## A new section property (like rage)
 
@@ -53,6 +56,8 @@ Without a handler the action is refused with `NotImplementedError: The action 's
     d.side(i)        'hero' or 'monster' of card i of the deck d
     d.section(i)     the face-up section of card i: .life, .features, .reactions, .props, .rows
     d.is_ally(i)     card i has the side of the top card
+    d.is_invulnerable(i)   card i shows the feature Invulnerability (p. 16)
+    d.can_be_targeted(i)   False for an invulnerable enemy card: an enemy action must skip it (allies may target it)
 
 ## A condition (pay fire, count rage, wounded, swarm)
 

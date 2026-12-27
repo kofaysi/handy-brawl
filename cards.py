@@ -122,7 +122,7 @@ CARDS = {c.number: c for c in (
     # card 18
     card(18, 'vampire', MONSTER,
         sec('A', HEALTHY, [wounded_count(2, resurrect(ALLY), resurrect(ALLY), resurrect(ALLY), rotate())],
-            [hit(INF, ENEMY), push(5, ENEMY)], features=('heavy',), shield=[]),
+            [hit(INF, ENEMY), push(5, ENEMY)], features=('invulnerability',), shield=[]),
         sec('B', HEALTHY, [wounded_count(2, resurrect(ALLY), resurrect(ALLY), resurrect(ALLY), flip())],
             [push(INF, ENEMY), push(INF, ENEMY)], features=('heavy',), shield=[]),
         sec('C', EXHAUSTED, [push(INF, ENEMY), push(INF, ENEMY)]),

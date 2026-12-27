@@ -28,12 +28,14 @@ def _trap_triggers(seg, start, k):
     """
     True if the card that is moved (the card `start` of the deck `seg`) suffers a trap when it passes the card `k`
     of `seg` (book p. 13): the passed card shows the feature 'trap', it is an enemy of the moved card (an ally of
-    the trap takes no damage) and the moved card is not exhausted (an exhausted card cannot be damaged, p. 4).
+    the trap takes no damage), the moved card is not exhausted (an exhausted card cannot be damaged, p. 4) and
+    it is not invulnerable (p. 16: "cannot be damaged at all").
     The trap card that is moved itself is never passed over by the card it moves past, so it damages nobody.
     """
     return ('trap' in seg.section(k).features
             and seg.side(k) != seg.side(start)
-            and seg.section(start).life != 'exhausted')
+            and seg.section(start).life != 'exhausted'
+            and not seg.is_invulnerable(start))
 
 
 def _trap_damage(d, k):
@@ -176,6 +178,7 @@ def adjust_deck(d, p, t):
             and d.is_ally(i)) \
                 or ((t == 'enemy' or t == 'any')
                     and not d.is_ally(i)
+                    and d.can_be_targeted(i)
                     and 'heavy' not in d.section(i).features):
             # the card may go 1..|p| places, never to the place of the active card and never out of the deck
             steps = max(p, 1 - i) if p < 0 else min(p, len(d.cards) - 1 - i)
@@ -250,6 +253,8 @@ def move_deck(d, r, t):
                     (
                             (t == 'enemy' or t == 'any') and
                             not d.is_ally(i)
+                            # Invulnerability (p. 16): no enemy action may target the card.
+                            and d.can_be_targeted(i)
                             # Heavy card cannot be moved by any enemy action.
                             and 'heavy' not in d.section(i).features
                     ) and
@@ -390,9 +395,10 @@ def hit_deck(d, r=0, t='enemy'):
         # for monster targeting hero, follow hit order
         hit_list = in_range
 
-    # the cards that the hit may target: not exhausted, of the colour t
+    # the cards that the hit may target: not exhausted, of the colour t, not invulnerable if an enemy (p. 16)
     targets = [i for i in hit_list
                if d.section(i).life != 'exhausted'
+               and d.can_be_targeted(i)
                and (t == 'any'
                     or (t == 'enemy' and d.side(i) != first_card_type)
                     or (t == 'ally' and d.side(i) == first_card_type))]
@@ -629,8 +635,8 @@ def arrow_deck(d, n=1, e=-3):
             results.extend(play_reaction(deck, reactions, actor=i, kind='block'))
         return results
 
-    # a card that is exhausted cannot be damaged
-    targets = [i for i in targets if d.section(i).life != 'exhausted']
+    # a card that is exhausted cannot be damaged; an enemy card with Invulnerability cannot be targeted (p. 16)
+    targets = [i for i in targets if d.section(i).life != 'exhausted' and d.can_be_targeted(i)]
 
     ds_new = []
     for i in targets:
@@ -666,6 +672,9 @@ def teleport_deck(d, t):
 
     for i in range(len(d)):
         for j in range(i+1, len(d)):
+            # Invulnerability (p. 16): no enemy action may swap such a card
+            if not (d.can_be_targeted(i) and d.can_be_targeted(j)):
+                continue
             if ((t == 'both' and d.side(i) != d.side(j))
                     or (t == 'ally' and first_card_type == d.side(i) == d.side(j))
                     or (t == 'enemy' and first_card_type != d.side(i) == d.side(j))):

@@ -194,6 +194,17 @@ class Deck:
         """True if the i-th card has the same side as the top card."""
         return CARDS[self.cards[i][0]].side == CARDS[self.cards[0][0]].side
 
+    def is_invulnerable(self, i):
+        """True if the i-th card shows the feature Invulnerability (book p. 16)."""
+        return 'invulnerability' in self.section(i).features
+
+    def can_be_targeted(self, i):
+        """
+        False if the i-th card cannot be the target of the action of the top card: it shows Invulnerability and is an
+        enemy of the top card (book p. 16: "cannot be targeted by any enemy action ... Allies can still target").
+        """
+        return not (self.is_invulnerable(i) and not self.is_ally(i))
+
     @property
     def is_pass(self):
         """True for the outcome "do nothing": its first action is the event 'none'."""
