@@ -152,18 +152,23 @@
 - Consumes: `hb.make_next(d) -> Deck`, `Deck.prev`, `Deck.actions`.
 - Produces: `hb.play_card(d)` never changes `d.cards`, `d.actions` or `d.prev`; `Deck.game() -> list[Deck]` unchanged result, iterative; `Deck(x)` raises `TypeError(f'A deck is made from a hash (str) or a list of cards, not {type(x).__name__}')` for any other `x` (`None` stays allowed, it makes an empty deck).
 
-- [ ] **Step 1: Write the failing tests** in `tests/test_engine_purity.py`.
+- [x] **Step 1: Write the failing tests** in `tests/test_engine_purity.py`.
+  *(Done. Note: the 24 permutations of 1, 2, 6, 7 already pass today, so the test could not fail first. Added a second test with decks that do fail today: 6A, 1B, 2C, 6A7A8A, 6C7A8A, 6A7A9A. RED: 4 of the 6 new tests failed.)*
   - `test_play_card_does_not_change_its_input`: for every permutation of the cards `[1, 2, 6, 7]` (24 decks, each `A` face), snapshot `(copy.deepcopy(d.cards), list(d.actions), d.prev)`, call `hb.play_card(d)`, assert the snapshot is unchanged. Expected today: FAIL for the decks where no row changes anything (`play_card` adds `(None,)` to the input deck).
   - `test_deck_game_is_iterative`: a chain of 5,000 decks linked by `prev`; `chain_end.game()` returns 4,999 decks (no `RecursionError`), the first element is `chain_end.prev`; a 3-deck chain gives the same list as before (build the expected list by hand).
   - `test_a_wrong_deck_parameter_is_refused`: `Deck(5)` and `Deck(('1A',))` raise `TypeError` with the words "hash" and "list".
-- [ ] **Step 2: Run to see them fail.**
-- [ ] **Step 3: Implement.**
+- [x] **Step 2: Run to see them fail.**
+  *(Done.)*
+- [x] **Step 3: Implement.**
+  *(Done. Note: `make_next(d)` is wrong here. It drops `d.actions`, and the golden transcripts and `compare.py --check` differed (the old code showed the actions of the previous turn, for example `5->4`, where the copy showed `(None,)`). Used `make_copy(d)` instead: same cards, actions and prev, so every result is identical. `Deck(None)` now also sets `cards = []`.)*
   - In `play_card`, the two places that call `d.add_action([(None,)])` on a deck that may be the input itself (`decks_new_j` equal to `decks == [d]`, and `decks_new_i = [d]`): replace the input by `make_next(d)` first, add the action to the copy. The cards of the copy equal those of `d`, so the menu texts and hashes stay identical; the outcome is a new object, not `d`. If `compare.py --check` or the golden transcripts differ, stop (see Global Constraints).
   - `Deck.game()`: a loop over `prev` that builds the same list in the same order (`[prev, prev.prev, ...]`); keep the method name and the result type.
   - `Deck.__init__`: the `TypeError` above.
   - Fix the stale module text of `handybrawl.py` ("a list with lists from top to bottom" -> the deck is a `deck.Deck` whose `cards` is a list of `[number, face]` pairs).
-- [ ] **Step 4: Run the full gate and the speed gate.**
-- [ ] **Step 5: Commit:** `git add handybrawl.py deck.py tests/test_engine_purity.py` and `git commit -m "fix: play_card leaves its input deck alone, Deck.game is iterative, Deck refuses a wrong parameter"`.
+- [x] **Step 4: Run the full gate and the speed gate.**
+  *(Done. 332 passed, ruff clean, check, replay and simulate verify exit 0, bench digests identical, no slowdown.)*
+- [x] **Step 5: Commit:** `git add handybrawl.py deck.py tests/test_engine_purity.py` and `git commit -m "fix: play_card leaves its input deck alone, Deck.game is iterative, Deck refuses a wrong parameter"`.
+  *(Done.)*
 
 ### Task 5: One source for win/loss and for the visited decks
 

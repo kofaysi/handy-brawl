@@ -126,10 +126,18 @@ def validate_hash(d_hash: str) -> str:
 class Deck:
 
     def __init__(self, parameter=None):
+        """
+        :param parameter: a hash (str), a list of [number, face] cards, or None for an empty deck
+        :raises TypeError: for anything else
+        """
         if isinstance(parameter, str):
             self.cards = hash2deck(parameter)
-        if isinstance(parameter, list):
+        elif isinstance(parameter, list):
             self.cards = parameter
+        elif parameter is None:
+            self.cards = []
+        else:
+            raise TypeError(f'A deck is made from a hash (str) or a list of cards, not {type(parameter).__name__}')
         # self.origin = Deck()  # The origin can be assigned without initialisation.
         self.actions = []
         self.prev = None
@@ -183,7 +191,10 @@ class Deck:
         self.actions += [element for element in action]
 
     def game(self):
-        if self.prev:
-            return [self.prev] + self.prev.game()
-        else:
-            return []
+        """The decks before this one, the newest first: [prev, prev.prev, ...]."""
+        decks = []
+        d = self.prev
+        while d:
+            decks.append(d)
+            d = d.prev
+        return decks

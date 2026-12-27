@@ -1,7 +1,8 @@
 """
 Functions to manipulate the virtual deck of cards according to the Handy Brawl game rules.
 
-The deck is represented as a list with lists (cards) from top (start=0) to bottom (end=len(deck)-1). 
+A deck is a deck.Deck. Its cards is a list of [number, face] pairs, like [1, 'A'], from the top card
+(index 0) to the bottom card (index len(deck)-1).
 
 This module turns a deck (a deck.Deck) into every deck that can follow it: play_card() plays the top card,
 and play_action() runs one action of a card row. The actions (hit, push, delay, heal...) are the *_deck
@@ -755,8 +756,9 @@ def play_card(d):
                 decks_new_j = get_unique_items(decks_new_j)
         # if no valid result has been generated, use the input as the outcome and set the empty actions to [(None,)]
         if not decks_new_j:
-            decks_new_j = decks
-            [d.add_action([(None,)]) for d in decks_new_j if d.actions == []]
+            # the input itself is never changed: its copy (same cards, actions and prev) gets the action
+            decks_new_j = [make_copy(d_j) if d_j is d else d_j for d_j in decks]
+            [d_j.add_action([(None,)]) for d_j in decks_new_j if d_j.actions == []]
         # collect deck_changed bools
         decks_new_j_changed = [deck_changed(d_j, d) for d_j in decks_new_j]
 
@@ -778,13 +780,14 @@ def play_card(d):
             else:
                 # when no row generated a valid results, turn back to the original deck, the input
                 # todo: check on the algo
-                decks_new_i = [d]
+                decks_new_i = [make_copy(d)]
 
     # the hero can do nothing in any row: the input is the outcome, as for the monster above
     if is_hero and not decks_new_i:
-        if d.actions == []:
-            d.add_action([(None,)])
-        decks_new_i = [d]
+        d_same = make_copy(d)
+        if d_same.actions == []:
+            d_same.add_action([(None,)])
+        decks_new_i = [d_same]
 
     # sort results by their decreasing her status, and increasing monster status
     decks_new_i.sort(key=menu_key, reverse=True)
