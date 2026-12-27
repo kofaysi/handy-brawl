@@ -255,3 +255,109 @@ def test_huntress_maneuver_is_for_allies_only():
     # maneuver has no target and no monster card is rotated; rows 1 and 2 have no target either
     # (7A is heavy, 6B stands at place 1).
     assert set(outcomes('11B6B7A')) == {'11B6B7A'}
+
+
+# ---------------------------------------------------------------- trap (R13-R17, R22)
+# Book p. 13: "If an enemy card is moved in any way OVER a card with [trap] feature, that enemy card suffers
+# damage." A card moved by X places passes over X cards, one per step (also the card that was in its end place).
+# The faces used here (cards.py): 10A, 10C, 13A have trap; 1A healthy warrior (wounded face D); 7D wounded ogre,
+# no block (exhausted face C); 9A healthy ogre, no block (wounded face D, exhausted face C = heavy);
+# 8A healthy ogre with block -> rotate (8B = healthy, heavy). 4A row 2 = quicken 2 (white = any card).
+
+def test_huntress_trap_damages_an_enemy_card_quickened_over_it():
+    # R13, p. 13. Deck 4A 10A 1A 7D: 4A quickens 7D (place 3). Step 1 passes 1A (no trap): 4A 10A 7D 1A.
+    # Step 2 passes the trap card 10A: 7D takes 1 damage -> 7C (exhausted): 4A 7C 10A 1A.
+    outs = outcomes('4A10A1A7D')
+    assert '4A10A7D1A' in outs          # one step: no trap passed
+    assert '4A7C10A1A' in outs          # two steps: the trap 10A damaged it
+    assert '4A7D10A1A' not in outs      # never over the trap without the damage
+
+
+def test_huntress_trap_damages_an_enemy_card_delayed_over_it():
+    # R13, p. 13 ("moved in any way"). 13A row 3 = delay 1 (white). Deck 13A 7D 10A 1A: 7D (place 1) is delayed
+    # 1 place, it passes the trap card 10A: 13A 10A 7C 1A. (13A has a trap too, but it is the active card: it is
+    # never passed.)
+    outs = outcomes('13A7D10A1A')
+    assert '13A10A7C1A' in outs
+    assert '13A10A7D1A' not in outs
+
+
+def test_huntress_trap_never_damages_an_ally_card_of_the_trap():
+    # R14, p. 13: "Ally cards don't suffer damage when moving over cards with [trap] features."
+    # Deck 4A 10A 1A 6A: 4A quickens the hero 1A (place 2) by 1 over the trap card 10A: 1A stays healthy.
+    outs = outcomes('4A10A1A6A')
+    assert '4A1A10A6A' in outs
+    assert '4A1D10A6A' not in outs
+
+
+def test_huntress_trap_two_traps_in_one_movement_give_two_damages():
+    # R15, p. 13: "One trap inflicts one damage, but single movement may result in triggering more traps".
+    # Deck 4A 10A 13A 9A: 4A quickens 9A (place 3) by 2. Step 1 passes the trap 13A: 9A -> 9D (wounded, no
+    # heavy, the move goes on). Step 2 passes the trap 10A: 9D -> 9C (exhausted).
+    outs = outcomes('4A10A13A9A')
+    assert '4A10A9D13A' in outs         # stop after step 1: one damage
+    assert '4A9C10A13A' in outs         # both steps: two damages
+    assert '4A9D10A13A' not in outs     # never only one damage after passing two traps
+    assert '4A9A10A13A' not in outs
+
+
+def test_huntress_trap_block_of_the_moved_monster_must_negate_the_damage_other_blocks_do_not_help():
+    # R16, p. 13: "[Block] icon on a MONSTER card must be activated when triggering a trap to negate suffering
+    # damage. Cards other than the one triggering the trap cannot use their [block]".
+    # Deck 4A 10A 6A 8A (the brief's deck): 4A quickens 8A (place 3) by 2. Step 1 passes 6A (no trap):
+    # 4A 10A 8A 6A. Step 2 passes the trap 10A: 8A must block (rotate 8A -> 8B), no damage: 4A 8B 10A 6A.
+    outs = outcomes('4A10A6A8A')
+    assert '4A10A8A6A' in outs
+    assert '4A8B10A6A' in outs
+    assert '4A8D10A6A' not in outs      # no damage: the block is a must
+    assert '4A8A10A6A' not in outs      # never over the trap without the block
+    # another card's block does not help. Deck 4A 10A 8A 7D: 7D passes 8A (no trap), then the trap 10A:
+    # 7D -> 7C; the block of 8A is not used (8A stays 8A).
+    outs = outcomes('4A10A8A7D')
+    assert '4A7C10A8A' in outs
+    assert '4A7D10A8B' not in outs
+    assert '4A7D10A8A' not in outs
+
+
+def test_huntress_trap_stops_the_move_when_the_moved_card_shows_an_active_heavy():
+    # R17, p. 13 example: a hero quickens a monster 2 places, the 1st step triggers a trap, the block negates the
+    # damage, its rotate gives the card an active heavy feature: "HERO must stop moving that card at that exact
+    # spot". Deck 4A 1A 10A 8A: step 1 passes the trap 10A: 8A blocks -> 8B (heavy): 4A 1A 8B 10A. Step 2 is
+    # impossible.
+    outs = outcomes('4A1A10A8A')
+    assert '4A1A8B10A' in outs
+    assert '4A8B1A10A' not in outs
+    assert '4A8A1A10A' not in outs
+    assert '4A1A8A10A' not in outs      # the block is a must
+
+
+def test_huntress_trap_damages_a_monster_pulled_by_its_ally_monster():
+    # R14, p. 13 "moved in any way". 7C: row 1 = hit 5 (enemy), pull 4 (ally). Deck 7C 10C 9A: the hit has no
+    # target (10C is exhausted). The pull takes the furthest ally in range, 9A (place 2), to place 1: it passes
+    # the trap 10C (exhausted, the trap is still on the face): 9A -> 9D.
+    assert outcomes('7C10C9A') == sorted(['7C9D10C', '7C10C9A'])
+
+
+def test_huntress_trap_never_damages_a_hero_pulled_over_it():
+    # R14, p. 13: allies of the trap card take no damage. 8C: row 1 = pull 6 (enemy), hit 1 (enemy).
+    # Deck 8C 10C 1A: 1A (place 2) is pulled to place 1 over 10C: no damage; then the hit 1 wounds 1A -> 1D.
+    assert outcomes('8C10C1A') == sorted(['8C1D10C', '8C10C1A'])
+
+
+def test_huntress_trap_card_moved_itself_damages_nobody():
+    # R22, p. 13: "[Trap] never inflicts damage when being moved itself!" Deck 4A 7D 10A: 4A quickens the trap
+    # card 10A by 1, 7D is shifted down: no damage to 7D.
+    outs = outcomes('4A7D10A')
+    assert '4A10A7D' in outs
+    assert '4A10A7C' not in outs
+
+
+def test_huntress_trap_does_nothing_in_step_2_of_the_turn():
+    # R22, p. 13: the trap damages "only during 1st step of the turn (It doesn't damage enemy cards when they are
+    # put to the bottom of the deck as a natural course of the turn in step 2)". Deck 8A 10C 1A: 8A row 1 =
+    # hit 4, rotate; 10C is exhausted, so the closest target is 1A -> 1D, then 8A rotates -> 8B (heavy, no block).
+    # Step 2 puts 8B to the bottom, over the trap 10C: no damage (a damage would give 8D).
+    import game
+    import deck
+    result = game.play(deck.Deck('8A10C1A'), choose=lambda menu: menu.candidates[0], max_turns=1)
+    assert result.turns[0]['after'] == '10C1D8B'

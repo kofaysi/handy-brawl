@@ -24,12 +24,71 @@ from events import Event
 sections = ['A', 'B', 'C', 'D']
 
 
-def _trap_triggers(d, j):
+def _trap_triggers(seg, start, k):
     """
-    True if the card j has the feature that hurts an enemy card moving over it.
-    rules pending: never fired before this refactor either (the old code looked for 'traps', the feature is 'trap').
+    True if the card that is moved (the card `start` of the deck `seg`) suffers a trap when it passes the card `k`
+    of `seg` (book p. 13): the passed card shows the feature 'trap', it is an enemy of the moved card (an ally of
+    the trap takes no damage) and the moved card is not exhausted (an exhausted card cannot be damaged, p. 4).
+    The trap card that is moved itself is never passed over by the card it moves past, so it damages nobody.
     """
-    return 'traps' in d.section(j).features  # rules pending: the typo is kept; the characters plan decides
+    return ('trap' in seg.section(k).features
+            and seg.side(k) != seg.side(start)
+            and seg.section(start).life != 'exhausted')
+
+
+def _trap_damage(d, k):
+    """
+    The decks after the card k suffered the damage of one trap (book p. 13): the block of that card (and only
+    of that card) negates it, the actions after the arrow are done (mostly a rotate). On a MONSTER card the block
+    is a must; on a hero card it is the choice of the player (p. 10), so both results are given.
+    """
+    reactions = d.section(k).reactions.get('shield')
+    if reactions is None:
+        return [hit_card(d, k)]
+    blocked = play_reaction(d, reactions, actor=k, kind='block')
+    if d.side(k) == 'monster':
+        return blocked
+    return [hit_card(d, k)] + blocked
+
+
+def _move_over_traps(d, i, steps, mover_side):
+    """
+    Move the card i of the deck d by `steps` places (steps > 0: towards the bottom, steps < 0: towards the top),
+    one place per step. At each step the card passes over one card; if that card has an active trap, the moved
+    card first resolves the damage (_trap_damage) and then goes on. If the moved card now shows an active heavy
+    feature and the mover (`mover_side`, the side of the active card) is its enemy, the move ends at that exact
+    spot (p. 13; p. 11: a heavy card cannot be moved by enemy cards).
+
+    The move is recorded as one move event per piece between two traps, so a move that passes no trap has
+    exactly the one event of move_card(d, i, j).
+
+    :return: a list with one entry per step 1..|steps| (shorter if every way had to stop): the list of
+             (deck, stopped) where the move may end after that step; stopped is True when the heavy rule ended
+             the move there
+    """
+    direction = 1 if steps > 0 else -1
+    states = [(d, i)]   # (the deck where the last piece of the move starts, the place of the card in it)
+    pos = i
+    per_step = []
+    for _ in range(abs(steps)):
+        nxt = pos + direction
+        ends, going_on = [], []
+        for seg, start in states:
+            if _trap_triggers(seg, start, nxt):
+                for after in _trap_damage(move_card(seg, start, nxt), nxt):
+                    stopped = 'heavy' in after.section(nxt).features and after.side(nxt) != mover_side
+                    ends.append((after, stopped))
+                    if not stopped:
+                        going_on.append((after, nxt))
+            else:
+                ends.append((move_card(seg, start, nxt), False))
+                going_on.append((seg, start))
+        per_step.append(ends)
+        states = going_on
+        pos = nxt
+        if not states:
+            break
+    return per_step
 
 
 def rotate(f):
@@ -97,30 +156,22 @@ def adjust_deck(d, p, t):
     :return: new decks
     """
     ds_new = []
-    if p < 0:
-        adjust_range = range(p, 0)  # negative index changes: quicken (towards the front)
-    else:
-        adjust_range = range(1, p+1)  # positive index changes: delay (towards the bottom)
-
     for i in range(1, len(d.cards)):
-        d_adjusted = make_next(d)
-        i_adjusted = i
-        for j_step in adjust_range:
-            j = i + j_step
-            if i != j and 0 < j < len(d.cards):
-                if ((t == 'ally' or t == 'any')
-                    and d.is_ally(i_adjusted)) \
-                        or ((t == 'enemy' or t == 'any')
-                            and not d.is_ally(i_adjusted)
-                            and 'heavy' not in d.section(i_adjusted).features):
-                    d_new = move_card(d_adjusted, i_adjusted, j)
-                    trap_exists = _trap_triggers(d, j)
-                    if not d.is_ally(j) and trap_exists:
-                        d_new = hit_card(d_new, j)
-                        i_adjusted = j
-                        d_adjusted = make_next(d_new)
-                    # A card may pass a heavy card (book p. 7 and 8 examples): no stop at a heavy card.
-                    ds_new.append(d_new)
+        if ((t == 'ally' or t == 'any')
+            and d.is_ally(i)) \
+                or ((t == 'enemy' or t == 'any')
+                    and not d.is_ally(i)
+                    and 'heavy' not in d.section(i).features):
+            # the card may go 1..|p| places, never to the place of the active card and never out of the deck
+            steps = max(p, 1 - i) if p < 0 else min(p, len(d.cards) - 1 - i)
+            if steps == 0:
+                continue
+            # A card may pass a heavy card (book p. 7 and 8 examples): no stop at a heavy card.
+            # The trap (p. 13) is resolved at every step, see _move_over_traps.
+            per_step = _move_over_traps(d, i, steps, d.side(0))
+            if p < 0:
+                per_step.reverse()  # the order of the quicken results: the furthest place first (as before)
+            ds_new.extend(d_new for ends in per_step for d_new, _ in ends)
     ds_new = get_unique_items(ds_new)
     return ds_new
 
@@ -162,6 +213,9 @@ def move_deck(d, r, t):
         Pull: Move the furthest card in range X behind the active card.
               Don't target exhausted enemy cards.
         Push: Move the closest enemy card in range to the bottom of the deck.
+    huntress:
+        Trap (p. 13): "If an enemy card is moved in any way OVER a card with [trap] feature, that enemy card
+        suffers damage", also when a monster pulls or pushes its own ally card (see _move_over_traps).
 
     :param d: current deck
     :param r: range
@@ -190,7 +244,14 @@ def move_deck(d, r, t):
                          and d.section(i).life == 'exhausted')
         ):
             end_position = 1 if r < 0 else len(d) - 1
-            ds_new.append(move_card(d, i, end_position))
+            if end_position == i:
+                ds_new.append(move_card(d, i, end_position))
+            else:
+                # the whole way is a must; the trap may end it earlier (p. 13), see _move_over_traps
+                per_step = _move_over_traps(d, i, end_position - i, d.side(0))
+                last = abs(end_position - i)
+                ds_new.extend(d_new for n, ends in enumerate(per_step, 1) for d_new, stopped in ends
+                              if stopped or n == last)
             reactions = d.section(i).reactions.get('dodge')
             if reactions:
                 ds_new.extend(play_reaction(d, reactions, actor=i, kind='dodge'))
