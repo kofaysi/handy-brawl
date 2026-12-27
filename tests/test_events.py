@@ -15,7 +15,7 @@ BASELINE_FILES = ('first', 'last', 'active', 'random')
 
 def test_text_equals_the_old_strings():
     assert Event('move_down', card=1, to=3).text == '3<-1   '
-    assert Event('move_up', card=1, to=3).text == '   1->3'
+    assert Event('move_up', card=3, to=1).text == '   3->1'
     assert Event('rotate', card=2).text == ' \u27f3 2'
     assert Event('rotate', card=2, reaction='block').text == ' \u27f3 2'
     assert Event('rotate', card=2, reaction='dodge').text == ' \u27f3 2'

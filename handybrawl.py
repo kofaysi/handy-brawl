@@ -605,6 +605,13 @@ def teleport_deck(d, t):
     return ds_new
 
 
+def _shift_event(event, i):
+    """The event of a tail that starts at the place i, with the card places of the full deck (the places + i)."""
+    return replace(event,
+                   card=None if event.card is None else event.card + i,
+                   to=None if event.to is None else event.to + i)
+
+
 def inspire_deck(d, t='enemy'):
     """
     Play the card i of the deck as if the cards above it did not exist.
@@ -629,7 +636,7 @@ def inspire_deck(d, t='enemy'):
             for d_new_i in play_card(_tail(d, i)):
                 d_new = make_next(d)
                 d_new.set_cards([[card[0], card[1]] for card in d.cards[:i]] + d_new_i.cards)
-                d_new.actions = list(d_new_i.actions)
+                d_new.actions = [_shift_event(event, i) for event in d_new_i.actions]
                 if deck_changed(d, d_new, 0):
                     ds_new.append(d_new)
             if is_monster_turn:

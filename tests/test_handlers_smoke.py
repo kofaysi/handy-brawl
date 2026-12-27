@@ -10,8 +10,9 @@ import handybrawl as hb
 import play_a_game
 import registry
 from cardmodel import (ACTION_SPECS, ALLY, ENEMY, EXHAUSTED, HEALTHY, HERO, MONSTER, WOUNDED, Action, card, hit,
-                       inspire, rotate, sec, teleport)
+                       inspire, push, rotate, sec, teleport)
 from deck import Deck
+from events import Event
 
 AMOUNTS = {'int': 1, 'inf': 'inf', 'any': 'any', 'all': 'all', 'none': None}
 DECKS = ('1A6A2A7A3A', '6A1A7A2A3A')  # a hero on top, a monster on top
@@ -129,3 +130,42 @@ def test_inspire_leaves_the_cards_above_the_inspired_one_untouched(monkeypatch):
     assert '91A92A93B94A' in hashes  # the card 93 is inspired and rotates, the cards above stay as they are
     assert all(d.cards[0] == [91, 'A'] for d in result)
     assert start.hash_str == '91A92A93A94A'
+
+
+def _texts(start, action, target):
+    """The action texts of the outcome `target` of the action played on the deck `start`."""
+    result = registry.play_action(Deck(start), action)
+    return [[a.text for a in d.actions] for d in result if d.hash_str == target]
+
+
+def test_inspire_numbers_the_hit_card_from_the_top_of_the_deck(monkeypatch):
+    _add(monkeypatch, _hero(91, [inspire(ALLY)]), _hero(92, [hit(1, ENEMY)]), _hero(93, [rotate()]), _monster(94))
+    # the card 94 is at the place 2 of the full deck (at the place 1 of the tail that is played)
+    assert _texts('91A92A94A', inspire(ALLY), '91A92A94D') == [[' \u2731 2']]
+
+
+def test_inspire_numbers_the_rotated_card_from_the_top_of_the_deck(monkeypatch):
+    _add(monkeypatch, _hero(91, [inspire(ALLY)]), _hero(92, [hit(1, ENEMY)]), _hero(93, [rotate()]), _monster(94))
+    # the card 93 is at the place 1 of the full deck (at the place 0 of the tail that is played)
+    assert _texts('91A93A92A94A', inspire(ALLY), '91A93B92A94A') == [[' \u27f3 1']]
+
+
+def test_inspire_numbers_the_swapped_cards_from_the_top_of_the_deck(monkeypatch):
+    _add(monkeypatch, _hero(91, [inspire(ALLY)]), _hero(92, [teleport(ALLY)]), _hero(93, [rotate()]),
+         _hero(94, [rotate()]))
+    assert _texts('91A92A93A94A', inspire(ALLY), '91A93A92A94A') == [['1<->2']]
+
+
+def test_inspire_numbers_the_moved_cards_from_the_top_of_the_deck(monkeypatch):
+    _add(monkeypatch, _hero(91, [inspire(ALLY)]), _hero(92, [push(1, ALLY)]), _hero(93, [rotate()]),
+         _hero(94, [rotate()]))
+    # the card 93 moves behind the card 94: from the place 2 to the place 3 (from 1 to 2 in the tail)
+    assert _texts('91A92A93A94A', inspire(ALLY), '91A92A94A93A') == [['3<-2   ']]
+
+
+def test_shift_event_moves_the_card_places_only():
+    assert hb._shift_event(Event('hit', card=1), 2) == Event('hit', card=3)
+    assert hb._shift_event(Event('move_up', card=3, to=1), 2) == Event('move_up', card=5, to=3)
+    assert hb._shift_event(Event('rotate', card=0, reaction='block'), 1) == Event('rotate', card=1, reaction='block')
+    assert hb._shift_event(Event('none'), 4) == Event('none')
+    assert hb._shift_event(Event('stay'), 4) == Event('stay')

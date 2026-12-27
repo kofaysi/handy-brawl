@@ -7,7 +7,7 @@ simulate.py stay the same.
 
 kinds:
     move_down   the card `card` moved to the place `to` below it         text '3<-1   '
-    move_up     the card `card` moved to the place `to` above it         text '   1->3'
+    move_up     the card `card` moved to the place `to` above it         text '   3->1'
     rotate      the card `card` was rotated                              text ' ⟳ 2'
     hit         the card `card` was hit                                  text ' ✱ 2'
     revive      the card `card` was turned back to its start face        text ' + 2'

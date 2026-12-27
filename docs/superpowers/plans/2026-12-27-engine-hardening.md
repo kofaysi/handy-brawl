@@ -234,11 +234,12 @@
 - [x] **Step 2: Write the failing test** `test_hash_str_follows_a_change`: read `d.hash_str`, call `d.set_face(1, 'B')`, assert the new hash; same for `set_cards`; and `test_no_direct_card_writes_left`: a test that greps the source files for `\.cards\[[^\]]*\]\[1\]\s*=`, `\.cards\s*=` and `\.cards\[[^\]]*:[^\]]*\]\s*=` outside `deck.py` and fails if it finds one (the writers are `hit_card`, `revive_card`, `rotate_card`, `move_card`, `teleport_deck`, `game.play`).
   *(Done. Note: the tests are in `tests/test_engine_purity.py`. The check for direct writes uses `ast`, not three regexes: it also finds tuple swaps (`a.cards[i], a.cards[j] = ...`), `del`, `+=`, `for` targets, list methods like `.cards.append(...)` and any `x[i][1] = ...`. It cannot see a write through an alias (`cards = d.cards` and then `cards.append(...)`) or `setattr`. RED: 4 tests failed before the code. A new test also checks that a move-up deck shares no card with its input.)*
 - [x] **Step 3: Implement** the two methods and the cache, replace every direct write.
-  *(Done. Note: `deck.py` caches `_hash` and has `set_face` and `set_cards`. Writers changed: `rotate_card`, `hit_card`, `revive_card`, `move_card` (both ways), `teleport_deck`, `inspire_deck`, `game.play`, and four tests. `move_card` going up now moves the cards of the new deck, not of the input, so the two decks share no card list (same values).)*
+  *(Done. Note: `deck.py` caches `_hash` and has `set_face` and `set_cards`. Writers changed: `rotate_card`, `hit_card`, `revive_card`, `move_card` (both ways), `teleport_deck`, `inspire_deck`, `game.play`, and three test sites in two files. `move_card` going up now moves the cards of the new deck, not of the input, so the two decks share no card list (same values).)*
 - [x] **Step 4: Run the full gate and the speed gate** (`bench.py --against hardening-start`): the digest identical, the time lower. If it is not lower, revert the task and write the numbers into the ledger.
   *(Done. Note: 350 passed, slow tier 4 passed, ruff clean, check, replay and simulate verify exit 0. Bench: simulate20 0.08 s (1.32x faster than hardening-start), solve5_shortest 0.56 s (1.12x faster), solve5_safest 4.47 s (1.12x faster); after-task-6 was 1.04x to 1.06x slower. Digests identical.)*
 - [x] **Step 5: Commit:** `git add deck.py handybrawl.py game.py tests/test_engine_purity.py` and `git commit -m "perf: cache the deck hash, cards change only through Deck.set_face and Deck.set_cards"`.
   *(Done. Note: committed.)*
+  *(Final review fix wave: inspire event numbers shifted to full-deck positions; move_up docstring example corrected.)*
 
 ---
 
