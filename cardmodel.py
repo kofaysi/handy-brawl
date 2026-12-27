@@ -206,6 +206,11 @@ def validate_card(card):
         problems.append(f'{who}: unknown side {card.side!r}')
     if sorted(card.sections) != list(FACES):
         problems.append(f'{who}: the sections must be A, B, C, D, found {sorted(card.sections)}')
+    start = card.sections.get('A')
+    if start is not None and start.life != HEALTHY:
+        problems.append(f'{who}: face A must be healthy (a revive returns the card to A)')
+    if {section.life for section in card.sections.values()} != set(LIVES):
+        problems.append(f'{who}: the faces must show every life (healthy, wounded, exhausted)')
     for face, section in card.sections.items():
         where = f'{who} {face}'
         if section.face != face:

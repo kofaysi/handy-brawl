@@ -4,16 +4,16 @@ import sys
 
 import cardmodel
 from cardmodel import (ACTION_SPECS, ANY, ENEMY, HEALTHY, REACTIONS, Action, hit, pay_fire, rotate, sec,
-                       validate_card, card, HERO)
+                       validate_card, card, HERO, WOUNDED, EXHAUSTED)
 
 
 def a_good_card():
     face = sec('A', HEALTHY, [hit(2, ANY), rotate()])
-    return card(99, 'warrior', HERO, face, sec('B', HEALTHY), sec('C', HEALTHY), sec('D', HEALTHY))
+    return card(99, 'warrior', HERO, face, sec('B', WOUNDED), sec('C', EXHAUSTED), sec('D', HEALTHY))
 
 
 def card_with(action):
-    return card(99, 'warrior', HERO, sec('A', HEALTHY, [action]), sec('B', HEALTHY), sec('C', HEALTHY),
+    return card(99, 'warrior', HERO, sec('A', HEALTHY, [action]), sec('B', WOUNDED), sec('C', EXHAUSTED),
                 sec('D', HEALTHY))
 
 

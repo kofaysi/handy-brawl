@@ -2,13 +2,13 @@
 import cardmodel
 import handybrawl as hb
 import registry
-from cardmodel import (ACTION_SPECS, ANY, HEALTHY, HERO, Action, ActionSpec, card, hit, pay_fire, rotate, sec,
-                       validate_card)
+from cardmodel import (ACTION_SPECS, ANY, EXHAUSTED, HEALTHY, HERO, WOUNDED, Action, ActionSpec, card, hit, pay_fire,
+                       rotate, sec, validate_card)
 from deck import Deck
 
 
 def card_of(face_a):
-    return card(99, 'warrior', HERO, face_a, sec('B', HEALTHY), sec('C', HEALTHY), sec('D', HEALTHY))
+    return card(99, 'warrior', HERO, face_a, sec('B', WOUNDED), sec('C', EXHAUSTED), sec('D', HEALTHY))
 
 
 def test_a_new_action_needs_a_spec_and_a_handler(monkeypatch):
