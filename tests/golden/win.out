@@ -6,20 +6,24 @@ The actions of the card that is played are shown before every menu (one line per
 Download the cards and the rules from the files section at https://boardgamegeek.com/boardgame/362692/handy-brawl.
 
 The hash for a deck is a string consisting of alternating integers and characters [A, B, C, D].
-The physical cards in the physical deck are played from top to bottom. The virtual deck with cards (and their sections) are displayed from right to left.
+The hash is written from the top card to the bottom card.
+The screen shows the deck the other way: the top card is on the right.
 Card numbers are represented by integers and the sections of the cards by letters.
 Lower case letters are allowed. Spaces are allowed.
 Missing letters represent the section 'A' of the card.
     (Spaces between numbers are required in such case.)
 Use card numbers for the warrior and the ogre characters, in the range from 1 to 9.
-The visualisation od the deck (5A◼  9A◼  4A◼  8A◼  3A◼  7A◼  2A◼  6A◼  1A◼)
- and the hash to the deck (1A6A2A7A3A8A4A9A5A) have reversed order of the cards.
- Some examples of a valid hash (top card of the deck first, bottom card of the deck last):
+Some examples of a valid hash (top card of the deck first, bottom card of the deck last):
     - 1A6A2A7A3A8A4A9A5A
     - 1A 6A 2A 7A 3A 8A 4A 9A 5A
     - 1 6 2 7 3 8 4 9 5
+To type a deck as the screen shows it, start the line with < and write the top card last:
+    - < 5 9 4 8 3 7 2 6 1
+A deck line copied from the screen (the line with the symbols ◼ ⬓ ◻) can be pasted as it is. No < is needed.
+Paste the line after "The new deck to play is:" to continue from that point.
+A menu line shows the deck before the top card goes to the bottom.
 
-Enter a hash for the deck to play (start entering the top card first, proceed to the bottom of the deck): The accepted hash:  1A7A9A2A4A6A8A3A5A
+Enter a hash for the deck to play (top card first, or start with < for the order of the screen): The accepted hash:  1A7A9A2A4A6A8A3A5A
 Welcome to the new game with the following deck.
 Each colour represents one of the characters.
 The life status is represented by square symbols:

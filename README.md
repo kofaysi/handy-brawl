@@ -13,7 +13,7 @@ At the current version, only cards for the warrior and the ogre character (in th
 To add an action, a reaction, a feature or a character, see [docs/extending-the-engine.md](docs/extending-the-engine.md).
 
 The deck is visualised by a list of number+character+life triplets.
-Cards from top to bottom are displayed from right to left.
+The top card is on the right.
 Before every menu, the application shows the card that is played: its character, its life state,
 the features (heavy, block) and one line per row of actions of the active section.
 A block that is used as the answer to a hit is listed in the menu as `block ⟳` and the number of the card.
@@ -36,7 +36,6 @@ Example of the displayed outcome variants (a hit on card 2, and a block that tur
 - 2 :  3D⬓  7B◼  2C◻  6C◻  1A◼  5A◼  9D⬓  8D⬓  4A◼  (block ⟳ 2)
 
 On the other hand, the hash for a deck is a string consisting of alternating integers and characters [A, B, C, D].
-and represents the list of cards from top to bottom.
 Card numbers are represented by integers and the sections of the cards by letters.
 Lower case letters and spaces are accepted.
 Omitted letters represent the section 'A' of the card. (Spaces between numbers are mandatory in such a case.)
@@ -47,7 +46,20 @@ Valid hash examples:
 - 5A 9A 4A 8A 3A 7A 2A 6A 1A
 - 5 9 4 8 3 7 2 6 1
 
-The user shall enter the starting deck as a hash, top card first. 
+## Entering a deck
+
+The hash is written from the top card to the bottom card. The screen shows the deck the other way, with the top card on the right.
+
+To type a deck as the screen shows it, start the line with `<` and write the top card last.
+These two lines are the same deck:
+
+- `1 6 2 7 3 8 4 9 5`
+- `< 5 9 4 8 3 7 2 6 1`
+
+You can also paste a deck line from the screen (the line with the symbols `◼ ⬓ ◻`) as it is. No `<` is needed.
+To continue from a point of a game, paste the line after "The new deck to play is:".
+A menu line can be pasted too, but it shows the deck before the top card goes to the bottom.
+Text after a `(` in a pasted line is ignored.
 
 ## Setup
 

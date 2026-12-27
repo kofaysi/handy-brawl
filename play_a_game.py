@@ -81,19 +81,23 @@ def request_deck():
     app_description = "This application is a hobby type of project by Milan Žroutík <zroutik@e.email>."
 
     instructions = "The hash for a deck is a string consisting of alternating integers and characters [A, B, C, D].\n" \
-                   "The physical cards in the physical deck are played from top to bottom. " \
-                   "The virtual deck with cards (and their sections) are displayed from right to left.\n" \
+                   "The hash is written from the top card to the bottom card.\n" \
+                   "The screen shows the deck the other way: the top card is on the right.\n" \
                    "Card numbers are represented by integers and the sections of the cards by letters.\n" \
                    "Lower case letters are allowed. Spaces are allowed.\n" \
                    "Missing letters represent the section 'A' of the card.\n" \
                    "    (Spaces between numbers are required in such case.)\n" \
                    "Use card numbers for the warrior and the ogre characters, in the range from 1 to 9.\n" \
-                   "The visualisation od the deck (5A◼  9A◼  4A◼  8A◼  3A◼  7A◼  2A◼  6A◼  1A◼)\n " \
-                   "and the hash to the deck (1A6A2A7A3A8A4A9A5A) have reversed order of the cards.\n " \
                    "Some examples of a valid hash (top card of the deck first, bottom card of the deck last):\n" \
                    "    - 1A6A2A7A3A8A4A9A5A\n" \
                    "    - 1A 6A 2A 7A 3A 8A 4A 9A 5A\n" \
-                   "    - 1 6 2 7 3 8 4 9 5"
+                   "    - 1 6 2 7 3 8 4 9 5\n" \
+                   "To type a deck as the screen shows it, start the line with < and write the top card last:\n" \
+                   "    - < 5 9 4 8 3 7 2 6 1\n" \
+                   "A deck line copied from the screen (the line with the symbols ◼ ⬓ ◻) can be pasted as it is. " \
+                   "No < is needed.\n" \
+                   "Paste the line after \"The new deck to play is:\" to continue from that point.\n" \
+                   "A menu line shows the deck before the top card goes to the bottom."
 
     print(app_description)
     print()
@@ -104,9 +108,9 @@ def request_deck():
 
     while True:
         input_hash = read_line('Enter a hash for the deck to play '
-                               '(start entering the top card first, proceed to the bottom of the deck): ')
+                               '(top card first, or start with < for the order of the screen): ')
 
-        input_hash_cor = deck.normalize_hash(input_hash)
+        input_hash_cor, screen_order = deck.parse_typed_hash(input_hash)
 
         try:
             deck.validate_hash(input_hash_cor)
@@ -114,6 +118,8 @@ def request_deck():
             print(e)
             continue
 
+        if screen_order:
+            print('The deck was read in the screen order (the top card is on the right).')
         print("The accepted hash: ", input_hash_cor)
         return deck.Deck(input_hash_cor)
 
