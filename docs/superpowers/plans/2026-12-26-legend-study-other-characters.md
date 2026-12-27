@@ -217,7 +217,8 @@ Create one task per group of `bug` decisions of Task 6 and run each as described
 - card data of cards 10-14 that differ from the printed v2.5 cards (as in C4/C8 of Part A);
 - the `feature` set vs. string issue for `webs`/`venom` is NOT here: it is Task 11 (spider). Do not touch it for the huntress.
 
-- [ ] For each group: Steps 1-5 of the fix procedure (failing hand-derived test, see it fail, fix, see it pass, gates, commit; re-record commit if cards 1-9 changed).
+- [x] For each group: Steps 1-5 of the fix procedure (failing hand-derived test, see it fail, fix, see it pass, gates, commit; re-record commit if cards 1-9 changed).
+  *(Done. Note: five groups, each a separate commit with a task review: 7.1 card data K1-K3 (7535b49), 7.2 dodge R8+R9 (a49f22b), 7.3 arrow R1+R3 (b7451e2), 7.4 maneuver R5 (b82f067), 7.5 trap R13-R17 (4684f23, helper `_move_over_traps` shared by delay/quicken and push/pull). No baseline changed, so no re-record commit. Rulings (provisional): no dodge result on a hero's own hit (R12 kept); a hero target of the arrow gets both the damage and its optional block; a moved hero card with a block on a trap gets both results; a monster that pulls its own ally over a trap does not stop at a heavy face (allies may move heavy cards, p. 11): ask at the vampire check, Task 9. Doc commit 6ed1f8f marks the table.)*
 
 ### Task 8: Close the huntress
 
