@@ -1,7 +1,7 @@
 # Rules check: werewolf (cards 28-32)
 
-Status: checked; Tasks 10 (sides) and 12 (claws, data, close) of
-`docs/superpowers/plans/2026-12-28-remaining-characters.md` fix what is marked `fix`.
+Status: playable. Tasks 10 (sides) and 12 (claws, heal, data, close) of
+`docs/superpowers/plans/2026-12-28-remaining-characters.md` fixed every row marked `fix` (now `fixed`).
 
 Same format as `spider-check.md`. The data of the five cards was called "cursed" (28-31) and "werewolf" (32); the printed
 cards are all one set: five cards with a sun border (A, B, D = hero) and a moon border (C = monster).
@@ -34,9 +34,9 @@ Errata: no new erratum. E3 (who chooses the wounded section) is answered by the 
 | R1 | p. 25: "Cards with active sections having a sun health icon (and a bright border) are considered to be hero cards. Cards with active sections having a moon health icon (and a dark border) are considered to be monster cards." | `Deck.side(i)` reads the face that is up (Task 10). | `test_factions.py` | ok | Section C of every card is a monster section. |
 | R2 | p. 26: "the hero and monster Werewolf sections come from the same set of cards, they are considered to be enemies! What's more, Werewolf monster and any other monster set are considered to be enemies as well!" | `Deck.faction`: `werewolf-hero`, `werewolf-monster`; `is_ally` compares them (Task 10). | `test_factions.py` | ok | |
 | R3 | p. 26 "Health distribution": a healthy card that becomes damaged rotates to the wounded section C (moon) or D (sun), the player chooses. A wounded card that is damaged becomes exhausted (B, the only exhausted section). | `damage_card`: one result per section of the next lower life level. | `test_damage_choice.py` | ok | E3. |
-| R4 | p. 27 Hit and Heal: the background colour decides: black = enemy, yellow = ally, white = any. | `hit_deck` (ally / enemy / any); `revive_deck` knows only ally and any. | Task 12 | fix | claude: fix. `heal(ENEMY)` (black plus on 28 A, 31 A, 31 D, 32 A, 32 D) revives a wounded or exhausted ENEMY card (the closest one for a monster top card, any one the player chooses for a hero); the engine today heals allies. The moon sections of the werewolf are enemies of the sun cards, so a black heal turns a moon card back to A. |
-| R5 | p. 27 Inspire: "You may target any enemy card in the deck (due to black icon background)." The inspired card is treated as the top card with its own set (note `inspire-and-factions.md`). | `_play_inspire` with `ENEMY`: a card that is not an ally of the active card. | Task 12 | fix | claude: fix. Test with the werewolf as top card: the enemies are the moon sections and the other monster set, never a sun card. |
-| R6 | p. 27 Claws: "Damage all enemy cards in range X. ... resolve the damage starting with the most distant one." A targeted card with a block in its active section: the block must (monster card) or may (hero card) be used and prevents the damage of that card only. | no handler for `claws` (`NotImplementedError`). | Task 12 | fix | claude: fix. `claws_deck`. |
+| R4 | p. 27 Hit and Heal: the background colour decides: black = enemy, yellow = ally, white = any. | `hit_deck` (ally / enemy / any); `revive_deck` knows only ally and any. | Task 12 | fixed | claude: fix. `heal(ENEMY)` (black plus on 28 A, 31 A, 31 D, 32 A, 32 D) revives a wounded or exhausted ENEMY card (the closest one for a monster top card, any one the player chooses for a hero); the engine today heals allies. The moon sections of the werewolf are enemies of the sun cards, so a black heal turns a moon card back to A. |
+| R5 | p. 27 Inspire: "You may target any enemy card in the deck (due to black icon background)." The inspired card is treated as the top card with its own set (note `inspire-and-factions.md`). | `_play_inspire` with `ENEMY`: a card that is not an ally of the active card. | Task 12 | fixed | claude: fix. Test with the werewolf as top card: the enemies are the moon sections and the other monster set, never a sun card. |
+| R6 | p. 27 Claws: "Damage all enemy cards in range X. ... resolve the damage starting with the most distant one." A targeted card with a block in its active section: the block must (monster card) or may (hero card) be used and prevents the damage of that card only. | no handler for `claws` (`NotImplementedError`). | Task 12 | fixed | claude: fix. `claws_deck`. |
 | R7 | p. 28 example steps 5-6: a card that is already exhausted "cannot be damaged further, but it will still actively use its [block] to negate the damage, which will result in rotating the card." | none | Task 12 | ok | Same as R6: an exhausted card with a block still reacts. The engine has the block reaction in `_damage_with_block`. Test in Task 12. |
 | R8 | p. 27 "Losing the game": "you lose the game if all Hero cards are exhausted. Monster sections are not considered to be Hero sections, which means you lose, when all non-exhausted Werewolf cards are currently in their Monster sections!" | `get_status`: the hero life counts the sun sections only (Task 10). | `test_factions.py` | ok | |
 | R9 | p. 27 Maneuver, Teleport: "work exactly the same way as before". Maneuver is yellow (ally); teleport colours: two black cards = two enemies, one yellow = one of each. | `maneuver_deck`, `teleport_deck` with `is_ally`. | `test_vampire_actions.py`, `test_pyromancer_actions.py` | ok | Allies are the cards of the same faction as the active card. |
@@ -50,22 +50,22 @@ first row.
 
 | Id | Section | Life | Printed rows | Code | Status | Decision |
 |---|---|---|---|---|---|---|
-| C1 | 28 A | healthy | dl1 A, heal **E** / man, insp E, man / h inf A, qk1 E | `heal(SELF)` | fix | claude: fix (black plus = enemy). |
-| C2 | 28 B | exhausted | insp E, heal **any** / tp E | `heal(SELF)` | fix | claude: fix (white plus = any). |
+| C1 | 28 A | healthy | dl1 A, heal **E** / man, insp E, man / h inf A, qk1 E | `heal(SELF)` | fixed | claude: fix (black plus = enemy). |
+| C2 | 28 B | exhausted | insp E, heal **any** / tp E | `heal(SELF)` | fixed | claude: fix (white plus = any). |
 | C3 | 28 C | wounded (moon) | cl3 E, rot / blk -> rot | as printed | ok | |
 | C4 | 28 D | wounded (sun) | dl2 A, rot / qk2 E / man | as printed | ok | |
 | C5 | 29 A | healthy | h inf A, qk1 E / dl1 any, qk1 any, man / insp E, qk2 any | as printed | ok | |
-| C6 | 29 B | exhausted | man, qk2 E, insp E / heal **any** | `heal(SELF)` | fix | claude: fix (white plus = any). |
+| C6 | 29 B | exhausted | man, qk2 E, insp E / heal **any** | `heal(SELF)` | fixed | claude: fix (white plus = any). |
 | C7 | 29 C | wounded (moon) | cl3 E, rot / pull inf E, h1 E, h1 E, h1 E / blk -> rot | as printed | ok | |
 | C8 | 29 D | wounded (sun) | insp E, man, rot / dl2 A, qk2 E | as printed | ok | |
-| C9 | 30 A | healthy | qk2 **E**, qk2 **E**, insp E / dl1 A, h inf A | `quicken(2, ANY)` twice | fix | claude: fix (400 dpi: the two stopwatches are black). |
+| C9 | 30 A | healthy | qk2 **E**, qk2 **E**, insp E / dl1 A, h inf A | `quicken(2, ANY)` twice | fixed | claude: fix (400 dpi: the two stopwatches are black). |
 | C10 | 30 B | exhausted | man, qk2 E, insp E / heal any, insp E | as printed | ok | |
 | C11 | 30 C | wounded (moon) | h2 E, h2 E, rot / cl4 E / blk -> rot | as printed | ok | |
 | C12 | 30 D | wounded (sun) | man, heal any, rot / dl1 A, qk1 E / tp both | as printed | ok | |
-| C13 | 31 A | healthy | heal E, man / qk2 E, dl2 A, insp E / h inf **A**, qk1 E | `hit(INF, ENEMY)` | fix | claude: fix (yellow hit). |
-| C14 | 31 B | **exhausted** | tp E, insp E / tp both, man | life `healthy` | fix | claude: fix (empty sun on the card). The only section of 31 with the exhausted life; the check of the card data found the missing life before. |
+| C13 | 31 A | healthy | heal E, man / qk2 E, dl2 A, insp E / h inf **A**, qk1 E | `hit(INF, ENEMY)` | fixed | claude: fix (yellow hit). |
+| C14 | 31 B | **exhausted** | tp E, insp E / tp both, man | life `healthy` | fixed | claude: fix (empty sun on the card). The only section of 31 with the exhausted life; the check of the card data found the missing life before. |
 | C15 | 31 C | wounded (moon) | h2 E, h2 E, push2 E, rot / h inf E, h inf E / blk -> rot | as printed | ok | |
-| C16 | 31 D | wounded (sun) | heal E, rot / tp both, man / h inf **A**, dl1 E | `hit(INF, ENEMY)` | fix | claude: fix (yellow hit, third row). |
+| C16 | 31 D | wounded (sun) | heal E, rot / tp both, man / h inf **A**, dl1 E | `hit(INF, ENEMY)` | fixed | claude: fix (yellow hit, third row). |
 | C17 | 32 A | healthy | tp E, insp E / man, heal E, rot / h inf A, dl1 E | as printed | ok | |
 | C18 | 32 B | exhausted | h inf A, insp E, man / qk1 any, dl1 any | as printed | ok | |
 | C19 | 32 C | wounded (moon) | pull6 E, h3 E, h3 E, h3 E, rot / h inf E / blk -> rot | as printed | ok | |

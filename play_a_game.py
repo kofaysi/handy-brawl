@@ -221,6 +221,16 @@ SPIDER_LEGEND = (
 )
 
 
+WEREWOLF_LEGEND = (
+    "The werewolf actions:\n"
+    "  A werewolf card shows a sun (a hero) or a moon (a monster) in its active section. The sun sections and the moon "
+    "sections are enemies, and the moon sections are enemies of every other monster set.\n"
+    "  claws N: damages every enemy card in range N, the most distant first (a block of a card protects only that card).\n"
+    "  The colour of an icon is its target: black = an enemy card, yellow = an own (sun) card, white = any card.\n"
+    "  A damaged healthy card may turn to either of its two wounded sections: the menu shows both."
+)
+
+
 class Printer(game.Listener):
     """Prints the game to the terminal. The texts and their order are pinned by tests/golden/*.out."""
 
@@ -254,6 +264,8 @@ class Printer(game.Listener):
             print(PYROMANCER_LEGEND)
         if any(CARDS[card[0]].name == 'spider' for card in start.cards):
             print(SPIDER_LEGEND)
+        if any(CARDS[card[0]].name == 'werewolf' for card in start.cards):
+            print(WEREWOLF_LEGEND)
         self._print_deck(start, hb.get_status(start))
 
     @staticmethod

@@ -22,6 +22,7 @@ HUNTRESS_HASH = '10A6A11A7A12A8A13A9A14A'  # the mixed deck of 2023-02-27: the h
 VAMPIRE_HASH = '1A15A6A16A10A17A2A18A7A11A'  # all four vampire cards, the warrior, the ogre, the huntress
 PYROMANCER_HASH = '1A19A6A20A10A21A7A22A15A23A'  # all five pyromancer cards, the warrior, the ogre, the huntress, the vampire
 SPIDER_HASH = '1A24A6A25A10A26A19A27A15A'  # all four spider cards, the warrior, the ogre, the huntress, the pyromancer, the vampire
+WEREWOLF_HASH = '28A6A29A7A30A24A31A15A32A'  # all five werewolf cards, the ogre, the spider, the vampire
 BASELINE = os.path.join(ROOT, 'tests', 'baseline', 'sim-seed2026-active.json')
 CASES = os.path.join(HERE, 'cases.json')
 
@@ -42,6 +43,8 @@ def build_cases():
     assert pyromancer['outcome'] in ('win', 'loss')
     spider = simulate.run(7, 1, 'active', 200, hashes=[SPIDER_HASH], progress=False)[0]
     assert spider['outcome'] in ('win', 'loss')
+    werewolf = simulate.run(15, 1, 'random', 200, hashes=[WEREWOLF_HASH], progress=False)[0]
+    assert werewolf['outcome'] in ('win', 'loss')
     return [
         {'name': 'loss', 'stdin': stdin_for(loss)},
         {'name': 'win', 'stdin': stdin_for(win, win['start'])},
@@ -51,6 +54,7 @@ def build_cases():
         {'name': 'vampire', 'stdin': stdin_for(vampire, VAMPIRE_HASH)},
         {'name': 'pyromancer', 'stdin': stdin_for(pyromancer, PYROMANCER_HASH)},
         {'name': 'spider', 'stdin': stdin_for(spider, SPIDER_HASH)},
+        {'name': 'werewolf', 'stdin': stdin_for(werewolf, WEREWOLF_HASH)},
     ]
 
 

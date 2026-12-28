@@ -30,5 +30,9 @@
   {
     "name": "spider",
     "stdin": "y\n1A24A6A25A10A26A19A27A15A\n1\n1\n1\n1\n"
+  },
+  {
+    "name": "werewolf",
+    "stdin": "y\n28A6A29A7A30A24A31A15A32A\n21\n2\n2\n11\n2\n1\n38\n"
   }
 ]

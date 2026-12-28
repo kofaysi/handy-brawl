@@ -45,7 +45,7 @@ def test_every_handler_gives_decks_or_not_implemented():
     assert failures == []
 
 
-@pytest.mark.parametrize('name', ['claws', 'void', 'death'])
+@pytest.mark.parametrize('name', ['void', 'death'])
 def test_stubs_are_refused_readably(name):
     spec = ACTION_SPECS[name]
     kind = sorted(spec.amounts)[0]

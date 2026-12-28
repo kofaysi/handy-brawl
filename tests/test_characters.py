@@ -24,9 +24,10 @@ def test_the_registry_lists_the_known_characters_in_card_order():
     assert characters.CHARACTERS['demon'] == (33, 34, 35, 36)
 
 
-def test_implemented_cards_are_the_warrior_the_ogre_the_huntress_the_vampire_the_pyromancer_and_the_spider():
-    assert characters.IMPLEMENTED == {'warrior', 'ogre', 'huntress', 'vampire', 'pyromancer', 'spider'}
-    assert characters.implemented_cards() == list(range(1, 28))
+def test_implemented_cards_are_the_warrior_the_ogre_the_huntress_the_vampire_the_pyromancer_the_spider_and_the_werewolf():
+    assert characters.IMPLEMENTED == {'warrior', 'ogre', 'huntress', 'vampire', 'pyromancer', 'spider',
+                                       'werewolf'}
+    assert characters.implemented_cards() == list(range(1, 33))
 
 
 def test_unimplemented_reason():
@@ -37,6 +38,8 @@ def test_unimplemented_reason():
     assert characters.unimplemented_reason(23) is None
     assert characters.unimplemented_reason(24) is None
     assert characters.unimplemented_reason(27) is None
+    assert characters.unimplemented_reason(28) is None
+    assert characters.unimplemented_reason(32) is None
     assert characters.unimplemented_reason(33) == 'Card 33 (demon) is not implemented yet.'
     assert 'range 1 to 36' in characters.unimplemented_reason(37)
     assert 'range 1 to 36' in characters.unimplemented_reason(0)

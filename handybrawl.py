@@ -497,7 +497,8 @@ def revive_deck(d, a, t='ally'):
         Heal: Return any [half leaf] (wounded) to its starting position.
         Target colour (rulebook 2.5, p. 5): white = any card, brown/black = a card of the own side.
         So a heal with the target 'any' (the warrior) may also take a wounded card of the other side,
-        a heal with another target (the ogre) takes only the cards of the type of the active card.
+        a heal with another target (the ogre) takes only the cards of the type of the active card, and the black
+        heal of the werewolf (p. 27) takes only a card of another set (an enemy).
         Resurrect: Return closest ally card to its starting position (teal icon, the vampire); with the white
             icon (the pyromancer, p. 19): any exhausted card of the deck, the player chooses (E5).
         Feature: Venom
@@ -512,7 +513,8 @@ def revive_deck(d, a, t='ally'):
     ds_new = []
     any_side = t == 'any'   # white icon: any card of either side (the warrior's heal, the pyromancer's heal/resurrect)
     for i in range(1, len(d.cards)):
-        if any_side or d.is_ally(i):
+        # black icon of the werewolf (p. 27): an enemy card; every other colour: a card of the own side as before
+        if any_side or d.is_ally(i) != (t == 'enemy'):
             if (a == 'heal' and d.section(i).life == 'wounded') \
                     or (a == 'resurrect' and d.section(i).life == 'exhausted'):
                 d_new = revive_card(d, i)
@@ -1195,9 +1197,48 @@ def void_deck(d, t):
     raise NotImplementedError("The action 'void' is not implemented yet.")
 
 
-def claws_deck(d, r, t):
-    """The action 'claws': rules pending, so it is refused."""
-    raise NotImplementedError("The action 'claws' is not implemented yet.")
+def _claws_damage(d, k):
+    """
+    The decks after the card k suffers the damage of one claws action (book p. 27, example p. 28): its block (and only the
+    block of that card) is used; on a MONSTER card it is a must, on a HERO card the player may. An exhausted card cannot be
+    damaged, but its block is still used (it rotates the card, p. 28 step 6). Decks of d itself (nothing changed) are
+    included for a hero card that does not block or an exhausted card without a block.
+    """
+    reactions = d.section(k).reactions.get('shield')
+    damaged = damage_card(d, k) or [d]   # [] only for an exhausted card: it stays as it is
+    if reactions is None:
+        return damaged
+    blocked = play_reaction(d, reactions, actor=k, kind='block')
+    return blocked if d.side(k) == 'monster' else damaged + blocked
+
+
+def claws_deck(d, r, t, actor=0):
+    """
+    Claws (the werewolf p. 27, the blood demon p. 28).
+
+    Game rules applicable:
+        "Damage all enemy cards in range X. Remember, when damaging multiple cards, resolve the damage starting with the
+        most distant one." The range is counted from the card that acts (the top card, or an inspired card: the cards
+        above it do not exist). Enemy = not of the faction of the acting card, so the moon sections of the werewolf and
+        another monster set are enemies of a sun card and the other way round (p. 26). A card with Invulnerability cannot
+        be targeted by an enemy (p. 16).
+        A targeted card with a block: see _claws_damage. All the targets are attacked at the same time: the block of one
+        card does not help the others (p. 28 step 3).
+    One result for every choice of block and of wounded section (E3); decks without a change are not results.
+
+    :param d: the current deck
+    :param r: the range, an int or 'inf' (the whole deck behind the acting card)
+    :param t: the target colour; only 'enemy' exists on the cards
+    :param actor: the index of the card that acts
+    :return: the new decks
+    """
+    last = len(d) - 1 if r == 'inf' else min(actor + r, len(d) - 1)
+    targets = [k for k in range(actor + 1, last + 1)
+               if not d.same_faction(k, actor) and not d.is_invulnerable(k)]
+    decks = [d]
+    for k in reversed(targets):   # the most distant one first
+        decks = get_unique_items([d_new for deck_j in decks for d_new in _claws_damage(deck_j, k)])
+    return [d_new for d_new in decks if d_new is not d]
 
 
 
@@ -1294,6 +1335,9 @@ def _play_ablaze(d, a, actor):
 @handler('swarm')
 def _play_swarm(d, a, actor):
     return []  # the swarm row is played by play_swarm_rows; as the row of an actual top card it is never activated
+
+
+@handler('death')
 def _play_death(d, a, actor):
     return death_deck(d, t=a.target)  # rules pending: the function says it is not implemented
 
@@ -1305,4 +1349,4 @@ def _play_void(d, a, actor):
 
 @handler('claws')
 def _play_claws(d, a, actor):
-    return claws_deck(d, r=a.amount, t=a.target)  # rules pending: the function says it is not implemented
+    return claws_deck(d, r=a.amount, t=a.target, actor=actor)  # damage all enemies in range, the most distant first (p. 27)

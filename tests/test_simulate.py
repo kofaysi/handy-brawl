@@ -85,7 +85,7 @@ def test_a_deck_with_all_four_vampire_cards_and_heroes_of_each_kind_plays_to_the
         for policy in ('first', 'active', 'random'):
             games = simulate.run(5, 1, policy, 200, hashes=[h], progress=False)
             assert games[0]['outcome'] in ('win', 'loss', 'stuck'), (h, policy, games[0]['outcome'])
-    assert characters.implemented_cards() == list(range(1, 28))
+    assert characters.implemented_cards() == list(range(1, 33))
 
 
 def test_pyromancer_decks_play_to_the_end():
@@ -124,3 +124,13 @@ def test_a_deck_with_all_four_spider_cards_and_heroes_of_each_kind_plays_to_the_
         for policy in ('first', 'active', 'random'):
             games = simulate.run(5, 1, policy, 200, hashes=[h], progress=False)
             assert games[0]['outcome'] in ('win', 'loss', 'stuck'), (h, policy, games[0]['outcome'])
+
+
+def test_werewolf_decks_play_to_the_end():
+    """Smoke test: 20 seeded decks of the werewolf with each other monster set, two policies, no exception."""
+    for monsters in ('ogre', 'vampire', 'spider'):
+        for policy in ('first', 'random'):
+            games = simulate.run(2026, 20, policy, 200, progress=False, characters=('werewolf', monsters))
+            assert len(games) == 20
+            for g in games:
+                assert g['outcome'] in ('win', 'loss', 'stuck', 'max_turns'), (monsters, policy, g['start'], g['outcome'])

@@ -9,7 +9,7 @@ Cards of a character that is not implemented yet are listed here as well; charac
 
 This module must not import the engine or colorama (the engine imports this module).
 """
-from cardmodel import (HERO, MONSTER, HEALTHY, WOUNDED, EXHAUSTED, ANY, ENEMY, ALLY, SELF, BOTH, INF,
+from cardmodel import (HERO, MONSTER, HEALTHY, WOUNDED, EXHAUSTED, ANY, ENEMY, ALLY, BOTH, INF,
                        hit, delay, quicken, push, pull, heal, resurrect, maneuver, rotate, flip, arrow, inspire,
                        teleport, ablaze, fireball, claws, void, death, pay_fire, count_rage, exhausted_count, swarm,
                        sec, card)
@@ -208,22 +208,22 @@ CARDS = {c.number: c for c in (
         sec('D', WOUNDED, [swarm(hit(INF, ENEMY))], [hit(5, ENEMY), pull(5, ALLY)], features=('webs',))),
     # card 28
     card(28, 'werewolf', HERO,
-        sec('A', HEALTHY, [delay(1, ALLY), heal(SELF)], [maneuver(), inspire(ENEMY), maneuver()],
+        sec('A', HEALTHY, [delay(1, ALLY), heal(ENEMY)], [maneuver(), inspire(ENEMY), maneuver()],
             [hit(INF, ALLY), quicken(1, ENEMY)]),
-        sec('B', EXHAUSTED, [inspire(ENEMY), heal(SELF)], [teleport(ENEMY)]),
+        sec('B', EXHAUSTED, [inspire(ENEMY), heal(ANY)], [teleport(ENEMY)]),
         sec('C', WOUNDED, [claws(3, ENEMY), rotate()], shield=[rotate()], side='monster'),
         sec('D', WOUNDED, [delay(2, ALLY), rotate()], [quicken(2, ENEMY)], [maneuver()])),
     # card 29
     card(29, 'werewolf', HERO,
         sec('A', HEALTHY, [hit(INF, ALLY), quicken(1, ENEMY)], [delay(1, ANY), quicken(1, ANY), maneuver()],
             [inspire(ENEMY), quicken(2, ANY)]),
-        sec('B', EXHAUSTED, [maneuver(), quicken(2, ENEMY), inspire(ENEMY)], [heal(SELF)]),
+        sec('B', EXHAUSTED, [maneuver(), quicken(2, ENEMY), inspire(ENEMY)], [heal(ANY)]),
         sec('C', WOUNDED, [claws(3, ENEMY), rotate()],
             [pull(INF, ENEMY), hit(1, ENEMY), hit(1, ENEMY), hit(1, ENEMY)], shield=[rotate()], side='monster'),
         sec('D', WOUNDED, [inspire(ENEMY), maneuver(), rotate()], [delay(2, ALLY), quicken(2, ENEMY)])),
     # card 30
     card(30, 'werewolf', HERO,
-        sec('A', HEALTHY, [quicken(2, ANY), quicken(2, ANY), inspire(ENEMY)], [delay(1, ALLY), hit(INF, ALLY)]),
+        sec('A', HEALTHY, [quicken(2, ENEMY), quicken(2, ENEMY), inspire(ENEMY)], [delay(1, ALLY), hit(INF, ALLY)]),
         sec('B', EXHAUSTED, [maneuver(), quicken(2, ENEMY), inspire(ENEMY)], [heal(ANY), inspire(ENEMY)]),
         sec('C', WOUNDED, [hit(2, ENEMY), hit(2, ENEMY), rotate()], [claws(4, ENEMY)], shield=[rotate()],
             side='monster'),
@@ -231,11 +231,11 @@ CARDS = {c.number: c for c in (
     # card 31
     card(31, 'werewolf', HERO,
         sec('A', HEALTHY, [heal(ENEMY), maneuver()], [quicken(2, ENEMY), delay(2, ALLY), inspire(ENEMY)],
-            [hit(INF, ENEMY), quicken(1, ENEMY)]),
-        sec('B', HEALTHY, [teleport(ENEMY), inspire(ENEMY)], [teleport(BOTH), maneuver()]),
+            [hit(INF, ALLY), quicken(1, ENEMY)]),
+        sec('B', EXHAUSTED, [teleport(ENEMY), inspire(ENEMY)], [teleport(BOTH), maneuver()]),
         sec('C', WOUNDED, [hit(2, ENEMY), hit(2, ENEMY), push(2, ENEMY), rotate()],
             [hit(INF, ENEMY), hit(INF, ENEMY)], shield=[rotate()], side='monster'),
-        sec('D', WOUNDED, [heal(ENEMY), rotate()], [teleport(BOTH), maneuver()], [hit(INF, ENEMY), delay(1, ENEMY)])),
+        sec('D', WOUNDED, [heal(ENEMY), rotate()], [teleport(BOTH), maneuver()], [hit(INF, ALLY), delay(1, ENEMY)])),
     # card 32
     card(32, 'werewolf', HERO,
         sec('A', HEALTHY, [teleport(ENEMY), inspire(ENEMY)], [maneuver(), heal(ENEMY), rotate()],
