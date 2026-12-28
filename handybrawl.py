@@ -48,10 +48,9 @@ def _damage_with_block(d, k):
     are done (mostly a rotate). On a MONSTER card the block is a must; on a hero card it is the choice of the player
     (p. 10), so both results are given.
     """
-    reactions = d.section(k).reactions.get('shield')
-    if reactions is None:
+    blocked = reaction_results(d, k, 'shield')
+    if not blocked:
         return damage_card(d, k)
-    blocked = play_reaction(d, reactions, actor=k, kind='block')
     if d.side(k) == 'monster':
         return blocked
     return damage_card(d, k) + blocked
@@ -292,9 +291,7 @@ def move_deck(d, r, t):
                 last = abs(end_position - i)
                 ds_new.extend(d_new for n, ends in enumerate(per_step, 1) for d_new, stopped in ends
                               if stopped or n == last)
-            reactions = d.section(i).reactions.get('dodge')
-            if reactions:
-                ds_new.extend(play_reaction(d, reactions, actor=i, kind='dodge'))
+            ds_new.extend(d_new for d_new in reaction_results(d, i, 'dodge') if d_new is not d)
             if d.side(0) == 'monster':
                 break
     return ds_new if ds_new != [d] else []
@@ -337,6 +334,30 @@ def _mark_reaction(decks, kind):
     for d in decks:
         d.actions = [replace(a, reaction=kind) if a.kind == 'rotate' else a for a in d.actions]
     return decks
+
+
+REACTION_MARKS = {'shield': 'block', 'dodge': 'dodge', 'fire': 'fire'}   # the mark of the rotation of each reaction
+
+
+def reaction_results(d, i, kind):
+    """
+    The decks that the card i of d can offer as its reaction `kind` ('shield' = block, 'dodge', 'fire'): the actions
+    after the arrow of its own reaction, played by play_reaction (their rotations marked 'block', 'dodge' or 'fire').
+    A reaction without an arrow (a block that only negates) gives [d] itself. [] if the card has no such reaction.
+    The caller decides when the reaction may be used (in range of the hit, the target itself...) and whether it is a
+    must (a monster block) or a choice (a hero block or dodge).
+
+    :param d: the current deck
+    :param i: the index of the card that reacts
+    :param kind: 'shield', 'dodge' or 'fire'
+    :return: list of decks
+    """
+    actions = d.section(i).reactions.get(kind)
+    if actions is None:
+        return []
+    if not actions:
+        return [d]
+    return play_reaction(d, actions, actor=i, kind=REACTION_MARKS[kind])
 
 
 def play_reaction(d, actions, actor, kind, skip_empty=False):
@@ -404,10 +425,7 @@ def hit_deck(d, r=0, t='enemy'):
 
     def block_results(i):
         # the block card i does the actions after the arrow (a block with no arrow gives no new deck)
-        reactions = d.section(i).reactions.get('shield')
-        if not reactions:
-            return []
-        return play_reaction(d, reactions, actor=i, kind='block')
+        return [d_new for d_new in reaction_results(d, i, 'shield') if d_new is not d]
 
     ds_new = []
     if r == 'inf' or r > len(d.cards) - 1:  # the infinite hit range or correction for overshoot
@@ -435,7 +453,7 @@ def hit_deck(d, r=0, t='enemy'):
     # Block of a hero card: it answers a hit on a hero card. The hero MAY use any one block in range.
     if hero_targets:
         for i in hit_list:
-            if d.side(i) == 'hero' and 'shield' in d.section(i).reactions:
+            if d.side(i) == 'hero':
                 ds_new.extend(block_results(i))
 
     # Block of a monster card: it answers a hit on a monster card. The monster MUST use the furthest
@@ -453,9 +471,7 @@ def hit_deck(d, r=0, t='enemy'):
     # The dodge is one more result next to the damage (the player chooses), it never removes the damage results.
     for i in targets:
         if not d.is_ally(i):
-            reactions = d.section(i).reactions.get('dodge')
-            if reactions:
-                ds_new.extend(play_reaction(d, reactions, actor=i, kind='dodge'))
+            ds_new.extend(d_new for d_new in reaction_results(d, i, 'dodge') if d_new is not d)
 
     # Damage the targets. A hero card may take the damage instead of using a block (the block is optional).
     # A monster card is not damaged when a monster block was used (the block is a must).
@@ -725,17 +741,12 @@ def arrow_deck(d, n=1, e=-3):
 
     def one_arrow(deck, i):
         """The decks after one arrow on the card i of `deck` (p. 11). A target is a card of either side."""
-        reactions = deck.section(i).reactions.get('shield')
+        blocked = reaction_results(deck, i, 'shield')
         if deck.side(i) == 'monster':
-            if reactions is None:
-                return damage_card(deck, i)
-            # the block of the target card is a must; a block with no actions changes nothing
-            return play_reaction(deck, reactions, actor=i, kind='block') if reactions else [deck]
+            # the block of the target card is a must; a block with no actions changes nothing ([deck])
+            return blocked or damage_card(deck, i)
         # a hero card: the block is a choice of the player, so the damage and the block are both results
-        results = damage_card(deck, i)
-        if reactions:
-            results.extend(play_reaction(deck, reactions, actor=i, kind='block'))
-        return results
+        return damage_card(deck, i) + [d_new for d_new in blocked if d_new is not deck]
 
     # a card that is exhausted cannot be damaged; an enemy card with Invulnerability cannot be targeted (p. 16)
     targets = [i for i in targets if d.section(i).life != 'exhausted' and d.can_be_targeted(i)]
@@ -1319,7 +1330,7 @@ def pay_fire_deck(d, a, actor=0):
         decks = [d]
         for i in combo:
             decks = [d_new for deck_j in decks
-                     for d_new in play_reaction(deck_j, deck_j.section(i).reactions['fire'], actor=i, kind='fire')]
+                     for d_new in reaction_results(deck_j, i, 'fire')]
         for d_paid in decks:
             d_paid.paid = tuple(d_paid.cards[i][0] for i in combo)
             outs = play_hero_row(d_paid, a.then, actor)
@@ -1468,13 +1479,11 @@ def _claws_damage(d, k):
     cannot be damaged, but its block is still used (it rotates the card, p. 28 step 6). Decks of d itself (nothing
     changed) are included for a hero card that does not block or an exhausted card without a block.
     """
-    reactions = d.section(k).reactions.get('shield')
-    if reactions is not None and d.side(k) == 'monster':
-        return play_reaction(d, reactions, actor=k, kind='block')   # the block is a must: no damage, no reaction
+    blocked = reaction_results(d, k, 'shield')
+    if blocked and d.side(k) == 'monster':
+        return blocked   # the block is a must: no damage, no reaction
     damaged = damage_card(d, k) or [d]   # [] only for an exhausted card: it stays as it is
-    if reactions is None:
-        return damaged
-    return damaged + play_reaction(d, reactions, actor=k, kind='block')
+    return damaged + blocked
 
 
 def claws_deck(d, r, t, actor=0):
