@@ -135,7 +135,7 @@ Run "the check task". Rows that must be covered: the cost (`pay fire`, p. 17), `
 
 ### Task 6: Close the pyromancer
 
-- [ ] The close task of "the fix and close tasks". Smoke: `--characters pyromancer,ogre` and `pyromancer,vampire`. Update the legend with `pay fire`, `fireball`, `ablaze`, `teleport`. Commit `feat: the pyromancer is playable`.
+- [x] The close task of "the fix and close tasks". Smoke: `--characters pyromancer,ogre` and `pyromancer,vampire`. Update the legend with `pay fire`, `fireball`, `ablaze`, `teleport`. Commit `feat: the pyromancer is playable`. *(Done. Commit 4fb5723. Slow tier 4 passed. New golden case 'pyromancer' (418 KB, hash 1A19A6A20A10A21A7A22A15A23A); the other goldens are byte-identical.)*
 
 ---
 
