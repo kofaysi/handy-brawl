@@ -22,5 +22,9 @@
   {
     "name": "vampire",
     "stdin": "y\n1A15A6A16A10A17A2A18A7A11A\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n"
+  },
+  {
+    "name": "pyromancer",
+    "stdin": "y\n1A19A6A20A10A21A7A22A15A23A\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n"
   }
 ]

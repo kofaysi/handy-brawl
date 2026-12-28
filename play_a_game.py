@@ -198,6 +198,19 @@ VAMPIRE_LEGEND = (
 )
 
 
+# printed at the start of a game that has a pyromancer card (after the legends above)
+PYROMANCER_LEGEND = (
+    "The pyromancer actions:\n"
+    "  pay fire N -> ...: a row with a cost. N other cards that show a fire reaction turn over (shown as 'fire ⟳ card') and "
+    "then the actions after the arrow can be played. The top card cannot pay for itself.\n"
+    "  fireball: damages the two cards next to a card that paid (never the top card), shown as ' ✱ card'.\n"
+    "  ablaze: damages every card between two cards that paid (own cards too), shown as ' ✱ card'.\n"
+    "  teleport: two cards swap places ('card<->card'): 2 allies, 2 enemies, or 1 ally + 1 enemy.\n"
+    "  resurrect: any exhausted card turns back to its healthy side, shown as ' + card'.\n"
+    "  A damaged pyromancer card can turn to either of its two exhausted sides: the menu shows both."
+)
+
+
 class Printer(game.Listener):
     """Prints the game to the terminal. The texts and their order are pinned by tests/golden/*.out."""
 
@@ -227,6 +240,8 @@ class Printer(game.Listener):
             print(HUNTRESS_LEGEND)
         if any(CARDS[card[0]].name == 'vampire' for card in start.cards):
             print(VAMPIRE_LEGEND)
+        if any(CARDS[card[0]].name == 'pyromancer' for card in start.cards):
+            print(PYROMANCER_LEGEND)
         self._print_deck(start, hb.get_status(start))
 
     @staticmethod

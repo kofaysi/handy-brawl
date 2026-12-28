@@ -23,25 +23,27 @@ def test_the_registry_lists_the_known_characters_in_card_order():
     assert characters.CHARACTERS['demon'] == (33, 34, 35, 36)
 
 
-def test_implemented_cards_are_the_warrior_the_ogre_the_huntress_and_the_vampire():
-    assert characters.IMPLEMENTED == {'warrior', 'ogre', 'huntress', 'vampire'}
-    assert characters.implemented_cards() == list(range(1, 19))
+def test_implemented_cards_are_the_warrior_the_ogre_the_huntress_the_vampire_and_the_pyromancer():
+    assert characters.IMPLEMENTED == {'warrior', 'ogre', 'huntress', 'vampire', 'pyromancer'}
+    assert characters.implemented_cards() == list(range(1, 24))
 
 
 def test_unimplemented_reason():
     assert characters.unimplemented_reason(3) is None
     assert characters.unimplemented_reason(12) is None
     assert characters.unimplemented_reason(16) is None
-    assert characters.unimplemented_reason(19) == 'Card 19 (pyromancer) is not implemented yet.'
+    assert characters.unimplemented_reason(19) is None
+    assert characters.unimplemented_reason(23) is None
+    assert characters.unimplemented_reason(24) == 'Card 24 (spider) is not implemented yet.'
     assert 'range 1 to 36' in characters.unimplemented_reason(37)
     assert 'range 1 to 36' in characters.unimplemented_reason(0)
 
 
 def test_validate_hash_refuses_unimplemented_card():
-    with pytest.raises(ValueError, match='pyromancer'):
-        deck.validate_hash('19A6A')
-    with pytest.raises(ValueError, match='Card 19 '):
-        deck.validate_hash('6A19A')  # the first card that is not implemented is named, wherever it is
+    with pytest.raises(ValueError, match='spider'):
+        deck.validate_hash('24A6A')
+    with pytest.raises(ValueError, match='Card 24 '):
+        deck.validate_hash('6A24A')  # the first card that is not implemented is named, wherever it is
 
 
 def test_huntress_cards_are_playable():
@@ -55,6 +57,13 @@ def test_vampire_cards_are_playable():
     assert deck.validate_hash(mixed) == mixed
     assert deck.validate_hash('10A15B11A16B12A17C13A18D14A') == '10A15B11A16B12A17C13A18D14A'
     assert {15, 16, 17, 18} <= set(characters.implemented_cards())
+
+
+def test_pyromancer_cards_are_playable():
+    mixed = '19A6A20A7A21A8A22A9A23A'  # all five pyromancer cards and the ogre
+    assert deck.validate_hash(mixed) == mixed
+    assert deck.validate_hash('1A19B15A20C2A21D16A22B3A23A') == '1A19B15A20C2A21D16A22B3A23A'
+    assert {19, 20, 21, 22, 23} <= set(characters.implemented_cards())
 
 
 def test_validate_hash_keeps_range_message():

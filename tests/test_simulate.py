@@ -34,7 +34,7 @@ def test_random_deck_hash_with_characters():
 def test_cli_refuses_a_character_that_is_not_implemented():
     import pytest
     with pytest.raises(SystemExit) as e:
-        simulate.main(['--characters', 'pyromancer,ogre', '--decks', '1', '--quiet'])
+        simulate.main(['--characters', 'spider,warrior', '--decks', '1', '--quiet'])
     assert e.value.code == 2
     with pytest.raises(SystemExit):
         simulate.main(['--characters', 'knight,ogre', '--decks', '1', '--quiet'])
@@ -85,4 +85,23 @@ def test_a_deck_with_all_four_vampire_cards_and_heroes_of_each_kind_plays_to_the
         for policy in ('first', 'active', 'random'):
             games = simulate.run(5, 1, policy, 200, hashes=[h], progress=False)
             assert games[0]['outcome'] in ('win', 'loss', 'stuck'), (h, policy, games[0]['outcome'])
-    assert characters.implemented_cards() == list(range(1, 19))
+    assert characters.implemented_cards() == list(range(1, 24))
+
+
+def test_pyromancer_decks_play_to_the_end():
+    """Smoke test: 20 seeded decks of the pyromancer against the ogre and against the vampire, two policies."""
+    for monsters in ('ogre', 'vampire'):
+        for policy in ('first', 'random'):
+            games = simulate.run(2026, 20, policy, 200, progress=False, characters=('pyromancer', monsters))
+            assert len(games) == 20
+            for g in games:
+                assert g['outcome'] in ('win', 'loss', 'stuck'), (monsters, policy, g['start'], g['outcome'])
+
+
+def test_a_deck_with_all_five_pyromancer_cards_plays_to_the_end():
+    import deck
+    for h in ('19A6A20A7A21A8A22A9A23A', '1A19A15A20A16A21A17A22A18A23A'):
+        assert deck.validate_hash(h) == h
+        for policy in ('first', 'active', 'random'):
+            games = simulate.run(5, 1, policy, 200, hashes=[h], progress=False)
+            assert games[0]['outcome'] in ('win', 'loss', 'stuck'), (h, policy, games[0]['outcome'])

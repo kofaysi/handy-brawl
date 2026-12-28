@@ -131,7 +131,7 @@ Run "the check task". Rows that must be covered: the cost (`pay fire`, p. 17), `
 
 **Interfaces:** `teleport_deck(d, t)` follows the three printed colour kinds of p. 21 (two allies, two enemies, one of each; the todo comment about `t == 'both'` goes away); `revive_deck(d, a, t)` for `resurrect` uses the target: `ANY` takes any exhausted card and gives one deck per choice, `ALLY` takes the closest exhausted ally (E5).
 
-- [ ] Steps: failing tests for each `fix` row of the Table C and R that remains after Tasks 3-4, fix, gates, commit `fix: pyromancer card data and teleport/resurrect targets` (one commit per group).
+- [x] Steps: failing tests for each `fix` row of the Table C and R that remains after Tasks 3-4, fix, gates, commit `fix: pyromancer card data and teleport/resurrect targets` (one commit per group). *(Done. Commit a726785. test_the_pyromancer_cards_match_the_printed_cards holds the printed table (hand-read from the card images); 3 older teleport tests (made-up cards, vampire 18A) swapped the top card and were updated to the E4 ruling.)*
 
 ### Task 6: Close the pyromancer
 

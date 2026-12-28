@@ -85,6 +85,11 @@ def action_text(action):
         if name == 'exhausted' and then:  # the condition Exhaustion (p. 16): X or more OTHER exhausted ally cards
             return (f'if {rng}+ other allies exhausted -> '
                     + ', '.join(action_text(inner) for inner in then))
+        if name in ('fireball', 'ablaze'):  # no range, no target to choose: the paid cards decide (pp. 19-20)
+            return name
+        if name == 'teleport':  # swaps two cards of the kind on the icon (p. 21)
+            return 'teleport ' + {'ally': '2 allies', 'enemy': '2 enemies', 'both': '1 ally + 1 enemy'}.get(
+                str(target), str(target))
         parts = [name] if symbol is None else [symbol, name]
         if rng == 'any' and symbol is not None:
             if target is not None:

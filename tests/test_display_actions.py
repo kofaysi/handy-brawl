@@ -203,6 +203,45 @@ def test_menu_labels_of_the_vampire_actions():
     assert [[play_a_game.menu_action_text(a) for a in d.actions] for d in resurrected] == [[' + 3']]
 
 
+def test_every_action_of_the_pyromancer_has_text():
+    words = set()
+    for number in range(19, 24):
+        for letter in 'ABCD':
+            section = cards.CARDS[number].sections[letter]
+            for row in section.rows:
+                for action in row:
+                    text = display.action_text(action)
+                    assert text.strip() and 'None' not in text, (number, letter, action)
+                    words.add(action.name)
+                    words.update(inner.name for inner in action.then)
+            assert 'None' not in display.describe_card([number, letter])
+    assert {'pay fire', 'fireball', 'ablaze', 'teleport', 'resurrect', 'maneuver', 'heal'} <= words
+    assert display.action_text(Action('fireball', None, 'any')) == 'fireball'
+    assert display.action_text(Action('teleport', 'any', 'both')) == 'teleport 1 ally + 1 enemy'
+    assert display.describe_card([20, 'B']) == (
+        "Playing 20B (pyromancer, wounded, fire \u27f3):\n"
+        "  row 1:  pay fire 2 -> ablaze, \u27f3 rotate\n"
+        "  row 2:  pay fire 1 -> fireball\n"
+        "  row 3:  <- delay 1 any    -> quicken 1 any")
+
+
+def test_legend_explains_the_pyromancer_words_only_for_a_deck_with_a_pyromancer(capsys):
+    out = _legend('19A6A20A7A21A8A22A9A23A', capsys)
+    for word in ('pyromancer', 'pay fire', 'fireball', 'ablaze', 'teleport', 'resurrect', 'fire \u27f3'):
+        assert word in out, word
+    for deck_hash in ('1A6A2A7A3A8A4A9A5A', '1A15A2A16A3A17A4A18A5A'):
+        plain = _legend(deck_hash, capsys)
+        for word in ('pyromancer', 'fireball', 'ablaze'):
+            assert word not in plain, (deck_hash, word)
+
+
+def test_menu_label_of_the_fire_reaction_and_of_a_payment():
+    import play_a_game
+    d = deck.Deck('20A21B1A')
+    paid = hb.pay_fire_deck(d, Action('pay fire', 1, None, ()), 0)
+    assert [[play_a_game.menu_action_text(a) for a in r.actions] for r in paid] == [['fire \u27f3 1']]
+
+
 # ---------------------------------------------------------------- the menu label of a reaction
 
 def _outcome_actions(hash_str):

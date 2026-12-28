@@ -20,6 +20,7 @@ START_HASH = '1A6A2A7A3A8A4A9A5A'  # the deck saved within play_a_game.py
 STUCK_HASH = '2A3A1A4A8A5A7A9A6A'  # see tests/test_play_a_game_stuck.py
 HUNTRESS_HASH = '10A6A11A7A12A8A13A9A14A'  # the mixed deck of 2023-02-27: the huntress, the ogre
 VAMPIRE_HASH = '1A15A6A16A10A17A2A18A7A11A'  # all four vampire cards, the warrior, the ogre, the huntress
+PYROMANCER_HASH = '1A19A6A20A10A21A7A22A15A23A'  # all five pyromancer cards, the warrior, the ogre, the huntress, the vampire
 BASELINE = os.path.join(ROOT, 'tests', 'baseline', 'sim-seed2026-active.json')
 CASES = os.path.join(HERE, 'cases.json')
 
@@ -36,6 +37,8 @@ def build_cases():
     assert huntress['outcome'] == 'loss'
     vampire = simulate.run(7, 1, 'active', 200, hashes=[VAMPIRE_HASH], progress=False)[0]
     assert vampire['outcome'] == 'loss'
+    pyromancer = simulate.run(7, 1, 'active', 200, hashes=[PYROMANCER_HASH], progress=False)[0]
+    assert pyromancer['outcome'] in ('win', 'loss')
     return [
         {'name': 'loss', 'stdin': stdin_for(loss)},
         {'name': 'win', 'stdin': stdin_for(win, win['start'])},
@@ -43,6 +46,7 @@ def build_cases():
         {'name': 'bad_input', 'stdin': bad_stdin},
         {'name': 'huntress', 'stdin': stdin_for(huntress, HUNTRESS_HASH)},
         {'name': 'vampire', 'stdin': stdin_for(vampire, VAMPIRE_HASH)},
+        {'name': 'pyromancer', 'stdin': stdin_for(pyromancer, PYROMANCER_HASH)},
     ]
 
 
