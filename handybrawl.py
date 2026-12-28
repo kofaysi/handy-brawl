@@ -810,19 +810,120 @@ def play_hero_row(d, row, actor=0):
     return [deck_j for deck_j in decks if deck_j is not d]
 
 
+def swarm_group(d):
+    """
+    The places of the Spider Swarm cards that act before the top card (book p. 24): "If the top card of the deck is
+    a MONSTER card AND a continuous group of one or more Spider Swarm cards is positioned directly behind it".
+    A Spider Swarm card is a card whose active section has a swarm row. The group is the unbroken run of such cards
+    from the place 1 down (the top card itself needs not be a spider).
+
+    :param d: the current deck
+    :return: the places in the group, the most distant one first; [] if there is no group
+    """
+    if d.side(0) != 'monster':
+        return []
+    group = []
+    for i in range(1, len(d)):
+        if not _swarm_action(d, i):
+            break
+        group.append(i)
+    return group[::-1]
+
+
+def _swarm_action(d, i):
+    """The swarm action (the red spider icon with the actions after it) of the active section of the card i, or None."""
+    for row in d.section(i).rows:
+        for action in row:
+            if action.name == 'swarm':
+                return action
+    return None
+
+
+def _swarm_row_decks(d, i):
+    """
+    The decks after the card i of d plays its swarm row (book p. 24: "treat the card it is on as if it was now the
+    top card of the deck", so the cards above it do not exist and a pull cannot bring a card above it).
+    The actions after the arrow are played as in a monster row: one after the other on every deck made so far; an
+    action without a result is skipped. A row that changes nothing gives no deck.
+    """
+    swarm = _swarm_action(d, i)
+    tail = _tail(d, i)
+    decks = [tail]
+    for action in swarm.then:
+        decks_new = [d_new for deck_j in decks for d_new in play_action(deck_j, action, 0)]
+        if decks_new:
+            decks = get_unique_items(decks_new)
+    results = []
+    for d_i in decks:
+        d_new = make_next(d)
+        d_new.set_cards([[card[0], card[1]] for card in d.cards[:i]] + d_i.cards)
+        d_new.actions = [_shift_event(event, i) for event in d_i.actions]
+        if deck_changed(d, d_new, 0):
+            results.append(d_new)
+    return results
+
+
+def play_swarm_rows(d, group):
+    """
+    Every deck after all the swarm rows of the group have been played, the most distant card first (p. 24). The cards
+    of the group are found again by their number before each row (an earlier row may have moved them).
+    The decks keep the actions of the rows in `actions`, and `prev` is d.
+    """
+    numbers = [d.cards[i][0] for i in group]
+    bases = [d]
+    for number in numbers:
+        bases_new = []
+        for base in bases:
+            places = [i for i, card in enumerate(base.cards) if card[0] == number and i > 0]
+            results = _swarm_row_decks(base, places[0]) if places else []
+            if results:
+                for result in results:
+                    if base is not d:
+                        result.actions = result.actions + base.actions   # newest first, like the rest of the log
+                    result.prev = d
+                bases_new.extend(results)
+            else:
+                bases_new.append(base)
+        bases = get_unique_items(bases_new)
+    return bases
+
+
 def play_card(d):
     """
     Activate all icons/action on the top card of the deck.
     Manipulate all the possible cards and collect every possible optional result (new decks).
+    A monster on top with Spider Swarm cards directly behind it first lets those cards play their swarm rows
+    (swarm_group, play_swarm_rows), then plays its own row as usual (the swarm row of the top card is never played).
 
     :param d: input deck
     :return: list of decks
     """
+    group = swarm_group(d)
+    if not group:
+        return _play_top_card(d)
+    results = []
+    for base in play_swarm_rows(d, group):
+        for d_new in _play_top_card(base):
+            if d_new.is_pass:
+                continue
+            d_new.actions = d_new.actions + base.actions if base is not d else d_new.actions
+            d_new.prev = d
+            results.append(d_new)
+    results = get_unique_items(results)
+    results.sort(key=menu_key, reverse=True)
+    d_none = make_next(d)
+    d_none.add_action([Event('none')])
+    return results + [d_none]
+
+
+def _play_top_card(d):
+    """The turn of the top card of d without the swarm group (see play_card)."""
     decks_new_i = []
     decks_new_i_prev_unchanged_rows = []
     is_hero = d.side() == 'hero'
 
-    rows = d.section().rows
+    # the swarm row of a card on top is never activated (p. 24)
+    rows = [row for row in d.section().rows if not (row and row[0].name == 'swarm')]
     for i, row in enumerate(rows):
         if is_hero:
             # the hero may skip any action of the row, but not the rotate (book p. 3)
@@ -868,6 +969,12 @@ def play_card(d):
                 # when no row generated a valid results, turn back to the original deck, the input
                 # todo: check on the algo
                 decks_new_i = [make_copy(d)]
+
+    # a monster whose card has no row but the swarm row (27 B) stays as it is
+    if not is_hero and not decks_new_i:
+        d_same = make_copy(d)
+        d_same.add_action([Event('stay')])
+        decks_new_i = [d_same]
 
     # the hero can do nothing in any row: the input is the outcome, as for the monster above
     if is_hero and not decks_new_i:
@@ -1185,7 +1292,9 @@ def _play_ablaze(d, a, actor):
     return ablaze_deck(d, a, actor)  # damage every card between two cards that paid the cost (p. 20)
 
 
-@handler('death')
+@handler('swarm')
+def _play_swarm(d, a, actor):
+    return []  # the swarm row is played by play_swarm_rows; as the row of an actual top card it is never activated
 def _play_death(d, a, actor):
     return death_deck(d, t=a.target)  # rules pending: the function says it is not implemented
 

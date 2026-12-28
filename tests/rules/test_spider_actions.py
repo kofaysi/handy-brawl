@@ -125,3 +125,65 @@ def test_features_of_cards_1_to_23_are_not_webs_or_venom():
     for number in range(1, 24):
         for section in cards.CARDS[number].sections.values():
             assert not {'webs', 'venom'} & set(section.features), number
+
+
+# ---------------------------------------------------------------- Swarm (p. 24)
+# Ogre 7A: row 1 "hit 4 enemy, rotate". Spider 24A swarm row: "hit 3 enemy, pull 3 ally"; 26A: "hit inf enemy";
+# 24C: "heal ally". Warrior 1A: 1A -> 1D -> 1C when hit twice; 3A -> 3D when hit once.
+
+def test_the_swarm_group_is_the_run_of_swarm_cards_directly_behind_a_monster_on_top():
+    # R6, p. 24: "If the top card of the deck is a MONSTER card AND a continuous group of one or more Spider Swarm
+    # cards is positioned directly behind it". The most distant card of the group comes first.
+    assert hb.swarm_group(deck.Deck('7A24A26A1A')) == [2, 1]
+    assert hb.swarm_group(deck.Deck('24A25A26A1A')) == [2, 1]         # the top card may be a spider itself
+    assert hb.swarm_group(deck.Deck('7A24A1A26A')) == [1]             # a card that is not a swarm card ends the group
+    assert hb.swarm_group(deck.Deck('7A1A24A')) == []                 # the group must touch the top card
+    assert hb.swarm_group(deck.Deck('1A24A26A')) == []                # a hero on top: no swarm
+
+
+def test_swarm_example_p24_the_swarm_rows_come_first_most_distant_card_first():
+    # R6, R7: deck 0:7A 1:24A 2:26A 3:1A 4:3A. Step 2: the most distant swarm card 26A hits the closest enemy: 1A -> 1D.
+    # Then 24A: hit 3 enemy: 1D -> 1C (exhausted); its pull changes nothing. Then the top card 7A plays its row
+    # (hit 4 enemy: the closest non-exhausted enemy is 3A -> 3D, rotate): 7A -> 7B.
+    assert outcomes('7A24A26A1A3A') == sorted(['7A24A26A1A3A', '7B24A26A1C3D'])
+
+
+def test_swarm_needs_the_group_to_touch_the_top_card():
+    # R6: 7A 24A 1A 26A 3A: only 24A is in the group (1A ends it). 24A: hit 3 enemy: 1A -> 1D, then pull 3 ally brings
+    # the ally 26A (place 2, the furthest ally in range 3) behind 24A. Then 7A: hit 4 enemy: 1D -> 1C, rotate.
+    assert outcomes('7A24A1A26A3A') == sorted(['7A24A1A26A3A', '7B24A26A1C3A'])
+
+
+def test_a_swarm_row_is_skipped_when_the_card_is_on_top():
+    # R8, p. 24: "[swarm] row is never activated when being an actual top card". 24A on top, no group: row 1 (hit 5
+    # enemy, rotate) is played, not the swarm row (hit 3 enemy, pull 3 ally, without a rotate).
+    assert outcomes('24A1A3A') == sorted(['24A1A3A', '24B1D3A'])
+
+
+def test_a_pull_in_a_swarm_row_cannot_pull_a_card_above_the_swarm_card():
+    # R7, p. 24 example step 5: "the pulled MONSTER card cannot be pulled above the active card". 24A (place 1) is
+    # the active card of its swarm row: hit 3 enemy: 1A -> 1D, pull 3 ally: the ogre 9A comes right behind 24A,
+    # not behind the top card 7A. Then 7A: hit 4 enemy: 1D -> 1C, rotate.
+    assert outcomes('7A24A1A9A3A') == sorted(['7A24A1A9A3A', '7B24A9A1C3A'])
+
+
+def test_a_swarm_row_that_changes_nothing_does_not_stop_the_group():
+    # R6: 24C (place 2, the most distant card) has "heal ally": nothing is wounded, nothing changes. 26A (place 1)
+    # still plays its row (hit inf enemy: 1A -> 1D) and then 7A (hit 4: 1D -> 1C, rotate).
+    assert outcomes('7A26A24C1A') == sorted(['7A26A24C1A', '7B26A24C1C'])
+
+
+def test_the_menu_shows_the_swarm_actions_before_the_actions_of_the_top_card():
+    # the actions of a turn are listed in the order in which they happened: 26A hits (1A: place 3), 24A hits (place 3),
+    # then 7A hits (place 4: 3A) and rotates (place 0)
+    import play_a_game
+    result = [d for d in hb.play_card(deck.Deck('7A24A26A1A3A')) if not d.is_pass]
+    assert len(result) == 1
+    assert [play_a_game.menu_action_text(a) for a in reversed(result[0].actions)] == [
+        ' \u2731 3', ' \u2731 3', ' \u2731 4', ' \u27f3 0']
+    assert result[0].prev.hash_str == '7A24A26A1A3A'
+
+
+def test_a_card_with_only_a_swarm_row_stays_as_it_is_on_top():
+    # 27B has only the swarm row (and a block): on top its swarm row is skipped, so it does nothing
+    assert outcomes('27B1A3A') == ['27B1A3A']
