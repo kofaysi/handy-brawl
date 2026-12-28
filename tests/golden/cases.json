@@ -26,5 +26,9 @@
   {
     "name": "pyromancer",
     "stdin": "y\n1A19A6A20A10A21A7A22A15A23A\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n"
+  },
+  {
+    "name": "spider",
+    "stdin": "y\n1A24A6A25A10A26A19A27A15A\n1\n1\n1\n1\n"
   }
 ]

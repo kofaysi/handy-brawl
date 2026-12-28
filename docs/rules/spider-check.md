@@ -1,6 +1,6 @@
 # Rules check: spider (cards 24-27)
 
-Status: checked; Task 7 (features), Task 8 (swarm) and Task 9 (card data, close) of
+Status: playable (all rows fixed or ok); Task 7 (features), Task 8 (swarm) and Task 9 (card data, close) of
 `docs/superpowers/plans/2026-12-28-remaining-characters.md` fix what is marked `fix`.
 
 This file compares the engine and the card data with the official rules v2.5 for the four Spider Swarm cards.
@@ -28,6 +28,8 @@ Status: `ok`, `fix` (book and card agree, the code differs: `claude: fix`), `dou
 |---|---|---|---|---|
 | Rules (R) | 7 | 5 | 0 | 12 |
 | Card data (C) | 11 | 5 | 0 | 16 |
+
+The counts are those of the check; every `fix` row has been fixed (Tasks 7-9, status `fixed`).
 
 Errata: E2 is answered by this check (v2.5 words; the help card does not describe features). No new erratum.
 
@@ -57,18 +59,18 @@ skull), `webs` (web). Rows are listed from the swarm row down.
 | Id | Section | Life | Feature | Printed rows | Code | Status | Decision |
 |---|---|---|---|---|---|---|---|
 | C1 | 24 A | healthy | venom | sw(h3, pull 3 A) / h5 rot | same | ok | |
-| C2 | 24 B | healthy | venom | sw(h2, push **3** E) / push 3 E, h2 | `push(2)` in the swarm row | fix | claude: fix (600 dpi: the number is 3 in both rows). |
+| C2 | 24 B | healthy | venom | sw(h2, push **3** E) / push 3 E, h2 | `push(2)` in the swarm row | fixed | claude: fix (600 dpi: the number is 3 in both rows). |
 | C3 | 24 C | exhausted | webs | sw(heal A) / h inf | same | ok | |
 | C4 | 24 D | wounded | venom | sw(pull 4 A, push 3 E) / h3 / res A | same | ok | |
 | C5 | 25 A | healthy | venom | sw(heal A, rot) / push 3 E, h3 | same | ok | |
 | C6 | 25 B | healthy | venom | sw(h3, push 2 E) / h5 rot | same | ok | |
 | C7 | 25 C | exhausted | venom | sw(push 3 E, pull 5 A) / push 5 E, h2 | same | ok | |
 | C8 | 25 D | wounded | webs | sw(h5) / h5 | same | ok | |
-| C9 | 26 A | healthy | venom | sw(h inf) / pull 4 **A**, h2, rot / h5 | `pull(4, ENEMY)` | fix | claude: fix (purple circle = ally). |
+| C9 | 26 A | healthy | venom | sw(h inf) / pull 4 **A**, h2, rot / h5 | `pull(4, ENEMY)` | fixed | claude: fix (purple circle = ally). |
 | C10 | 26 B | healthy | webs | sw(h4) / push inf E, push inf E, push inf A, rot | same | ok | |
-| C11 | 26 C | exhausted | webs | sw(res A) / heal **A**, push 2 E / h4, push 4 E | `heal(SELF)` | fix | claude: fix (purple circle = ally; help card: closest ally). |
-| C12 | 26 D | wounded | venom | sw(h3) / pull 6 **A**, pull 6 **A** | `pull(6, ENEMY)` twice | fix | claude: fix (purple circles). |
-| C13 | 27 A | healthy | webs | sw(h5) / h3 rot / push 3 E, push 3 E / **res A** | the third row (resurrect ally) is missing | fix | claude: fix. |
+| C11 | 26 C | exhausted | webs | sw(res A) / heal **A**, push 2 E / h4, push 4 E | `heal(SELF)` | fixed | claude: fix (purple circle = ally; help card: closest ally). |
+| C12 | 26 D | wounded | venom | sw(h3) / pull 6 **A**, pull 6 **A** | `pull(6, ENEMY)` twice | fixed | claude: fix (purple circles). |
+| C13 | 27 A | healthy | webs | sw(h5) / h3 rot / push 3 E, push 3 E / **res A** | the third row (resurrect ally) is missing | fixed | claude: fix. |
 | C14 | 27 B | healthy | venom | sw(h5, h5); block -> rot | same | ok | |
 | C15 | 27 C | exhausted | venom | sw(h inf) / h5, pull 5 A | same | ok | |
 | C16 | 27 D | wounded | webs | sw(h inf) / h5, pull 5 A | same | ok | |

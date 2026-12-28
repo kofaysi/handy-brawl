@@ -62,7 +62,7 @@ def test_no_win_inside_the_limit_is_reported():
     assert result['turns'] is None and result['hero'] is None and result['monster'] is None
 
 
-@pytest.mark.parametrize('bad', ['1A1A', '', '24A6A'])
+@pytest.mark.parametrize('bad', ['1A1A', '', '33A6A'])
 def test_bad_hash_exits_2(bad):
     with pytest.raises(SystemExit) as e:
         solver.main(['--hash', bad])

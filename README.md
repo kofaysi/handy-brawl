@@ -9,7 +9,7 @@ The game is represented as a flow of turns.
 If one possible turn is evaluated, that turn is made automatically and requires no user interaction.
 Otherwise, possible outcome variants are offered to the user to choose from by entering a number.
 
-At the current version, the cards of the warrior (1-5), the ogre (6-9), the huntress (10-14), the vampire (15-18) and the pyromancer (19-23) can be played.
+At the current version, the cards of the warrior (1-5), the ogre (6-9), the huntress (10-14), the vampire (15-18), the pyromancer (19-23) and the spider (24-27) can be played.
 The cards of the other characters are refused with a message.
 To add an action, a reaction, a feature or a character, see [docs/extending-the-engine.md](docs/extending-the-engine.md).
 
@@ -36,6 +36,10 @@ The pyromancer rows start with a cost, written `pay fire N -> ...`: N other card
 two cards that paid, own cards too (in the menu both show as `✱` and the card). `teleport` swaps two cards
 (`1<->3`): two allies, two enemies, or one of each. A pyromancer card that is damaged may turn to either of its two
 exhausted sides; the menu shows both. At the start of a game with a pyromancer card, a short legend explains these words.
+The spider rows start with `swarm ->`: they are played when a monster is the top card and spider cards are directly
+behind it (the most distant first, before the monster acts). The features `webs` and `venom` of a spider card stop a
+hero on top of the deck: webs stop `delay`, `quicken` and `teleport`, venom stops hits, pushes, pulls, heals and the like.
+At the start of a game with a spider card, a short legend explains these words.
 The cards in the deck are still shown only by number and section, so the rules and the card overview
 are still needed to play the game properly.
 Actions leading to the resulting outcome variant are listed.  
@@ -97,7 +101,7 @@ python play_a_game.py
 ## Reproducible simulation (no interaction)
 
 `simulate.py` plays complete games without a keyboard. The start decks are seeded shuffles of the cards 1-9 (or of the characters named with `--characters`,
-for example `--characters huntress,ogre`: the cards 6-14, `--characters warrior,vampire`, or `--characters pyromancer,ogre`),
+for example `--characters huntress,ogre`: the cards 6-14, `--characters warrior,vampire`, `--characters pyromancer,ogre`, or `--characters warrior,spider`),
 the menu choices are taken by a policy (`first`, `last`, `active`, `random`; the random one is seeded too).
 The results are written to JSON (the full menu of every turn included), so a later change of the code can be
 compared with an earlier run.

@@ -23,9 +23,9 @@ def test_the_registry_lists_the_known_characters_in_card_order():
     assert characters.CHARACTERS['demon'] == (33, 34, 35, 36)
 
 
-def test_implemented_cards_are_the_warrior_the_ogre_the_huntress_the_vampire_and_the_pyromancer():
-    assert characters.IMPLEMENTED == {'warrior', 'ogre', 'huntress', 'vampire', 'pyromancer'}
-    assert characters.implemented_cards() == list(range(1, 24))
+def test_implemented_cards_are_the_warrior_the_ogre_the_huntress_the_vampire_the_pyromancer_and_the_spider():
+    assert characters.IMPLEMENTED == {'warrior', 'ogre', 'huntress', 'vampire', 'pyromancer', 'spider'}
+    assert characters.implemented_cards() == list(range(1, 28))
 
 
 def test_unimplemented_reason():
@@ -34,16 +34,18 @@ def test_unimplemented_reason():
     assert characters.unimplemented_reason(16) is None
     assert characters.unimplemented_reason(19) is None
     assert characters.unimplemented_reason(23) is None
-    assert characters.unimplemented_reason(24) == 'Card 24 (spider) is not implemented yet.'
+    assert characters.unimplemented_reason(24) is None
+    assert characters.unimplemented_reason(27) is None
+    assert characters.unimplemented_reason(33) == 'Card 33 (demon) is not implemented yet.'
     assert 'range 1 to 36' in characters.unimplemented_reason(37)
     assert 'range 1 to 36' in characters.unimplemented_reason(0)
 
 
 def test_validate_hash_refuses_unimplemented_card():
-    with pytest.raises(ValueError, match='spider'):
-        deck.validate_hash('24A6A')
-    with pytest.raises(ValueError, match='Card 24 '):
-        deck.validate_hash('6A24A')  # the first card that is not implemented is named, wherever it is
+    with pytest.raises(ValueError, match='demon'):
+        deck.validate_hash('33A6A')
+    with pytest.raises(ValueError, match='Card 33 '):
+        deck.validate_hash('6A33A')  # the first card that is not implemented is named, wherever it is
 
 
 def test_huntress_cards_are_playable():
@@ -64,6 +66,13 @@ def test_pyromancer_cards_are_playable():
     assert deck.validate_hash(mixed) == mixed
     assert deck.validate_hash('1A19B15A20C2A21D16A22B3A23A') == '1A19B15A20C2A21D16A22B3A23A'
     assert {19, 20, 21, 22, 23} <= set(characters.implemented_cards())
+
+
+def test_spider_cards_are_playable():
+    mixed = '1A24A2A25A3A26A4A27A5A'  # the warrior and all four spider cards
+    assert deck.validate_hash(mixed) == mixed
+    assert deck.validate_hash('10A24B19A25C11A26D20A27A12A') == '10A24B19A25C11A26D20A27A12A'
+    assert {24, 25, 26, 27} <= set(characters.implemented_cards())
 
 
 def test_validate_hash_keeps_range_message():

@@ -10,7 +10,7 @@ import cards
 import deck
 import handybrawl as hb
 import registry
-from cardmodel import ALLY, ANY, ENEMY, Action, arrow, delay, hit, rotate
+from cardmodel import (ALLY, ANY, ENEMY, INF, Action, arrow, delay, heal, hit, pull, push, resurrect, rotate, swarm)
 from helpers import outcomes
 
 # ---------------------------------------------------------------- Webs and Venom (pp. 23-24)
@@ -187,3 +187,50 @@ def test_the_menu_shows_the_swarm_actions_before_the_actions_of_the_top_card():
 def test_a_card_with_only_a_swarm_row_stays_as_it_is_on_top():
     # 27B has only the swarm row (and a block): on top its swarm row is skipped, so it does nothing
     assert outcomes('27B1A3A') == ['27B1A3A']
+
+
+# ---------------------------------------------------------------- the card data against the printed cards
+# Spider check, Table C: (life, rows, feature, block) of every section as printed on the cards 24-27.
+
+E = ENEMY
+A = ALLY
+R = rotate
+S = swarm
+PRINTED = {
+24: dict(A=('healthy',[[S(hit(3,E),pull(3,A))],[hit(5,E),R()]],'venom',None),
+         B=('healthy',[[S(hit(2,E),push(3,E))],[push(3,E),hit(2,E)]],'venom',None),
+         C=('exhausted',[[S(heal(A))],[hit(INF,E)]],'webs',None),
+         D=('wounded',[[S(pull(4,A),push(3,E))],[hit(3,E)],[resurrect(A)]],'venom',None)),
+25: dict(A=('healthy',[[S(heal(A),R())],[push(3,E),hit(3,E)]],'venom',None),
+         B=('healthy',[[S(hit(3,E),push(2,E))],[hit(5,E),R()]],'venom',None),
+         C=('exhausted',[[S(push(3,E),pull(5,A))],[push(5,E),hit(2,E)]],'venom',None),
+         D=('wounded',[[S(hit(5,E))],[hit(5,E)]],'webs',None)),
+26: dict(A=('healthy',[[S(hit(INF,E))],[pull(4,A),hit(2,E),R()],[hit(5,E)]],'venom',None),
+         B=('healthy',[[S(hit(4,E))],[push(INF,E),push(INF,E),push(INF,A),R()]],'webs',None),
+         C=('exhausted',[[S(resurrect(A))],[heal(A),push(2,E)],[hit(4,E),push(4,E)]],'webs',None),
+         D=('wounded',[[S(hit(3,E))],[pull(6,A),pull(6,A)]],'venom',None)),
+27: dict(A=('healthy',[[S(hit(5,E))],[hit(3,E),R()],[push(3,E),push(3,E)],[resurrect(A)]],'webs',None),
+         B=('healthy',[[S(hit(5,E),hit(5,E))]],'venom',[R()]),
+         C=('exhausted',[[S(hit(INF,E))],[hit(5,E),pull(5,A)]],'venom',None),
+         D=('wounded',[[S(hit(INF,E))],[hit(5,E),pull(5,A)]],'webs',None)),
+}
+
+
+def test_the_spider_cards_match_the_printed_cards():
+    wrong = []
+    for number, faces in PRINTED.items():
+        for face, (life, rows, feature, shield) in faces.items():
+            section = cards.CARDS[number].sections[face]
+            if [list(row) for row in section.rows] != [list(row) for row in rows]:
+                wrong.append(f'{number}{face} rows')
+            if section.life != life:
+                wrong.append(f'{number}{face} life')
+            if set(section.features) != {feature}:
+                wrong.append(f'{number}{face} feature')
+            if ('shield' in section.reactions) != (shield is not None):
+                wrong.append(f'{number}{face} block')
+            elif shield is not None and list(section.reactions['shield']) != shield:
+                wrong.append(f'{number}{face} block actions')
+            if set(section.reactions) - {'shield'}:
+                wrong.append(f'{number}{face} reaction')
+    assert wrong == []

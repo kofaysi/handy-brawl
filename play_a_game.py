@@ -211,6 +211,16 @@ PYROMANCER_LEGEND = (
 )
 
 
+SPIDER_LEGEND = (
+    "The spider actions:\n"
+    "  swarm -> ...: when a monster is the top card and spider cards sit directly behind it, the swarm row of each of them "
+    "is played before the monster acts, the most distant first. A spider card that is the top card skips its swarm row.\n"
+    "  webs: a hero on top cannot use delay, quicken or teleport while a card with webs is directly behind it.\n"
+    "  venom: a hero on top cannot hit, push, pull, maneuver, heal, resurrect or use fireball/ablaze while a card with venom "
+    "is directly behind it."
+)
+
+
 class Printer(game.Listener):
     """Prints the game to the terminal. The texts and their order are pinned by tests/golden/*.out."""
 
@@ -242,6 +252,8 @@ class Printer(game.Listener):
             print(VAMPIRE_LEGEND)
         if any(CARDS[card[0]].name == 'pyromancer' for card in start.cards):
             print(PYROMANCER_LEGEND)
+        if any(CARDS[card[0]].name == 'spider' for card in start.cards):
+            print(SPIDER_LEGEND)
         self._print_deck(start, hb.get_status(start))
 
     @staticmethod
