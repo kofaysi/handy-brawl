@@ -85,6 +85,11 @@ def action_text(action):
         if name == 'exhausted' and then:  # the condition Exhaustion (p. 16): X or more OTHER exhausted ally cards
             return (f'if {rng}+ other allies exhausted -> '
                     + ', '.join(action_text(inner) for inner in then))
+        if name == 'rage' and then:  # the condition Rage (p. 29): X or more counters on the OTHER cards of the set
+            return (f'if {rng}+ rage on other allies -> '
+                    + ', '.join(action_text(inner) for inner in then))
+        if name in ('void', 'death'):  # no range and no target to choose: the closest enemy / the game (p. 29)
+            return name
         if name in ('fireball', 'ablaze'):  # no range, no target to choose: the paid cards decide (pp. 19-20)
             return name
         if name == 'teleport':  # swaps two cards of the kind on the icon (p. 21)

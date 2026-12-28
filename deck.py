@@ -146,7 +146,11 @@ class Deck:
         :param parameter: a hash (str), a list of [number, face] cards, or None for an empty deck
         :raises TypeError: for anything else
         """
+        self._dead = False
         if isinstance(parameter, str):
+            if parameter.endswith('!'):   # a dead deck, see set_dead()
+                parameter = parameter[:-1]
+                self._dead = True
             self.cards = hash2deck(parameter)
         elif isinstance(parameter, list):
             self.cards = parameter
@@ -174,7 +178,7 @@ class Deck:
             # don't attempt to compare against unrelated types
             return NotImplemented
 
-        return self.cards == other.cards
+        return self.cards == other.cards and self._dead == other._dead
 
     def __hash__(self):
         # necessary for instances to behave sanely in dicts and sets.
@@ -186,15 +190,26 @@ class Deck:
     @property
     def hash_str(self):
         """
-        The hash of the deck as text, like '1A6A2A'. It is a property, and it is cached:
-        the cache is cleared by set_face() and set_cards().
+        The hash of the deck as text, like '1A6A2A'. A dead deck (set_dead) has a '!' at the end, '1A6A2A!': it is
+        another deck than the living one with the same cards. It is a property, and it is cached:
+        the cache is cleared by set_face(), set_cards() and set_dead().
             new = Deck(other.hash_str)
 
         :return: str hash
         """
         if self._hash is None:
-            self._hash = ''.join([str(card[0]) + card[1] for card in self.cards])
+            self._hash = ''.join([str(card[0]) + card[1] for card in self.cards]) + ('!' if self._dead else '')
         return self._hash
+
+    @property
+    def dead(self):
+        """True if the player has lost the game by the action Death (the blood demon, book p. 29)."""
+        return self._dead
+
+    def set_dead(self):
+        """The player loses the game at once: the deck stays as it is and is dead (a loss, see handybrawl.get_status)."""
+        self._dead = True
+        self._hash = None
 
     def set_face(self, i, face):
         """Turn the i-th card to the face (section letter 'A'-'D'). Use this, never write to `cards[i][1]`."""

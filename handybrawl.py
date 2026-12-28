@@ -151,9 +151,9 @@ def deck_changed(d1, d2, i=1) -> bool:
     :param d1: a deck of cards
     :param d2: a deck of cards
     :param i: a start index to slice the lists for comparison d[start:]
-    :return: bool True if decks are differing
+    :return: bool True if decks are differing (a dead deck, the action Death, differs from the living one)
     """
-    return d1.cards[i:] != d2.cards[i:]
+    return d1.cards[i:] != d2.cards[i:] or d1.dead != d2.dead
 
 
 def adjust_deck(d, p, t):
@@ -213,6 +213,8 @@ def make_copy(d):
     d_new.prev = d.prev
     d_new.above = d.above  # the cards above an inspired card never change while it acts (see _tail)
     d_new.paid = d.paid    # the cards that paid the fire cost of this row (see pay_fire_deck)
+    if d.dead:
+        d_new.set_dead()
     return d_new
 
 
@@ -584,6 +586,8 @@ def get_status(d):
             _card_status[key] = (card_type, card_score)
         status[card_type] += card_score
 
+    if d.dead:   # the action Death: the player has lost, whatever the cards show (p. 29)
+        status['hero'] = 0.
     return status
 
 
@@ -756,6 +760,8 @@ def inspire_deck(d, t='enemy'):
             for d_new_i in play_card(_tail(d, i)):
                 d_new = make_next(d)
                 d_new.set_cards([[card[0], card[1]] for card in d.cards[:i]] + d_new_i.cards)
+                if d_new_i.dead:   # Death in a nested activation ends the game (p. 29)
+                    d_new.set_dead()
                 d_new.actions = [_shift_event(event, i) for event in d_new_i.actions]
                 if deck_changed(d, d_new, 0):
                     ds_new.append(d_new)
@@ -859,6 +865,8 @@ def _swarm_row_decks(d, i):
     for d_i in decks:
         d_new = make_next(d)
         d_new.set_cards([[card[0], card[1]] for card in d.cards[:i]] + d_i.cards)
+        if d_i.dead:
+            d_new.set_dead()
         d_new.actions = [_shift_event(event, i) for event in d_i.actions]
         if deck_changed(d, d_new, 0):
             results.append(d_new)
@@ -1031,6 +1039,51 @@ def exhausted_allies(d, actor=0):
     return below + above
 
 
+def rage_total(d, actor=0):
+    """
+    The number of Rage counters on the OTHER ally cards of the card `actor` (book p. 29): the dots in the health icon of
+    the active section of every demon card of the deck but the actor ("even if there were any rage counters on the top
+    card, they would not be counted", p. 30), and of the cards above an inspired card (d.above, errata E27), whatever
+    the life of the section.
+    """
+    faction = d.faction(actor)
+    below = sum(d.section(i).props.get('rage', 0) for i in range(len(d)) if i != actor and d.faction(i) == faction)
+    above = sum(CARDS[number].sections[face].props.get('rage', 0) for number, face in d.above
+                if faction_of(number, face) == faction)
+    return below + above
+
+
+def _play_after_condition(d, a, actor):
+    """The actions after the arrow of a condition, played as in a monster row: one after the other on every deck made so
+    far; an action without a result is skipped. The decks that changed, [] if nothing changed."""
+    decks = [d]
+    for action in a.then:
+        decks_new = [d_new for deck_j in decks for d_new in play_action(deck_j, action, actor)]
+        if decks_new:
+            decks = get_unique_items(decks_new)
+    return [d_j for d_j in decks if d_j is not d]
+
+
+def rage_condition_deck(d, a, actor=0):
+    """
+    The condition Rage (red bubble with the blue diamond and "X+", the blood demon).
+
+    Game rules applicable:
+        "The condition is met only if X or more Rage counters are present on other ally cards in the deck" (p. 29).
+        Met: the actions after it are played. Not met: no result, so the monster goes on with the next row (p. 30
+        example, p. 3). The actions are played as in a monster row (see _play_after_condition); a row whose actions
+        change nothing gives no result either.
+
+    :param d: the current deck
+    :param a: the action 'rage' (amount = X, then = the actions after it)
+    :param actor: the index of the card that acts
+    :return: the new decks, [] if the condition is not met
+    """
+    if rage_total(d, actor) < a.amount:
+        return []
+    return _play_after_condition(d, a, actor)
+
+
 def exhausted_condition_deck(d, a, actor=0):
     """
     The condition Exhaustion (red icon with the tombstone and "X+", card 18).
@@ -1049,12 +1102,7 @@ def exhausted_condition_deck(d, a, actor=0):
     """
     if exhausted_allies(d, actor) < a.amount:
         return []
-    decks = [d]
-    for action in a.then:
-        decks_new = [d_new for deck_j in decks for d_new in play_action(deck_j, action, actor)]
-        if decks_new:
-            decks = get_unique_items(decks_new)
-    return [d_j for d_j in decks if d_j is not d]
+    return _play_after_condition(d, a, actor)
 
 
 def fire_sources(d, actor=0):
@@ -1187,14 +1235,55 @@ def ablaze_deck(d, a, actor=0):
     return get_unique_items(results)
 
 
-def death_deck(d, t):
-    """The action 'death': rules pending, so it is refused."""
-    raise NotImplementedError("The action 'death' is not implemented yet.")
+def death_deck(d, a=None, actor=0):
+    """
+    The action Death (the blood demon, book p. 29).
+
+    Game rules applicable:
+        "When this action is activated, the player immediately loses the game. ... This action cannot be negated by any
+        Reaction." (help card: "Don't continue with the other steps of the round.")
+    The result is the same deck, dead: get_status gives the hero no life, so game.outcome_of says 'loss' at once, also
+    when the action was played in a nested activation (inspire, swarm) and whatever blocks or dodges are in range.
+
+    :param d: the current deck
+    :param a: the action (not needed: Death has no amount or target to choose)
+    :param actor: the index of the card that acts
+    :return: one deck, dead
+    """
+    d_new = make_next(d)
+    d_new.set_dead()
+    d_new.add_action([Event('death')])
+    return [d_new]
 
 
-def void_deck(d, t):
-    """The action 'void': rules pending, so it is refused."""
-    raise NotImplementedError("The action 'void' is not implemented yet.")
+def void_deck(d, a=None, actor=0):
+    """
+    The action Void (the blood demon, book p. 29).
+
+    Game rules applicable:
+        "Choose the closest non-[exhausted] enemy card in the deck and exhaust it. This action cannot be negated by any
+        Reaction." So the first enemy card below the acting card that is not exhausted, is turned to its exhausted
+        section; no block and no dodge is asked. A card with Invulnerability cannot be targeted by an enemy action
+        (p. 16): it is skipped. The cards above an inspired card do not exist (p. 7). A card with two exhausted sections
+        (the pyromancer) gives one result for each (errata E26: the player chooses, as for damage).
+
+    :param d: the current deck
+    :param a: the action (not needed: no range, the target is always the closest enemy)
+    :param actor: the index of the card that acts
+    :return: the new decks, [] if there is no target
+    """
+    for i in range(actor + 1, len(d)):
+        if d.same_faction(i, actor) or d.section(i).life == 'exhausted' or d.is_invulnerable(i):
+            continue
+        results = []
+        for f in sections:
+            if CARDS[d.cards[i][0]].sections[f].life == 'exhausted':
+                d_new = make_next(d)
+                d_new.set_face(i, f)
+                d_new.add_action([Event('void', card=i)])
+                results.append(d_new)
+        return results
+    return []
 
 
 def _claws_damage(d, k):
@@ -1244,8 +1333,8 @@ def claws_deck(d, r, t, actor=0):
 
 # ---------------------------------------------------------------- the action table
 # One small named function per action name: the deck, the action and the card that acts (registry.py).
-# Without a handler (the conditions pay fire / count rage / swarm, ablaze, fireball) the action is
-# refused with NotImplementedError. The functions of claws, void and death refuse it the same way (rules pending).
+# An action without a handler is refused with NotImplementedError (registry.play_action). Every action of cards 1-36
+# has one.
 
 @handler('hit')
 def _play_hit(d, a, actor):
@@ -1337,14 +1426,19 @@ def _play_swarm(d, a, actor):
     return []  # the swarm row is played by play_swarm_rows; as the row of an actual top card it is never activated
 
 
+@handler('rage')
+def _play_rage(d, a, actor):
+    return rage_condition_deck(d, a, actor)  # the condition Rage: X or more rage counters on the other allies (p. 29)
+
+
 @handler('death')
 def _play_death(d, a, actor):
-    return death_deck(d, t=a.target)  # rules pending: the function says it is not implemented
+    return death_deck(d, a, actor)  # the player loses at once, no reaction can stop it (p. 29)
 
 
 @handler('void')
 def _play_void(d, a, actor):
-    return void_deck(d, t=a.target)  # rules pending: the function says it is not implemented
+    return void_deck(d, a, actor)  # exhaust the closest non-exhausted enemy, no reaction can stop it (p. 29)
 
 
 @handler('claws')

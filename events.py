@@ -13,6 +13,8 @@ kinds:
     hit         the card `card` was hit                                  text ' ✱ 2'
     revive      the card `card` was turned back to its start face        text ' + 2'
     swap        the cards `card` and `to` changed their places           text '1<->3'
+    void        the card `card` was exhausted by Void (no reaction)      text ' void 2'
+    death       the player lost by Death                                 text 'DEATH'
     none        "do nothing": the player used the option not to act      text 'None'
     stay        no action could be played, the deck stays as it is       text '(None,)'
 
@@ -47,6 +49,10 @@ class Event:
             return f' + {self.card}'
         if kind == 'swap':
             return f'{self.card}<->{self.to}'
+        if kind == 'void':
+            return f' void {self.card}'
+        if kind == 'death':
+            return 'DEATH'
         if kind == 'none':
             return 'None'
         if kind == 'stay':

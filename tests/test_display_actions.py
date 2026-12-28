@@ -334,3 +334,9 @@ def test_flip_action_text_and_menu_text():
     # the flip of a played turn shows in the menu line of the result
     outs = [d for d in hb.play_card(deck.Deck('15A1A2A6A')) if d.hash_str == '15C1C2A6A']
     assert [a.text for a in reversed(outs[0].actions)] == [' \u2731 1', ' \u2731 1', ' \u21a9 0']
+
+
+def test_the_rage_condition_void_and_death_have_a_readable_text():
+    from cardmodel import death, hit, rage_count, void
+    assert display.action_text(rage_count(3, void(), hit(1, 'enemy'))) == 'if 3+ rage on other allies -> void, ✱ hit 1 enemy'
+    assert display.action_text(death()) == 'death'

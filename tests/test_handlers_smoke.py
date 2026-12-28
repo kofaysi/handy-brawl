@@ -45,13 +45,12 @@ def test_every_handler_gives_decks_or_not_implemented():
     assert failures == []
 
 
-@pytest.mark.parametrize('name', ['void', 'death'])
-def test_stubs_are_refused_readably(name):
-    spec = ACTION_SPECS[name]
-    kind = sorted(spec.amounts)[0]
-    action = Action(name, AMOUNTS[kind], sorted(spec.targets)[0])
-    with pytest.raises(NotImplementedError, match=f"'{name}'"):
-        registry.play_action(Deck('6A1A2A'), action)
+def test_void_and_death_are_played_since_the_blood_demon_is_implemented():
+    # the last two stubs: void exhausts the closest non-exhausted enemy of the top card, death kills the game (p. 29)
+    void = registry.play_action(Deck('6A1A2A'), Action('void', 'any', ENEMY))
+    assert [d.hash_str for d in void] == ['6A1C2A']
+    death = registry.play_action(Deck('6A1A2A'), Action('death', 'all', ENEMY))
+    assert [d.hash_str for d in death] == ['6A1A2A!']
 
 
 @pytest.mark.parametrize('name', ['push', 'pull'])
