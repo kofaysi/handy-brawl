@@ -42,6 +42,9 @@ INF = 'inf'
 ODD = 'odd'      # the amount of Claws I: the cards at odd places behind the acting card
 EVEN = 'even'    # the amount of Claws II
 ANYWHERE = 'any'  # the range of heal, maneuver, inspire...
+# the cost of an assist (the Beastmaster, p. 32), paid by the animal card first; the amount of 'assist action'
+FREE = 'free'
+ASSIST_COSTS = (FREE, 'rotate', 'flip')
 
 FEATURES = ('heavy', 'venom', 'webs', 'trap', 'invulnerability')
 
@@ -124,6 +127,10 @@ ACTION_SPECS = {s.name: s for s in (
     _spec('rage', 'int', nested=True),
     _spec('exhausted', 'int', nested=True),
     _spec('swarm', 'none', nested=True),
+    # the Beastmaster (pp. 31-32, beastmaster-check.md "The data shape of the assists"): the action placeholder of a
+    # Beastmaster row, and the action assist that an animal card offers to fill it (cost, then the offered action)
+    _spec('slot action', 'none', nested=True),
+    _spec('assist action', 'cost', nested=True),
 )}
 
 
@@ -158,6 +165,20 @@ def exhausted_count(at_least, *then): return Action('exhausted', at_least, None,
 def swarm(*then): return Action('swarm', None, None, tuple(then))
 
 
+# the assists of the Beastmaster (pp. 31-32)
+def slot_action(): return Action('slot action')   # the action placeholder (white ring, red paw)
+
+
+def assist_action(cost, action, then=None):
+    """
+    An action assist of an animal card (red ring, black paw, arrow): the placeholder may become `action`, after the
+    animal card has paid `cost` ('free', 'rotate' or 'flip'; the second arrow). `then='rotate'` is the mandatory rotate
+    of the animal card after the filled action, done whenever the assist is used (40 D row 1, 41 D row 3, user D1).
+    `then` of the Action: the offered action first, the actions of the animal card itself after it.
+    """
+    return Action('assist action', cost, None, (action,) if then is None else (action, rotate()))
+
+
 def sec(face, life, *rows, features=(), **named):
     """
     A section. A row is a list of actions. A named argument is a reaction when its name is in REACTIONS
@@ -178,7 +199,7 @@ def card(number, name, side, A, B, C, D):
 # ---------------------------------------------------------------- validation
 
 def amount_kind(amount):
-    """'none', 'int', 'inf', 'any', 'all', 'parity' ('odd', 'even'), or 'other'."""
+    """'none', 'int', 'inf', 'any', 'all', 'parity' ('odd', 'even'), 'cost' ('free', 'rotate', 'flip'), or 'other'."""
     if amount is None:
         return 'none'
     if isinstance(amount, int) and not isinstance(amount, bool):
@@ -187,6 +208,8 @@ def amount_kind(amount):
         return amount
     if amount in (ODD, EVEN):
         return 'parity'
+    if amount in ASSIST_COSTS:
+        return 'cost'
     return 'other'
 
 
@@ -208,6 +231,9 @@ def _check_action(action, where, problems):
         problems.append(f'{where}: action {action.name!r} may not have the target {action.target!r}')
     if action.then and not spec.nested:
         problems.append(f'{where}: action {action.name!r} may not have nested actions')
+    if action.name == 'assist action' and not (len(action.then) == 1
+                                               or (len(action.then) == 2 and action.then[1] == rotate())):
+        problems.append(f'{where}: an assist offers one action (and may rotate the animal card after it)')
     for i, inner in enumerate(action.then):
         _check_action(inner, f'{where} > {action.name} #{i}', problems)
 

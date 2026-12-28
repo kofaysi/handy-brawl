@@ -101,3 +101,13 @@ played in an inspired card or a swarm row, which carry it out of their tail); `v
 non-exhausted, targetable enemy and asks no block or dodge. A new action of this kind (no reaction may stop it) is
 written the same way: no `play_reaction`, a result deck for each choice of section.
 The text for a player is `pay fire 2 -> ✱ hit 3 any, ⟳ rotate`.
+
+The action assists of the Beastmaster (book pp. 31-32, `docs/rules/beastmaster-check.md`) are the same shape: an animal
+card offers `assist_action('rotate', claws(2, ENEMY))` as a row (the cost `free`, `rotate` or `flip`, then the one
+offered action; `then='rotate'` adds the mandatory rotate of the animal card after it, 40 D and 41 D). A Beastmaster
+row holds the placeholder `slot_action()`. `handybrawl.slot_action_deck` fills it: one result per offer of
+`assist_offers(d, actor, 'action')` (the other ally cards of the deck that have not assisted in this turn); the animal
+card pays first (event marked `assist`), then the action is played as an action of the Beastmaster card (optional).
+`Deck.assisted` holds the numbers of the animal cards used in this turn: `make_copy` and `_tail` keep it,
+`inspire_deck` gives it back, `game.play` clears it when the top card goes to the bottom; not part of the hash or of
+`==`. An assist row is never played as the row of a top card (`_play_top_card` filters it, like the swarm row).

@@ -19,7 +19,9 @@ kinds:
     stay        no action could be played, the deck stays as it is       text '(None,)'
 
 `reaction` is 'block', 'dodge' or 'fire' for the rotation that a block, a dodge or a fire cost of a card made, and
-'damage' for every event of an on-damage reaction row (the Verdancy, p. 35, handybrawl.damage_card), else None.
+'damage' for every event of an on-damage reaction row (the Verdancy, p. 35, handybrawl.damage_card), 'assist' for the
+rotation or flip of an animal card that paid an assist or rotates after it (the Beastmaster, p. 32,
+handybrawl.slot_action_deck; the menu shows 'assist ⟳ 2'), else None.
 An event never changes (it is frozen), so decks may share the same event.
 """
 from dataclasses import dataclass

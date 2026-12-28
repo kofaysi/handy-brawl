@@ -175,6 +175,11 @@ class Deck:
         # a damage during its own row without a second reaction (verdancy-check.md R15). make_copy() keeps it inside
         # the row; the decks after the row have the value from before it. Not part of the hash or of ==.
         self.reacting: tuple[int, ...] = ()
+        # The numbers of the animal cards that have assisted in this turn (the Beastmaster, book p. 33: an assist "must
+        # come from an animal card which hasn't yet assisted this turn"). A turn is the whole activation of the top
+        # card: make_copy() keeps it, an inspired tail gets it and gives it back (handybrawl._tail, inspire_deck),
+        # game.play clears it when the top card goes to the bottom. Not part of the hash or of ==.
+        self.assisted: tuple[int, ...] = ()
 
     def __eq__(self, other):
         # use 'is' to compare for identity of two deck objects

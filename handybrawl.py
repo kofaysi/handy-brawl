@@ -17,6 +17,7 @@ It has no terminal display code and needs no colorama; colours and symbols live 
 import itertools
 from dataclasses import replace
 
+from cardmodel import ASSIST_COSTS
 from cards import CARDS
 from registry import handler, play_action
 import deck
@@ -215,6 +216,7 @@ def make_copy(d):
     d_new.above = d.above  # the cards above an inspired card never change while it acts (see _tail)
     d_new.paid = d.paid    # the cards that paid the fire cost of this row (see pay_fire_deck)
     d_new.reacting = d.reacting  # the cards whose on-damage row is running (see damage_card)
+    d_new.assisted = d.assisted  # the animal cards that have assisted in this turn (see slot_action_deck)
     if d.dead:
         d_new.set_dead()
     return d_new
@@ -228,6 +230,7 @@ def _tail(d, i):
     """
     tail = deck.Deck([[card[0], card[1]] for card in d.cards[i:]])
     tail.above = d.above + [[card[0], card[1]] for card in d.cards[:i]]
+    tail.assisted = d.assisted   # the same turn goes on in the tail (an inspire gives it back, see inspire_deck)
     return tail
 
 
@@ -833,6 +836,7 @@ def inspire_deck(d, t='enemy'):
                 d_new.set_cards([[card[0], card[1]] for card in d.cards[:i]] + d_new_i.cards)
                 if d_new_i.dead:   # Death in a nested activation ends the game (p. 29)
                     d_new.set_dead()
+                d_new.assisted = d_new_i.assisted   # an animal card that assisted the inspired card stays used (R14)
                 d_new.actions = [_shift_event(event, i) for event in d_new_i.actions]
                 if deck_changed(d, d_new, 0):
                     ds_new.append(d_new)
@@ -874,6 +878,10 @@ def play_hero_row(d, row, actor=0):
     followed by the rotate if the row has one. The row with all actions skipped and no rotate is
     "do nothing": it is not returned here (play_card adds it).
 
+    An action placeholder (`slot action`, the Beastmaster) is optional like any action: empty, or filled by an assist
+    (slot_action_deck). Two decks with the same cards but other animal cards used (Deck.assisted) are both kept inside
+    the row: the next placeholder may have other offers.
+
     :param d: input deck
     :param row: the actions of the row
     :return: list of decks, without duplicates, in a fixed order (fewer actions done come first)
@@ -885,8 +893,104 @@ def play_hero_row(d, row, actor=0):
             decks = decks_new                 # mandatory: every result is rotated (or flipped)
         else:
             decks = decks + decks_new         # optional: the action is skipped or done
-        decks = get_unique_items(decks)
+        decks = _unique_with_assists(decks)
     return [deck_j for deck_j in decks if deck_j is not d]
+
+
+def _unique_with_assists(decks):
+    """get_unique_items, but a deck with other animal cards used (Deck.assisted) is another deck. For the cards 1-36
+    `assisted` is always (), so this is get_unique_items."""
+    unique = {}
+    for item in decks:
+        unique.setdefault((item.hash_str, item.assisted), item)
+    return list(unique.values())
+
+
+# ---------------------------------------------------------------- the assists of the Beastmaster (pp. 31-33)
+
+def _pay_assist(d, j, cost):
+    """The deck after the animal card j of d paid the cost of its assist: 'free' a copy, 'rotate' A<->B, C<->D, 'flip'
+    A<->C, B<->D (R10). The event is marked 'assist' (the menu shows 'assist ⟳ 2'). None if the cost cannot be paid."""
+    if cost == 'free':
+        return make_next(d)
+    turn = {'rotate': rotate_card, 'flip': flip_card}.get(cost)
+    if turn is None:
+        return None
+    d_new = turn(d, j)
+    d_new.actions = [replace(event, reaction='assist') for event in d_new.actions]
+    return d_new
+
+
+def _can_pay_assist(d, j, cost):
+    """True if the card j can pay the cost. On the printed cards every cost can be paid: every animal section can
+    rotate and flip, and venom and webs stop no cost (R10); the check stays generic for other data."""
+    return cost in ASSIST_COSTS
+
+
+def assist_offers(d, actor, kind):
+    """
+    The assists that the card `actor` of d may use to fill a placeholder (book p. 32): for every other ally card j of d
+    whose number is not in d.assisted (an animal card assists at most once per turn, p. 33, R13-R14), every
+    `assist <kind>` row of its active section whose cost can be paid. Only the cards of d are looked at: the cards
+    above an inspired card do not exist (p. 6). The order is the order of the deck, then of the rows (the menu order).
+
+    :param d: the current deck
+    :param actor: the index of the Beastmaster card with the placeholder
+    :param kind: 'action' (the reaction assists are Task 8)
+    :return: list of (j, the assist Action)
+    """
+    name = 'assist ' + kind
+    offers = []
+    for j in range(len(d)):
+        if j == actor or d.cards[j][0] in d.assisted or not d.same_faction(j, actor):
+            continue
+        for row in d.section(j).rows:
+            if row and row[0].name == name and _can_pay_assist(d, j, row[0].amount):
+                offers.append((j, row[0]))
+    return offers
+
+
+def slot_action_deck(d, a, actor=0):
+    """
+    An action placeholder of the Beastmaster card `actor` filled with an action assist (book pp. 31-32).
+
+    Game rules applicable:
+        "an action placeholder can be filled only with action assist" (p. 32). For each offer (assist_offers): the
+        animal card pays the cost first (p. 32: "before the player activates the action ... they must first pay the
+        cost"), its number goes to Deck.assisted; then the offered action is an action of the Beastmaster card
+        (ranges from it, R15) and, like every hero action, may be skipped after the cost was paid (E41); then the
+        actions of the animal card itself after it (40 D row 1, 41 D row 3: a rotate of the animal card, a must, also
+        when the filled action is skipped; user D1, E37).
+    The empty placeholder is not a result here: play_hero_row keeps the deck before the placeholder (optional).
+
+    :param d: the current deck
+    :param a: the action 'slot action'
+    :param actor: the index of the Beastmaster card
+    :return: the new decks, [] if no animal card offers an action
+    """
+    results = []
+    for j, offer in assist_offers(d, actor, 'action'):
+        number = d.cards[j][0]
+        paid = _pay_assist(d, j, offer.amount)
+        paid.assisted = d.assisted + (number,)
+        filled, *after = offer.then
+        decks = play_action(paid, filled, actor)
+        if after or offer.amount != 'free':
+            decks = [paid] + decks   # the cost (or the rotate after) changed the deck: skipping the action is a result
+        for _rotate in after:   # validate_card allows only a rotate here: of the animal card, wherever it is now
+            decks = [_mark_assist(rotate_card(deck_j, _place_of(deck_j, number))) for deck_j in decks]
+        results.extend(decks)
+    return _unique_with_assists(results)
+
+
+def _place_of(d, number):
+    """The place of the card `number` in d."""
+    return next(i for i, card in enumerate(d.cards) if card[0] == number)
+
+
+def _mark_assist(d):
+    d.actions = [replace(event, reaction='assist') for event in d.actions]
+    return d
 
 
 def swarm_group(d):
@@ -1003,8 +1107,8 @@ def _play_top_card(d):
     decks_new_i_prev_unchanged_rows = []
     is_hero = d.side() == 'hero'
 
-    # the swarm row of a card on top is never activated (p. 24)
-    rows = [row for row in d.section().rows if not (row and row[0].name == 'swarm')]
+    # the swarm row of a card on top is never activated (p. 24); nor is an assist row of an animal card (p. 32, user D4)
+    rows = [row for row in d.section().rows if not (row and row[0].name in ('swarm', 'assist action'))]
     for i, row in enumerate(rows):
         if is_hero:
             # the hero may skip any action of the row, but not the rotate (book p. 3)
@@ -1505,6 +1609,16 @@ def _play_ablaze(d, a, actor):
 @handler('swarm')
 def _play_swarm(d, a, actor):
     return []  # the swarm row is played by play_swarm_rows; as the row of an actual top card it is never activated
+
+
+@handler('slot action')
+def _play_slot_action(d, a, actor):
+    return slot_action_deck(d, a, actor)  # an action placeholder filled by an animal card (the Beastmaster, p. 32)
+
+
+@handler('assist action')
+def _play_assist_action(d, a, actor):
+    return []  # an offer, played only through a placeholder (slot_action_deck); never as the row of a top card (D4)
 
 
 @handler('rage')

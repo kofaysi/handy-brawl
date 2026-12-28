@@ -89,6 +89,12 @@ def action_text(action):
         if name == 'rage' and then:  # the condition Rage (p. 29): X or more counters on the OTHER cards of the set
             return (f'if {rng}+ rage on other allies -> '
                     + ', '.join(action_text(inner) for inner in then))
+        if name == 'slot action':  # the action placeholder of the Beastmaster (p. 31)
+            return 'slot (an action assist)'
+        if name == 'assist action' and then:  # an action assist of an animal card (p. 32): cost, action, rotate after
+            cost = {'rotate': ' (cost ⟳ rotate)', 'flip': ' (cost ↩ flip)'}.get(rng, '')
+            text = f'assist{cost} -> ' + action_text(then[0])
+            return text + ''.join(', then ' + action_text(inner) for inner in then[1:])
         if name in ('void', 'death'):  # no range and no target to choose: the closest enemy / the game (p. 29)
             return name
         if name in ('fireball', 'ablaze'):  # no range, no target to choose: the paid cards decide (pp. 19-20)

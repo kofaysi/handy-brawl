@@ -9,17 +9,26 @@ row, then it goes to the bottom.
 The card data of the Beastmaster (37-41) is written in Task 9. These tests use small made-up cards with the numbers
 37-41, put into cards.CARDS with monkeypatch: 37-39 like the printed hero cards (A and B healthy, C wounded, D
 exhausted), 40 and 41 as animal cards (four exhausted sections). The expected decks are worked out by hand from the
-rules above. The assist rows do not exist yet (Task 7), so the rule "an assist row is never played from the top" is
-not tested here.
+rules above.
+
+The action assists (pp. 31-32, beastmaster-check.md R8-R15, "The data shape of the assists"): an action placeholder
+`slot_action()` of a Beastmaster row may become the action of one `assist_action(cost, action)` row of an animal card
+that is not on top; the animal card pays the cost first (rotate A<->B, C<->D or flip A<->C, B<->D), then the action is
+an action of the Beastmaster card (optional, E41). An animal card assists at most once per turn (`Deck.assisted`).
 """
+import io
+
 import pytest
 
+import cardmodel as cm
 import cards
+import compare
 import deck
+import display
 import game
 import handybrawl as hb
-from cardmodel import (ALLY, ENEMY, EXHAUSTED, HEALTHY, MONSTER, WOUNDED, card, flip, hit, rotate, sec, teleport,
-                       validate_card)
+from cardmodel import (ALLY, ENEMY, EXHAUSTED, HEALTHY, MONSTER, WOUNDED, card, claws, delay, flip, hit, inspire,
+                       rotate, sec, teleport, validate_card)
 from helpers import outcomes
 
 
@@ -187,3 +196,211 @@ def test_monster_hit_skips_animal_cards(monkeypatch):
     assert outcomes('43A41A37A38A40A') == sorted(['43A41A37C38A40A', '43A41A37A38A40A'])
     # only animal cards in range: nothing to hit, the monster stays as it is
     assert outcomes('43A41A40A') == ['43A41A40A']
+
+
+# ---------------------------------------------------------------- action assists (Task 7)
+# The made-up monster card 43 (helper `monster`): A healthy, C wounded, B and D exhausted. A first damage turns 43 A to
+# 43 C; a second one to 43 B or 43 D (the player picks the section, E3).
+
+def assisted_by(hash_str, wanted):
+    """The `assisted` numbers of the outcome of the turn of `hash_str` whose hash is `wanted`."""
+    return [d.assisted for d in hb.play_card(deck.Deck(hash_str)) if d.hash_str == wanted]
+
+
+def test_slot_and_assist_rows_are_valid_card_data():
+    assert cm.amount_kind('free') == cm.amount_kind('rotate') == cm.amount_kind('flip') == 'cost'
+    assert cm.slot_action() == cm.Action('slot action')
+    assert cm.assist_action('rotate', claws(2, ENEMY)) == cm.Action('assist action', 'rotate', None,
+                                                                    (claws(2, ENEMY),))
+    # D1 (40 D row 1, 41 D row 3): no cost, then a mandatory rotate of the animal card after the filled action
+    assert cm.assist_action('free', claws(3, ENEMY), then='rotate').then == (claws(3, ENEMY), rotate())
+    beast_card = card(37, 'beastmaster', 'hero', A=sec('A', HEALTHY, [cm.slot_action(), cm.slot_action(), rotate()]),
+                      B=sec('B', HEALTHY), C=sec('C', WOUNDED), D=sec('D', EXHAUSTED))
+    animal_card = card(40, 'beastmaster', 'hero',
+                       A=sec('A', EXHAUSTED, [cm.assist_action('rotate', claws(2, ENEMY))],
+                             [cm.assist_action('free', hit(1, cm.ANY))], [flip()]),
+                       B=sec('B', EXHAUSTED), C=sec('C', EXHAUSTED),
+                       D=sec('D', EXHAUSTED, [cm.assist_action('free', claws(3, ENEMY), then='rotate')]))
+    assert validate_card(beast_card) == []
+    assert validate_card(animal_card) == []
+    # a cost that is not free, rotate or flip is refused; an assist offers exactly one action
+    bad = card(40, 'beastmaster', 'hero',
+               A=sec('A', EXHAUSTED, [cm.Action('assist action', 'pay', None, (hit(1, ENEMY),))],
+                     [cm.Action('assist action', 'free', None, ())]),
+               B=sec('B', EXHAUSTED), C=sec('C', EXHAUSTED), D=sec('D', EXHAUSTED))
+    problems = validate_card(bad)
+    assert any("'pay'" in p for p in problems)
+    assert any('one action' in p for p in problems)
+
+
+def test_a_slot_can_be_filled_by_an_action_assist_and_the_animal_pays_its_cost(monkeypatch):
+    # p. 31-32: the placeholder becomes the action of the assist; the second arrow (rotate) is the cost, paid first by
+    # the animal card (40 A -> 40 B). E41: the player may pay and then skip the action.
+    beast(monkeypatch, 37, A=sec('A', HEALTHY, [cm.slot_action()]))
+    animal(monkeypatch, 40, A=sec('A', EXHAUSTED, [cm.assist_action('rotate', hit(2, ENEMY))]))
+    monster(monkeypatch, 43)
+    assert outcomes('37A40A43A') == sorted(['37A40A43A',    # no row
+                                            '37A40B43A',    # 40 paid, the hit skipped
+                                            '37A40B43C'])   # 40 paid, 37 hits 43 (range 2 from 37)
+    hit_deck = next(d for d in hb.play_card(deck.Deck('37A40A43A')) if d.hash_str == '37A40B43C')
+    assert hit_deck.assisted == (40,)
+    # the rotation of the cost is marked as an assist (the menu shows 'assist ⟳ 1')
+    assert any(e.kind == 'rotate' and e.card == 1 and e.reaction == 'assist' for e in hit_deck.actions)
+
+
+def test_a_free_assist_does_not_rotate_the_animal_card(monkeypatch):
+    beast(monkeypatch, 37, A=sec('A', HEALTHY, [cm.slot_action()]))
+    animal(monkeypatch, 40, A=sec('A', EXHAUSTED, [cm.assist_action('free', hit(2, ENEMY))]))
+    monster(monkeypatch, 43)
+    assert outcomes('37A40A43A') == sorted(['37A40A43A', '37A40A43C'])
+    assert assisted_by('37A40A43A', '37A40A43C') == [(40,)]
+
+
+def test_the_filled_action_is_the_action_of_the_beastmaster_card(monkeypatch):
+    # R15: ranges are counted from the Beastmaster card, not from the animal card. Hit 1 enemy from 37 (place 0) reaches
+    # place 1 only: 43 at place 2 is out of range (from 40 at place 1 it would be in range).
+    beast(monkeypatch, 37, A=sec('A', HEALTHY, [cm.slot_action()]))
+    animal(monkeypatch, 40, A=sec('A', EXHAUSTED, [cm.assist_action('rotate', hit(1, ENEMY))]))
+    monster(monkeypatch, 43)
+    assert outcomes('37A40A43A') == sorted(['37A40A43A', '37A40B43A'])
+
+
+def test_two_slots_of_one_row_need_two_different_animal_cards(monkeypatch):
+    # p. 32: "If a player wants to fill 2 different placeholders coming from a single row with action/reaction assists,
+    # those assists must come from 2 different animal cards!" Box: [slot][slot] may become [arrow][hit 1] (41 and 40)
+    # but not [arrow][delay] (both 41). Here: 38 A "slot, slot, rotate"; 40 A offers hit 4 enemy (rotate cost);
+    # 41 A offers hit 4 enemy and delay 1 enemy (both free). Deck 38A 40A 41A 43A 44A, the monsters at places 3 and 4.
+    beast(monkeypatch, 38, A=sec('A', HEALTHY, [cm.slot_action(), cm.slot_action(), rotate()]))
+    animal(monkeypatch, 40, A=sec('A', EXHAUSTED, [cm.assist_action('rotate', hit(4, ENEMY))]))
+    animal(monkeypatch, 41, A=sec('A', EXHAUSTED, [cm.assist_action('free', hit(4, ENEMY))],
+                                  [cm.assist_action('free', delay(1, ENEMY))]))
+    monster(monkeypatch, 43)
+    monster(monkeypatch, 44)
+    result = outcomes('38A40A41A43A44A')
+    # legal: none filled; one filled; 40 + 41 (40 is rotated to B)
+    assert '38B40A41A43A44A' in result            # no slot filled, the rotate of 38 is a must
+    assert '38B40A41A43C44A' in result            # one hit from 41
+    assert '38B40A41A44A43A' in result            # the delay from 41: 43 and 44 change places
+    assert '38B40B41A43C44C' in result            # hit 43 from 40, hit 44 from 41
+    assert '38B40B41A44A43C' in result            # hit 43 from 40, then the delay from 41
+    # not legal: both slots from 41 (hit + delay, or hit + hit): 40 would still be on A
+    assert '38B40A41A44A43C' not in result
+    assert '38B40A41A43C44C' not in result
+    assert '38B40A41A43B44A' not in result and '38B40A41A43D44A' not in result
+    # 40 twice is impossible too (and two hits on 43 need 40 and 41)
+    assert '38B40B41A43B44A' in result and '38B40B41A43D44A' in result
+
+
+def test_the_same_deck_from_two_animal_cards_keeps_both_ways_open(monkeypatch):
+    # 38 A: slot, slot. 40 A offers delay 1 ally (free) and hit 1 enemy (rotate cost); 41 A offers quicken 1 enemy
+    # (free). Deck 38A 37A 43A 40A 41A: "delay 37" (40) and "quicken 43" (41) both give 38A 43A 37A ... Only after
+    # the quicken of 41 may 40 still hit 43, now at place 1 (range 1 from 38): 43 A -> 43 C, 40 A -> 40 B. The other
+    # order does not give it (before the swap no enemy is in range 1).
+    beast(monkeypatch, 38, A=sec('A', HEALTHY, [cm.slot_action(), cm.slot_action()]))
+    beast(monkeypatch, 37)
+    animal(monkeypatch, 40, A=sec('A', EXHAUSTED, [cm.assist_action('free', delay(1, ALLY))],
+                                  [cm.assist_action('rotate', hit(1, ENEMY))]))
+    animal(monkeypatch, 41, A=sec('A', EXHAUSTED, [cm.assist_action('free', cm.quicken(1, ENEMY))]))
+    monster(monkeypatch, 43)
+    assert '38A43C37A40B41A' in outcomes('38A37A43A40A41A')
+
+
+def test_one_animal_card_cannot_assist_twice_in_a_turn(monkeypatch):
+    # p. 33: "it must come from an animal card which hasn't yet assisted this turn". A turn is the whole activation of
+    # the top card, an inspired card's nested activation included (R14). 37 A: slot, inspire ally; 38 A: slot. 40 A
+    # offers hit 4 enemy (free). If 37 used 40, the inspired 38 finds no animal card that has not assisted.
+    beast(monkeypatch, 37, A=sec('A', HEALTHY, [cm.slot_action(), inspire(ALLY)]))
+    beast(monkeypatch, 38, A=sec('A', HEALTHY, [cm.slot_action()]))
+    animal(monkeypatch, 40, A=sec('A', EXHAUSTED, [cm.assist_action('free', hit(4, ENEMY))]))
+    monster(monkeypatch, 43)
+    # one hit on 43 (from 37, or from the inspired 38), never two
+    assert outcomes('37A38A40A43A') == sorted(['37A38A40A43A', '37A38A40A43C'])
+
+
+def test_filling_no_slot_is_always_a_result(monkeypatch):
+    # p. 32: "the player may fill one, both or none of them". No animal card at all: the slot stays empty, the rotate is
+    # still played.
+    beast(monkeypatch, 37, A=sec('A', HEALTHY, [cm.slot_action(), rotate()]))
+    monster(monkeypatch, 43)
+    assert outcomes('37A43A') == sorted(['37A43A', '37B43A'])
+    assert hb.slot_action_deck(deck.Deck('37A43A'), cm.slot_action(), 0) == []
+    # with an animal card that offers an action the empty slot is still a result
+    animal(monkeypatch, 40, A=sec('A', EXHAUSTED, [cm.assist_action('free', hit(4, ENEMY))]))
+    assert outcomes('37A40A43A') == sorted(['37A40A43A', '37B40A43A', '37B40A43C'])
+
+
+def test_an_assist_row_is_never_played_as_the_row_of_a_top_card(monkeypatch):
+    # p. 32: "Those conditions can never be activated when the animal card is on top of the deck"; user D4: the plain
+    # row (here flip) or no row.
+    beast(monkeypatch, 37)
+    animal(monkeypatch, 40, A=sec('A', EXHAUSTED, [cm.assist_action('free', hit(4, ENEMY))], [flip()]))
+    monster(monkeypatch, 43)
+    assert outcomes('40A37A43A') == sorted(['40A37A43A', '40C37A43A'])
+    # an animal card that is inspired is the top card of its tail: the same
+    beast(monkeypatch, 37, A=sec('A', HEALTHY, [inspire(ALLY)]))
+    assert outcomes('37A40A43A') == sorted(['37A40A43A', '37A40C43A'])
+
+
+def test_a_flip_cost_flips_the_animal_card_and_it_still_counts_as_used(monkeypatch):
+    # p. 31-32 and spec doubt 3 (R10): a flip is the normal flip, A <-> C. 40 C offers a free hit too, but 40 has
+    # assisted already: the second slot of 37 cannot use it.
+    beast(monkeypatch, 37, A=sec('A', HEALTHY, [cm.slot_action(), cm.slot_action()]))
+    animal(monkeypatch, 40, A=sec('A', EXHAUSTED, [cm.assist_action('flip', hit(4, ENEMY))]),
+           C=sec('C', EXHAUSTED, [cm.assist_action('free', hit(4, ENEMY))]))
+    monster(monkeypatch, 43)
+    assert outcomes('37A40A43A') == sorted(['37A40A43A', '37A40C43A', '37A40C43C'])
+    flipped = next(d for d in hb.play_card(deck.Deck('37A40A43A')) if d.hash_str == '37A40C43A')
+    assert any(e.kind == 'flip' and e.card == 1 and e.reaction == 'assist' for e in flipped.actions)
+    # B <-> D
+    animal(monkeypatch, 40, B=sec('B', EXHAUSTED, [cm.assist_action('flip', hit(4, ENEMY))]))
+    assert outcomes('37A40B43A') == sorted(['37A40B43A', '37A40D43A', '37A40D43C'])
+
+
+def test_the_animal_card_rotates_after_the_filled_action_also_when_it_is_skipped(monkeypatch):
+    # D1 (40 D row 1): no cost; the claws 3 is the filled action (optional), then 40 rotates D -> C (a must).
+    beast(monkeypatch, 37, A=sec('A', HEALTHY, [cm.slot_action()]))
+    animal(monkeypatch, 40, D=sec('D', EXHAUSTED, [cm.assist_action('free', claws(3, ENEMY), then='rotate')]))
+    monster(monkeypatch, 43)
+    assert outcomes('37A40D43A') == sorted(['37A40D43A', '37A40C43A', '37A40C43C'])
+    skipped = next(d for d in hb.play_card(deck.Deck('37A40D43A')) if d.hash_str == '37A40C43A')
+    assert skipped.assisted == (40,)
+    assert any(e.kind == 'rotate' and e.card == 1 and e.reaction == 'assist' for e in skipped.actions)
+
+
+def test_assisted_survives_an_inspire_and_is_cleared_when_the_card_goes_to_the_bottom(monkeypatch):
+    # 37 A: inspire ally, then slot. The inspired 38 may use 40; then 37 cannot use 40 any more (copied back).
+    beast(monkeypatch, 37, A=sec('A', HEALTHY, [inspire(ALLY), cm.slot_action()]))
+    beast(monkeypatch, 38, A=sec('A', HEALTHY, [cm.slot_action()]))
+    animal(monkeypatch, 40, A=sec('A', EXHAUSTED, [cm.assist_action('free', hit(4, ENEMY))]))
+    monster(monkeypatch, 43)
+    assert outcomes('37A38A40A43A') == sorted(['37A38A40A43A', '37A38A40A43C'])
+    assert assisted_by('37A38A40A43A', '37A38A40A43C') == [(40,)]
+
+    # the deck state: copied, not hashed, not compared
+    d = deck.Deck('37A38A40A43A')
+    assert d.assisted == ()
+    d.assisted = (40,)
+    assert hb.make_copy(d).assisted == (40,)
+    assert hb._tail(d, 1).assisted == (40,)
+    assert d == deck.Deck('37A38A40A43A') and d.hash_str == '37A38A40A43A'
+
+    # the turn ends: 37 goes to the bottom, the next turn starts with no animal card used
+    def pick_the_hit(menu):
+        return next(i for i in menu.candidates if menu.decks[i].hash_str == '37A38A40A43C')
+    result = game.play(deck.Deck('37A38A40A43A'), pick_the_hit, max_turns=1)
+    assert result.final.hash_str == '38A40A43C37A'
+    assert result.final.assisted == ()
+
+
+def test_the_menu_names_slots_and_assists():
+    assert display.action_text(cm.slot_action()) == 'slot (an action assist)'
+    assert display.action_text(cm.assist_action('rotate', claws(2, ENEMY))) == 'assist (cost ⟳ rotate) -> claws 2 enemy'
+    assert display.action_text(cm.assist_action('free', hit(1, cm.ANY))) == 'assist -> ✱ hit 1 any'
+    assert display.action_text(cm.assist_action('flip', hit(1, cm.ANY))) == 'assist (cost ↩ flip) -> ✱ hit 1 any'
+    assert (display.action_text(cm.assist_action('free', claws(3, ENEMY), then='rotate'))
+            == 'assist -> claws 3 enemy, then ⟳ rotate')
+
+
+def test_cards_1_to_36_are_unchanged():
+    out = io.StringIO()
+    assert compare.check(compare.BASELINE_DIR, 'random', 3, out) == 0, out.getvalue()
