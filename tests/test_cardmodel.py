@@ -45,7 +45,7 @@ def test_validate_checks_nested_actions():
 
 
 def test_every_action_spec_has_a_constructor():
-    special = {'exhausted': 'exhausted_count'}
+    special = {'exhausted': 'exhausted_count', 'rage': 'rage_count'}
     for name in ACTION_SPECS:
         assert hasattr(cardmodel, special.get(name, name.replace(' ', '_'))), name
 

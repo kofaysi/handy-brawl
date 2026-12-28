@@ -54,7 +54,7 @@ PROPS = ('rage',)
 
 
 class Action(NamedTuple):
-    """One action of a row. `then` holds the actions of a condition (pay fire, count rage, exhausted, swarm)."""
+    """One action of a row. `then` holds the actions of a condition (pay fire, rage, exhausted, swarm)."""
     name: str
     amount: 'int | str | None' = None
     target: 'str | None' = None
@@ -62,7 +62,7 @@ class Action(NamedTuple):
 
 
 class ActionSpec(NamedTuple):
-    """What an action may look like. amounts: kinds 'none', 'int', 'inf', 'any', 'all', 'compare' (like '>3')."""
+    """What an action may look like. amounts: kinds 'none', 'int', 'inf', 'any', 'all'."""
     name: str
     amounts: frozenset
     targets: frozenset
@@ -112,7 +112,7 @@ ACTION_SPECS = {s.name: s for s in (
     _spec('void', 'any', (ENEMY,)),
     _spec('death', 'all', (ENEMY,)),
     _spec('pay fire', 'int', nested=True),
-    _spec('count rage', 'compare', nested=True),
+    _spec('rage', 'int', nested=True),
     _spec('exhausted', 'int', nested=True),
     _spec('swarm', 'none', nested=True),
 )}
@@ -142,7 +142,7 @@ def death(): return Action('death', ALL, ENEMY)
 
 # the conditions: an amount and the actions that follow
 def pay_fire(cost, *then): return Action('pay fire', cost, None, tuple(then))
-def count_rage(threshold, *then): return Action('count rage', f'>{threshold}', None, tuple(then))
+def rage_count(threshold, *then): return Action('rage', threshold, None, tuple(then))  # p. 29: X or more rage counters
 def exhausted_count(at_least, *then): return Action('exhausted', at_least, None, tuple(then))  # p. 16: X or more
 def swarm(*then): return Action('swarm', None, None, tuple(then))
 
@@ -167,15 +167,13 @@ def card(number, name, side, A, B, C, D):
 # ---------------------------------------------------------------- validation
 
 def amount_kind(amount):
-    """'none', 'int', 'inf', 'any', 'all', 'compare' (like '>3'), or 'other'."""
+    """'none', 'int', 'inf', 'any', 'all', or 'other'."""
     if amount is None:
         return 'none'
     if isinstance(amount, int) and not isinstance(amount, bool):
         return 'int'
     if amount in (INF, ANYWHERE, ALL):
         return amount
-    if isinstance(amount, str) and amount[:1] in ('<', '>') and amount[1:].isdigit():
-        return 'compare'
     return 'other'
 
 

@@ -4,7 +4,7 @@ from cardmodel import ANY, EXHAUSTED, HEALTHY, HERO, WOUNDED, card, hit, rotate,
 
 # Cards that fail the checks below. Their data may come from the older v2.3 cards.
 # The findings are in docs/rules/card-data-findings.md. Remove a number when its data is fixed.
-UNCHECKED = {33, 35, 36}
+UNCHECKED = set()
 
 NEW_PROBLEMS = ('must be healthy', 'every life')
 
