@@ -23,7 +23,7 @@ to left. Health icons: A = full sun (healthy), B = empty sun (exhausted), D = ha
 | Table | ok | fix | doubt | rows |
 |---|---|---|---|---|
 | Rules (R) | 7 | 3 | 0 | 10 |
-| Card data (C) | 14 | 6 | 0 | 20 |
+| Card data (C) | 13 | 7 | 0 | 20 |
 
 Errata: no new erratum. E3 (who chooses the wounded section) is answered by the same rule as before: the player.
 
@@ -34,7 +34,7 @@ Errata: no new erratum. E3 (who chooses the wounded section) is answered by the 
 | R1 | p. 25: "Cards with active sections having a sun health icon (and a bright border) are considered to be hero cards. Cards with active sections having a moon health icon (and a dark border) are considered to be monster cards." | `Deck.side(i)` reads the face that is up (Task 10). | `test_factions.py` | ok | Section C of every card is a monster section. |
 | R2 | p. 26: "the hero and monster Werewolf sections come from the same set of cards, they are considered to be enemies! What's more, Werewolf monster and any other monster set are considered to be enemies as well!" | `Deck.faction`: `werewolf-hero`, `werewolf-monster`; `is_ally` compares them (Task 10). | `test_factions.py` | ok | |
 | R3 | p. 26 "Health distribution": a healthy card that becomes damaged rotates to the wounded section C (moon) or D (sun), the player chooses. A wounded card that is damaged becomes exhausted (B, the only exhausted section). | `damage_card`: one result per section of the next lower life level. | `test_damage_choice.py` | ok | E3. |
-| R4 | p. 27 Hit and Heal: the background colour decides: black = enemy, yellow = ally, white = any. | `hit_deck` (ally / enemy / any); `revive_deck` knows only ally and any. | Task 12 | fix | claude: fix. `heal(ENEMY)` (black plus on 28 A, 31 A, 31 D, 32 A, 32 D) heals the closest... every enemy card that may be healed: the player chooses one; the engine today heals allies. |
+| R4 | p. 27 Hit and Heal: the background colour decides: black = enemy, yellow = ally, white = any. | `hit_deck` (ally / enemy / any); `revive_deck` knows only ally and any. | Task 12 | fix | claude: fix. `heal(ENEMY)` (black plus on 28 A, 31 A, 31 D, 32 A, 32 D) revives a wounded or exhausted ENEMY card (the closest one for a monster top card, any one the player chooses for a hero); the engine today heals allies. The moon sections of the werewolf are enemies of the sun cards, so a black heal turns a moon card back to A. |
 | R5 | p. 27 Inspire: "You may target any enemy card in the deck (due to black icon background)." The inspired card is treated as the top card with its own set (note `inspire-and-factions.md`). | `_play_inspire` with `ENEMY`: a card that is not an ally of the active card. | Task 12 | fix | claude: fix. Test with the werewolf as top card: the enemies are the moon sections and the other monster set, never a sun card. |
 | R6 | p. 27 Claws: "Damage all enemy cards in range X. ... resolve the damage starting with the most distant one." A targeted card with a block in its active section: the block must (monster card) or may (hero card) be used and prevents the damage of that card only. | no handler for `claws` (`NotImplementedError`). | Task 12 | fix | claude: fix. `claws_deck`. |
 | R7 | p. 28 example steps 5-6: a card that is already exhausted "cannot be damaged further, but it will still actively use its [block] to negate the damage, which will result in rotating the card." | none | Task 12 | ok | Same as R6: an exhausted card with a block still reacts. The engine has the block reaction in `_damage_with_block`. Test in Task 12. |

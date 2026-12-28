@@ -185,7 +185,7 @@ Run "the check task". Rows that must be covered: the cost (`pay fire`, p. 17), `
 
 Run "the check task". Covers: the sun/moon sections and borders (p. 25), the two wounded sections (Task 1 helps), the colours of hit/heal/inspire/maneuver/teleport (p. 27: "a black background targets enemies, brown/white allies": every row of cards 28-32 changes meaning with the colour, compare each icon on the card), `claws` (p. 27: damage all enemy cards in range X, the most distant first; a monster block must be used, a hero block may), `inspire` (any enemy card: the player picks, `inspire-and-factions.md`), the transformation, the loss rule, E3. Known doubts: the data of cards 28-32 has `hit(INF, ALLY)` on 28 A, 29 A, 30 A, 32 A and `heal(ENEMY)` on 31 A, 32 A: compare with the colour on the card (the printed hit on 29 A looks black at low resolution, i.e. enemy), and the lives of card 31 (the findings file says it has no exhausted section). Ask only what the cards and the book cannot settle.
 
-- [ ] Steps of "the check task".
+- [x] Steps of "the check task". *(Done. docs/rules/werewolf-check.md: R1-R10, C1-C20, 3 rule fixes (heal enemy, inspire enemy, claws) and 7 data fixes, no doubts, no new erratum.)*
 
 ### Task 12: Claws, werewolf data, close
 
