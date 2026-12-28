@@ -132,6 +132,8 @@ hero set against one monster set, 9 cards). Use `--cards-per-character 2` (16 ca
 python simulate.py --seed 2026 --decks 20 --policy random --verify --characters warrior,huntress,pyromancer,werewolf,ogre,vampire,spider,demon --cards-per-character 2
 ```
 
+`python sanity.py` runs this together with the slow tests and the baseline checks (see `tests/baseline/README.md`).
+
 Do not take all the cards of all 8 characters (36 cards). The engine lists every possible outcome of a turn, and for a
 hero row with two or three targeted actions their number grows with the third power of the deck size: one menu can
 have hundreds of thousands of outcomes (seconds each, gigabytes for a game), so 20 games of 200 turns do not finish.

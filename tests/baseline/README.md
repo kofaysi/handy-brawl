@@ -35,6 +35,29 @@ re-recording the baseline (`simulate.py ... --out tests/baseline/...`) in its ow
 
 The reproducibility of the engine itself is checked by `python simulate.py --seed 2026 --decks 20 --policy random --verify`.
 
+## The sanity pass
+
+`python sanity.py` runs, one after the other, everything that says "the engine still does what it did" (about 3 minutes):
+
+| # | command | what it proves |
+|---|---------|----------------|
+| 1 | `pytest -m slow -q` | slow tier: solver baseline, 20 mixed decks of all characters under 4 policies |
+| 2 | `compare.py --check` | the 4 baselines are reproduced game by game |
+| 3 | `compare.py --replay` | every recorded state (about 5500) is reproduced by the engine |
+| 4 | `simulate.py --seed 2026 --decks 20 --policy random --verify` | a plain run is byte-identical for every `PYTHONHASHSEED` |
+| 5 | the same with `--characters <all 8> --cards-per-character 2` | stress: mixed decks of 16 cards, same check |
+
+It stops at the first failure and prints that step's output (`--keep-going` runs the rest, `--only 2 3` picks steps,
+`--list` prints them). A step that runs longer than `--timeout` seconds (default 900) is killed with its sub-processes
+and counts as failed, so a runaway run cannot fill the memory of the PC.
+
+The decks of step 5 are for stress only, they are not real decks (a real deck is one hero set against one monster set,
+9 cards). Do not take all 36 cards in one deck: one menu has hundreds of thousands of outcomes and 20 games of 200
+turns do not finish (see the README, "Reproducible simulation").
+
+Baselines of cards 1-18 stay as recorded. Baselines for the newer characters are recorded separately, in their own
+commit (not part of this pass).
+
 ## Slow tier: the solver baseline
 
 `solver/solver-<hash>.json` holds the result of `find_shortest_by_recursion.py` (default `--max-turns 12`) for three decks:
