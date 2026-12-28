@@ -13,8 +13,8 @@ import deck
 import handybrawl as hb
 from registry import play_action
 import cards
-from cardmodel import (ANY, ALLY, BOTH, ENEMY, INF, Action, ablaze, delay, fireball, flip, heal, hit, maneuver, pay_fire,
-                       quicken, resurrect, rotate, teleport)
+from cardmodel import (ANY, ALLY, BOTH, ENEMY, INF, Action, ablaze, delay, fireball, flip, heal, hit, maneuver,
+                       pay_fire, quicken, resurrect, rotate, teleport)
 from helpers import outcomes
 
 

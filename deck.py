@@ -207,7 +207,8 @@ class Deck:
         return self._dead
 
     def set_dead(self):
-        """The player loses the game at once: the deck stays as it is and is dead (a loss, see handybrawl.get_status)."""
+        """The player loses the game at once: the deck stays as it is and is dead
+        (a loss, see handybrawl.get_status)."""
         self._dead = True
         self._hash = None
 

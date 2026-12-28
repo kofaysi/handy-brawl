@@ -12,7 +12,7 @@ import cards
 import deck
 import handybrawl as hb
 import registry
-from cardmodel import (ALLY, ENEMY, EXHAUSTED, HEALTHY, INF, WOUNDED, Action, claws, death, hit, pull, push, rage_count,
+from cardmodel import (ALLY, ENEMY, INF, Action, claws, death, hit, pull, push, rage_count,
                        rotate, void)
 from helpers import outcomes
 
@@ -27,13 +27,15 @@ def hashes(decks):
 # ---------------------------------------------------------------- the printed cards (C1-C16)
 
 PRINTED = {
-    33: dict(A=('healthy', 0, [[rage_count(3, pull(INF, E), hit(1, E), hit(1, E))], [rage_count(2, pull(INF, E), hit(1, E))],
+    33: dict(A=('healthy', 0, [[rage_count(3, pull(INF, E), hit(1, E), hit(1, E))],
+                               [rage_count(2, pull(INF, E), hit(1, E))],
                                [push(3, E), push(3, E)]], None),
              B=('wounded', 2, [[rage_count(3, pull(5, A), R())], [rage_count(2, pull(5, A), push(5, E))],
                                [hit(3, E), push(3, E)]], None),
              C=('exhausted', 2, [[rage_count(4, void())], [rage_count(2, hit(1, E), hit(2, E), hit(3, E))],
                                  [hit(2, E), hit(2, E), R()]], [R()]),
-             D=('exhausted', 1, [[rage_count(4, death())], [rage_count(3, claws(4, E), R())], [pull(5, A), R()]], [R()])),
+             D=('exhausted', 1, [[rage_count(4, death())], [rage_count(3, claws(4, E), R())],
+                                 [pull(5, A), R()]], [R()])),
     34: dict(A=('healthy', 0, [[rage_count(5, death())], [rage_count(3, void())], [hit(INF, E)]], None),
              B=('wounded', 1, [[rage_count(4, void(), R())], [rage_count(2, hit(INF, E))], [claws(3, E)]], None),
              C=('exhausted', 2, [[rage_count(4, death())],
@@ -42,7 +44,8 @@ PRINTED = {
              D=('exhausted', 1, [[rage_count(4, death())], [rage_count(2, hit(INF, E), push(INF, E), R())],
                                  [hit(INF, E), R()]], [R()])),
     35: dict(A=('healthy', 0, [[rage_count(5, claws(INF, E))], [rage_count(2, claws(4, E))], [claws(2, E)]], None),
-             B=('wounded', 2, [[rage_count(4, claws(6, E), R())], [rage_count(3, claws(4, E), R())], [hit(INF, E)]], None),
+             B=('wounded', 2, [[rage_count(4, claws(6, E), R())], [rage_count(3, claws(4, E), R())],
+                               [hit(INF, E)]], None),
              C=('exhausted', 2, [[rage_count(4, death())], [claws(3, E), R()]], [R()]),
              D=('exhausted', 1, [[rage_count(5, death())], [rage_count(3, hit(INF, E), hit(INF, E), R())],
                                  [hit(INF, E), R()]], [R()])),
@@ -236,7 +239,8 @@ def test_void_of_an_inspired_card_does_not_see_the_cards_above_it():
 
 
 def test_void_row_of_36a_is_played_with_three_counters():
-    # R7: 36A row 1 is 3+: void. 33C 2 + 34D 1 = 3 counters: met. The closest non-exhausted enemy, 4A, is exhausted (4D).
+    # R7: 36A row 1 is 3+: void. 33C 2 + 34D 1 = 3 counters: met.
+    # The closest non-exhausted enemy, 4A, is exhausted (4D).
     assert outcomes('36A4A33C34D') == ['36A4A33C34D', '36A4D33C34D']
 
 

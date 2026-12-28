@@ -43,8 +43,9 @@ def _trap_triggers(seg, start, k):
 def _damage_with_block(d, k):
     """
     The decks after the card k suffered one damage that is not a hit (the damage of a trap, book p. 13; of a fireball or
-    an ablaze, pp. 19-21): the block of that card (and only of that card) negates it, the actions after the arrow are done (mostly a rotate). On a MONSTER card the block
-    is a must; on a hero card it is the choice of the player (p. 10), so both results are given.
+    an ablaze, pp. 19-21): the block of that card (and only of that card) negates it, the actions after the arrow
+    are done (mostly a rotate). On a MONSTER card the block is a must; on a hero card it is the choice of the player
+    (p. 10), so both results are given.
     """
     reactions = d.section(k).reactions.get('shield')
     if reactions is None:
@@ -1288,10 +1289,10 @@ def void_deck(d, a=None, actor=0):
 
 def _claws_damage(d, k):
     """
-    The decks after the card k suffers the damage of one claws action (book p. 27, example p. 28): its block (and only the
-    block of that card) is used; on a MONSTER card it is a must, on a HERO card the player may. An exhausted card cannot be
-    damaged, but its block is still used (it rotates the card, p. 28 step 6). Decks of d itself (nothing changed) are
-    included for a hero card that does not block or an exhausted card without a block.
+    The decks after the card k suffers the damage of one claws action (book p. 27, example p. 28): its block (and only
+    the block of that card) is used; on a MONSTER card it is a must, on a HERO card the player may. An exhausted card
+    cannot be damaged, but its block is still used (it rotates the card, p. 28 step 6). Decks of d itself (nothing
+    changed) are included for a hero card that does not block or an exhausted card without a block.
     """
     reactions = d.section(k).reactions.get('shield')
     damaged = damage_card(d, k) or [d]   # [] only for an exhausted card: it stays as it is
@@ -1309,8 +1310,8 @@ def claws_deck(d, r, t, actor=0):
         "Damage all enemy cards in range X. Remember, when damaging multiple cards, resolve the damage starting with the
         most distant one." The range is counted from the card that acts (the top card, or an inspired card: the cards
         above it do not exist). Enemy = not of the faction of the acting card, so the moon sections of the werewolf and
-        another monster set are enemies of a sun card and the other way round (p. 26). A card with Invulnerability cannot
-        be targeted by an enemy (p. 16).
+        another monster set are enemies of a sun card and the other way round (p. 26). A card with Invulnerability
+        cannot be targeted by an enemy (p. 16).
         A targeted card with a block: see _claws_damage. All the targets are attacked at the same time: the block of one
         card does not help the others (p. 28 step 3).
     One result for every choice of block and of wounded section (E3); decks without a change are not results.
@@ -1443,4 +1444,5 @@ def _play_void(d, a, actor):
 
 @handler('claws')
 def _play_claws(d, a, actor):
-    return claws_deck(d, r=a.amount, t=a.target, actor=actor)  # damage all enemies in range, the most distant first (p. 27)
+    # damage all enemies in range, the most distant first (p. 27)
+    return claws_deck(d, r=a.amount, t=a.target, actor=actor)

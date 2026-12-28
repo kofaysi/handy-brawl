@@ -67,7 +67,8 @@ PRINTED_V25_VAMPIRE = {
     (15, 'B'): sec('B', HEALTHY, [pull(3, ALLY), pull(3, ALLY)], [hit(3, ENEMY), hit(3, ENEMY), hit(3, ENEMY), flip()]),
     # card 16 B: healthy; row 1: inspire, inspire (two in a row = the same card), rotate (C6)
     (16, 'B'): sec('B', HEALTHY, [inspire(ALLY), inspire(ALLY), rotate()]),
-    # card 17 A: healthy; row 1: pull 3 (black), hit 1 (black), push 3 (black), rotate; row 2: pull 5 (green), rotate (C9)
+    # card 17 A: healthy; row 1: pull 3 (black), hit 1 (black), push 3 (black), rotate;
+    # row 2: pull 5 (green), rotate (C9)
     (17, 'A'): sec('A', HEALTHY, [pull(3, ENEMY), hit(1, ENEMY), push(3, ENEMY), rotate()], [pull(5, ALLY), rotate()]),
     # card 18 D: wounded, heavy, block (no action after it); row 1: the condition exhausted 2+ (R11), resurrect x3,
     # rotate; row 2: hit inf (black) (C16)

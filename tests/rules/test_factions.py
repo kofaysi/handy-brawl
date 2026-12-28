@@ -1,8 +1,9 @@
 """
 The side and the faction of a card follow the face that is up (rulebook 2.5, p. 25-26 "A Hero or a Monster?").
 
-A werewolf card shows a sun health icon in its hero sections and a moon health icon in its monster sections. The hero and
-the monster sections of the werewolf are enemies, and the werewolf monster and any other monster set are enemies too.
+A werewolf card shows a sun health icon in its hero sections and a moon health icon in its monster sections. The hero
+and the monster sections of the werewolf are enemies, and the werewolf monster and any other monster set are
+enemies too.
 Every other character keeps one side for all its sections.
 """
 import glob
@@ -47,7 +48,8 @@ def test_werewolf_hero_and_werewolf_monster_are_enemies():
     # p. 26: "Even though the hero and monster Werewolf sections come from the same set of cards, they are considered
     # to be enemies!"
     d = Deck('28A29C30D31C')
-    assert [d.faction(i) for i in range(4)] == ['werewolf-hero', 'werewolf-monster', 'werewolf-hero', 'werewolf-monster']
+    assert [d.faction(i) for i in range(4)] == [
+        'werewolf-hero', 'werewolf-monster', 'werewolf-hero', 'werewolf-monster']
     assert [d.is_ally(i) for i in range(4)] == [True, False, True, False]
     d = Deck('29C28A31C30D')
     assert [d.is_ally(i) for i in range(4)] == [True, False, True, False]

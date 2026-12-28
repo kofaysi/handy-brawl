@@ -88,8 +88,8 @@ def request_deck():
                    "Lower case letters are allowed. Spaces are allowed.\n" \
                    "Missing letters represent the section 'A' of the card.\n" \
                    "    (Spaces between numbers are required in such case.)\n" \
-                   "Use card numbers from 1 to 36, each card once: the warrior 1-5, the ogre 6-9, the huntress 10-14, " \
-                   "the vampire 15-18,\n" \
+                   "Use card numbers from 1 to 36, each card once: the warrior 1-5, the ogre 6-9, " \
+                   "the huntress 10-14, the vampire 15-18,\n" \
                    "the pyromancer 19-23, the spider 24-27, the werewolf 28-32 and the blood demon 33-36.\n" \
                    "Some examples of a valid hash (top card of the deck first, bottom card of the deck last):\n" \
                    "    - 1A6A2A7A3A8A4A9A5A\n" \
@@ -195,8 +195,8 @@ VAMPIRE_LEGEND = (
     "  pull: a card is moved up, towards the top, shown as 'card->place'.\n"
     "  push: a card is moved down, away from the top, shown as 'place<-card'.\n"
     "  Invulnerability: a card with it cannot be targeted or hurt by enemy cards.\n"
-    "  Exhaustion: 'if 2+ other allies exhausted -> ...' acts only when 2 or more of the other cards of the same side are "
-    "exhausted.\n"
+    "  Exhaustion: 'if 2+ other allies exhausted -> ...' acts only when 2 or more of the other cards of the "
+    "same side are exhausted.\n"
     "  block: a card with a block turns away a hit on itself, shown as 'block ⟳ card'."
 )
 
@@ -204,8 +204,8 @@ VAMPIRE_LEGEND = (
 # printed at the start of a game that has a pyromancer card (after the legends above)
 PYROMANCER_LEGEND = (
     "The pyromancer actions:\n"
-    "  pay fire N -> ...: a row with a cost. N other cards that show a fire reaction turn over (shown as 'fire ⟳ card') and "
-    "then the actions after the arrow can be played. The top card cannot pay for itself.\n"
+    "  pay fire N -> ...: a row with a cost. N other cards that show a fire reaction turn over "
+    "(shown as 'fire ⟳ card') and then the actions after the arrow can be played. The top card cannot pay for itself.\n"
     "  fireball: damages the two cards next to a card that paid (never the top card), shown as ' ✱ card'.\n"
     "  ablaze: damages every card between two cards that paid (own cards too), shown as ' ✱ card'.\n"
     "  teleport: two cards swap places ('card<->card'): 2 allies, 2 enemies, or 1 ally + 1 enemy.\n"
@@ -216,11 +216,12 @@ PYROMANCER_LEGEND = (
 
 SPIDER_LEGEND = (
     "The spider actions:\n"
-    "  swarm -> ...: when a monster is the top card and spider cards sit directly behind it, the swarm row of each of them "
-    "is played before the monster acts, the most distant first. A spider card that is the top card skips its swarm row.\n"
+    "  swarm -> ...: when a monster is the top card and spider cards sit directly behind it, the swarm row of each "
+    "of them is played before the monster acts, the most distant first. "
+    "A spider card that is the top card skips its swarm row.\n"
     "  webs: a hero on top cannot use delay, quicken or teleport while a card with webs is directly behind it.\n"
-    "  venom: a hero on top cannot hit, push, pull, maneuver, heal, resurrect or use fireball/ablaze while a card with venom "
-    "is directly behind it."
+    "  venom: a hero on top cannot hit, push, pull, maneuver, heal, resurrect or use "
+    "fireball/ablaze while a card with venom is directly behind it."
 )
 
 
@@ -228,7 +229,8 @@ WEREWOLF_LEGEND = (
     "The werewolf actions:\n"
     "  A werewolf card shows a sun (a hero) or a moon (a monster) in its active section. The sun sections and the moon "
     "sections are enemies, and the moon sections are enemies of every other monster set.\n"
-    "  claws N: damages every enemy card in range N, the most distant first (a block of a card protects only that card).\n"
+    "  claws N: damages every enemy card in range N, the most distant first "
+    "(a block of a card protects only that card).\n"
     "  The colour of an icon is its target: black = an enemy card, yellow = an own (sun) card, white = any card.\n"
     "  A damaged healthy card may turn to either of its two wounded sections: the menu shows both."
 )
@@ -236,12 +238,14 @@ WEREWOLF_LEGEND = (
 
 DEMON_LEGEND = (
     "The blood demon actions:\n"
-    "  if N+ rage on other allies -> ...: the row is played only when the other demon cards show N or more rage counters "
-    "(the dots in their health icons; the top card's own dots do not count). Otherwise the next row is looked at.\n"
-    "  void: the closest enemy card that is not exhausted turns to its exhausted side (shown as ' void card'). No block "
-    "or dodge can stop it.\n"
+    "  if N+ rage on other allies -> ...: the row is played only when the other demon cards show N or more "
+    "rage counters (the dots in their health icons; the top card's own dots do not count). "
+    "Otherwise the next row is looked at.\n"
+    "  void: the closest enemy card that is not exhausted turns to its exhausted side "
+    "(shown as ' void card'). No block or dodge can stop it.\n"
     "  death: you lose the game at once (shown as 'DEATH'). No block or dodge can stop it.\n"
-    "  claws N: damages every enemy card in range N, the most distant first (a block of a card protects only that card).\n"
+    "  claws N: damages every enemy card in range N, the most distant first "
+    "(a block of a card protects only that card).\n"
     "  A damaged wounded demon card can turn to either of its two exhausted sections: the menu shows both."
 )
 

@@ -1,5 +1,6 @@
 """
-Hand-built tests for the huntress (cards 10-14). See docs/rules/huntress-check.md: the test name is in the column "Test".
+Hand-built tests for the huntress (cards 10-14). See docs/rules/huntress-check.md:
+the test name is in the column "Test".
 
 The expected cards and decks are written by hand from the printed v2.5 cards (gamerules/2.5_-_a4.pdf, PDF page 3 =
 sides A/B of cards 10-14, PDF page 4 = sides C/D) and from the rulebook 2.5 (the printed page is in each comment),

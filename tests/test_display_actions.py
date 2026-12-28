@@ -167,7 +167,8 @@ def test_every_action_of_the_vampire_has_text():
     assert display.action_text(Action('pull', 3, 'ally')) == '<< pull 3 ally'
     assert display.action_text(Action('push', 'inf', 'enemy')) == '>> push inf enemy'
     # the condition Exhaustion: said in words (the old text 'exhausted 2 -> ...' did not say what is counted)
-    assert display.action_text(Action('exhausted', 2, None, (Action('resurrect', 'any', 'ally'), Action('rotate')))) == (
+    assert display.action_text(
+        Action('exhausted', 2, None, (Action('resurrect', 'any', 'ally'), Action('rotate')))) == (
         'if 2+ other allies exhausted -> + resurrect ally (any distance), \u27f3 rotate')
     assert display.describe_card([18, 'A']) == (
         "Playing 18A (vampire, healthy, invulnerability, block (none)):\n"
@@ -284,7 +285,6 @@ def test_a_maneuver_and_an_arrow_block_in_one_menu_have_different_labels():
     maneuver = [o for o in outcomes if [a.text for a in o.actions] == [' \u27f3 0', ' \u27f3 1']]
     assert maneuver and not any(a.reaction for a in maneuver[0].actions)
     actions = [a for o in outcomes for a in o.actions]
-    labels = {play_a_game.menu_action_text(a) for a in actions}
     for a in actions:
         assert play_a_game.menu_action_text(a).startswith('block') == (a.reaction == 'block')
 
@@ -338,5 +338,6 @@ def test_flip_action_text_and_menu_text():
 
 def test_the_rage_condition_void_and_death_have_a_readable_text():
     from cardmodel import death, hit, rage_count, void
-    assert display.action_text(rage_count(3, void(), hit(1, 'enemy'))) == 'if 3+ rage on other allies -> void, ✱ hit 1 enemy'
+    assert display.action_text(rage_count(3, void(), hit(1, 'enemy'))) == (
+        'if 3+ rage on other allies -> void, ✱ hit 1 enemy')
     assert display.action_text(death()) == 'death'

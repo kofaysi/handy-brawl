@@ -1,6 +1,7 @@
 """
 Hand-built tests for the rules of the werewolf (cards 28-32), see docs/rules/werewolf-check.md (R4-R10, C1-C20).
-The expected decks are written by hand from the rulebook 2.5 pp. 25-28 and the printed cards, not copied from the engine.
+The expected decks are written by hand from the rulebook 2.5 pp. 25-28 and the printed cards,
+not copied from the engine.
 A deck is written from the top card down. Rotate turns A<->B and C<->D.
 
 Cards used: the werewolf 28-32 (A, B, D = hero sections, C = monster section with a block), the ogre 7 (7A healthy,
@@ -11,9 +12,8 @@ import pytest
 
 import cards
 import deck
-import handybrawl as hb
 import registry
-from cardmodel import (ALLY, ANY, BOTH, ENEMY, EXHAUSTED, HEALTHY, HERO, INF, MONSTER, WOUNDED, Action, card, claws, heal,
+from cardmodel import (ALLY, ANY, BOTH, ENEMY, EXHAUSTED, HEALTHY, HERO, INF, MONSTER, WOUNDED, card, claws, heal,
                        hit, inspire, maneuver, pull, push, quicken, delay, rotate, sec, teleport)
 
 
@@ -123,7 +123,8 @@ def test_a_black_inspire_may_target_any_enemy_card(monkeypatch):
     # p. 27: "You may target any enemy card in the deck (due to black icon background)". 92 is a made-up monster whose
     # only row is a rotate; 30D (a sun card, an ally of 28A) has rows of its own but is never inspired.
     monkeypatch.setitem(cards.CARDS, 92, card(
-        92, 'made-up', MONSTER, sec('A', HEALTHY, [rotate()]), sec('B', HEALTHY), sec('C', EXHAUSTED), sec('D', WOUNDED)))
+        92, 'made-up', MONSTER, sec('A', HEALTHY, [rotate()]), sec('B', HEALTHY), sec('C', EXHAUSTED),
+        sec('D', WOUNDED)))
     assert hashes(play('28A30D92A', inspire(ENEMY))) == ['28A30D92B']
     # the inspired enemy may be any card behind the top card, here the closest one
     assert '28A92B30D' in hashes(play('28A92A30D', inspire(ENEMY)))
@@ -134,7 +135,8 @@ def test_a_black_inspire_may_target_any_enemy_card(monkeypatch):
 E, A, W = ENEMY, ALLY, ANY
 R = rotate
 PRINTED = {
-    28: dict(A=('healthy', [[delay(1, A), heal(E)], [maneuver(), inspire(E), maneuver()], [hit(INF, A), quicken(1, E)]], None),
+    28: dict(A=('healthy', [[delay(1, A), heal(E)], [maneuver(), inspire(E), maneuver()],
+                            [hit(INF, A), quicken(1, E)]], None),
              B=('exhausted', [[inspire(E), heal(W)], [teleport(E)]], None),
              C=('wounded', [[claws(3, E), R()]], [R()]),
              D=('wounded', [[delay(2, A), R()], [quicken(2, E)], [maneuver()]], None)),

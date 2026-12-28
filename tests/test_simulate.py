@@ -174,7 +174,8 @@ def test_werewolf_decks_play_to_the_end():
             games = simulate.run(2026, 20, policy, 200, progress=False, characters=('werewolf', monsters))
             assert len(games) == 20
             for g in games:
-                assert g['outcome'] in ('win', 'loss', 'stuck', 'max_turns'), (monsters, policy, g['start'], g['outcome'])
+                assert g['outcome'] in ('win', 'loss', 'stuck', 'max_turns'), (
+                    monsters, policy, g['start'], g['outcome'])
 
 
 def test_demon_decks_play_to_the_end():
@@ -201,7 +202,7 @@ def mixed_hash(seed, index, per_character=2):
     import random
     rng = random.Random(f'{seed}:{index}:mixed')
     numbers = []
-    for name, cards_of in characters_module.CHARACTERS.items():
+    for cards_of in characters_module.CHARACTERS.values():
         numbers += rng.sample(cards_of, min(per_character, len(cards_of)))
     rng.shuffle(numbers)
     return ''.join(f'{n}A' for n in numbers)
@@ -219,7 +220,8 @@ def _play_mixed(decks, policies):
 
 
 def test_a_few_mixed_decks_of_every_character_play_to_the_end():
-    """Two cards of each of the eight characters in one deck (a hero or a monster on top): no exception, four policies."""
+    """Two cards of each of the eight characters in one deck (a hero or a monster on top): no exception,
+    four policies."""
     _play_mixed(3, simulate.POLICIES)
 
 

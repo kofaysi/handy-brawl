@@ -246,7 +246,8 @@ CARDS = {c.number: c for c in (
         sec('D', WOUNDED, [inspire(ENEMY), inspire(ENEMY), delay(1, ANY)], [teleport(ENEMY), maneuver()],
             [heal(ENEMY), rotate()])),
     # card 33. The demon cards: A healthy, B wounded, C and D exhausted (every demon card, demon-check.md C1-C16);
-    # rage = the dots in the health icon of the section (book p. 29); C and D have a block with a rotate that must be done
+    # rage = the dots in the health icon of the section (book p. 29);
+    # C and D have a block with a rotate that must be done
     card(33, 'demon', MONSTER,
         sec('A', HEALTHY, [rage_count(3, pull(INF, ENEMY), hit(1, ENEMY), hit(1, ENEMY))],
             [rage_count(2, pull(INF, ENEMY), hit(1, ENEMY))], [push(3, ENEMY), push(3, ENEMY)]),
