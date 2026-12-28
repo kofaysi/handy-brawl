@@ -9,7 +9,7 @@ Sources: Reference Cards v2.5 p.1 (Jiro, Marius), Rulebook v2.5 p.5 ("Allies and
 - Allies are cards of the same set. Enemies are cards of different sets (Rulebook p.5).
 - With the cursed there are three factions: day Jiro, night Jiro (the werewolf) and the monster set.
 - Each faction is an enemy of the other two. The werewolf section is on a cursed card, but it is its own faction.
-- Today the engine knows only `hero` and `monster`. In a game with one hero set and one monster set this is the same thing. The cursed needs a real faction for each card (Task 13).
+- Since Task 10 of the characters plan the engine has `Deck.side(i)` (the side of the face that is up: the moon sections of the werewolf are `monster`) and `Deck.faction(i)` (`hero`, `monster`, `werewolf-hero`, `werewolf-monster`). `is_ally(i)` compares factions. Every other character has one faction per side, as before, so two hero sets (or two monster sets) in one test deck are still allies.
 
 ## Inspire, the closest and the any
 

@@ -18,8 +18,9 @@ def test_characters_agree_with_card_data():
 
 def test_the_registry_lists_the_known_characters_in_card_order():
     assert list(characters.CHARACTERS) == ['warrior', 'ogre', 'huntress', 'vampire', 'pyromancer', 'spider',
-                                           'cursed', 'werewolf', 'demon']
+                                           'werewolf', 'demon']
     assert characters.CHARACTERS['warrior'] == (1, 2, 3, 4, 5)
+    assert characters.CHARACTERS['werewolf'] == (28, 29, 30, 31, 32)  # one set: the sun and the moon sections (p. 25)
     assert characters.CHARACTERS['demon'] == (33, 34, 35, 36)
 
 

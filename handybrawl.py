@@ -20,6 +20,7 @@ from dataclasses import replace
 from cards import CARDS
 from registry import handler, play_action
 import deck
+from deck import faction_of, side_of
 from events import Event
 
 sections = ['A', 'B', 'C', 'D']
@@ -34,7 +35,7 @@ def _trap_triggers(seg, start, k):
     The trap card that is moved itself is never passed over by the card it moves past, so it damages nobody.
     """
     return ('trap' in seg.section(k).features
-            and seg.side(k) != seg.side(start)
+            and not seg.same_faction(k, start)
             and seg.section(start).life != 'exhausted'
             and not seg.is_invulnerable(start))
 
@@ -412,8 +413,8 @@ def hit_deck(d, r=0, t='enemy'):
                if d.section(i).life != 'exhausted'
                and d.can_be_targeted(i)
                and (t == 'any'
-                    or (t == 'enemy' and d.side(i) != first_card_type)
-                    or (t == 'ally' and d.side(i) == first_card_type))]
+                    or (t == 'enemy' and not d.is_ally(i))
+                    or (t == 'ally' and d.is_ally(i)))]
     if first_card_type == 'monster':
         targets = targets[:1]  # the monster hits only the closest target
     hero_targets = [i for i in targets if d.side(i) == 'hero']
@@ -439,7 +440,7 @@ def hit_deck(d, r=0, t='enemy'):
     # Only a target of the other side may dodge (a hit on an own card is an own-side action, no dodge, R12).
     # The dodge is one more result next to the damage (the player chooses), it never removes the damage results.
     for i in targets:
-        if d.side(i) != first_card_type:
+        if not d.is_ally(i):
             reactions = d.section(i).reactions.get('dodge')
             if reactions:
                 ds_new.extend(play_reaction(d, reactions, actor=i, kind='dodge'))
@@ -576,7 +577,7 @@ def get_status(d):
         try:
             card_type, card_score = _card_status[key]
         except KeyError:
-            card_type = CARDS[card[0]].side
+            card_type = side_of(card[0], card[1])
             card_score = score.get(CARDS[card[0]].sections[card[1]].life)
             _card_status[key] = (card_type, card_score)
         status[card_type] += card_score
@@ -688,7 +689,6 @@ def teleport_deck(d, t):
     :return: the new decks
     """
     ds_new = []
-    first_card_type = d.side(0)
 
     # the active card (place 0) is not moved (errata E4, pyromancer check R12): "any two different cards" of the
     # deck, but every other action says "other card" and a moved top card would be moved to the bottom instead
@@ -697,9 +697,9 @@ def teleport_deck(d, t):
             # Invulnerability (p. 16): no enemy action may swap such a card
             if not (d.can_be_targeted(i) and d.can_be_targeted(j)):
                 continue
-            if ((t == 'both' and d.side(i) != d.side(j))
-                    or (t == 'ally' and first_card_type == d.side(i) == d.side(j))
-                    or (t == 'enemy' and first_card_type != d.side(i) == d.side(j))):
+            if ((t == 'both' and d.is_ally(i) != d.is_ally(j))
+                    or (t == 'ally' and d.is_ally(i) and d.is_ally(j))
+                    or (t == 'enemy' and not d.is_ally(i) and not d.is_ally(j))):
                 d_new = make_next(d)
                 cards = list(d_new.cards)
                 cards[i], cards[j] = cards[j], cards[i]
@@ -1021,11 +1021,11 @@ def exhausted_allies(d, actor=0):
     The number of OTHER exhausted ally cards of the card `actor` in the whole deck (book p. 16): every card of d but the
     actor, and the cards above an inspired card (d.above, see _tail), which still count (p. 5, p. 15 step 3).
     """
-    side = d.side(actor)
+    faction = d.faction(actor)
     below = sum(1 for i in range(len(d))
-                if i != actor and d.side(i) == side and d.section(i).life == 'exhausted')
+                if i != actor and d.faction(i) == faction and d.section(i).life == 'exhausted')
     above = sum(1 for number, face in d.above
-                if CARDS[number].side == side and CARDS[number].sections[face].life == 'exhausted')
+                if faction_of(number, face) == faction and CARDS[number].sections[face].life == 'exhausted')
     return below + above
 
 
@@ -1061,9 +1061,8 @@ def fire_sources(d, actor=0):
     deck whose active section shows the reaction `fire`. The acting card never pays its own cost (p. 18 step 2).
     The cards above an inspired card do not exist (p. 7), so only the cards of the deck d are looked at.
     """
-    side = d.side(actor)
     return [i for i in range(len(d))
-            if i != actor and d.side(i) == side and 'fire' in d.section(i).reactions]
+            if i != actor and d.same_faction(i, actor) and 'fire' in d.section(i).reactions]
 
 
 def pay_fire_deck(d, a, actor=0):

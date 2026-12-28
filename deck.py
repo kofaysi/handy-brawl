@@ -7,6 +7,22 @@ import characters
 from cards import CARDS
 
 
+def side_of(number, face):
+    """'hero' or 'monster': the side of the card `number` with the face `face` up. A section may have its own side
+    (the moon sections of the werewolf, book p. 25); otherwise it is the side of the card."""
+    card = CARDS[number]
+    return card.sections[face].side or card.side
+
+
+def faction_of(number, face):
+    """
+    The set a face-up card belongs to, for "ally" and "enemy" (book p. 5, p. 26): the side ('hero' or 'monster'), except
+    for the werewolf, whose hero sections and monster sections are two different sets, both enemies of every other set.
+    """
+    side = side_of(number, face)
+    return 'werewolf-' + side if CARDS[number].name == 'werewolf' else side
+
+
 def hash2deck(d_hash):
     """
     Separates numbers and letter in the hash and creates
@@ -192,7 +208,13 @@ class Deck:
 
     def side(self, i=0):
         """'hero' or 'monster': the side of the i-th card (default: the top card)."""
-        return CARDS[self.cards[i][0]].side
+        number, face = self.cards[i]
+        return side_of(number, face)
+
+    def faction(self, i=0):
+        """The set of the i-th card (faction_of): 'hero', 'monster', 'werewolf-hero' or 'werewolf-monster'."""
+        number, face = self.cards[i]
+        return faction_of(number, face)
 
     def section(self, i=0):
         """The section (cardmodel.Section) of the i-th card that is face up (default: the top card)."""
@@ -200,8 +222,14 @@ class Deck:
         return CARDS[card[0]].sections[card[1]]
 
     def is_ally(self, i):
-        """True if the i-th card has the same side as the top card."""
-        return CARDS[self.cards[i][0]].side == CARDS[self.cards[0][0]].side
+        """True if the i-th card is of the same set as the top card (the active card of the row, see faction)."""
+        return self.same_faction(i, 0)
+
+    def same_faction(self, i, j):
+        """True if the i-th and the j-th card are of the same set, i.e. allies of each other."""
+        number_i, face_i = self.cards[i]
+        number_j, face_j = self.cards[j]
+        return faction_of(number_i, face_i) == faction_of(number_j, face_j)
 
     def is_invulnerable(self, i):
         """True if the i-th card shows the feature Invulnerability (book p. 16)."""

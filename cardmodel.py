@@ -50,7 +50,7 @@ ROTATION_ACTIONS = frozenset({'hit', 'arrow', 'maneuver', 'heal', 'resurrect', '
 POSITION_ACTIONS = frozenset({'delay', 'quicken', 'teleport'})
 FEATURE_STOPS = {'webs': POSITION_ACTIONS, 'venom': ROTATION_ACTIONS}
 REACTIONS = ('shield', 'dodge', 'fire')
-PROPS = ('rage', 'type')
+PROPS = ('rage',)
 
 
 class Action(NamedTuple):
@@ -75,8 +75,9 @@ class Section:
     life: str
     features: frozenset
     reactions: dict  # 'shield' | 'dodge' | 'fire' -> tuple of actions after the arrow; () is a block with no action
-    props: dict      # card specific values: 'rage', 'type'
+    props: dict      # card specific values: 'rage'
     rows: tuple      # tuple of rows, a row is a tuple of actions
+    side: 'str | None' = None  # the side of THIS section when it differs from the card's (werewolf, p. 25)
 
 
 @dataclass(frozen=True)
@@ -150,11 +151,13 @@ def sec(face, life, *rows, features=(), **named):
     """
     A section. A row is a list of actions. A named argument is a reaction when its name is in REACTIONS
     (shield=[rotate()]: the actions after the arrow, [] for none) and a property of the section otherwise
-    (rage=2). An unknown name is found by validate_card().
+    (rage=2), except side='monster' (the section is of another side than its card: the moon sections of the werewolf,
+    book p. 25). An unknown name is found by validate_card().
     """
+    side = named.pop('side', None)
     reactions = {name: tuple(actions) for name, actions in named.items() if name in REACTIONS and actions is not None}
     props = {name: value for name, value in named.items() if name not in REACTIONS}
-    return Section(face, life, frozenset(features), reactions, props, tuple(tuple(row) for row in rows))
+    return Section(face, life, frozenset(features), reactions, props, tuple(tuple(row) for row in rows), side)
 
 
 def card(number, name, side, A, B, C, D):
@@ -220,6 +223,8 @@ def validate_card(card):
         for feature in sorted(section.features):
             if feature not in FEATURES:
                 problems.append(f'{where}: unknown feature {feature!r}')
+        if section.side is not None and section.side not in SIDES:
+            problems.append(f'{where}: unknown side {section.side!r}')
         for prop in section.props:
             if prop not in PROPS:
                 problems.append(f'{where}: unknown property {prop!r}')
