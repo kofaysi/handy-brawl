@@ -30,3 +30,31 @@ def test_format_table_has_one_row_per_policy():
     assert lines[0].startswith('| Policy')
     assert set(lines[1].replace('|', '').replace('-', '').replace(' ', '')) <= {':'}
     assert [line.split('|')[1].strip() for line in lines[2:]] == ['first', 'last', 'active', 'random']
+
+
+def test_study_with_characters_is_deterministic():
+    sets = ('huntress', 'vampire')
+    first = study.study([7], 3, ['first', 'active'], characters=sets)
+    assert first == study.study([7], 3, ['first', 'active'], characters=sets)
+    assert first['first']['games'] == 3
+
+
+def test_the_default_characters_are_the_cards_1_to_9():
+    # the study of 2026-12-26 was made with the warrior and the ogre: the default must not change
+    assert study.study([7], 3, ['first']) == study.study([7], 3, ['first'], characters=('warrior', 'ogre'))
+
+
+def test_the_cli_takes_character_sets_and_writes_one_table_for_each(tmp_path):
+    out = tmp_path / 'report.md'
+    assert study.main(['--seeds', '3', '--decks', '2', '--policies', 'first', '--characters', 'warrior,ogre',
+                       'huntress,spider', '--out', str(out)]) == 0
+    text = out.read_text(encoding='utf-8')
+    assert '### warrior, ogre' in text and '### huntress, spider' in text
+    assert text.count('| Policy |') == 2
+
+
+def test_the_cli_refuses_an_unknown_character_set():
+    import pytest
+    with pytest.raises(SystemExit) as e:
+        study.main(['--seeds', '3', '--decks', '1', '--characters', 'warrior,knight'])
+    assert e.value.code == 2

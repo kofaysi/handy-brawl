@@ -1,4 +1,7 @@
 """Guards: simulate.py gives the same result for the same seed, whatever the process or the run size."""
+import pytest
+
+import characters as characters_module
 import simulate
 
 
@@ -155,3 +158,45 @@ def test_a_deck_with_all_four_demon_cards_and_heroes_of_each_kind_plays_to_the_e
         for policy in ('first', 'active', 'random'):
             games = simulate.run(5, 1, policy, 200, hashes=[h], progress=False)
             assert games[0]['outcome'] in ('win', 'loss', 'stuck'), (h, policy, games[0]['outcome'])
+
+
+def mixed_hash(seed, index, per_character=2):
+    """A seeded deck with `per_character` cards of every character (all in section A), shuffled."""
+    import random
+    rng = random.Random(f'{seed}:{index}:mixed')
+    numbers = []
+    for name, cards_of in characters_module.CHARACTERS.items():
+        numbers += rng.sample(cards_of, min(per_character, len(cards_of)))
+    rng.shuffle(numbers)
+    return ''.join(f'{n}A' for n in numbers)
+
+
+def _play_mixed(decks, policies):
+    import deck
+    for index in range(decks):
+        h = mixed_hash(2026, index)
+        assert deck.validate_hash(h) == h
+        assert len({c[0] for c in deck.Deck(h).cards}) == 16
+        for policy in policies:
+            game = simulate.run(2026, 1, policy, 200, hashes=[h], progress=False)[0]
+            assert game['outcome'] in ('win', 'loss', 'stuck', 'max_turns'), (policy, h, game)
+
+
+def test_a_few_mixed_decks_of_every_character_play_to_the_end():
+    """Two cards of each of the eight characters in one deck (a hero or a monster on top): no exception, four policies."""
+    _play_mixed(3, simulate.POLICIES)
+
+
+@pytest.mark.slow
+def test_twenty_mixed_decks_of_every_character_play_to_the_end():
+    _play_mixed(20, simulate.POLICIES)
+
+
+@pytest.mark.slow
+def test_the_whole_card_set_in_one_deck_plays_its_first_turns():
+    """All 36 cards at once: a full game takes minutes (single menus have thousands of outcomes), so only 3 turns."""
+    for index in range(3):
+        h = simulate.random_deck_hash(2026, index, tuple(characters_module.CHARACTERS))
+        for policy in simulate.POLICIES:
+            game = simulate.run(2026, 1, policy, 3, hashes=[h], progress=False)[0]
+            assert game['outcome'] in ('win', 'loss', 'stuck', 'max_turns'), (policy, h, game)
