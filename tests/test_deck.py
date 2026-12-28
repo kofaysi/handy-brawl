@@ -43,7 +43,7 @@ def test_validate_hash_message_for_a_card_number_out_of_range():
 
 
 def test_validate_hash_message_for_a_card_number_without_data():
-    with pytest.raises(ValueError, match='Card 37 is not implemented yet'):
+    with pytest.raises(ValueError, match=r'Card 37 \(beastmaster\) is not implemented yet'):
         deck.validate_hash('37A6A11A')
 
 

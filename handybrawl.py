@@ -291,6 +291,8 @@ def move_deck(d, r, t):
                 last = abs(end_position - i)
                 ds_new.extend(d_new for n, ends in enumerate(per_step, 1) for d_new, stopped in ends
                               if stopped or n == last)
+            # No `not d.is_ally(i)` guard for the dodge here (hit_deck has one, huntress-check.md R12): a move of an own
+            # card also offers its dodge (pre-existing; with the Beastmaster also a dodge assist of 41). Not changed.
             ds_new.extend(d_new for d_new in reaction_results(d, i, 'dodge') if d_new is not d)
             if d.side(0) == 'monster':
                 break

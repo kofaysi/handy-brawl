@@ -12,7 +12,7 @@ This module must not import the engine or colorama (the engine imports this modu
 from cardmodel import (HERO, MONSTER, HEALTHY, WOUNDED, EXHAUSTED, ANY, ENEMY, ALLY, BOTH, INF,
                        hit, delay, quicken, push, pull, heal, resurrect, maneuver, rotate, flip, arrow, inspire,
                        teleport, ablaze, fireball, claws, claws_odd, claws_even, void, death, pay_fire, rage_count,
-                       exhausted_count, swarm, sec, card)
+                       exhausted_count, swarm, slot_action, assist_action, assist_reaction, sec, card)
 
 CARDS = {c.number: c for c in (
     # card 1
@@ -285,9 +285,62 @@ CARDS = {c.number: c for c in (
         sec('D', EXHAUSTED, [rage_count(4, void())],
             [rage_count(3, pull(5, ENEMY), hit(1, ENEMY), pull(5, ENEMY), hit(1, ENEMY), rotate())],
             [pull(5, ENEMY), hit(1, ENEMY), rotate()], shield=[rotate()], rage=1)),
+    # card 37. The Beastmaster cards (beastmaster-check.md C1-C20): 37-39 A and B healthy, C wounded, D exhausted (two
+    # hits each, p. 31); the action placeholder is slot_action(), the reaction placeholder of A and C is the reaction
+    # `slot` (its row after the arrow). 40 and 41 are her animal cards: four exhausted sections (p. 31); their rows are
+    # offers (assist_action, cost 'free', 'rotate' or 'flip' of the animal card) and one plain row, played only when the
+    # animal card is on top (user D4); the reaction assist is `assist=[assist_reaction(cost, 'shield' or 'dodge')]`.
+    card(37, 'beastmaster', HERO,
+        sec('A', HEALTHY, [slot_action(), slot_action(), rotate()], [teleport(ENEMY), slot_action()],
+            [teleport(ALLY), slot_action()], slot=[slot_action(), rotate()]),
+        sec('B', HEALTHY, [slot_action(), slot_action(), rotate()], [hit(2, ANY), slot_action()],
+            [maneuver(), arrow(1)]),
+        sec('C', WOUNDED, [slot_action(), hit(2, ANY)], [quicken(2, ANY), slot_action()], [maneuver(), slot_action()],
+            slot=[slot_action()]),
+        sec('D', EXHAUSTED, [hit(2, ANY), slot_action()], [slot_action(), slot_action()], [maneuver(), maneuver()])),
+    # card 38
+    card(38, 'beastmaster', HERO,
+        sec('A', HEALTHY, [slot_action(), slot_action(), rotate()], [slot_action(), hit(2, ANY)],
+            [delay(2, ANY), slot_action()], slot=[slot_action(), rotate()]),
+        sec('B', HEALTHY, [slot_action(), quicken(2, ANY)], [hit(2, ANY), slot_action()], [maneuver(), rotate()]),
+        sec('C', WOUNDED, [slot_action(), hit(1, ANY)], [slot_action(), slot_action()], [teleport(ALLY)],
+            slot=[slot_action()]),
+        sec('D', EXHAUSTED, [quicken(1, ANY), delay(1, ANY)], [slot_action(), slot_action()],
+            [teleport(ENEMY), slot_action()])),
+    # card 39
+    card(39, 'beastmaster', HERO,
+        sec('A', HEALTHY, [hit(2, ANY), slot_action(), rotate()], [teleport(ENEMY), slot_action()],
+            [slot_action(), maneuver()], slot=[slot_action(), rotate()]),
+        sec('B', HEALTHY, [maneuver(), teleport(ALLY), rotate()], [teleport(ENEMY), slot_action()],
+            [slot_action(), slot_action()]),
+        sec('C', WOUNDED, [slot_action(), maneuver()], [arrow(1), slot_action()], [slot_action(), teleport(ALLY)],
+            slot=[slot_action()]),
+        sec('D', EXHAUSTED, [quicken(2, ENEMY), slot_action(), delay(2, ENEMY)], [slot_action(), slot_action()],
+            [teleport(ENEMY), slot_action()])),
+    # card 40 (the paw numbers 1, 0, 2, 3 of A, B, C, D are not data, p. 31). D row 1: no second arrow, so no cost;
+    # the animal card rotates after the claws (then='rotate', user D1, E37)
+    card(40, 'beastmaster', HERO,
+        sec('A', EXHAUSTED, [assist_action('rotate', claws(2, ENEMY))], [assist_action('free', hit(1, ANY))],
+            [assist_action('free', quicken(1, ALLY))], [flip()], assist=[assist_reaction('rotate', 'shield')]),
+        sec('B', EXHAUSTED, [assist_action('free', quicken(1, ALLY))], [rotate()]),
+        sec('C', EXHAUSTED, [assist_action('flip', claws(2, ENEMY))], [assist_action('free', hit(1, ANY))],
+            [assist_action('free', quicken(1, ALLY))], [rotate()], assist=[assist_reaction('flip', 'shield')]),
+        sec('D', EXHAUSTED, [assist_action('free', claws(3, ENEMY), then='rotate')],
+            [assist_action('rotate', teleport(BOTH))], [assist_action('free', hit(2, ANY))], [teleport(ALLY)],
+            assist=[assist_reaction('rotate', 'shield')])),
+    # card 41. The printed card, not the book pictures of pp. 32-33 (E35). D: the trap; row 3 as 40 D row 1 (D1, E37)
+    card(41, 'beastmaster', HERO,
+        sec('A', EXHAUSTED, [assist_action('rotate', arrow(1))], [assist_action('free', delay(1, ENEMY))], [flip()],
+            assist=[assist_reaction('rotate', 'dodge')]),
+        sec('B', EXHAUSTED, [assist_action('free', delay(1, ENEMY))], [rotate()]),
+        sec('C', EXHAUSTED, [assist_action('flip', arrow(1))], [assist_action('flip', heal(ANY))],
+            [assist_action('free', delay(1, ENEMY))], [rotate()], assist=[assist_reaction('flip', 'dodge')]),
+        sec('D', EXHAUSTED, [assist_action('rotate', arrow(1))], [assist_action('flip', resurrect(ANY))],
+            [assist_action('free', teleport(ENEMY), then='rotate')], [delay(1, ENEMY)], features=('trap',),
+            assist=[assist_reaction('rotate', 'dodge')])),
     # card 42. The Sentient Verdancy cards (verdancy-check.md C1-C16): A healthy, B exhausted, C and D wounded (a
     # damaged healthy card may turn to either, p. 34); C and D carry Weight (heavy); A, C and D have the on-damage
-    # reaction (damage=[...], p. 35). The cards 37-41 (the Beastmaster) come later. 42 A follows the printed card (C1).
+    # reaction (damage=[...], p. 35). 42 A follows the printed card (C1).
     card(42, 'verdancy', MONSTER,
         sec('A', HEALTHY, [hit(INF, ALLY), heal(ALLY)], [resurrect(ALLY)],
             damage=[push(INF, ENEMY), push(INF, ENEMY)]),

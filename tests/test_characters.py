@@ -19,10 +19,11 @@ def test_characters_agree_with_card_data():
 
 def test_the_registry_lists_the_known_characters_in_card_order():
     assert list(characters.CHARACTERS) == ['warrior', 'ogre', 'huntress', 'vampire', 'pyromancer', 'spider',
-                                           'werewolf', 'demon', 'verdancy']
+                                           'werewolf', 'demon', 'beastmaster', 'verdancy']
     assert characters.CHARACTERS['warrior'] == (1, 2, 3, 4, 5)
     assert characters.CHARACTERS['werewolf'] == (28, 29, 30, 31, 32)  # one set: the sun and the moon sections (p. 25)
     assert characters.CHARACTERS['demon'] == (33, 34, 35, 36)
+    assert characters.CHARACTERS['beastmaster'] == (37, 38, 39, 40, 41)  # her animal cards 40, 41 too (p. 31)
     assert characters.CHARACTERS['verdancy'] == (42, 43, 44, 45)
 
 
@@ -46,9 +47,9 @@ def test_unimplemented_reason():
     assert characters.unimplemented_reason(36) is None
     assert characters.unimplemented_reason(42) is None
     assert characters.unimplemented_reason(45) is None
-    # 37-41 have no data yet (a gap below the last card): the message names the card, not the range
-    assert characters.unimplemented_reason(37) == 'Card 37 is not implemented yet.'
-    assert characters.unimplemented_reason(41) == 'Card 41 is not implemented yet.'
+    # 37-41 have data, the character is not playable yet
+    assert characters.unimplemented_reason(37) == 'Card 37 (beastmaster) is not implemented yet.'
+    assert characters.unimplemented_reason(41) == 'Card 41 (beastmaster) is not implemented yet.'
     assert 'range 1 to 45' in characters.unimplemented_reason(46)
     assert 'range 1 to 45' in characters.unimplemented_reason(0)
 
@@ -99,7 +100,7 @@ def test_verdancy_cards_are_playable():
 def test_validate_hash_keeps_range_message():
     with pytest.raises(ValueError, match='1 to 45'):
         deck.validate_hash('46A')
-    with pytest.raises(ValueError, match='Card 37 is not implemented yet'):
+    with pytest.raises(ValueError, match=r'Card 37 \(beastmaster\) is not implemented yet'):
         deck.validate_hash('37A')
 
 

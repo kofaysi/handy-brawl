@@ -35,6 +35,7 @@ card_colours = dict(warrior=Fore.BLUE,
                     spider=Fore.LIGHTMAGENTA_EX,
                     werewolf=Fore.LIGHTBLACK_EX,
                     demon=Fore.LIGHTCYAN_EX,
+                    beastmaster=Fore.YELLOW,   # the brown border of her cards
                     verdancy=Fore.CYAN)
 
 card_status_symbols = dict(healthy='◼', wounded='⬓', exhausted='◻')

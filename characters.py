@@ -35,7 +35,7 @@ def implemented_cards() -> list[int]:
 def unimplemented_reason(n: int) -> str | None:
     """None for a card that can be played, else a sentence that says why not."""
     if n not in CARDS:
-        if 1 <= n < LAST_CARD:   # a gap in the numbers: a character whose cards are not written yet (37-41)
+        if 1 <= n < LAST_CARD:   # a gap in the numbers: a character whose cards are not written yet (none today)
             return f'Card {n} is not implemented yet.'
         return f'Card numbers must be in the range 1 to {LAST_CARD}.'
     name = CARDS[n].name

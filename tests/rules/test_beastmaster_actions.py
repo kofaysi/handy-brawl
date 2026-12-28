@@ -6,10 +6,10 @@ never change that state". Rulings of the user (2026-12-28): D2 a maneuver may ro
 exhausted), a resurrect may not take one; D4 an animal card on top may play its plain row or no row, never an assist
 row, then it goes to the bottom.
 
-The card data of the Beastmaster (37-41) is written in Task 9. These tests use small made-up cards with the numbers
-37-41, put into cards.CARDS with monkeypatch: 37-39 like the printed hero cards (A and B healthy, C wounded, D
-exhausted), 40 and 41 as animal cards (four exhausted sections). The expected decks are worked out by hand from the
-rules above.
+The printed cards 37-41 (cards.py, Task 9) are checked and played at the end of this file. The other tests use small
+made-up cards with the numbers 37-41, put into cards.CARDS with monkeypatch: 37-39 like the printed hero cards (A and B
+healthy, C wounded, D exhausted), 40 and 41 as animal cards (four exhausted sections). The expected decks are worked out
+by hand from the rules above.
 
 The action assists (pp. 31-32, beastmaster-check.md R8-R15, "The data shape of the assists"): an action placeholder
 `slot_action()` of a Beastmaster row may become the action of one `assist_action(cost, action)` row of an animal card
@@ -499,8 +499,14 @@ def test_example_p33_reaction_assist_then_action_assist_by_another_animal(monkey
     assert '17C41B37B38A40A16A' in result     # 37 dodges with 41 (37 is the target)
     # 38 with the dodge of 41 is not offered: 38 is not the target (step 2)
     assert '17C41B37A38B40A16A' not in result
-    # step 4: after the block of 40 the slot cannot be filled by 40 (its quicken 1 ally from 40 B: 38 <-> 37 is above)
-    assert not any(h.startswith('17C41A37A38B40B') and h != '17C41A37A38B40B16A' for h in result)
+    # step 4: after the block of 40 only 41 offers its action assists (arrow, rotate cost; delay 1 enemy, free); the
+    # quicken 1 ally of 40 B is not offered (40 has assisted)
+    blocked = deck.Deck(step3)
+    blocked.assisted = (40,)
+    assert hb.assist_offers(blocked, 3, 'action') == [(1, cm.assist_action('rotate', arrow(1))),
+                                                       (1, cm.assist_action('free', delay(1, ENEMY)))]
+    blocked.assisted = ()
+    assert (4, cm.assist_action('free', quicken(1, ALLY))) in hb.assist_offers(blocked, 3, 'action')
 
     # step 7: the turn ends, 17 goes to the bottom, every animal card may assist again
     def pick_the_book(menu):
@@ -645,3 +651,127 @@ def test_reaction_assists_are_valid_card_data_and_have_a_menu_text(monkeypatch):
     assert display.describe_card([37, 'A']) == ('Playing 37A (beastmaster, healthy, '
                                                 'slot (a block or dodge assist) -> slot (an action assist) ⟳):')
     assert display.describe_card([40, 'A']) == 'Playing 40A (beastmaster, exhausted, assist (cost ⟳ rotate) -> block):'
+
+
+# ---------------------------------------------------------------- the printed cards 37-41 (Task 9)
+
+# beastmaster-check.md Table C, read again from gamerules/2.5_-_a4.pdf (PDF page 9 = A/B, page 10 = C/D). Row 1 first;
+# the lower half (B, D) upside down: row 1 is the row next to the health icon, its icons read from right to left.
+# Every hit, heal and resurrect on 37-41 is white (any); quicken and delay are white on 37-38, black on 39 D and the
+# animal cards, brown (ally) for the quicken 1 of card 40; maneuver is ally; teleport by its two colours.
+# Notation: (life, slot row or None, rows, reaction assist or None); trap only on 41 D.
+sA = cm.slot_action
+
+
+def AA(cost, action, then=None):
+    return cm.assist_action(cost, action, then)
+
+
+PRINTED = {
+    37: dict(A=('healthy', [sA(), rotate()], [[sA(), sA(), rotate()], [teleport(ENEMY), sA()], [teleport(ALLY), sA()]],
+                None),
+             B=('healthy', None, [[sA(), sA(), rotate()], [hit(2, ANY), sA()], [cm.maneuver(), arrow(1)]], None),
+             C=('wounded', [sA()], [[sA(), hit(2, ANY)], [quicken(2, ANY), sA()], [cm.maneuver(), sA()]], None),
+             D=('exhausted', None, [[hit(2, ANY), sA()], [sA(), sA()], [cm.maneuver(), cm.maneuver()]], None)),
+    38: dict(A=('healthy', [sA(), rotate()], [[sA(), sA(), rotate()], [sA(), hit(2, ANY)], [delay(2, ANY), sA()]],
+                None),
+             B=('healthy', None, [[sA(), quicken(2, ANY)], [hit(2, ANY), sA()], [cm.maneuver(), rotate()]], None),
+             C=('wounded', [sA()], [[sA(), hit(1, ANY)], [sA(), sA()], [teleport(ALLY)]], None),
+             D=('exhausted', None, [[quicken(1, ANY), delay(1, ANY)], [sA(), sA()], [teleport(ENEMY), sA()]], None)),
+    39: dict(A=('healthy', [sA(), rotate()], [[hit(2, ANY), sA(), rotate()], [teleport(ENEMY), sA()],
+                                              [sA(), cm.maneuver()]], None),
+             B=('healthy', None, [[cm.maneuver(), teleport(ALLY), rotate()], [teleport(ENEMY), sA()], [sA(), sA()]],
+                None),
+             C=('wounded', [sA()], [[sA(), cm.maneuver()], [arrow(1), sA()], [sA(), teleport(ALLY)]], None),
+             D=('exhausted', None, [[quicken(2, ENEMY), sA(), delay(2, ENEMY)], [sA(), sA()], [teleport(ENEMY), sA()]],
+                None)),
+    40: dict(A=('exhausted', None, [[AA('rotate', claws(2, ENEMY))], [AA('free', hit(1, ANY))],
+                                    [AA('free', quicken(1, ALLY))], [flip()]], ('rotate', 'shield')),
+             B=('exhausted', None, [[AA('free', quicken(1, ALLY))], [rotate()]], None),
+             C=('exhausted', None, [[AA('flip', claws(2, ENEMY))], [AA('free', hit(1, ANY))],
+                                    [AA('free', quicken(1, ALLY))], [rotate()]], ('flip', 'shield')),
+             D=('exhausted', None, [[AA('free', claws(3, ENEMY), then='rotate')], [AA('rotate', teleport(cm.BOTH))],
+                                    [AA('free', hit(2, ANY))], [teleport(ALLY)]], ('rotate', 'shield'))),
+    41: dict(A=('exhausted', None, [[AA('rotate', arrow(1))], [AA('free', delay(1, ENEMY))], [flip()]],
+                ('rotate', 'dodge')),
+             B=('exhausted', None, [[AA('free', delay(1, ENEMY))], [rotate()]], None),
+             C=('exhausted', None, [[AA('flip', arrow(1))], [AA('flip', cm.heal(ANY))], [AA('free', delay(1, ENEMY))],
+                                    [rotate()]], ('flip', 'dodge')),
+             D=('exhausted', None, [[AA('rotate', arrow(1))], [AA('flip', cm.resurrect(ANY))],
+                                    [AA('free', teleport(ENEMY), then='rotate')], [delay(1, ENEMY)]],
+                ('rotate', 'dodge'))),
+}
+
+
+def test_the_beastmaster_cards_match_the_printed_cards():
+    wrong = []
+    for number, faces in PRINTED.items():
+        c = cards.CARDS[number]
+        if (c.name, c.side) != ('beastmaster', 'hero'):
+            wrong.append(f'{number} name/side')
+        assert validate_card(c) == [], number
+        for face, (life, slot, rows, offer) in faces.items():
+            section = c.sections[face]
+            if [list(row) for row in section.rows] != [list(row) for row in rows]:
+                wrong.append(f'{number}{face} rows')
+            if section.life != life:
+                wrong.append(f'{number}{face} life')
+            trap = number == 41 and face == 'D'
+            if section.features != (frozenset({'trap'}) if trap else frozenset()):
+                wrong.append(f'{number}{face} feature')
+            if section.props or section.side is not None:
+                wrong.append(f'{number}{face} property/side')
+            expected = {}
+            if slot is not None:
+                expected['slot'] = tuple(slot)
+            if offer is not None:
+                expected['assist'] = (cm.assist_reaction(*offer),)
+            if section.reactions != expected:
+                wrong.append(f'{number}{face} reaction')
+    assert wrong == []
+
+
+# ---------------------------------------------------------------- the real cards 37-41 in play (worked out by hand)
+
+def test_the_quicken_of_40_moves_only_an_ally():
+    # 40 A row 3: assist (free) -> quicken 1 ally (the brown stopwatch). 37 A row 1: slot, slot, rotate. Deck 37A 38A
+    # 40A 16A: the quicken from 37 may move 40 (place 2) up over 38; 38 (place 1) cannot go to place 0. 16 is an enemy:
+    # the brown colour never moves it. The second slot stays empty (40 has assisted, no 41), then 37 A -> 37 B.
+    result = outcomes('37A38A40A16A')
+    assert '37B40A38A16A' in result
+    assert '37B38A16A40A' not in result
+
+
+def test_the_claws_of_40d_then_the_animal_card_rotates_d1():
+    # 40 D row 1: assist (free) -> claws 3 enemy, then 40 rotates (user D1, E37). 37 A row 1: slot, slot, rotate. Deck
+    # 37A 40D 16A: the claws from 37 reach places 1-2: 40 is an exhausted ally, 16 A (healthy) -> 16 C (its only
+    # wounded section). 40 D -> 40 C also when the claws is skipped. 37 A -> 37 B.
+    result = outcomes('37A40D16A')
+    assert '37B40C16C' in result   # claws, then 40 rotates
+    assert '37B40C16A' in result   # claws skipped, 40 rotates anyway
+    assert '37B40D16C' in result   # 40 D row 3: hit 2 any (free), no rotate
+
+
+def test_an_animal_card_on_top_plays_its_printed_plain_row():
+    # User D4 (R7): 40 A on top plays its plain row "flip" (40 A -> 40 C) or no row; 41 D its row "delay 1 enemy".
+    assert outcomes('40A37A16A') == sorted(['40A37A16A', '40C37A16A'])
+    assert outcomes('41D37A16A38A') == sorted(['41D37A16A38A', '41D37A38A16A'])
+
+
+def test_the_trap_of_41d_damages_an_enemy_moved_over_it():
+    # R21: 41 D has the trap. 38 D row 1: quicken 1 any, delay 1 any. Deck 38D 41D 16A: the quicken moves 16 A up over
+    # 41 D: 16 A -> 16 C.
+    assert '38D16C41D' in outcomes('38D41D16A')
+
+
+def test_a_hero_hit_on_its_own_beastmaster_card_may_be_blocked_with_an_assist():
+    # Provisional ruling (claude, 2026-12-28, beastmaster-check.md R25, E42): the book is silent; the engine lets a hero
+    # block its own hit, so a white hit (any) on an own Beastmaster card also offers its slot block. 37 B row 2: hit 2
+    # any, slot. Deck 37B 38A 40A 16A: the only target in range 2 is 38 (40 is exhausted). 38 blocks with the block of
+    # 40 A (40 A -> 40 B), the slot of 38 stays empty (40 has assisted, no 41), 38 A -> 38 B; the slot of 37 stays
+    # empty.
+    result = outcomes('37B38A40A16A')
+    assert '37B38C40A16A' in result   # 38 takes the hit
+    assert '37B38B40B16A' in result   # 38 blocks with 40
+    blocked = [d for d in hb.play_card(deck.Deck('37B38A40A16A')) if d.hash_str == '37B38B40B16A']
+    assert [d.assisted for d in blocked] == [(40,)]
