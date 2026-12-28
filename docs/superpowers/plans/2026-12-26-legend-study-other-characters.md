@@ -244,6 +244,8 @@ Same procedure as Tasks 7 and 8: one fix task per decided group, then a close ta
 
 - [x] **Steps:** fix groups: flip (3bf665b), card data (60c331c), Invulnerability (fb97b30), Exhaustion condition (77a5659), monster pull stops at a trap-made heavy card (4fc736a, with a huntress golden re-record 303a1b5 because the user's R13 decision changed that game), close (9f4c819 `feat: the vampire is playable`). *(Done. Note: the vampire golden does not show a resurrect or a met Exhaustion condition; the rules tests cover them. Parked Minors are in the ledger.)*
 
+> **Tasks 11-14 below are replaced by `2026-12-28-remaining-characters.md`** (decided 2026-12-28: Claude checks alone and asks only about doubts; the cursed and the werewolf are one character; mistakes of the official material go to `docs/rules/rulebook-errata.md`). Do not run them from here.
+
 ### Task 11: Check task, pyromancer and spider (cards 19-27)
 
 Two characters because they are a hero/monster pair (the 2023 logs have no game of them). Do them in this order: spider first for the monster side only if the user wants it (ask: "which of the two first?"), otherwise pyromancer first.
