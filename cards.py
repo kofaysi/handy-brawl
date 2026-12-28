@@ -11,7 +11,7 @@ This module must not import the engine or colorama (the engine imports this modu
 """
 from cardmodel import (HERO, MONSTER, HEALTHY, WOUNDED, EXHAUSTED, ANY, ENEMY, ALLY, SELF, BOTH, INF,
                        hit, delay, quicken, push, pull, heal, resurrect, maneuver, rotate, flip, arrow, inspire,
-                       teleport, ablaze, fireball, claws, void, death, pay_fire, count_rage, wounded_count, swarm,
+                       teleport, ablaze, fireball, claws, void, death, pay_fire, count_rage, exhausted_count, swarm,
                        sec, card)
 
 CARDS = {c.number: c for c in (
@@ -121,12 +121,12 @@ CARDS = {c.number: c for c in (
         sec('D', WOUNDED, [pull(5, ALLY), flip()], [pull(INF, ALLY)])),
     # card 18
     card(18, 'vampire', MONSTER,
-        sec('A', HEALTHY, [wounded_count(2, resurrect(ALLY), resurrect(ALLY), resurrect(ALLY), rotate())],
+        sec('A', HEALTHY, [exhausted_count(2, resurrect(ALLY), resurrect(ALLY), resurrect(ALLY), rotate())],
             [hit(INF, ENEMY), push(5, ENEMY)], features=('invulnerability',), shield=[]),
-        sec('B', HEALTHY, [wounded_count(2, resurrect(ALLY), resurrect(ALLY), resurrect(ALLY), flip())],
+        sec('B', HEALTHY, [exhausted_count(2, resurrect(ALLY), resurrect(ALLY), resurrect(ALLY), flip())],
             [push(INF, ENEMY), push(INF, ENEMY)], features=('heavy',), shield=[]),
         sec('C', EXHAUSTED, [push(INF, ENEMY), push(INF, ENEMY)]),
-        sec('D', WOUNDED, [wounded_count(2, resurrect(ALLY), resurrect(ALLY), resurrect(ALLY), rotate())],
+        sec('D', WOUNDED, [exhausted_count(2, resurrect(ALLY), resurrect(ALLY), resurrect(ALLY), rotate())],
             [hit(INF, ENEMY)], features=('heavy',), shield=[])),
     # card 19
     card(19, 'pyromancer', HERO,

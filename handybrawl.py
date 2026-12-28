@@ -206,12 +206,19 @@ def make_copy(d):
     d_new = deck.Deck([[card[0], card[1]] for card in d.cards])
     d_new.actions = list(d.actions)
     d_new.prev = d.prev
+    d_new.above = d.above  # the cards above an inspired card never change while it acts (see _tail)
     return d_new
 
 
 def _tail(d, i):
-    """A new deck of copies of the cards from the i-th card down. The deck d does not change."""
-    return deck.Deck([[card[0], card[1]] for card in d.cards[i:]])
+    """
+    A new deck of copies of the cards from the i-th card down. The deck d does not change.
+    The cards above (also the ones hidden from d itself) go to `above` of the tail: a condition still counts them
+    (book p. 5: the cards above an inspired card "are still taken into consideration when e.g. checking conditions").
+    """
+    tail = deck.Deck([[card[0], card[1]] for card in d.cards[i:]])
+    tail.above = d.above + [[card[0], card[1]] for card in d.cards[:i]]
+    return tail
 
 
 def _range_of(amount, d):
@@ -884,6 +891,45 @@ def menu_key(d_i):
     return status.get('hero'), -status.get('monster'), d_i.hash_str
 
 
+def exhausted_allies(d, actor=0):
+    """
+    The number of OTHER exhausted ally cards of the card `actor` in the whole deck (book p. 16): every card of d but the
+    actor, and the cards above an inspired card (d.above, see _tail), which still count (p. 5, p. 15 step 3).
+    """
+    side = d.side(actor)
+    below = sum(1 for i in range(len(d))
+                if i != actor and d.side(i) == side and d.section(i).life == 'exhausted')
+    above = sum(1 for number, face in d.above
+                if CARDS[number].side == side and CARDS[number].sections[face].life == 'exhausted')
+    return below + above
+
+
+def exhausted_condition_deck(d, a, actor=0):
+    """
+    The condition Exhaustion (red icon with the tombstone and "X+", card 18).
+
+    Game rules applicable:
+        "Activate, if enough exhausted cards. ... The condition is met only if X or more OTHER [exhausted] ally cards
+        are present in the deck" (p. 16). Met: the actions after it are played (resurrect x3, rotate or flip). Not met:
+        no result, so the monster goes on with the next row (p. 10, play_card).
+    The actions after the condition are played as in a monster row: one after the other on every deck made so far;
+    an action without a result (a resurrect with no exhausted ally below the card, p. 15 step 5) is skipped.
+
+    :param d: the current deck
+    :param a: the action 'exhausted' (amount = X, then = the actions after it)
+    :param actor: the index of the card that acts
+    :return: the new decks, [] if the condition is not met
+    """
+    if exhausted_allies(d, actor) < a.amount:
+        return []
+    decks = [d]
+    for action in a.then:
+        decks_new = [d_new for deck_j in decks for d_new in play_action(deck_j, action, actor)]
+        if decks_new:
+            decks = get_unique_items(decks_new)
+    return [d_j for d_j in decks if d_j is not d]
+
+
 def death_deck(d, t):
     """The action 'death': rules pending, so it is refused."""
     raise NotImplementedError("The action 'death' is not implemented yet.")
@@ -902,7 +948,7 @@ def claws_deck(d, r, t):
 
 # ---------------------------------------------------------------- the action table
 # One small named function per action name: the deck, the action and the card that acts (registry.py).
-# Without a handler (the conditions pay fire / count rage / wounded / swarm, ablaze, fireball) the action is
+# Without a handler (the conditions pay fire / count rage / swarm, ablaze, fireball) the action is
 # refused with NotImplementedError. The functions of claws, void and death refuse it the same way (rules pending).
 
 @handler('hit')
@@ -968,6 +1014,11 @@ def _play_inspire(d, a, actor):
 @handler('teleport')
 def _play_teleport(d, a, actor):
     return teleport_deck(d, t=a.target)
+
+
+@handler('exhausted')
+def _play_exhausted(d, a, actor):
+    return exhausted_condition_deck(d, a, actor)  # the condition Exhaustion: X or more other exhausted allies
 
 
 @handler('death')

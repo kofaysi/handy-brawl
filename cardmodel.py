@@ -53,7 +53,7 @@ PROPS = ('rage', 'type')
 
 
 class Action(NamedTuple):
-    """One action of a row. `then` holds the actions of a condition (pay fire, count rage, wounded, swarm)."""
+    """One action of a row. `then` holds the actions of a condition (pay fire, count rage, exhausted, swarm)."""
     name: str
     amount: 'int | str | None' = None
     target: 'str | None' = None
@@ -111,7 +111,7 @@ ACTION_SPECS = {s.name: s for s in (
     _spec('death', 'all', (ENEMY,)),
     _spec('pay fire', 'int', nested=True),
     _spec('count rage', 'compare', nested=True),
-    _spec('wounded', 'compare', nested=True),
+    _spec('exhausted', 'int', nested=True),
     _spec('swarm', 'none', nested=True),
 )}
 
@@ -141,7 +141,7 @@ def death(): return Action('death', ALL, ENEMY)
 # the conditions: an amount and the actions that follow
 def pay_fire(cost, *then): return Action('pay fire', cost, None, tuple(then))
 def count_rage(threshold, *then): return Action('count rage', f'>{threshold}', None, tuple(then))
-def wounded_count(threshold, *then): return Action('wounded', f'>{threshold}', None, tuple(then))
+def exhausted_count(at_least, *then): return Action('exhausted', at_least, None, tuple(then))  # p. 16: X or more
 def swarm(*then): return Action('swarm', None, None, tuple(then))
 
 

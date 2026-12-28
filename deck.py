@@ -142,6 +142,10 @@ class Deck:
         # self.origin = Deck()  # The origin can be assigned without initialisation.
         self.actions = []
         self.prev = None
+        # The cards above an inspired card: an inspire plays the card on a tail of the deck (handybrawl._tail), the
+        # cards above it "don't exist" for its actions, but they still count for the conditions (book p. 5, p. 15).
+        # Only the condition 'exhausted' reads it. It is not part of the hash or of ==.
+        self.above = []
 
     def __eq__(self, other):
         # use 'is' to compare for identity of two deck objects

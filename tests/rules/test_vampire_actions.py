@@ -14,7 +14,8 @@ import cards
 import deck
 import handybrawl as hb
 from cardmodel import (Action, ENEMY, ALLY, INF, HEALTHY, WOUNDED, hit, pull, push, inspire, resurrect, rotate, flip,
-                       wounded_count, sec)
+                       exhausted_count, sec)
+import simulate
 from helpers import outcomes
 
 
@@ -59,8 +60,8 @@ def test_vampire_flip_of_17d_follows_the_pull_5_of_its_row():
 # ---------------------------------------------------------------- card data (table C: C2, C6, C9, C16)
 
 # The four sections of Task 10.2, written by hand from the printed v2.5 cards (PDF page 3 = sides A/B, PDF page 4 =
-# sides C/D, checked at 400 dpi, bottom sections read upside down). 18 D keeps the data of the current file in the
-# unchanged parts: its row 1 (the exhaustion condition) is built in Task 10.4 and its feature stays (C13 is Task 10.3).
+# sides C/D, checked at 400 dpi, bottom sections read upside down). 18 D row 1 is the exhaustion condition of
+# Task 10.4 (R11: 2 or more other exhausted allies) and its feature stays heavy (C13 is Task 10.3).
 PRINTED_V25_VAMPIRE = {
     # card 15 B: healthy; row 1: pull 3 ally, pull 3 ally; row 2: hit 3, hit 3, hit 3 (black), flip (C2)
     (15, 'B'): sec('B', HEALTHY, [pull(3, ALLY), pull(3, ALLY)], [hit(3, ENEMY), hit(3, ENEMY), hit(3, ENEMY), flip()]),
@@ -68,9 +69,9 @@ PRINTED_V25_VAMPIRE = {
     (16, 'B'): sec('B', HEALTHY, [inspire(ALLY), inspire(ALLY), rotate()]),
     # card 17 A: healthy; row 1: pull 3 (black), hit 1 (black), push 3 (black), rotate; row 2: pull 5 (green), rotate (C9)
     (17, 'A'): sec('A', HEALTHY, [pull(3, ENEMY), hit(1, ENEMY), push(3, ENEMY), rotate()], [pull(5, ALLY), rotate()]),
-    # card 18 D: wounded, heavy, block (no action after it); row 1: the condition (unchanged here), resurrect x3,
+    # card 18 D: wounded, heavy, block (no action after it); row 1: the condition exhausted 2+ (R11), resurrect x3,
     # rotate; row 2: hit inf (black) (C16)
-    (18, 'D'): sec('D', WOUNDED, [wounded_count(2, resurrect(ALLY), resurrect(ALLY), resurrect(ALLY), rotate())],
+    (18, 'D'): sec('D', WOUNDED, [exhausted_count(2, resurrect(ALLY), resurrect(ALLY), resurrect(ALLY), rotate())],
                    [hit(INF, ENEMY)], features=('heavy',), shield=[]),
 }
 
@@ -229,3 +230,111 @@ def test_vampire_trap_does_not_damage_18a_pulled_over_it(monkeypatch):
     outs = outcomes('15B10A1A18A')
     assert '15B18A10A1A' in outs
     assert not [h for h in outs if '18D' in h or '18C' in h]
+
+
+# ---------------------------------------------------------------- the condition Exhaustion (R11, R12, C13, C14, C16)
+# Book p. 16: "Conditional icons - Red Background. Activate, if enough exhausted cards. ... The condition is met only if
+# X or more OTHER [exhausted] ally cards are present in the deck." The red icon of cards 18 A, 18 B, 18 D shows "2+".
+# p. 10: a monster "must activate the first row of actions for which the condition is met" and the row must change at
+# least 1 other card; else the next row. p. 14 (resurrect): the closest exhausted ally card goes to its section A.
+# p. 15 (inspire, steps 3-5) and p. 5 (nested activations): the cards above an inspired card still count for the
+# condition, but the resurrects only reach the cards below the active card.
+# Faces used (cards.py): 15 A healthy, 15 D exhausted; 16 D exhausted (row 1: inspire ally); 17 A healthy,
+# 17 C exhausted; 18 A healthy (row 1: condition, resurrect x3, rotate; row 2: hit inf, push 5), 18 B healthy (row 1:
+# condition, resurrect x3, flip), 18 D wounded (row 1: condition, resurrect x3, rotate; row 2: hit inf);
+# warrior 1 A healthy, 1 D wounded, 1 C exhausted; 2 A healthy, 2 D wounded.
+
+def _condition(then_last):
+    return Action('exhausted', 2, None, (resurrect(ALLY), resurrect(ALLY), resurrect(ALLY), then_last))
+
+
+def test_vampire_18_condition_data_is_exhausted_2_or_more():
+    # R11, C13, C14, C16: the action is `exhausted` with the amount 2 ("2 or more"), not `wounded` with '>2'.
+    sections = cards.CARDS[18].sections
+    assert sections['A'].rows[0] == (_condition(rotate()),)
+    assert sections['B'].rows[0] == (_condition(flip()),)
+    assert sections['D'].rows[0] == (_condition(rotate()),)
+    assert exhausted_count(2, rotate()) == Action('exhausted', 2, None, (rotate(),))
+    assert cardmodel.validate_card(cards.CARDS[18]) == []
+
+
+def test_vampire_18a_condition_not_met_plays_row_2():
+    # R11, p. 16 + p. 10. Deck 18A 15A 1A 2A: no exhausted ally: row 1 is not played. Row 2: hit inf on the closest
+    # non-exhausted enemy 1A (place 2): 1A -> 1D; push 5 the closest enemy (1D, place 2) to the bottom: 18A 15A 2A 1D.
+    assert outcomes('18A15A1A2A') == sorted(['18A15A2A1D', '18A15A1A2A'])
+
+
+def test_vampire_18a_inspired_counts_the_exhausted_ally_above_it():
+    # R11 + R12, the book p. 15 example in miniature (steps 3-5) and p. 5. Deck 16D 18A 15D 1A: 16D (exhausted) row 1
+    # = inspire ally: the closest ally is 18A (place 1). 18A counts 16D (above it) and 15D: 2 others: met. Resurrect
+    # #1 takes the closest exhausted ally below 18A: 15D -> 15A; resurrects #2, #3 have no target (16D is above the
+    # active card); 18A rotates to 18B. Then the row of 16D ends (no rotate).
+    assert outcomes('16D18A15D1A') == sorted(['16D18B15A1A', '16D18A15D1A'])
+
+
+def test_vampire_18a_condition_met_resurrects_the_closest_exhausted_allies():
+    # R11 + R12, p. 16 + p. 14. Deck 18A 17C 15D 1A: 17C and 15D are exhausted allies: met. Resurrect #1: the closest,
+    # 17C -> 17A; #2: 15D -> 15A; #3: no exhausted ally left; rotate 18A -> 18B.
+    assert outcomes('18A17C15D1A') == sorted(['18B17A15A1A', '18A17C15D1A'])
+
+
+def test_vampire_18a_one_exhausted_ally_is_not_enough():
+    # R11, p. 16 ("X or more", X = 2). Deck 18A 17C 15A 1A: only 17C is exhausted: not met. Row 2: hit inf: the
+    # closest non-exhausted enemy is 1A (place 3): 1A -> 1D; push 5: the closest enemy 1D is at the bottom already:
+    # no change. Result: 18A 17C 15A 1D.
+    assert outcomes('18A17C15A1A') == sorted(['18A17C15A1D', '18A17C15A1A'])
+
+
+def test_vampire_18a_exhausted_enemies_do_not_count():
+    # R11, p. 16: only ALLY cards count. Deck 18A 1C 15D 2A: 1C (exhausted hero) does not count, 15D alone is 1:
+    # not met. Row 2: hit inf: 1C is exhausted (no target), the closest is 2A (place 3): 2A -> 2D; push 5: the closest
+    # enemy is 1C (place 1): it goes to the bottom: 18A 15D 2D 1C.
+    assert outcomes('18A1C15D2A') == sorted(['18A15D2D1C', '18A1C15D2A'])
+
+
+def test_vampire_18b_condition_met_ends_with_the_flip():
+    # R11 + R1 (C14). Deck 18B 17C 15D 1A: met (17C, 15D). Resurrects 17C -> 17A, 15D -> 15A; flip 18B -> 18D.
+    assert outcomes('18B17C15D1A') == sorted(['18D17A15A1A', '18B17C15D1A'])
+
+
+def test_vampire_18d_condition_met_rotates_to_18c():
+    # R11 (C16). Deck 18D 17C 15D 1A: 18D is wounded (not exhausted, and the card itself never counts). Met (17C, 15D).
+    # Resurrects 17C -> 17A, 15D -> 15A; rotate 18D -> 18C (D <-> C).
+    assert outcomes('18D17C15D1A') == sorted(['18C17A15A1A', '18D17C15D1A'])
+
+
+def test_vampire_condition_counts_the_cards_hidden_above_an_inspired_card():
+    # R11, p. 5 + p. 15: an inspire plays the inspired card on a tail of the deck; the cards above it are kept in
+    # `Deck.above` and still count for the condition. Two exhausted allies above (16D, 15D), none below: the condition
+    # is met; the resurrects have no target, the rotate turns 18A to 18B.
+    tail = deck.Deck('18A1A')
+    tail.above = [[16, 'D'], [15, 'D']]
+    assert [d.hash_str for d in hb.play_action(tail, _condition(rotate()), 0)] == ['18B1A']
+    # Only one exhausted ally above (16D; 15A is healthy): not met, no result.
+    tail = deck.Deck('18A1A')
+    tail.above = [[16, 'D'], [15, 'A']]
+    assert hb.play_action(tail, _condition(rotate()), 0) == []
+    # An exhausted hero above does not count (16D + 1C: one ally only).
+    tail = deck.Deck('18A2A')
+    tail.above = [[16, 'D'], [1, 'C']]
+    assert hb.play_action(tail, _condition(rotate()), 0) == []
+
+
+def test_vampire_condition_met_but_only_the_card_itself_changes_uses_the_next_row():
+    # R11 + p. 10 ("those actions would have to change the state of at least 1 other card"). The tail 18A 1A with
+    # 16D and 15D above: row 1 is met but only turns 18A itself (18A -> 18B), so row 2 is played: hit inf 1A -> 1D,
+    # push 5: 1D is at the bottom already. The outcomes: 18A 1D and "do nothing".
+    tail = deck.Deck('18A1A')
+    tail.above = [[16, 'D'], [15, 'D']]
+    assert sorted(d.hash_str for d in hb.play_card(tail)) == sorted(['18A1D', '18A1A'])
+
+
+def test_vampire_decks_play_to_the_end():
+    """Smoke test: seeded decks of the vampire with the warrior and with the huntress, two policies, no exception
+    (no NotImplementedError for any vampire card any more). simulate.run does not check characters.IMPLEMENTED."""
+    for heroes in ('warrior', 'huntress'):
+        for policy in ('first', 'random'):
+            games = simulate.run(2026, 10, policy, 200, progress=False, characters=('vampire', heroes))
+            assert len(games) == 10
+            for g in games:
+                assert g['outcome'] in ('win', 'loss', 'stuck'), (g['start'], g['outcome'], g.get('error'))

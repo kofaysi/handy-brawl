@@ -58,12 +58,20 @@ Without a handler the action is refused with `NotImplementedError: The action 's
     d.is_ally(i)     card i has the side of the top card
     d.is_invulnerable(i)   card i shows the feature Invulnerability (p. 16)
     d.can_be_targeted(i)   False for an invulnerable enemy card: an enemy action must skip it (allies may target it)
+    d.above          the cards above an inspired card ([number, face]); they count only for conditions (p. 5)
 
-## A condition (pay fire, count rage, wounded, swarm)
+## A condition (pay fire, count rage, exhausted, swarm)
 
 A condition is an action with the actions that follow it in `then`:
 
     pay_fire(2, hit(3, ANY), rotate())      # pay 2 fire, then hit 3 any and rotate
 
-`validate_card()` checks the nested actions as well. The engine has no handler for the conditions yet.
+`validate_card()` checks the nested actions as well.
+The condition Exhaustion of card 18 has a handler: `exhausted_count(2, resurrect(ALLY), ..., rotate())` is the
+action `exhausted` with the amount 2 ("2 or more OTHER exhausted ally cards in the deck", book p. 16). The handler
+(`handybrawl.exhausted_condition_deck`) counts with `exhausted_allies(d, actor)`; if the count is enough it plays the
+actions of `then` one after the other like a monster row (an action without a result is skipped), else it gives no
+deck, so the monster goes on with its next row. An inspired card is played on a tail of the deck: the cards above it
+are kept in `Deck.above` (set by `handybrawl._tail`, copied by `make_copy`) and still count for a condition (p. 5).
+The other conditions (pay fire, count rage, swarm) have no handler yet.
 The text for a player is `pay fire 2 -> ✱ hit 3 any, ⟳ rotate`.
