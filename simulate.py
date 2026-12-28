@@ -57,13 +57,23 @@ FORMAT_VERSION = 1
 
 # ---------------------------------------------------------------- decks
 
-def random_deck_hash(seed, index, characters=DEFAULT_CHARACTERS):
+def random_deck_hash(seed, index, characters=DEFAULT_CHARACTERS, per_character=None):
     """
     The start deck number `index` of the run `seed`: a seeded shuffle of the cards of the characters (by default
     the warrior and the ogre: the cards 1-9), all in section A. The characters are not checked here.
+
+    `per_character` (default None: all of their cards) takes only that many cards of every character, seeded too.
+    The number of outcomes of one turn grows with a power of the deck size, so a deck with the cards of all the
+    characters (36 cards, a real deck has 9) can have hundreds of thousands of outcomes in one menu: for a stress
+    test of many characters take a few cards of each (2 each: 16 cards).
     """
-    numbers = sorted(n for name in characters for n in characters_module.CHARACTERS[name])
-    random.Random(f'{seed}:{index}:deck').shuffle(numbers)
+    rng = random.Random(f'{seed}:{index}:deck')
+    cards_of = [sorted(characters_module.CHARACTERS[name]) for name in characters]
+    if per_character is None or all(len(c) <= per_character for c in cards_of):
+        numbers = sorted(n for c in cards_of for n in c)
+    else:
+        numbers = [n for c in cards_of for n in rng.sample(c, min(per_character, len(c)))]
+    rng.shuffle(numbers)
     return ''.join(f'{n}A' for n in numbers)
 
 
@@ -119,10 +129,11 @@ def play_game(start_hash, policy, rng, max_turns):
 
 # ---------------------------------------------------------------- a run
 
-def run(seed, decks, policy, max_turns, hashes=None, progress=True, characters=DEFAULT_CHARACTERS):
+def run(seed, decks, policy, max_turns, hashes=None, progress=True, characters=DEFAULT_CHARACTERS,
+        per_character=None):
     """Simulate a list of decks, return the list of games."""
     if hashes is None:
-        hashes = [random_deck_hash(seed, i, characters) for i in range(decks)]
+        hashes = [random_deck_hash(seed, i, characters, per_character) for i in range(decks)]
     games = []
     for index, start_hash in enumerate(hashes):
         rng = random.Random(f'{seed}:{index}:{policy}:policy')
@@ -154,7 +165,7 @@ def git_state():
         return None
 
 
-def manifest(seed, decks, policy, max_turns, hashes, games, characters=DEFAULT_CHARACTERS):
+def manifest(seed, decks, policy, max_turns, hashes, games, characters=DEFAULT_CHARACTERS, per_character=None):
     man = {
         'format': FORMAT_VERSION,
         'seed': seed,
@@ -168,6 +179,8 @@ def manifest(seed, decks, policy, max_turns, hashes, games, characters=DEFAULT_C
     }
     if tuple(characters) != DEFAULT_CHARACTERS:  # the baselines were recorded without this key
         man['characters'] = list(characters)
+    if per_character is not None:
+        man['cards_per_character'] = per_character
     return man
 
 
@@ -194,6 +207,8 @@ def verify(args):
     """Run the same simulation in sub-processes with different hash seeds, compare the bytes of the results."""
     base = [sys.executable, os.path.abspath(__file__), '--seed', str(args.seed), '--decks', str(args.decks),
             '--policy', args.policy, '--max-turns', str(args.max_turns), '--characters', args.characters, '--quiet']
+    if args.cards_per_character is not None:
+        base += ['--cards-per-character', str(args.cards_per_character)]
     for h in args.hash or []:
         base += ['--hash', h]
     results = {}
@@ -219,6 +234,9 @@ def make_parser():
     p.add_argument('--decks', type=int, default=10, help='number of random decks (default 10)')
     p.add_argument('--characters', default=','.join(DEFAULT_CHARACTERS),
                    help='the characters of the random decks, comma separated (default warrior,ogre)')
+    p.add_argument('--cards-per-character', type=int, metavar='N',
+                   help='take only N cards of every character, a stress deck of many characters stays small '
+                        '(default: all of their cards; with all 8 characters that is 36 cards, which is very slow)')
     p.add_argument('--hash', action='append', metavar='HASH',
                    help='simulate this deck instead of random ones, may be repeated, e.g. 1A6A2A7A3A8A4A9A5A')
     p.add_argument('--policy', choices=POLICIES, default='active', help='menu policy (default active)')
@@ -244,13 +262,16 @@ def main(argv=None):
         if name not in characters_module.IMPLEMENTED:
             parser.error(f'the character {name!r} is not implemented yet; '
                          f'playable: {", ".join(sorted(characters_module.IMPLEMENTED))}')
+    if args.cards_per_character is not None and args.cards_per_character < 1:
+        parser.error('--cards-per-character must be at least 1')
     if args.verify:
         return verify(args)
 
     games = run(args.seed, args.decks, args.policy, args.max_turns, hashes, progress=not args.quiet,
-                characters=characters)
+                characters=characters, per_character=args.cards_per_character)
     out = args.out or os.path.join(HERE, 'results', f'sim-seed{args.seed}-{args.policy}.json')
-    man = manifest(args.seed, args.decks, args.policy, args.max_turns, hashes, games, characters)
+    man = manifest(args.seed, args.decks, args.policy, args.max_turns, hashes, games, characters,
+                   args.cards_per_character)
     write_result(out, man, games)
 
     counts, mean = summary(games)

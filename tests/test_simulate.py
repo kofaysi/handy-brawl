@@ -34,6 +34,42 @@ def test_random_deck_hash_with_characters():
         assert numbers == list(range(6, 15))
 
 
+def test_cards_per_character_takes_that_many_cards_of_every_character():
+    import deck
+    everyone = tuple(characters_module.CHARACTERS)
+    for index in range(5):
+        h = simulate.random_deck_hash(7, index, everyone, per_character=2)
+        numbers = [c[0] for c in deck.hash2deck(h)]
+        assert len(numbers) == 16 and len(set(numbers)) == 16
+        for name, cards_of in characters_module.CHARACTERS.items():
+            assert len(set(numbers) & set(cards_of)) == 2, name
+        assert h == simulate.random_deck_hash(7, index, everyone, per_character=2)   # seeded
+
+
+def test_cards_per_character_none_or_too_large_keeps_all_cards_in_the_old_order():
+    everyone = tuple(characters_module.CHARACTERS)
+    all_cards = simulate.random_deck_hash(7, 0, everyone)
+    assert simulate.random_deck_hash(7, 0, everyone, per_character=None) == all_cards
+    assert simulate.random_deck_hash(7, 0, everyone, per_character=99) == all_cards
+
+
+def test_cli_cards_per_character_is_recorded_only_when_used(tmp_path):
+    import json
+    plain, small = tmp_path / 'plain.json', tmp_path / 'small.json'
+    base = ['--seed', '3', '--decks', '1', '--policy', 'first', '--max-turns', '3', '--quiet']
+    assert simulate.main(base + ['--out', str(plain)]) == 0
+    assert simulate.main(base + ['--characters', 'warrior,ogre,demon', '--cards-per-character', '2',
+                                 '--out', str(small)]) == 0
+    assert 'cards_per_character' not in json.loads(plain.read_text(encoding='utf-8'))['manifest']
+    assert json.loads(small.read_text(encoding='utf-8'))['manifest']['cards_per_character'] == 2
+
+
+def test_cli_refuses_a_cards_per_character_below_one():
+    with pytest.raises(SystemExit) as e:
+        simulate.main(['--cards-per-character', '0', '--decks', '1', '--quiet'])
+    assert e.value.code == 2
+
+
 def test_cli_refuses_a_character_that_is_not_implemented(monkeypatch):
     import pytest
     import characters

@@ -125,6 +125,17 @@ python simulate.py --seed 2026 --decks 20 --policy random --verify
 `--verify` repeats the run in sub-processes with different `PYTHONHASHSEED` values and requires byte-identical
 results. Ad-hoc results go to `results/` (not tracked by git).
 
+Stress test with all the characters: the mixed decks are for stress only, they are not real decks (a real deck is one
+hero set against one monster set, 9 cards). Use `--cards-per-character 2` (16 cards):
+
+```
+python simulate.py --seed 2026 --decks 20 --policy random --verify --characters warrior,huntress,pyromancer,werewolf,ogre,vampire,spider,demon --cards-per-character 2
+```
+
+Do not take all the cards of all 8 characters (36 cards). The engine lists every possible outcome of a turn, and for a
+hero row with two or three targeted actions their number grows with the third power of the deck size: one menu can
+have hundreds of thousands of outcomes (seconds each, gigabytes for a game), so 20 games of 200 turns do not finish.
+
 ## Solving a deck by itself
 
 The rulebook forces the monster (it takes the first row that changes something; closest or furthest target), so
