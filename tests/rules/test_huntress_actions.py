@@ -344,6 +344,42 @@ def test_huntress_trap_never_damages_a_hero_pulled_over_it():
     assert outcomes('8C10C1A') == sorted(['8C1D10C', '8C10C1A'])
 
 
+def test_vampire_r13_a_card_pulled_by_a_monster_stops_at_the_trap_that_made_it_heavy():
+    # Vampire R13 (user decision `bug`, 2026-12-27), p. 13: "if as a result of enemy card moving over a trap, the
+    # enemy card is damaged and now has an active [heavy] feature, HERO must stop moving that card at that exact
+    # spot". The stop applies also when a MONSTER pulls its own ally over the trap.
+    # Deck 7C 1A 10A 6B. 7C row 1: hit 5 (enemy): the closest enemy 1A -> 1D. Then pull 4 (ally): the furthest
+    # ally in range 4 is 6B (place 3), it is pulled to place 1. Step 1 passes the trap card 10A (place 2): 6B has
+    # no block, it takes 1 damage -> 6D (wounded, shield=[] = no block; feature heavy). It now shows heavy, so the
+    # pull ends at place 2: 7C 1D 6D 10A. The pull is a must: no shorter, no longer variant.
+    outs = outcomes('7C1A10A6B')
+    assert outs == sorted(['7C1A10A6B', '7C1D6D10A'])   # "do nothing" or the whole row
+    assert '7C1D10A6B' not in outs      # the pull always happens (the monster does every action)
+    assert '7C6D1D10A' not in outs      # the old result: the pull went on to place 1 over the hero card 1D
+
+
+def test_vampire_r13_the_block_rotation_that_makes_a_pulled_card_heavy_also_stops_it():
+    # Vampire R13, p. 13: the block replaces the damage (R16); if its rotate gives the card the heavy feature it
+    # "now has" it, the move stops. Deck 7C 1A 10A 8A: hit 1A -> 1D; the pull takes 8A (place 3) over the trap 10A:
+    # 8A must block (rotate 8A -> 8B, healthy, heavy): it stops at place 2: 7C 1D 8B 10A.
+    outs = outcomes('7C1A10A8A')
+    assert outs == sorted(['7C1A10A8A', '7C1D8B10A'])
+    assert '7C8B1D10A' not in outs      # the pull did not go on to place 1
+
+
+def test_vampire_r13_a_pulled_card_that_does_not_show_heavy_after_the_damage_goes_on():
+    # Control, p. 13: only a card that now shows heavy is stopped. Deck 7C 1A 10A 8B: hit 1A -> 1D; the pull takes
+    # 8B (place 3; 8B is heavy, an ally may move a heavy card, p. 11) over the trap 10A: 8B has no block, it takes
+    # 1 damage -> 8D (wounded, no heavy). It does not show heavy, so it goes on over 1D to place 1:
+    # 7C 8D 1D 10A.
+    outs = outcomes('7C1A10A8B')
+    assert outs == sorted(['7C1A10A8B', '7C8D1D10A'])
+    assert '7C1D8D10A' not in outs      # no stop at the trap card
+    # a card with no heavy face at all: 9A (healthy ogre, no block) -> 9D (wounded, no heavy) goes on too
+    outs = outcomes('7C1A10A9A')
+    assert outs == sorted(['7C1A10A9A', '7C9D1D10A'])
+
+
 def test_huntress_trap_card_moved_itself_damages_nobody():
     # R22, p. 13: "[Trap] never inflicts damage when being moved itself!" Deck 4A 7D 10A: 4A quickens the trap
     # card 10A by 1, 7D is shifted down: no damage to 7D.

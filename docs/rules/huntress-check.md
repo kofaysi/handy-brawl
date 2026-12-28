@@ -58,13 +58,14 @@ Fix groups of Task 7, in this order (each with its failing test first, from the 
 5. Trap: R13-R17 (the feature name, the pass-over rule for every card on the way, the block of the moved card,
    the stop at a heavy card, also for the pull and push of monsters). Needs a design note first (the move is done
    step by step now: one result per end place).
-   Design note (done): one helper `_move_over_traps(d, i, steps, mover_side)` moves ONE card one place per step.
+   Design note (done): one helper `_move_over_traps(d, i, steps)` moves ONE card one place per step.
    At each step the card passes over exactly one card (also the card that was in its end place). The trap fires
    when the passed card shows `trap` on its face-up section, is of the other side than the moved card (an ally of
    the trap takes no damage) and the moved card is not exhausted. Then the moved card resolves the damage
    (`_trap_damage`) before it goes on: its own block only (a must on a monster card, a choice on a hero card,
-   p. 10), else `hit_card`. If the moved card now shows `heavy` and the mover (the active card) is its enemy, the
-   move ends at that spot. The helper returns, per step, every deck where the move may end. `adjust_deck`
+   p. 10), else `hit_card`. If the damage (or the rotation of the block) made the moved card show `heavy` that it did
+   not show before, the move ends at that spot, whoever moves it (Task 10.5, vampire R13: also a monster that pulls
+   its own ally stops there). The helper returns, per step, every deck where the move may end. `adjust_deck`
    (delay/quicken, the player may stop after any step) keeps every step as a result, in the old order (quicken:
    the furthest place first). `move_deck` (push/pull, the whole way is a must) keeps only the end of the whole
    way and the heavy stops. Events: one move event per piece of the move between two traps, then the `hit` or

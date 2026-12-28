@@ -53,13 +53,15 @@ def _trap_damage(d, k):
     return [hit_card(d, k)] + blocked
 
 
-def _move_over_traps(d, i, steps, mover_side):
+def _move_over_traps(d, i, steps):
     """
     Move the card i of the deck d by `steps` places (steps > 0: towards the bottom, steps < 0: towards the top),
     one place per step. At each step the card passes over one card; if that card has an active trap, the moved
-    card first resolves the damage (_trap_damage) and then goes on. If the moved card now shows an active heavy
-    feature and the mover (`mover_side`, the side of the active card) is its enemy, the move ends at that exact
-    spot (p. 13; p. 11: a heavy card cannot be moved by enemy cards).
+    card first resolves the damage (_trap_damage) and then goes on. If the damage (or the rotation of the block
+    that replaces it) made the moved card show an active heavy feature that it did not show before, the move ends
+    at that exact spot (p. 13: "now has an active [heavy] feature, HERO must stop moving that card at that exact
+    spot"). The stop applies to every mover: also a monster that pulls its own ally over the trap stops there
+    (vampire R13, decided by the user).
 
     The move is recorded as one move event per piece between two traps, so a move that passes no trap has
     exactly the one event of move_card(d, i, j).
@@ -78,7 +80,8 @@ def _move_over_traps(d, i, steps, mover_side):
         for seg, start in states:
             if _trap_triggers(seg, start, nxt):
                 for after in _trap_damage(move_card(seg, start, nxt), nxt):
-                    stopped = 'heavy' in after.section(nxt).features and after.side(nxt) != mover_side
+                    stopped = ('heavy' in after.section(nxt).features
+                               and 'heavy' not in seg.section(start).features)
                     ends.append((after, stopped))
                     if not stopped:
                         going_on.append((after, nxt))
@@ -186,7 +189,7 @@ def adjust_deck(d, p, t):
                 continue
             # A card may pass a heavy card (book p. 7 and 8 examples): no stop at a heavy card.
             # The trap (p. 13) is resolved at every step, see _move_over_traps.
-            per_step = _move_over_traps(d, i, steps, d.side(0))
+            per_step = _move_over_traps(d, i, steps)
             if p < 0:
                 per_step.reverse()  # the order of the quicken results: the furthest place first (as before)
             ds_new.extend(d_new for ends in per_step for d_new, _ in ends)
@@ -275,7 +278,7 @@ def move_deck(d, r, t):
                 ds_new.append(move_card(d, i, end_position))
             else:
                 # the whole way is a must; the trap may end it earlier (p. 13), see _move_over_traps
-                per_step = _move_over_traps(d, i, end_position - i, d.side(0))
+                per_step = _move_over_traps(d, i, end_position - i)
                 last = abs(end_position - i)
                 ds_new.extend(d_new for n, ends in enumerate(per_step, 1) for d_new, stopped in ends
                               if stopped or n == last)
