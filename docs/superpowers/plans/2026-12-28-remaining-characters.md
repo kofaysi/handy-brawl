@@ -162,7 +162,7 @@ Run "the check task". Rows that must be covered: the cost (`pay fire`, p. 17), `
 
 ### Task 9: Spider card data, close
 
-- [ ] Fix groups from the check table (cards 24-27 data; `heal(SELF)` target of 26 C in `revive_deck`; the block of 27 B with the decided monster-block rules). Close task. Smoke: `--characters warrior,spider` and `huntress,spider`. Commit `feat: the spider is playable`.
+- [x] Fix groups from the check table (cards 24-27 data; `heal(SELF)` target of 26 C in `revive_deck`; the block of 27 B with the decided monster-block rules). Close task. Smoke: `--characters warrior,spider` and `huntress,spider`. Commit `feat: the spider is playable`. *(Done. Card data fixed (C2, C9, C11, C12, C13), spider in IMPLEMENTED, legend, smoke 20 decks x warrior/huntress/pyromancer + spider, golden spider, pytest 496 passed, slow 4 passed, gates 0. Commit c57c2ef.)*
 
 ---
 
