@@ -193,8 +193,8 @@ Run "the check task". Covers: the sun/moon sections and borders (p. 25), the two
 
 **Interfaces:** `claws_deck(d, r, t, actor) -> list[Deck]`: all enemy cards (by `faction`) in range `r` of `actor` (`INF` = the whole deck below `actor`), damaged from the most distant to the closest through `damage_card`; every damaged card with an active block reacts (monster: must, hero: may, that card only); an exhausted card with a block still uses the block (p. 28 step 6, it rotates) and takes no damage. Used again by the demon (Task 14).
 
-- [ ] **Step 1: Failing tests** by hand from the example on pp. 27-28: `test_claws_example_p28_most_distant_first_and_the_exhausted_block_card_still_rotates`; `test_claws_hits_werewolf_monster_cards_when_the_hero_werewolf_is_on_top`; `test_claws_ignores_the_own_faction`; `test_claws_range_is_counted_from_the_acting_card`.
-- [ ] **Steps 2-5.** Then the fix groups of the check table (data of 28-32, `heal(SELF)` handled in `revive_deck`, `inspire` colours), then the close task (smoke: `werewolf,ogre`, `werewolf,vampire`, `werewolf,spider`). The intro text and hash examples of `play_a_game.py` stay for Task 15. Commit `feat: the werewolf is playable`.
+- [x] **Step 1: Failing tests** by hand from the example on pp. 27-28: `test_claws_example_p28_most_distant_first_and_the_exhausted_block_card_still_rotates`; `test_claws_hits_werewolf_monster_cards_when_the_hero_werewolf_is_on_top`; `test_claws_ignores_the_own_faction`; `test_claws_range_is_counted_from_the_acting_card`.
+- [x] **Steps 2-5.** Then the fix groups of the check table (data of 28-32, `heal(SELF)` handled in `revive_deck`, `inspire` colours), then the close task (smoke: `werewolf,ogre`, `werewolf,vampire`, `werewolf,spider`). The intro text and hash examples of `play_a_game.py` stay for Task 15. Commit `feat: the werewolf is playable`. *(Done. claws_deck, heal enemy, data of 28-32, werewolf in IMPLEMENTED, legend, golden werewolf, smoke 20 decks x werewolf + ogre/vampire/spider x 4 policies, pytest 530 passed, slow 4 passed, gates 0. Commit e7c1aa9.)*
 
 ---
 
