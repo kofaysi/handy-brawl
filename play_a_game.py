@@ -88,11 +88,14 @@ def request_deck():
                    "Lower case letters are allowed. Spaces are allowed.\n" \
                    "Missing letters represent the section 'A' of the card.\n" \
                    "    (Spaces between numbers are required in such case.)\n" \
-                   "Use card numbers for the warrior and the ogre characters, in the range from 1 to 9.\n" \
+                   "Use card numbers from 1 to 36, each card once: the warrior 1-5, the ogre 6-9, the huntress 10-14, " \
+                   "the vampire 15-18,\n" \
+                   "the pyromancer 19-23, the spider 24-27, the werewolf 28-32 and the blood demon 33-36.\n" \
                    "Some examples of a valid hash (top card of the deck first, bottom card of the deck last):\n" \
                    "    - 1A6A2A7A3A8A4A9A5A\n" \
                    "    - 1A 6A 2A 7A 3A 8A 4A 9A 5A\n" \
                    "    - 1 6 2 7 3 8 4 9 5\n" \
+                   "    - 10A6A11A7A12A8A13A9A14A (the huntress and the ogre)\n" \
                    "To type a deck as the screen shows it, start the line with < and write the top card last:\n" \
                    "    - < 5 9 4 8 3 7 2 6 1\n" \
                    "A deck line copied from the screen (the line with the symbols ◼ ⬓ ◻) can be pasted as it is. " \
