@@ -8,7 +8,8 @@ so a typo in a card shows up in a test, not in the middle of a game.
 ## A new action (for example `shout`)
 
 1. `cardmodel.py`: add a line to `ACTION_SPECS` with the amount kinds (`none`, `int`, `inf`, `any`, `all`,
-   `compare`) and the targets the action may have.
+   `compare`, `parity`) and the targets the action may have. `parity` is the amount `'odd'` or `'even'` of Claws I/II
+   (`claws_odd()`, `claws_even()`: the enemy cards at the odd or even places behind the acting card, book p. 34).
 2. `cardmodel.py`: add a one-line constructor, `def shout(n, target): return Action('shout', n, target)`.
 3. `handybrawl.py`, section "the action table": add a handler.
 

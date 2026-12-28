@@ -92,6 +92,9 @@ def action_text(action):
             return name
         if name in ('fireball', 'ablaze'):  # no range, no target to choose: the paid cards decide (pp. 19-20)
             return name
+        if name == 'claws' and rng in ('odd', 'even'):  # Claws I / II (Verdancy, p. 34): places, not a range
+            places = {'odd': 'I (odd places)', 'even': 'II (even places)'}[rng]
+            return f'claws {places} {target}' if target else f'claws {places}'
         if name == 'teleport':  # swaps two cards of the kind on the icon (p. 21)
             return 'teleport ' + {'ally': '2 allies', 'enemy': '2 enemies', 'both': '1 ally + 1 enemy'}.get(
                 str(target), str(target))

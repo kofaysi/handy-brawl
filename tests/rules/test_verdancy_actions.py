@@ -30,9 +30,10 @@ import deck
 import display
 import game
 import handybrawl as hb
+import registry
 import simulate
-from cardmodel import (ALLY, ENEMY, EXHAUSTED, HEALTHY, INF, MONSTER, REACTIONS, WOUNDED, card, claws, heal, hit,
-                       push, rotate, sec, teleport, validate_card)
+from cardmodel import (ALLY, ENEMY, EXHAUSTED, HEALTHY, INF, MONSTER, REACTIONS, WOUNDED, Action, amount_kind, card,
+                       claws, claws_even, claws_odd, heal, hit, push, rotate, sec, teleport, validate_card)
 
 
 @pytest.fixture(autouse=True)
@@ -211,6 +212,79 @@ def test_two_reacting_targets_of_one_claws_react_in_turn_from_the_bottom(monkeyp
         '99A42C44C43A11A',   # 11A pushed to the bottom
         '99A42C11B44C43A',   # 11A dodged
     ])
+
+
+# ---------------------------------------------------------------- Claws I and II
+
+def play(hash_or_cards, action, actor=0):
+    return registry.play_action(deck.Deck(hash_or_cards), action, actor)
+
+
+def test_claws_i_damages_only_enemy_cards_at_odd_places_from_the_acting_card():
+    # p. 34 example: "Counting from the next card, that action damages all the enemy cards with odd position
+    # numbers." Three places behind the acting hero 1A: 2A (an ally, place 1), 7A (place 2), 7A (place 3).
+    # Only the card at place 3 is damaged: place 1 is an ally, place 2 is even. 7A turns to 7D (as in the werewolf
+    # tests).
+    assert hashes(play('1A2A7A7A', claws_odd())) == ['1A2A7A7D']
+
+
+def test_claws_ii_damages_even_places():
+    # Claws II: the places 2 and 4 behind the acting card (the whole deck below, not a range): 1A 2A 7A 7A 7A.
+    # Place 1 (2A) is an ally, place 2 (7A) and place 4 (7A) are damaged, place 3 is odd.
+    assert hashes(play('1A2A7A7A7A', claws_even())) == ['1A2A7D7A7D']
+
+
+def test_claws_odd_counts_from_an_inspired_card_not_from_the_top():
+    # p. 34: "counted relatively to the position of the card performing the Claws action and not from the top of the
+    # deck". An inspired card (the actor here is index 2) counts from itself: places 1-3 are the indexes 3, 4, 5.
+    # 7A at index 1 would be an odd place from the top, but it is above the acting card: never hit (E29).
+    assert hashes(play('1A7A2A7A7A7A', claws_odd(), actor=2)) == ['1A7A2A7D7A7D']
+    assert hashes(play('1A7A2A7A7A7A', claws_even(), actor=2)) == ['1A7A2A7A7D7A']
+
+
+def test_claws_odd_skips_own_faction_and_invulnerable_cards():
+    carrier = next((n, f) for n, c in cards.CARDS.items() if c.side == 'monster' and n < 33
+                   for f, s in c.sections.items() if 'invulnerability' in s.features and s.life != 'exhausted')
+    # places: 1 invulnerable monster, 2 7A, 3 2A (ally of the hero 1A), 4 7A, 5 7A. Odd places: 1 is invulnerable
+    # (no target), 3 is an ally; only place 5 is damaged.
+    d = deck.Deck([[1, 'A'], list(carrier), [7, 'A'], [2, 'A'], [7, 'A'], [7, 'A']])
+    expected = deck.Deck([[1, 'A'], list(carrier), [7, 'A'], [2, 'A'], [7, 'A'], [7, 'D']])
+    assert hashes(registry.play_action(d, claws_odd(), 0)) == [expected.hash_str]
+    # the same without the card at place 5: nothing to damage
+    d = deck.Deck([[1, 'A'], list(carrier), [7, 'A'], [2, 'A'], [7, 'A']])
+    assert registry.play_action(d, claws_odd(), 0) == []
+
+
+def test_claws_odd_on_a_two_card_deck_does_nothing_and_does_not_crash():
+    assert play('1A2A', claws_odd()) == []        # the only place is an ally
+    assert play('1A7A', claws_even()) == []       # there is no place 2
+    assert play('1A7A', claws_odd(), actor=1) == []   # the acting card is the last one: no place behind it
+    assert play('7A', claws_odd()) == [] and play('7A', claws_even()) == []
+
+
+def test_venom_stops_claws_i():
+    # pp. 23-24 and cardmodel.FEATURE_STOPS: a hero card on top with a venom card right behind it cannot damage.
+    # 24A has venom: the same deck without it gives a result.
+    assert play('1A24A7A7A', claws_odd()) == []
+    assert play('1A24A7A7A', claws_even()) == []
+    assert hashes(play('1A7A7A7A', claws_odd())) == ['1A7D7A7D']
+
+
+def test_claws_i_and_ii_are_valid_card_data():
+    section = sec('A', HEALTHY, [claws_odd()], [claws_even()], damage=[claws_odd()])
+    other = sec('B', EXHAUSTED)
+    monster = card(98, 'made-up', MONSTER, section, other, sec('C', WOUNDED), sec('D', WOUNDED))
+    assert validate_card(monster) == []
+    assert (claws_odd().amount, claws_even().amount) == ('odd', 'even')
+    assert amount_kind('odd') == amount_kind('even') == 'parity'
+    bad = card(98, 'made-up', MONSTER, sec('A', HEALTHY, [Action('claws', 'sideways', ENEMY)]), other,
+               sec('C', WOUNDED), sec('D', WOUNDED))
+    assert any("may not have the amount 'sideways'" in problem for problem in validate_card(bad))
+
+
+def test_the_menu_names_claws_i_and_ii():
+    assert display.action_text(claws_odd()) == 'claws I (odd places) enemy'
+    assert display.action_text(claws_even()) == 'claws II (even places) enemy'
 
 
 # ---------------------------------------------------------------- Deck.reacting and the menu

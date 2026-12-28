@@ -39,6 +39,8 @@ ALL = 'all'
 
 # amounts
 INF = 'inf'
+ODD = 'odd'      # the amount of Claws I: the cards at odd places behind the acting card
+EVEN = 'even'    # the amount of Claws II
 ANYWHERE = 'any'  # the range of heal, maneuver, inspire...
 
 FEATURES = ('heavy', 'venom', 'webs', 'trap', 'invulnerability')
@@ -62,7 +64,7 @@ class Action(NamedTuple):
 
 
 class ActionSpec(NamedTuple):
-    """What an action may look like. amounts: kinds 'none', 'int', 'inf', 'any', 'all'."""
+    """What an action may look like. amounts: kinds 'none', 'int', 'inf', 'any', 'all', 'parity'."""
     name: str
     amounts: frozenset
     targets: frozenset
@@ -109,7 +111,7 @@ ACTION_SPECS = {s.name: s for s in (
     _spec('teleport', 'any', (ALLY, BOTH, ENEMY)),
     _spec('ablaze', 'none', (ALL,)),
     _spec('fireball', 'none', (ANY,)),
-    _spec('claws', 'int inf', (ENEMY,)),
+    _spec('claws', 'int inf parity', (ENEMY,)),
     _spec('void', 'any', (ENEMY,)),
     _spec('death', 'all', (ENEMY,)),
     _spec('pay fire', 'int', nested=True),
@@ -137,6 +139,8 @@ def teleport(target): return Action('teleport', ANYWHERE, target)
 def ablaze(): return Action('ablaze', None, ALL)
 def fireball(): return Action('fireball', None, ANY)
 def claws(n, target): return Action('claws', n, target)
+def claws_odd(): return Action('claws', ODD, ENEMY)     # Claws I (Verdancy, p. 34): the odd places behind the card
+def claws_even(): return Action('claws', EVEN, ENEMY)   # Claws II: the even places behind the card
 def void(): return Action('void', ANYWHERE, ENEMY)
 def death(): return Action('death', ALL, ENEMY)
 
@@ -168,13 +172,15 @@ def card(number, name, side, A, B, C, D):
 # ---------------------------------------------------------------- validation
 
 def amount_kind(amount):
-    """'none', 'int', 'inf', 'any', 'all', or 'other'."""
+    """'none', 'int', 'inf', 'any', 'all', 'parity' ('odd', 'even'), or 'other'."""
     if amount is None:
         return 'none'
     if isinstance(amount, int) and not isinstance(amount, bool):
         return 'int'
     if amount in (INF, ANYWHERE, ALL):
         return amount
+    if amount in (ODD, EVEN):
+        return 'parity'
     return 'other'
 
 

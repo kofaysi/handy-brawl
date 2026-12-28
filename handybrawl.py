@@ -1384,15 +1384,24 @@ def claws_deck(d, r, t, actor=0):
         card does not help the others (p. 28 step 3).
     One result for every choice of block and of wounded section (E3); decks without a change are not results.
 
+    Claws I and II (the Sentient Verdancy, book p. 34, E29): instead of a range the amount is 'odd' or 'even', the
+    action damages the enemy cards at odd (I) or even (II) places, "counted relatively to the position of the card
+    performing the Claws action and not from the top of the deck". The place 1 is the card right behind the acting
+    card (help card: "Start counting from the card following the card with claws"), the whole deck below is counted,
+    the cards above the acting card never are. All the rest is as above.
+
     :param d: the current deck
-    :param r: the range, an int or 'inf' (the whole deck behind the acting card)
+    :param r: the range, an int or 'inf' (the whole deck behind the acting card); 'odd' or 'even' (Claws I, II)
     :param t: the target colour; only 'enemy' exists on the cards
     :param actor: the index of the card that acts
     :return: the new decks
     """
-    last = len(d) - 1 if r == 'inf' else min(actor + r, len(d) - 1)
-    targets = [k for k in range(actor + 1, last + 1)
-               if not d.same_faction(k, actor) and not d.is_invulnerable(k)]
+    if r in ('odd', 'even'):
+        first = actor + 1 if r == 'odd' else actor + 2   # the place 1 is actor + 1, the place 2 is actor + 2
+        places = range(first, len(d), 2)
+    else:
+        places = range(actor + 1, (len(d) if r == 'inf' else min(actor + r + 1, len(d))))
+    targets = [k for k in places if not d.same_faction(k, actor) and not d.is_invulnerable(k)]
     decks = [d]
     for k in reversed(targets):   # the most distant one first
         decks = get_unique_items([d_new for deck_j in decks for d_new in _claws_damage(deck_j, k)])

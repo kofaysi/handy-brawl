@@ -93,8 +93,8 @@ Run "the check task" (book pp. 33-36). Rows that must be covered: the health of 
 
 **Interfaces:** `claws_deck(d, r, t, actor)` accepts `r` in `('odd', 'even')`: the targets are the enemy cards `k` with `(k - actor) % 2 == 1` (odd) or `== 0` and `k > actor` (even), counted from the acting card, never above it, the whole deck below; the rest as numeric claws (most distant first, `_claws_damage`, blocks, invulnerable skipped).
 
-- [ ] **Step 1: Failing tests** from the p. 34 example: `test_claws_i_damages_only_enemy_cards_at_odd_places_from_the_acting_card` (the example: 3 places, only card "3" is damaged because "1" is an ally); `test_claws_ii_damages_even_places`; `test_claws_odd_counts_from_an_inspired_card_not_from_the_top`; `test_claws_odd_skips_own_faction_and_invulnerable_cards`; `test_claws_odd_on_a_two_card_deck_does_nothing_and_does_not_crash`; `test_venom_stops_claws_i`.
-- [ ] **Steps 2-5:** run (FAIL), implement, run, fast gate, commit `feat: claws with Roman numerals (odd and even places)`.
+- [x] **Step 1: Failing tests** from the p. 34 example: `test_claws_i_damages_only_enemy_cards_at_odd_places_from_the_acting_card` (the example: 3 places, only card "3" is damaged because "1" is an ally); `test_claws_ii_damages_even_places`; `test_claws_odd_counts_from_an_inspired_card_not_from_the_top`; `test_claws_odd_skips_own_faction_and_invulnerable_cards`; `test_claws_odd_on_a_two_card_deck_does_nothing_and_does_not_crash`; `test_venom_stops_claws_i`. *(Done. Note: the seven tests are in the Claws I and II section of `tests/rules/test_verdancy_actions.py`, plus a card-data test and a menu-text test; the formula of the brief agrees with R8/E29.)*
+- [x] **Steps 2-5:** run (FAIL), implement, run, fast gate, commit `feat: claws with Roman numerals (odd and even places)`. *(Done. Note: amounts `'odd'`/`'even'` are the constants `ODD`/`EVEN`; `display.action_text` writes `claws I (odd places) enemy` / `claws II (even places) enemy`. The legends (`play_a_game.py`) get a Verdancy line with the cards in a later task.)*
 
 ### Task 4: Verdancy data, close
 
