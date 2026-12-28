@@ -226,10 +226,10 @@ Run "the check task". Covers: the condition `rage` ("X or more rage counters on 
 
 ### Task 15: All characters playable, the study, the documents
 
-- [ ] **Step 1:** `deck.validate_hash` accepts 1-36; the only message left is the range message. Update the intro text, hash examples and the legend of `play_a_game.py` (one deliberate golden re-record in its own commit `test: re-record golden transcripts with the new intro text`). Update `README.md` and `docs/extending-the-engine.md` (the section "A condition": all four conditions have handlers now).
-- [ ] **Step 2:** `study.study(..., characters=(...))` and the report `docs/study/<date>-all-characters.md` as Task 14 of the old plan describes (determinism test first); character sets: each hero set against each monster set that is implemented.
-- [ ] **Step 3:** a mixed deck of every character (`19A24A28A33A...`) plays to the end under the four policies without an exception (test, 20 seeded decks of all 36 cards).
-- [ ] **Step 4:** read `docs/rules/rulebook-errata.md` once; every row has a status; write the number of open rows in the message to the user. In the old plan, mark Tasks 11-14 as moved to this plan, then `git mv` both plans to `done/`.
+- [x] **Step 1:** `deck.validate_hash` accepts 1-36; the only message left is the range message. Update the intro text, hash examples and the legend of `play_a_game.py` (one deliberate golden re-record in its own commit `test: re-record golden transcripts with the new intro text`). Update `README.md` and `docs/extending-the-engine.md` (the section "A condition": all four conditions have handlers now). *(Done. Commits d0a2401 (intro text names the 36 cards and the characters, one more hash example) and 7d879b3 (golden re-record: only the intro lines changed in the 9 .out files). validate_hash needed no change: the demon in IMPLEMENTED made 1-36 valid, card 37 gets the range message. README and the engine guide (all four conditions have a handler) were updated in the demon commit.)*
+- [x] **Step 2:** `study.study(..., characters=(...))` and the report `docs/study/<date>-all-characters.md` as Task 14 of the old plan describes (determinism test first); character sets: each hero set against each monster set that is implemented. *(Done. Commit 9dcb7c2. study.study(characters=...) and `--characters` (one table per set; the default text of the cards 1-9 study is unchanged, test pinned); report docs/study/2026-12-28-all-characters.md: 4 hero sets x 4 monster sets, 2 seeds x 25 decks x 4 policies = 3200 games, no error outcome.)*
+- [x] **Step 3:** a mixed deck of every character (`19A24A28A33A...`) plays to the end under the four policies without an exception (test, 20 seeded decks of all 36 cards). *(Done. Ruling: a deck of all 36 cards cannot be played to the end (single menus of the first turns take about 10 s and offer thousands of outcomes), so the test plays 16-card decks (2 cards of every character, seeded) to the end under the four policies (fast tier 3 decks, slow tier 20 decks, 66 s) and the full 36-card deck for its first 3 turns (slow tier). Cost if wrong: a crash deep in a long 36-card game would not be found; the 16-card games run 30-50 turns.)*
+- [x] **Step 4:** read `docs/rules/rulebook-errata.md` once; every row has a status; write the number of open rows in the message to the user. In the old plan, mark Tasks 11-14 as moved to this plan, then `git mv` both plans to `done/`. *(Done. 28 rows, 3 open: E1 (placeholder text in the Beastmaster example, out of scope), E4 (may the top card be teleported: provisional ruling no) and E12 (does a hit that only makes a hero card block count as a change: both readings pick the same row so far). E22 was closed. Doubts for the user that still have only a provisional ruling in the engine: E4, E24 (order of the paying cards of a double fireball) and E23 (may a hero card block the pyromancer's own ablaze/fireball). The old plan (already in done/) says Tasks 11-14 were replaced by this one.)*
 
 ---
 
@@ -240,3 +240,10 @@ Run "the check task". Covers: the condition `rage` ("X or more rage counters on 
 - Order: Part P first as the old plan said; Part S may go first if the user prefers (Tasks 7-9 do not depend on Part P, except that Venom stops `fireball`/`ablaze`, which only needs the action names).
 - Interfaces shared across tasks: `damage_card` (1 -> 4, 12, 14), `Deck.paid` (3 -> 4), `Deck.faction`/`is_ally` (10 -> 12, 14), `claws_deck` (12 -> 14), `_tail`/`Deck.above` (vampire -> 8, 14).
 - Not in this plan on purpose: cards 37+ (Beastmaster, Verdancy and the later sets), the older open items listed in the self-review of the old plan.
+
+## Final review (2026-12-28, tasks 13-15, fresh reviewer, no defects)
+
+Fixed: stale `card-data-findings.md`, E20 text, `demon-check.md` R13 helper name, a stale comment in `inspire_deck`.
+Deferred minors: (1) a hero row keeps playing its later actions after a nested Death (for example the mandatory rotate after
+a werewolf inspire that killed the game): the game is a loss either way, only the final deck text differs. (2) `study.py
+--characters ,` (an empty set) is not refused.

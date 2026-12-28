@@ -744,8 +744,7 @@ def inspire_deck(d, t='enemy'):
     Game rules applicable:
         Inspire: Activate other closest ally card from the middle of the deck.
             Treat all the cards above it as if they didn't exist.
-    The text says "other" card: the top card does not inspire itself, so i starts at 1.
-    rules pending: the characters plan confirms this with the user.
+    The text says "other" card: the top card does not inspire itself, so i starts at 1 (E16).
 
     :param d: the current deck
     :param t: target
