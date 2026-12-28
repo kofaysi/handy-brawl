@@ -32,8 +32,10 @@ import game
 import handybrawl as hb
 import registry
 import simulate
+from helpers import outcomes
 from cardmodel import (ALLY, ENEMY, EXHAUSTED, HEALTHY, INF, MONSTER, REACTIONS, WOUNDED, Action, amount_kind, card,
-                       claws, claws_even, claws_odd, heal, hit, push, rotate, sec, teleport, validate_card)
+                       claws, claws_even, claws_odd, heal, hit, inspire, pull, push, resurrect, rotate, sec, teleport,
+                       validate_card)
 
 
 @pytest.fixture(autouse=True)
@@ -337,3 +339,98 @@ def test_cards_1_to_36_make_the_same_decks_as_before():
             if status['hero'] == 0 or status['monster'] == 0:
                 break
     assert checked > 100
+
+
+# ---------------------------------------------------------------- the printed cards (verdancy-check.md, C1-C16)
+# Hand-read from the printed v2.5 cards (gamerules/2.5_-_a4.pdf, PDF page 9 = sides A/B, PDF page 10 = sides C/D),
+# row 1 first (B and D are printed upside down). Per section: (life, heavy, rows, the on-damage row or None).
+# 42 A follows the printed card, not the book picture of p. 34 (C1, the user's decision, E33).
+# hit/heal/resurrect/pull/inspire of an ally are in the Verdancy colour; push, claws and the other hits are black.
+
+V_A, V_E = ALLY, ENEMY
+B_ROWS = [[hit(3, V_E)], [heal(V_A)], [hit(INF, V_A), heal(V_A)]]   # 43 B and 44 B have the same rows (C6, C10)
+PRINTED = {
+    42: dict(A=('healthy', False, [[hit(INF, V_A), heal(V_A)], [resurrect(V_A)]], [push(INF, V_E), push(INF, V_E)]),
+             B=('exhausted', False, [[heal(V_A)], [hit(3, V_A), heal(V_A)], [resurrect(V_A)]], None),
+             C=('wounded', True, [[heal(V_A), claws(2, V_E)], [push(3, V_E), hit(4, V_E)]],
+                [push(INF, V_E), pull(INF, V_A)]),
+             D=('wounded', True, [[push(2, V_E), push(3, V_E)]], [claws_odd()])),
+    43: dict(A=('healthy', False, [[claws(2, V_E)], [hit(4, V_E)]], [claws(4, V_E)]),
+             B=('exhausted', False, B_ROWS, None),
+             C=('wounded', True, [[inspire(V_A)]], [claws_even()]),
+             D=('wounded', True, [[hit(3, V_E), push(2, V_E)]], [claws_odd()])),
+    44: dict(A=('healthy', False, [[hit(4, V_E)]], [claws(4, V_E)]),
+             B=('exhausted', False, B_ROWS, None),
+             C=('wounded', True, [[hit(3, V_E)]], [claws_odd()]),
+             D=('wounded', True, [[hit(3, V_E)]], [claws_even()])),
+    45: dict(A=('healthy', False,
+                [[hit(2, V_E), push(2, V_E)], [resurrect(V_A)], [heal(V_A), hit(4, V_A), pull(5, V_A)]],
+                [heal(V_A), heal(V_A)]),
+             B=('exhausted', False, [[heal(V_A), hit(3, V_E)], [hit(6, V_E)]], None),
+             C=('wounded', True, [[push(2, V_E), push(2, V_E)]], [resurrect(V_A)]),
+             D=('wounded', True, [[push(2, V_E), push(2, V_E)]], [heal(V_A), claws(3, V_E)])),
+}
+
+
+def test_the_verdancy_cards_match_the_printed_cards():
+    wrong = []
+    for number, faces in PRINTED.items():
+        c = cards.CARDS[number]
+        if (c.name, c.side) != ('verdancy', 'monster'):
+            wrong.append(f'{number} name/side')
+        assert validate_card(c) == [], number
+        for face, (life, heavy, rows, on_damage) in faces.items():
+            section = c.sections[face]
+            if [list(row) for row in section.rows] != [list(row) for row in rows]:
+                wrong.append(f'{number}{face} rows')
+            if section.life != life:
+                wrong.append(f'{number}{face} life')
+            if section.features != (frozenset({'heavy'}) if heavy else frozenset()):
+                wrong.append(f'{number}{face} feature')
+            if section.props or section.side is not None:
+                wrong.append(f'{number}{face} property/side')
+            expected = {} if on_damage is None else {'damage': tuple(on_damage)}
+            if section.reactions != expected:
+                wrong.append(f'{number}{face} reaction')
+    assert wrong == []
+
+
+# ---------------------------------------------------------------- the real cards 42-45 in play (worked out by hand)
+
+def test_the_example_of_page_35_with_the_printed_cards():
+    # p. 35: 13A hits 1: 45D. Its row first: heal (ally) -> the closest wounded ally below 45D is 43C -> 43A;
+    # claws 3 from 45D: 44A (ally), 11C (enemy, wounded -> exhausted 11D), 43A (ally). Then the hit: 45D -> 45B.
+    d = deck.Deck('13A45D44A11C43C')
+    assert hashes(hb.hit_deck(d, 1, 'any')) == ['13A45B44A11D43A']
+
+
+def test_the_reaction_of_42c_pushes_and_pulls_only_below_itself():
+    # R14 (the user's example, doubt 1): 13A hits 42C. The row of 42C: push inf enemy -> the closest enemy below 42C
+    # is 10A (13A above it cannot be targeted) -> to the bottom; pull inf ally -> the furthest ally below 42C is 44A
+    # -> behind 42C. Then the hit: 42C (wounded) -> 42B (exhausted).
+    d = deck.Deck('13A42C45D10A11A12A43A44A14A')
+    assert hashes(hb.hit_deck(d, 1, 'any')) == ['13A42B44A45D11A12A43A14A10A']
+
+
+def test_the_pull_of_an_ally_in_the_reaction_moves_a_heavy_verdancy_card():
+    # R2 (p. 11): Weight stops enemy cards only. 1A hits 42C; push inf enemy: 2A -> bottom (42C 44A 43C 2A); pull inf
+    # ally: the furthest ally is 43C (heavy) -> behind 42C. Then 42C -> 42B.
+    d = deck.Deck('1A42C44A2A43C')
+    assert hashes(hb.hit_deck(d, 1, 'any')) == ['1A42B43C44A2A']
+
+
+def test_43c_inspires_the_closest_ally_which_plays_without_the_cards_above_it():
+    # R9: inspire (ally) = the first ally behind 43C: 44A. 44A plays as the top card of 44A 2A: hit 4 enemy -> 2A
+    # (healthy) -> 2D (its only wounded face). 4A above 44A cannot block (p. 6, the cards above cannot react).
+    assert outcomes('43C4A44A2A') == ['43C4A44A2A', '43C4A44A2D']
+
+
+def test_45a_hits_and_pushes_the_closest_enemy():
+    # 45 A row 1: hit 2 enemy -> 1A (place 2, the first enemy) -> 1D; push 2 enemy -> 1D to the bottom.
+    assert outcomes('45A42A1A2A') == ['45A42A1A2A', '45A42A2A1D']
+
+
+def test_42a_hits_its_ally_which_reacts_and_is_healed_again():
+    # 42 A row 1: hit inf ally -> 43A (the closest ally). 43A reacts first: claws 4 enemy -> 1A -> 1D; then the hit:
+    # 43A -> 43C or 43D. heal (ally): the closest wounded ally is 43 again -> 43A. Both choices end the same.
+    assert outcomes('42A43A1A44C') == ['42A43A1A44C', '42A43A1D44C']

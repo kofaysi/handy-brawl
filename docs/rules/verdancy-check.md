@@ -86,21 +86,21 @@ ally, `heal A`, `res A` resurrect ally, `insp A` inspire ally, `inf` the infinit
 
 | Id | Section | Life, features | Reaction | Printed rows | Code | Status | Decision |
 |---|---|---|---|---|---|---|---|
-| C1 | 42 A | healthy | OD -> ps inf E, ps inf E | h inf A, heal A / res A | none | decided | user, 2026-12-28: as printed (the E19 principle: the data follows the printed v2.5 cards). The book picture of 42 A (p. 34, card "1") shows row 1 "h2 A, ..." and row 2 "h inf A, ..." (the second icons are hidden). E33. |
-| C2 | 42 B | exhausted | none | heal A / h3 A, heal A / res A | none | fix | claude: fix (write as printed). |
-| C3 | 42 C | wounded, heavy | OD -> ps inf E, pl inf A | heal A, cl2 E / ps3 E, h4 E | none | fix | claude: fix. |
-| C4 | 42 D | wounded, heavy | OD -> cl I E | ps2 E, ps3 E | none | fix | claude: fix. |
-| C5 | 43 A | healthy | OD -> cl4 E | cl2 E / h4 E | none | fix | claude: fix (the book picture p. 35 agrees). |
-| C6 | 43 B | exhausted | none | h3 E / heal A / h inf A, heal A | none | fix | claude: fix. |
-| C7 | 43 C | wounded, heavy | OD -> cl II E | insp A | none | fix | claude: fix (the book picture p. 35 agrees). |
-| C8 | 43 D | wounded, heavy | OD -> cl I E | h3 E, ps2 E | none | fix | claude: fix. |
-| C9 | 44 A | healthy | OD -> cl4 E | h4 E | none | fix | claude: fix (the book picture p. 35 agrees). |
-| C10 | 44 B | exhausted | none | h3 E / heal A / h inf A, heal A | none | fix | claude: fix (the same rows as 43 B). |
-| C11 | 44 C | wounded, heavy | OD -> cl I E | h3 E | none | fix | claude: fix (the book picture p. 34 agrees). |
-| C12 | 44 D | wounded, heavy | OD -> cl II E | h3 E | none | fix | claude: fix. |
-| C13 | 45 A | healthy | OD -> heal A, heal A | h2 E, ps2 E / res A / heal A, h4 A, pl5 A | none | fix | claude: fix (600 dpi: row 3 is heal, hit 4 and pull 5, all three in the ally colour). |
-| C14 | 45 B | exhausted | none | heal A, h3 E / h6 E | none | fix | claude: fix (the book picture p. 35 agrees). |
-| C15 | 45 C | wounded, heavy | OD -> res A | ps2 E, ps2 E | none | fix | claude: fix. |
-| C16 | 45 D | wounded, heavy | OD -> heal A, cl3 E | ps2 E, ps2 E | none | fix | claude: fix (the book picture p. 35 agrees). |
+| C1 | 42 A | healthy | OD -> ps inf E, ps inf E | h inf A, heal A / res A | as printed | decided, fixed | user, 2026-12-28: as printed (the E19 principle: the data follows the printed v2.5 cards). The book picture of 42 A (p. 34, card "1") shows row 1 "h2 A, ..." and row 2 "h inf A, ..." (the second icons are hidden). E33. |
+| C2 | 42 B | exhausted | none | heal A / h3 A, heal A / res A | as printed | fixed | claude: fix (write as printed). |
+| C3 | 42 C | wounded, heavy | OD -> ps inf E, pl inf A | heal A, cl2 E / ps3 E, h4 E | as printed | fixed | claude: fix. |
+| C4 | 42 D | wounded, heavy | OD -> cl I E | ps2 E, ps3 E | as printed | fixed | claude: fix. |
+| C5 | 43 A | healthy | OD -> cl4 E | cl2 E / h4 E | as printed | fixed | claude: fix (the book picture p. 35 agrees). |
+| C6 | 43 B | exhausted | none | h3 E / heal A / h inf A, heal A | as printed | fixed | claude: fix. |
+| C7 | 43 C | wounded, heavy | OD -> cl II E | insp A | as printed | fixed | claude: fix (the book picture p. 35 agrees). |
+| C8 | 43 D | wounded, heavy | OD -> cl I E | h3 E, ps2 E | as printed | fixed | claude: fix. |
+| C9 | 44 A | healthy | OD -> cl4 E | h4 E | as printed | fixed | claude: fix (the book picture p. 35 agrees). |
+| C10 | 44 B | exhausted | none | h3 E / heal A / h inf A, heal A | as printed | fixed | claude: fix (the same rows as 43 B). |
+| C11 | 44 C | wounded, heavy | OD -> cl I E | h3 E | as printed | fixed | claude: fix (the book picture p. 34 agrees). |
+| C12 | 44 D | wounded, heavy | OD -> cl II E | h3 E | as printed | fixed | claude: fix. |
+| C13 | 45 A | healthy | OD -> heal A, heal A | h2 E, ps2 E / res A / heal A, h4 A, pl5 A | as printed | fixed | claude: fix (600 dpi: row 3 is heal, hit 4 and pull 5, all three in the ally colour). |
+| C14 | 45 B | exhausted | none | heal A, h3 E / h6 E | as printed | fixed | claude: fix (the book picture p. 35 agrees). |
+| C15 | 45 C | wounded, heavy | OD -> res A | ps2 E, ps2 E | as printed | fixed | claude: fix. |
+| C16 | 45 D | wounded, heavy | OD -> heal A, cl3 E | ps2 E, ps2 E | as printed | fixed | claude: fix (the book picture p. 35 agrees). |
 
 Pictures in the book: 43 A, 43 C, 44 A, 44 C, 45 B and 45 D agree with the printed cards. 42 A does not (C1).

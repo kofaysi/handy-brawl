@@ -40,7 +40,8 @@ def test_cards_per_character_takes_that_many_cards_of_every_character():
     for index in range(5):
         h = simulate.random_deck_hash(7, index, everyone, per_character=2)
         numbers = [c[0] for c in deck.hash2deck(h)]
-        assert len(numbers) == 16 and len(set(numbers)) == 16
+        size = 2 * len(characters_module.CHARACTERS)
+        assert len(numbers) == size and len(set(numbers)) == size
         for name, cards_of in characters_module.CHARACTERS.items():
             assert len(set(numbers) & set(cards_of)) == 2, name
         assert h == simulate.random_deck_hash(7, index, everyone, per_character=2)   # seeded
@@ -202,7 +203,9 @@ def mixed_hash(seed, index, per_character=2):
     import random
     rng = random.Random(f'{seed}:{index}:mixed')
     numbers = []
-    for cards_of in characters_module.CHARACTERS.values():
+    for name, cards_of in characters_module.CHARACTERS.items():
+        if name not in characters_module.IMPLEMENTED:
+            continue
         numbers += rng.sample(cards_of, min(per_character, len(cards_of)))
     rng.shuffle(numbers)
     return ''.join(f'{n}A' for n in numbers)
@@ -213,14 +216,14 @@ def _play_mixed(decks, policies):
     for index in range(decks):
         h = mixed_hash(2026, index)
         assert deck.validate_hash(h) == h
-        assert len({c[0] for c in deck.Deck(h).cards}) == 16
+        assert len({c[0] for c in deck.Deck(h).cards}) == 2 * len(characters_module.IMPLEMENTED)
         for policy in policies:
             game = simulate.run(2026, 1, policy, 200, hashes=[h], progress=False)[0]
             assert game['outcome'] in ('win', 'loss', 'stuck', 'max_turns'), (policy, h, game)
 
 
 def test_a_few_mixed_decks_of_every_character_play_to_the_end():
-    """Two cards of each of the eight characters in one deck (a hero or a monster on top): no exception,
+    """Two cards of each implemented character in one deck (a hero or a monster on top): no exception,
     four policies."""
     _play_mixed(3, simulate.POLICIES)
 

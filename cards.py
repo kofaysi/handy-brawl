@@ -11,8 +11,8 @@ This module must not import the engine or colorama (the engine imports this modu
 """
 from cardmodel import (HERO, MONSTER, HEALTHY, WOUNDED, EXHAUSTED, ANY, ENEMY, ALLY, BOTH, INF,
                        hit, delay, quicken, push, pull, heal, resurrect, maneuver, rotate, flip, arrow, inspire,
-                       teleport, ablaze, fireball, claws, void, death, pay_fire, rage_count, exhausted_count, swarm,
-                       sec, card)
+                       teleport, ablaze, fireball, claws, claws_odd, claws_even, void, death, pay_fire, rage_count,
+                       exhausted_count, swarm, sec, card)
 
 CARDS = {c.number: c for c in (
     # card 1
@@ -285,4 +285,34 @@ CARDS = {c.number: c for c in (
         sec('D', EXHAUSTED, [rage_count(4, void())],
             [rage_count(3, pull(5, ENEMY), hit(1, ENEMY), pull(5, ENEMY), hit(1, ENEMY), rotate())],
             [pull(5, ENEMY), hit(1, ENEMY), rotate()], shield=[rotate()], rage=1)),
+    # card 42. The Sentient Verdancy cards (verdancy-check.md C1-C16): A healthy, B exhausted, C and D wounded (a
+    # damaged healthy card may turn to either, p. 34); C and D carry Weight (heavy); A, C and D have the on-damage
+    # reaction (damage=[...], p. 35). The cards 37-41 (the Beastmaster) come later. 42 A follows the printed card (C1).
+    card(42, 'verdancy', MONSTER,
+        sec('A', HEALTHY, [hit(INF, ALLY), heal(ALLY)], [resurrect(ALLY)],
+            damage=[push(INF, ENEMY), push(INF, ENEMY)]),
+        sec('B', EXHAUSTED, [heal(ALLY)], [hit(3, ALLY), heal(ALLY)], [resurrect(ALLY)]),
+        sec('C', WOUNDED, [heal(ALLY), claws(2, ENEMY)], [push(3, ENEMY), hit(4, ENEMY)], features=('heavy',),
+            damage=[push(INF, ENEMY), pull(INF, ALLY)]),
+        sec('D', WOUNDED, [push(2, ENEMY), push(3, ENEMY)], features=('heavy',), damage=[claws_odd()])),
+    # card 43
+    card(43, 'verdancy', MONSTER,
+        sec('A', HEALTHY, [claws(2, ENEMY)], [hit(4, ENEMY)], damage=[claws(4, ENEMY)]),
+        sec('B', EXHAUSTED, [hit(3, ENEMY)], [heal(ALLY)], [hit(INF, ALLY), heal(ALLY)]),
+        sec('C', WOUNDED, [inspire(ALLY)], features=('heavy',), damage=[claws_even()]),
+        sec('D', WOUNDED, [hit(3, ENEMY), push(2, ENEMY)], features=('heavy',), damage=[claws_odd()])),
+    # card 44
+    card(44, 'verdancy', MONSTER,
+        sec('A', HEALTHY, [hit(4, ENEMY)], damage=[claws(4, ENEMY)]),
+        sec('B', EXHAUSTED, [hit(3, ENEMY)], [heal(ALLY)], [hit(INF, ALLY), heal(ALLY)]),
+        sec('C', WOUNDED, [hit(3, ENEMY)], features=('heavy',), damage=[claws_odd()]),
+        sec('D', WOUNDED, [hit(3, ENEMY)], features=('heavy',), damage=[claws_even()])),
+    # card 45
+    card(45, 'verdancy', MONSTER,
+        sec('A', HEALTHY, [hit(2, ENEMY), push(2, ENEMY)], [resurrect(ALLY)], [heal(ALLY), hit(4, ALLY), pull(5, ALLY)],
+            damage=[heal(ALLY), heal(ALLY)]),
+        sec('B', EXHAUSTED, [heal(ALLY), hit(3, ENEMY)], [hit(6, ENEMY)]),
+        sec('C', WOUNDED, [push(2, ENEMY), push(2, ENEMY)], features=('heavy',), damage=[resurrect(ALLY)]),
+        sec('D', WOUNDED, [push(2, ENEMY), push(2, ENEMY)], features=('heavy',),
+            damage=[heal(ALLY), claws(3, ENEMY)])),
 )}
