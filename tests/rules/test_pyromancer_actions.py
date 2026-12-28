@@ -141,7 +141,7 @@ def test_fireball_with_nothing_to_damage_gives_no_deck():
 
 def test_two_fireballs_need_two_different_paid_cards():
     # R6, p. 19: two fireballs "choose two different cards that were used to pay the cost"; the second one is
-    # closer to the top than the first (Double actions, p. 9, E9). Deck: 0:23A 1:7A 2:21B 3:9A 4:22A 5:15A,
+    # closer to the top than the first (Double actions, p. 9, E24). Deck: 0:23A 1:7A 2:21B 3:9A 4:22A 5:15A,
     # paid: 21B and 22A. Both: 22A (9A -> 9D, 15A -> 15C), then 21B (7A -> 7D, 9A -> 9C). One of them alone is a result
     # too (a hero action may be skipped). Never the same card twice.
     d = with_paid('23A7A21B9A22A15A', 21, 22)
@@ -195,7 +195,7 @@ def test_a_monster_block_is_mandatory_against_fireball_for_that_card_only():
 
 
 def test_a_hero_block_is_optional_against_fireball():
-    # R17 (E8): the hero card 1B has a block (B -> A): both the damage (1B -> 1D) and the block are results.
+    # R17 (E23): the hero card 1B has a block (B -> A): both the damage (1B -> 1D) and the block are results.
     d = with_paid('20B22A1B', 22)
     assert hashes(hb.fireball_deck(d, FIREBALL, 0)) == ['20B22A1A', '20B22A1D']
 

@@ -1109,7 +1109,7 @@ def pay_fire_deck(d, a, actor=0):
 def _area_damage(d, k):
     """
     The decks after the card k of d suffers the damage of a fireball or an ablaze (book pp. 19-21): the block of that
-    card negates it (a monster card must use it, a hero card may; the other cards are not protected, E8).
+    card negates it (a monster card must use it, a hero card may; the other cards are not protected, E23).
     The top card, an exhausted card (p. 4) and a card with Invulnerability ("not even by area effects like Ablaze",
     p. 16, ally or not) are not damaged: [d].
     """
@@ -1143,7 +1143,7 @@ def fireball_deck(d, a, actor=0):
         "Choose exactly one card with [fire] that was used to pay [the] cost and damage both cards adjacent to it.
         This effect doesn't damage the top card of the deck." Own cards are damaged too (p. 19 example).
         "Two fireballs can be grouped together ... choose two different cards that were used to pay the cost", and
-        the second target is closer to the top than the first (Double actions p. 9, errata E9): after a fireball the
+        the second target is closer to the top than the first (Double actions p. 9, errata E24): after a fireball the
         paid cards that count for the next one are the ones above the card that was used.
         A targeted card with an active block: see _area_damage.
     One result for every paid card (and every choice of block or section); the cards at the places p+1 and p-1 are
