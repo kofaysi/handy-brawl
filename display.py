@@ -126,6 +126,8 @@ def describe_card(card):
             features.append('block ' + _reaction_text(section.reactions['shield']))
         if 'dodge' in section.reactions:
             features.append('dodge ' + _reaction_text(section.reactions['dodge']))
+        if 'fire' in section.reactions:
+            features.append('fire ' + _reaction_text(section.reactions['fire']))
         lines = [f"Playing {number}{letter} ({', '.join(str(f) for f in features)}):"]
         for k, row in enumerate(section.rows, start=1):
             lines.append(f"  row {k}:  " + '    '.join(action_text(a) for a in row))

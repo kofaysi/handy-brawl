@@ -14,6 +14,7 @@ The engine keeps no game state (the visited decks of a game belong to game.play(
 It has no terminal display code and needs no colorama; colours and symbols live in display.py.
 """
 
+import itertools
 from dataclasses import replace
 
 from cards import CARDS
@@ -210,6 +211,7 @@ def make_copy(d):
     d_new.actions = list(d.actions)
     d_new.prev = d.prev
     d_new.above = d.above  # the cards above an inspired card never change while it acts (see _tail)
+    d_new.paid = d.paid    # the cards that paid the fire cost of this row (see pay_fire_deck)
     return d_new
 
 
@@ -777,13 +779,16 @@ def walk_chain(turns, last):
     return chain[::-1], False
 
 
-def play_hero_row(d, row):
+MANDATORY_ACTIONS = ('rotate', 'flip')   # the red "!" icons of a hero row (book pp. 3, 14)
+
+
+def play_hero_row(d, row, actor=0):
     """
     All the results of one row of a hero card.
 
     Game rules applicable (book p. 3):
         "Performing an action as the HERO is optional, unless an icon has an additional (!)".
-        The rotate is mandatory. For cards 1-9 the rotate is the only mandatory action.
+        The rotate (and the flip, p. 14) is mandatory. For cards 1-9 the rotate is the only mandatory action.
     So every choice of the other actions (done or skipped, always from left to right) is a result,
     followed by the rotate if the row has one. The row with all actions skipped and no rotate is
     "do nothing": it is not returned here (play_card adds it).
@@ -794,9 +799,9 @@ def play_hero_row(d, row):
     """
     decks = [d]
     for action in row:
-        decks_new = [d_new for deck_j in decks for d_new in play_action(deck_j, action)]
-        if action[0] == 'rotate':
-            decks = decks_new                 # mandatory: every result is rotated
+        decks_new = [d_new for deck_j in decks for d_new in play_action(deck_j, action, actor)]
+        if action[0] in MANDATORY_ACTIONS:
+            decks = decks_new                 # mandatory: every result is rotated (or flipped)
         else:
             decks = decks + decks_new         # optional: the action is skipped or done
         decks = get_unique_items(decks)
@@ -941,6 +946,56 @@ def exhausted_condition_deck(d, a, actor=0):
     return [d_j for d_j in decks if d_j is not d]
 
 
+def fire_sources(d, actor=0):
+    """
+    The places of the cards that can pay a fire cost of the card `actor` (book p. 17): the OTHER ally cards of the
+    deck whose active section shows the reaction `fire`. The acting card never pays its own cost (p. 18 step 2).
+    The cards above an inspired card do not exist (p. 7), so only the cards of the deck d are looked at.
+    """
+    side = d.side(actor)
+    return [i for i in range(len(d))
+            if i != actor and d.side(i) == side and 'fire' in d.section(i).reactions]
+
+
+def pay_fire_deck(d, a, actor=0):
+    """
+    The condition "pay the cost" (red fire icon with a number X, the pyromancer, p. 17).
+
+    Game rules applicable:
+        "To pay the cost, you must find exactly X other cards with [fire] in their active section and rotate them."
+        "After you pay the cost, you may activate the icons following the [arrow]." So: one result for every choice
+        of exactly X sources (fire_sources); each source turns by its own `fire` reaction (the rotate after its
+        arrow, marked with the reaction 'fire'); then the actions after the arrow are played by the hero rules
+        (optional, but the rotate and the flip are mandatory, play_hero_row). Paying and doing none of the optional
+        actions is a result too: the paid cards stay rotated even if the next action finds no target.
+        Fewer sources than X: no result (the row cannot be played; the hero takes another row, p. 18 step 4).
+    While the actions after the arrow are played, `Deck.paid` holds the numbers of the cards that paid
+    (fireball and ablaze choose among them); the result decks have it cleared (the row has ended).
+
+    :param d: the current deck
+    :param a: the action 'pay fire' (amount = X, then = the actions after the arrow)
+    :param actor: the index of the card that acts (a hero: the top card)
+    :return: the new decks
+    """
+    sources = fire_sources(d, actor)
+    if len(sources) < a.amount:
+        return []
+    mandatory = any(action[0] in MANDATORY_ACTIONS for action in a.then)
+    results = []
+    for combo in itertools.combinations(sources, a.amount):
+        decks = [d]
+        for i in combo:
+            decks = [d_new for deck_j in decks
+                     for d_new in play_reaction(deck_j, deck_j.section(i).reactions['fire'], actor=i, kind='fire')]
+        for d_paid in decks:
+            d_paid.paid = tuple(d_paid.cards[i][0] for i in combo)
+            outs = play_hero_row(d_paid, a.then, actor)
+            results.extend(outs if mandatory else [d_paid] + outs)
+    for d_new in results:
+        d_new.paid = ()
+    return get_unique_items(results)
+
+
 def death_deck(d, t):
     """The action 'death': rules pending, so it is refused."""
     raise NotImplementedError("The action 'death' is not implemented yet.")
@@ -1030,6 +1085,11 @@ def _play_teleport(d, a, actor):
 @handler('exhausted')
 def _play_exhausted(d, a, actor):
     return exhausted_condition_deck(d, a, actor)  # the condition Exhaustion: X or more other exhausted allies
+
+
+@handler('pay fire')
+def _play_pay_fire(d, a, actor):
+    return pay_fire_deck(d, a, actor)  # the condition "pay the cost": X other cards with fire rotate (p. 17)
 
 
 @handler('death')

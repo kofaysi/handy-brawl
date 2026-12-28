@@ -146,6 +146,11 @@ class Deck:
         # cards above it "don't exist" for its actions, but they still count for the conditions (book p. 5, p. 15).
         # Only the condition 'exhausted' reads it. It is not part of the hash or of ==.
         self.above = []
+        # The numbers of the cards that paid the fire cost of the row that is being played (the pyromancer, book p. 17):
+        # fireball and ablaze choose among them. Card numbers, not places, because a card may move later in the row.
+        # make_copy() keeps it while the row goes on; the handler of the cost clears it when the row ends.
+        # Not part of the hash or of ==.
+        self.paid = ()
 
     def __eq__(self, other):
         # use 'is' to compare for identity of two deck objects
