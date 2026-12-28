@@ -111,3 +111,16 @@ card pays first (event marked `assist`), then the action is played as an action 
 `Deck.assisted` holds the numbers of the animal cards used in this turn: `make_copy` and `_tail` keep it,
 `inspire_deck` gives it back, `game.play` clears it when the top card goes to the bottom; not part of the hash or of
 `==`. An assist row is never played as the row of a top card (`_play_top_card` filters it, like the swarm row).
+Inside a turn two decks with the same cards but other animal cards used are two decks (`get_unique_items` keys on
+the hash and `assisted`); only the menu of a turn merges them (`_unique_cards`).
+
+The reactions of a card are offered by one function, `handybrawl.reaction_results(d, i, kind)` (`kind` `shield`,
+`dodge` or `fire`): every call site (hit, push and pull, arrow, claws, trap, fireball and ablaze, the fire cost) asks it
+and decides itself when the reaction may be used and whether it is a must. A new reaction source goes there. The
+reaction assists of the Beastmaster are one: a Beastmaster section has the reaction placeholder as its reaction
+`slot` (`sec(..., slot=[slot_action(), rotate()])`, the row after the arrow), an animal section offers
+`assist=[assist_reaction('rotate', 'shield')]` (cost, then the reaction it becomes: `shield` or `dodge`).
+`slot_reaction_results` gives one result per offer of `assist_offers(d, i, 'reaction')`: the animal card pays, then the
+row of the placeholder is played by the hero rules; an action placeholder in it is filled from another animal card and
+played with the reacting card as the top card (`_play_as_top`: the cards above it cannot be reached, user D3), but an
+animal card above it may assist.

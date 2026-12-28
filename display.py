@@ -95,6 +95,9 @@ def action_text(action):
             cost = {'rotate': ' (cost ⟳ rotate)', 'flip': ' (cost ↩ flip)'}.get(rng, '')
             text = f'assist{cost} -> ' + action_text(then[0])
             return text + ''.join(', then ' + action_text(inner) for inner in then[1:])
+        if name == 'assist reaction':  # a reaction assist of an animal card (p. 32): cost, then the block or dodge
+            cost = {'rotate': ' (cost ⟳ rotate)', 'flip': ' (cost ↩ flip)'}.get(rng, '')
+            return f'assist{cost} -> ' + {'shield': 'block'}.get(target, str(target))
         if name in ('void', 'death'):  # no range and no target to choose: the closest enemy / the game (p. 29)
             return name
         if name in ('fireball', 'ablaze'):  # no range, no target to choose: the paid cards decide (pp. 19-20)
@@ -150,6 +153,10 @@ def describe_card(card):
             features.append('fire ' + _reaction_text(section.reactions['fire']))
         if 'damage' in section.reactions:   # the on-damage reaction of the Verdancy (p. 35): its row, a must
             features.append('on damage ' + _reaction_text(section.reactions['damage']))
+        if 'slot' in section.reactions:   # the reaction placeholder of the Beastmaster (p. 31), then its row
+            features.append('slot (a block or dodge assist) -> ' + _reaction_text(section.reactions['slot']))
+        if 'assist' in section.reactions:   # the reaction assist of an animal card (p. 32)
+            features.extend(action_text(a) for a in section.reactions['assist'])
         lines = [f"Playing {number}{letter} ({', '.join(str(f) for f in features)}):"]
         for k, row in enumerate(section.rows, start=1):
             lines.append(f"  row {k}:  " + '    '.join(action_text(a) for a in row))

@@ -2,7 +2,8 @@
 What a card is made of: the words used in the card data, the small typed objects, and the check of the data.
 
 A card (Card) has four sections A-D (Section). A section has a face (A-D), a life (healthy, wounded, exhausted),
-features (heavy, venom...), reactions (shield, dodge, fire, damage), properties (rage, type) and rows of actions.
+features (heavy, venom...), reactions (shield, dodge, fire, damage, slot, assist), properties (rage, type) and rows of
+actions.
 An action (Action) is a name, an amount (a range, a number of positions...), a target and, for a condition
 like "pay fire", the actions that follow (`then`).
 
@@ -54,7 +55,11 @@ FEATURES = ('heavy', 'venom', 'webs', 'trap', 'invulnerability')
 ROTATION_ACTIONS = frozenset({'hit', 'arrow', 'maneuver', 'heal', 'resurrect', 'fireball', 'ablaze', 'claws'})
 POSITION_ACTIONS = frozenset({'delay', 'quicken', 'teleport'})
 FEATURE_STOPS = {'webs': POSITION_ACTIONS, 'venom': ROTATION_ACTIONS}
-REACTIONS = ('shield', 'dodge', 'fire', 'damage')  # 'damage': the on-damage reaction of the Verdancy (p. 35)
+# 'damage': the on-damage reaction of the Verdancy (p. 35). The Beastmaster (pp. 31-33, beastmaster-check.md "The data
+# shape of the assists"): 'slot' is the reaction placeholder of a Beastmaster section (its row: the actions after the
+# arrow), 'assist' the reaction assist of an animal section (one assist_reaction: the block or dodge it may become)
+REACTIONS = ('shield', 'dodge', 'fire', 'damage', 'slot', 'assist')
+ASSIST_REACTIONS = ('shield', 'dodge')   # what a reaction placeholder may become (p. 32): a block or a dodge
 PROPS = ('rage',)
 
 
@@ -79,8 +84,8 @@ class Section:
     face: str
     life: str
     features: frozenset
-    reactions: dict  # 'shield' | 'dodge' | 'fire' | 'damage' -> tuple of actions after the arrow; () is a block with no
-    #                  action
+    reactions: dict  # 'shield' | 'dodge' | 'fire' | 'damage' | 'slot' -> tuple of actions after the arrow; () is a
+    #                  block with no action; 'assist' -> (one assist_reaction,)
     props: dict      # card specific values: 'rage'
     rows: tuple      # tuple of rows, a row is a tuple of actions
     side: 'str | None' = None  # the side of THIS section when it differs from the card's (werewolf, p. 25)
@@ -131,6 +136,9 @@ ACTION_SPECS = {s.name: s for s in (
     # Beastmaster row, and the action assist that an animal card offers to fill it (cost, then the offered action)
     _spec('slot action', 'none', nested=True),
     _spec('assist action', 'cost', nested=True),
+    # the reaction assist of an animal card (the reaction `assist` of its section): its cost, and as the target the
+    # reaction that the placeholder becomes ('shield' or 'dodge'); the actions after the arrow are the placeholder's
+    _spec('assist reaction', 'cost', ASSIST_REACTIONS),
 )}
 
 
@@ -177,6 +185,16 @@ def assist_action(cost, action, then=None):
     `then` of the Action: the offered action first, the actions of the animal card itself after it.
     """
     return Action('assist action', cost, None, (action,) if then is None else (action, rotate()))
+
+
+def assist_reaction(cost, kind):
+    """
+    A reaction assist of an animal card (red ring, gold centre, black paw, arrow; the yellow strip of the section,
+    written `assist=[assist_reaction(...)]`): the reaction placeholder (`slot`) of a Beastmaster card may become the
+    reaction `kind` ('shield' = block on card 40, 'dodge' on card 41) after the animal card has paid `cost` ('free',
+    'rotate' or 'flip'). It has no actions of its own: the row after the arrow is the one of the placeholder (p. 33).
+    """
+    return Action('assist reaction', cost, kind)
 
 
 def sec(face, life, *rows, features=(), **named):
@@ -271,9 +289,13 @@ def validate_card(card):
         for name, actions in section.reactions.items():
             if name not in REACTIONS:
                 problems.append(f'{where}: unknown reaction {name!r}')
+            if name == 'assist' and not (len(actions) == 1 and getattr(actions[0], 'name', None) == 'assist reaction'):
+                problems.append(f'{where} assist: the reaction assist holds one assist_reaction (a reaction assist)')
             for i, action in enumerate(actions):
                 _check_action(action, f'{where} {name} #{i}', problems)
         for r, row in enumerate(section.rows):
             for i, action in enumerate(row):
+                if getattr(action, 'name', None) == 'assist reaction':
+                    problems.append(f'{where} row {r} #{i}: a reaction assist is written as assist=[...], not in a row')
                 _check_action(action, f'{where} row {r} #{i}', problems)
     return problems

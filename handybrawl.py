@@ -17,7 +17,7 @@ It has no terminal display code and needs no colorama; colours and symbols live 
 import itertools
 from dataclasses import replace
 
-from cardmodel import ASSIST_COSTS
+from cardmodel import ASSIST_COSTS, ASSIST_REACTIONS
 from cards import CARDS
 from registry import handler, play_action
 import deck
@@ -330,9 +330,10 @@ def _mark_reaction(decks, kind):
     The decks come from a fresh play_action() (make_next() starts with `actions = []`), so their actions are only
     the ones of the reaction: a rotation that an earlier action made (the huntress maneuver) is never in the list.
     Keep it so when a reaction can start a chain of actions: then mark only the reaction's own rotation.
+    A rotation that is marked already (the cost of an assist, 'assist') keeps its mark.
     """
     for d in decks:
-        d.actions = [replace(a, reaction=kind) if a.kind == 'rotate' else a for a in d.actions]
+        d.actions = [replace(a, reaction=kind) if a.kind == 'rotate' and a.reaction is None else a for a in d.actions]
     return decks
 
 
@@ -346,18 +347,25 @@ def reaction_results(d, i, kind):
     A reaction without an arrow (a block that only negates) gives [d] itself. [] if the card has no such reaction.
     The caller decides when the reaction may be used (in range of the hit, the target itself...) and whether it is a
     must (a monster block) or a choice (a hero block or dodge).
+    A Beastmaster card with a reaction placeholder (the reaction `slot`) offers one more result per reaction assist of
+    that kind (slot_reaction_results): its own reaction first, then the assists.
 
     :param d: the current deck
     :param i: the index of the card that reacts
     :param kind: 'shield', 'dodge' or 'fire'
     :return: list of decks
     """
-    actions = d.section(i).reactions.get(kind)
+    reactions = d.section(i).reactions
+    actions = reactions.get(kind)
     if actions is None:
-        return []
-    if not actions:
-        return [d]
-    return play_reaction(d, actions, actor=i, kind=REACTION_MARKS[kind])
+        own = []
+    elif not actions:
+        own = [d]
+    else:
+        own = play_reaction(d, actions, actor=i, kind=REACTION_MARKS[kind])
+    if 'slot' in reactions:
+        return own + slot_reaction_results(d, i, kind)
+    return own
 
 
 def play_reaction(d, actions, actor, kind, skip_empty=False):
@@ -561,19 +569,45 @@ def _damage_row_decks(d, i, row):
         return [d]
     results = []
     for d_i in decks:
-        events = []      # the events of the whole row, newest first (each action made its own step from the tail)
-        step = d_i
-        while step is not None and step is not tail:
-            events.extend(step.actions)
-            step = step.prev
-        d_new = make_next(d)   # reacting, paid and above as in d: the row has ended
-        d_new.set_cards([[card[0], card[1]] for card in d.cards[:i]] + [[card[0], card[1]] for card in d_i.cards])
-        if d_i.dead:
-            d_new.set_dead()
-        d_new.actions = [_shift_event(event if event.reaction else replace(event, reaction='damage'), i)
-                         for event in events]
+        d_new = _from_tail(d, i, tail, d_i)   # reacting, paid and above as in d: the row has ended
+        d_new.actions = [event if event.reaction else replace(event, reaction='damage') for event in d_new.actions]
         results.append(d_new)
     return get_unique_items(results)
+
+
+def _from_tail(d, i, tail, d_i):
+    """
+    The deck d after a nested activation of its card i: the cards from the place i down are the cards of d_i, a result
+    of the tail `tail` = _tail(d, i). The events of every step from the tail to d_i (newest first, as a turn squashes
+    them), with the places of d. Death and the animal cards that assisted (Deck.assisted) come back from d_i; reacting,
+    paid and above stay as in d. prev is d.
+    """
+    events = []      # each action made its own step from the tail
+    step = d_i
+    while step is not None and step is not tail:
+        events.extend(step.actions)
+        step = step.prev
+    d_new = make_next(d)
+    d_new.set_cards([[card[0], card[1]] for card in d.cards[:i]] + [[card[0], card[1]] for card in d_i.cards])
+    if d_i.dead:
+        d_new.set_dead()
+    d_new.assisted = d_i.assisted   # an animal card that assisted in the nested activation stays used (R14)
+    d_new.actions = [_shift_event(event, i) for event in events]
+    return d_new
+
+
+def _play_as_top(d, i, action):
+    """
+    The decks after the card i of d plays `action` as if it were the top card (p. 6 Nested activations: "treat it as a
+    top card ... the cards above the active one cannot be interacted with"): on the tail of d from i (_tail), put back
+    into d (_from_tail). The action of a hero reaction row (the Beastmaster, user D3, R17, E40) is played so. For the
+    top card itself (i = 0) the action is played on d.
+    """
+    if i == 0:
+        return play_action(d, action, 0)
+    tail = _tail(d, i)
+    tail.reacting = d.reacting   # an on-damage row that runs around the reaction still runs (damage_card)
+    return [_from_tail(d, i, tail, d_i) for d_i in play_action(tail, action, 0)]
 
 
 # noinspection PyShadowingNames
@@ -638,7 +672,10 @@ def revive_card(d, i):
 def get_unique_items(lst) -> 'list':
     """
     Get unique deck items out of the lst (list).
-    The items must be Decks (they have `hash_str`): two decks are the same when their hash_str is the same.
+    The items must be Decks (they have `hash_str`): two decks are the same when their hash_str is the same and the same
+    animal cards have assisted in the turn (Deck.assisted, the Beastmaster): inside a turn two decks with the same cards
+    but other animal cards used are both kept, a later placeholder or reaction may have other offers. For the cards
+    1-45 `assisted` is always (), so the key is the hash_str. The menu of a turn merges them (_unique_cards).
     The first occurrence of each item is kept and the original order is preserved,
     so the result does not depend on PYTHONHASHSEED (a set() would order the decks by their randomised hash).
 
@@ -647,7 +684,17 @@ def get_unique_items(lst) -> 'list':
     """
     unique = {}
     for item in lst:
-        unique.setdefault(item.hash_str, item)  # equal cards <=> equal hash_str
+        # equal cards <=> equal hash_str; a str and a tuple key never collide
+        unique.setdefault((item.hash_str, item.assisted) if item.assisted else item.hash_str, item)
+    return list(unique.values())
+
+
+def _unique_cards(lst):
+    """get_unique_items by the cards only (hash_str): the menu of a turn, where the turn ends and Deck.assisted no
+    longer matters (game.play clears it)."""
+    unique = {}
+    for item in lst:
+        unique.setdefault(item.hash_str, item)
     return list(unique.values())
 
 
@@ -891,7 +938,7 @@ def play_hero_row(d, row, actor=0):
 
     An action placeholder (`slot action`, the Beastmaster) is optional like any action: empty, or filled by an assist
     (slot_action_deck). Two decks with the same cards but other animal cards used (Deck.assisted) are both kept inside
-    the row: the next placeholder may have other offers.
+    the row (get_unique_items): the next placeholder may have other offers.
 
     :param d: input deck
     :param row: the actions of the row
@@ -904,17 +951,8 @@ def play_hero_row(d, row, actor=0):
             decks = decks_new                 # mandatory: every result is rotated (or flipped)
         else:
             decks = decks + decks_new         # optional: the action is skipped or done
-        decks = _unique_with_assists(decks)
+        decks = get_unique_items(decks)
     return [deck_j for deck_j in decks if deck_j is not d]
-
-
-def _unique_with_assists(decks):
-    """get_unique_items, but a deck with other animal cards used (Deck.assisted) is another deck. For the cards 1-36
-    `assisted` is always (), so this is get_unique_items."""
-    unique = {}
-    for item in decks:
-        unique.setdefault((item.hash_str, item.assisted), item)
-    return list(unique.values())
 
 
 # ---------------------------------------------------------------- the assists of the Beastmaster (pp. 31-33)
@@ -933,8 +971,10 @@ def _pay_assist(d, j, cost):
 
 
 def _can_pay_assist(d, j, cost):
-    """True if the card j can pay the cost. On the printed cards every cost can be paid: every animal section can
-    rotate and flip, and venom and webs stop no cost (R10); the check stays generic for other data."""
+    """True if the card j of d can pay the cost. On the printed cards every cost can be paid: every animal section can
+    rotate and flip (any face has a rotated and a flipped face), and venom and webs stop no cost (R10). So the deck and
+    the card are not needed today; they are the arguments a future cost that depends on them would need. The check
+    stays generic for other data: an unknown cost cannot be paid."""
     return cost in ASSIST_COSTS
 
 
@@ -942,22 +982,28 @@ def assist_offers(d, actor, kind):
     """
     The assists that the card `actor` of d may use to fill a placeholder (book p. 32): for every other ally card j of d
     whose number is not in d.assisted (an animal card assists at most once per turn, p. 33, R13-R14), every
-    `assist <kind>` row of its active section whose cost can be paid. Only the cards of d are looked at: the cards
-    above an inspired card do not exist (p. 6). The order is the order of the deck, then of the rows (the menu order).
+    `assist <kind>` of its active section whose cost can be paid: the action assists are rows, the reaction assist is
+    the reaction `assist` of the section. Only the cards of d are looked at: the cards above an inspired card do not
+    exist (p. 6); the cards above a reacting card do (user D3: in the p. 33 example 41 above 38 assists). The top card
+    never assists (p. 32: "can never be activated when the animal card is on top of the deck"). The order is the order
+    of the deck, then of the rows (the menu order).
 
     :param d: the current deck
     :param actor: the index of the Beastmaster card with the placeholder
-    :param kind: 'action' (the reaction assists are Task 8)
+    :param kind: 'action' or 'reaction'
     :return: list of (j, the assist Action)
     """
     name = 'assist ' + kind
     offers = []
-    for j in range(len(d)):
+    for j in range(1, len(d)):
         if j == actor or d.cards[j][0] in d.assisted or not d.same_faction(j, actor):
             continue
-        for row in d.section(j).rows:
-            if row and row[0].name == name and _can_pay_assist(d, j, row[0].amount):
-                offers.append((j, row[0]))
+        section = d.section(j)
+        if kind == 'reaction':
+            candidates = section.reactions.get('assist', ())
+        else:
+            candidates = [row[0] for row in section.rows if row]
+        offers.extend((j, a) for a in candidates if a.name == name and _can_pay_assist(d, j, a.amount))
     return offers
 
 
@@ -969,7 +1015,8 @@ def slot_action_deck(d, a, actor=0):
         "an action placeholder can be filled only with action assist" (p. 32). For each offer (assist_offers): the
         animal card pays the cost first (p. 32: "before the player activates the action ... they must first pay the
         cost"), its number goes to Deck.assisted; then the offered action is an action of the Beastmaster card
-        (ranges from it, R15) and, like every hero action, may be skipped after the cost was paid (E41); then the
+        (ranges from it, R15; in a reaction row the card is the top card, so the cards above it cannot be reached,
+        user D3, _play_as_top) and, like every hero action, may be skipped after the cost was paid (E41); then the
         actions of the animal card itself after it (40 D row 1, 41 D row 3: a rotate of the animal card, a must, also
         when the filled action is skipped; user D1, E37).
     The empty placeholder is not a result here: play_hero_row keeps the deck before the placeholder (optional).
@@ -985,13 +1032,49 @@ def slot_action_deck(d, a, actor=0):
         paid = _pay_assist(d, j, offer.amount)
         paid.assisted = d.assisted + (number,)
         filled, *after = offer.then
-        decks = play_action(paid, filled, actor)
+        decks = _play_as_top(paid, actor, filled)
         if after or offer.amount != 'free':
             decks = [paid] + decks   # the cost (or the rotate after) changed the deck: skipping the action is a result
         for _rotate in after:   # validate_card allows only a rotate here: of the animal card, wherever it is now
             decks = [_mark_assist(rotate_card(deck_j, _place_of(deck_j, number))) for deck_j in decks]
         results.extend(decks)
-    return _unique_with_assists(results)
+    return get_unique_items(results)
+
+
+def slot_reaction_results(d, i, kind):
+    """
+    The reaction placeholder of the Beastmaster card i (its reaction `slot`, pp. 32-33) filled with a reaction assist.
+
+    Game rules applicable:
+        "a reaction placeholder can be filled only with a reaction assist" (p. 32); p. 33: "[reaction placeholder] ->
+        [action placeholder] [rotate] becomes [block] -> [action placeholder] [rotate]". For each offer of the reaction
+        `kind` ('shield' = block, 'dodge'; assist_offers(d, i, 'reaction')): the animal card pays the cost first (p. 33
+        step 3: "rotating the animal card 40"), its number goes to Deck.assisted, the card i reacts as with its own
+        block or dodge (the caller decides when: a block in range of a hit protects any ally, a dodge only the target
+        itself, R16), then the row after the arrow of the placeholder is played by the hero rules: an action
+        placeholder may stay empty or be filled by another animal card (slot_action_deck, p. 33 steps 4-5), the rotate
+        is a must (step 6). An animal card above the card i may assist (user D3); the filled action cannot reach above
+        the card i. The rotations of the row are marked as the reaction ('block' or 'dodge'), the costs stay 'assist'.
+    [] if the card has no placeholder or no animal card offers that kind.
+
+    :param d: the current deck
+    :param i: the index of the Beastmaster card that reacts
+    :param kind: 'shield' or 'dodge' ('fire' and the others: [])
+    :return: list of decks
+    """
+    row = d.section(i).reactions.get('slot')
+    if row is None or kind not in ASSIST_REACTIONS:
+        return []
+    mandatory = any(action.name in MANDATORY_ACTIONS for action in row)
+    results = []
+    for j, offer in assist_offers(d, i, 'reaction'):
+        if offer.target != kind:
+            continue
+        paid = _pay_assist(d, j, offer.amount)
+        paid.assisted = d.assisted + (d.cards[j][0],)
+        decks = play_hero_row(paid, row, actor=i)
+        results.extend(_mark_reaction(decks if mandatory else [paid] + decks, REACTION_MARKS[kind]))
+    return get_unique_items(results)
 
 
 def _place_of(d, number):
@@ -1105,15 +1188,23 @@ def play_card(d):
             d_new.actions = d_new.actions + base.actions if base is not d else d_new.actions
             d_new.prev = d
             results.append(d_new)
-    results = get_unique_items(results)
+    results = _turn_unique(d)(results)
     results.sort(key=menu_key, reverse=True)
     d_none = make_next(d)
     d_none.add_action([Event('none')])
     return results + [d_none]
 
 
+def _turn_unique(d):
+    """The dedup of the results of the turn of d: by the cards only for the menu of a real turn (_unique_cards); in a
+    nested activation (d is a tail, d.above is not empty) the decks with other animal cards used (Deck.assisted) are
+    kept apart (get_unique_items), the activation that inspired it goes on after it."""
+    return get_unique_items if d.above else _unique_cards
+
+
 def _play_top_card(d):
     """The turn of the top card of d without the swarm group (see play_card)."""
+    unique = _turn_unique(d)
     decks_new_i = []
     decks_new_i_prev_unchanged_rows = []
     is_hero = d.side() == 'hero'
@@ -1124,7 +1215,7 @@ def _play_top_card(d):
         if is_hero:
             # the hero may skip any action of the row, but not the rotate (book p. 3)
             decks_new_i.extend(play_hero_row(d, row))
-            decks_new_i = get_unique_items(decks_new_i)
+            decks_new_i = unique(decks_new_i)
             continue
         decks = [d]
         decks_new_j = []
@@ -1151,7 +1242,7 @@ def _play_top_card(d):
             if not all(decks_new_j_changed):
                 decks_new_j = [deck_new_j for m, deck_new_j in enumerate(decks_new_j) if decks_new_j_changed[m]]
             decks_new_i.extend(decks_new_j)
-            decks_new_i = get_unique_items(decks_new_i[:])
+            decks_new_i = unique(decks_new_i[:])
             if d.side() == 'monster':
                 break
         # all the decks stale, no new deck show new configuration
@@ -1160,7 +1251,7 @@ def _play_top_card(d):
         # if the last row has been reached
         if not decks_new_i and i == len(rows) - 1:
             if decks_new_i_prev_unchanged_rows:
-                decks_new_i = get_unique_items(decks_new_i_prev_unchanged_rows[:])
+                decks_new_i = unique(decks_new_i_prev_unchanged_rows[:])
             else:
                 # when no row generated a valid results, turn back to the original deck, the input
                 # todo: check on the algo
@@ -1188,7 +1279,7 @@ def _play_top_card(d):
     d_new.add_action([Event('none')])
     decks_new_i.append(d_new)
 
-    decks_new_i = get_unique_items(decks_new_i[:])
+    decks_new_i = unique(decks_new_i[:])
 
     # squash the actions into a single turn
     for deck_new_i in decks_new_i:
@@ -1628,6 +1719,11 @@ def _play_slot_action(d, a, actor):
 @handler('assist action')
 def _play_assist_action(d, a, actor):
     return []  # an offer, played only through a placeholder (slot_action_deck); never as the row of a top card (D4)
+
+
+@handler('assist reaction')
+def _play_assist_reaction(d, a, actor):
+    return []  # an offer of an animal card, used only through a reaction placeholder (slot_reaction_results)
 
 
 @handler('rage')
