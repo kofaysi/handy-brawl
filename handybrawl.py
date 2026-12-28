@@ -46,11 +46,11 @@ def _trap_damage(d, k):
     """
     reactions = d.section(k).reactions.get('shield')
     if reactions is None:
-        return [hit_card(d, k)]
+        return damage_card(d, k)
     blocked = play_reaction(d, reactions, actor=k, kind='block')
     if d.side(k) == 'monster':
         return blocked
-    return [hit_card(d, k)] + blocked
+    return damage_card(d, k) + blocked
 
 
 def _move_over_traps(d, i, steps):
@@ -447,16 +447,17 @@ def hit_deck(d, r=0, t='enemy'):
     for i in targets:
         if d.side(i) == 'monster' and monster_blocked:
             continue
-        d_new = hit_card(d, i)
-        if d_new != d:
-            ds_new.append(d_new)
+        ds_new.extend(d_new for d_new in damage_card(d, i) if d_new != d)
     return get_unique_items(ds_new)
 
 
-def hit_card(d, i):
+def damage_card(d, i):
     """
-    Changes the life status of the i-th card in the deck to 'wounded' if it is 'healthy'
-    and 'exhausted' if it is 'wounded'
+    The decks after the i-th card in the deck is damaged: the card rotates to a section with the next lower life
+    level (healthy -> wounded, wounded -> exhausted). Every such section is one result, because when several
+    sections have that level the player may pick any of them (rulebook 2.5, pp. 5-6; the pyromancer, the werewolf
+    and the blood demon have two; errata E3: the player picks in every case). A card with one such section gives
+    one deck. An exhausted card cannot be damaged: no deck.
 
     Game rules applicable:
     hero:
@@ -466,14 +467,21 @@ def hit_card(d, i):
 
     :param d: the current deck
     :param i: the i-th card in the deck [0, 1...]
-    :return: new deck (single)
+    :return: list of new decks (one per section the card may rotate to), in the order of the sections A-D
     """
-    expected_life = 'wounded' if d.section(i).life == 'healthy' else 'exhausted'
+    life = d.section(i).life
+    if life == 'exhausted':
+        return []
+    expected_life = 'wounded' if life == 'healthy' else 'exhausted'
 
-    d_new = make_next(d)
-    d_new.set_face(i, sections[[CARDS[d.cards[i][0]].sections[f].life for f in sections].index(expected_life)])
-    d_new.add_action([Event('hit', card=i)])
-    return d_new
+    ds_new = []
+    for f in sections:
+        if CARDS[d.cards[i][0]].sections[f].life == expected_life:
+            d_new = make_next(d)
+            d_new.set_face(i, f)
+            d_new.add_action([Event('hit', card=i)])
+            ds_new.append(d_new)
+    return ds_new
 
 
 # noinspection PyShadowingNames
@@ -636,11 +644,11 @@ def arrow_deck(d, n=1, e=-3):
         reactions = deck.section(i).reactions.get('shield')
         if deck.side(i) == 'monster':
             if reactions is None:
-                return [hit_card(deck, i)]
+                return damage_card(deck, i)
             # the block of the target card is a must; a block with no actions changes nothing
             return play_reaction(deck, reactions, actor=i, kind='block') if reactions else [deck]
         # a hero card: the block is a choice of the player, so the damage and the block are both results
-        results = [hit_card(deck, i)]
+        results = damage_card(deck, i)
         if reactions:
             results.extend(play_reaction(deck, reactions, actor=i, kind='block'))
         return results
