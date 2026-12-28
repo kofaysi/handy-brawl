@@ -8,10 +8,18 @@ actions work in the engine; deck.validate_hash() refuses the cards of the others
 
 from cards import CARDS
 
-CHARACTERS: dict[str, tuple[int, ...]] = {}
-for _number in sorted(CARDS):
-    _name = CARDS[_number].name
-    CHARACTERS[_name] = CHARACTERS.get(_name, ()) + (_number,)
+
+def build_characters(cards) -> dict[str, tuple[int, ...]]:
+    """The characters of a card table: name -> card numbers, in card order. The animal cards of the Beastmaster carry
+    her name, so cards 37-41 are one character."""
+    characters: dict[str, tuple[int, ...]] = {}
+    for number in sorted(cards):
+        name = cards[number].name
+        characters[name] = characters.get(name, ()) + (number,)
+    return characters
+
+
+CHARACTERS: dict[str, tuple[int, ...]] = build_characters(CARDS)
 
 IMPLEMENTED: set[str] = {'warrior', 'ogre', 'huntress', 'vampire', 'pyromancer', 'spider', 'werewolf', 'demon',
                          'verdancy'}

@@ -571,6 +571,7 @@ def revive_deck(d, a, t='ally'):
         heal of the werewolf (p. 27) takes only a card of another set (an enemy).
         Resurrect: Return closest ally card to its starting position (teal icon, the vampire); with the white
             icon (the pyromancer, p. 19): any exhausted card of the deck, the player chooses (E5).
+        An animal card (Beastmaster, p. 31: all four sections exhausted) is never taken: it never changes that state.
         Feature: Venom
             Prevents an enemy card directly in front of this card from performing actions
             that change the side or rotation of cards: HIT, ARROW, MANEUVER, HEAL, RESURRECT, FIREBALL, ABLAZE, CLAWS.
@@ -583,6 +584,8 @@ def revive_deck(d, a, t='ally'):
     ds_new = []
     any_side = t == 'any'   # white icon: any card of either side (the warrior's heal, the pyromancer's heal/resurrect)
     for i in range(1, len(d.cards)):
+        if CARDS[d.cards[i][0]].is_animal:
+            continue   # an animal card never changes its exhausted state (p. 31, user D2): no heal, no resurrect
         # black icon of the werewolf (p. 27): an enemy card; every other colour: a card of the own side as before
         if any_side or d.is_ally(i) != (t == 'enemy'):
             if (a == 'heal' and d.section(i).life == 'wounded') \

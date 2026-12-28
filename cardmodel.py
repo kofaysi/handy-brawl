@@ -90,6 +90,12 @@ class Card:
     side: str
     sections: dict  # 'A'..'D' -> Section
 
+    @property
+    def is_animal(self) -> bool:
+        """True for an animal card (Beastmaster, p. 31): all four sections are exhausted, so it starts exhausted and
+        never changes that state. It is never damaged, healed or resurrected (a maneuver may still rotate it)."""
+        return bool(self.sections) and all(s.life == EXHAUSTED for s in self.sections.values())
+
 
 def _spec(name, amounts, targets=(), nested=False):
     return ActionSpec(name, frozenset(amounts.split()), frozenset(targets), nested)
@@ -214,11 +220,14 @@ def validate_card(card):
         problems.append(f'{who}: unknown side {card.side!r}')
     if sorted(card.sections) != list(FACES):
         problems.append(f'{who}: the sections must be A, B, C, D, found {sorted(card.sections)}')
-    start = card.sections.get('A')
-    if start is not None and start.life != HEALTHY:
-        problems.append(f'{who}: face A must be healthy (a revive returns the card to A)')
-    if {section.life for section in card.sections.values()} != set(LIVES):
-        problems.append(f'{who}: the faces must show every life (healthy, wounded, exhausted)')
+    # an animal card (the Beastmaster, p. 31) shows the empty paw on all four sections: it starts exhausted and never
+    # changes that state, so face A need not be healthy and not every life appears; every other check stays
+    if not card.is_animal:
+        start = card.sections.get('A')
+        if start is not None and start.life != HEALTHY:
+            problems.append(f'{who}: face A must be healthy (a revive returns the card to A)')
+        if {section.life for section in card.sections.values()} != set(LIVES):
+            problems.append(f'{who}: the faces must show every life (healthy, wounded, exhausted)')
     for face, section in card.sections.items():
         where = f'{who} {face}'
         if section.face != face:

@@ -3,6 +3,7 @@ import characters
 import deck
 import pytest
 from cards import CARDS
+from cardmodel import EXHAUSTED, card, sec
 
 
 def test_characters_agree_with_card_data():
@@ -100,3 +101,17 @@ def test_validate_hash_keeps_range_message():
         deck.validate_hash('46A')
     with pytest.raises(ValueError, match='Card 37 is not implemented yet'):
         deck.validate_hash('37A')
+
+
+def test_the_animal_cards_carry_the_name_of_their_hero_set(monkeypatch):
+    # book p. 31: cards 37-39 (hand icon) and 40-41 (paw icon) are one hero set. The data of 37-41 is written in Task 9;
+    # here the registry groups made-up cards with the name `beastmaster` into one character, in card order.
+    patched = dict(CARDS)
+    for n in range(37, 42):
+        patched[n] = card(n, 'beastmaster', 'hero', *(sec(f, EXHAUSTED) for f in 'ABCD'))
+    built = characters.build_characters(patched)
+    assert built['beastmaster'] == (37, 38, 39, 40, 41)
+    assert list(built)[-2:] == ['beastmaster', 'verdancy']
+    assert built['verdancy'] == (42, 43, 44, 45)
+    # not playable before Task 9
+    assert 'beastmaster' not in characters.IMPLEMENTED
