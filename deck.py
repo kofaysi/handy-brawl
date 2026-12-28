@@ -171,6 +171,10 @@ class Deck:
         # make_copy() keeps it while the row goes on; the handler of the cost clears it when the row ends.
         # Not part of the hash or of ==.
         self.paid = ()
+        # The numbers of the cards whose on-damage reaction row is running (the Verdancy, book p. 35): such a card takes
+        # a damage during its own row without a second reaction (verdancy-check.md R15). make_copy() keeps it inside
+        # the row; the decks after the row have the value from before it. Not part of the hash or of ==.
+        self.reacting: tuple[int, ...] = ()
 
     def __eq__(self, other):
         # use 'is' to compare for identity of two deck objects

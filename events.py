@@ -18,7 +18,8 @@ kinds:
     none        "do nothing": the player used the option not to act      text 'None'
     stay        no action could be played, the deck stays as it is       text '(None,)'
 
-`reaction` is 'block' or 'dodge' for the rotation that a block or a dodge of a card made, else None.
+`reaction` is 'block', 'dodge' or 'fire' for the rotation that a block, a dodge or a fire cost of a card made, and
+'damage' for every event of an on-damage reaction row (the Verdancy, p. 35, handybrawl.damage_card), else None.
 An event never changes (it is frozen), so decks may share the same event.
 """
 from dataclasses import dataclass

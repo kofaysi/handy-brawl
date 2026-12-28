@@ -111,7 +111,7 @@ def action_text(action):
 
 
 def _reaction_text(reaction):
-    """A block (shield) or dodge: '⟳' (the actions after the arrow) or '(none)' (no arrow)."""
+    """A block (shield), dodge, fire or on-damage row: '⟳' (the actions after the arrow) or '(none)' (no arrow)."""
     if not reaction:
         return '(none)'
     return ' '.join(action_symbols['rotate'] if a[0] == 'rotate' else action_text(a) for a in reaction)
@@ -138,6 +138,8 @@ def describe_card(card):
             features.append('dodge ' + _reaction_text(section.reactions['dodge']))
         if 'fire' in section.reactions:
             features.append('fire ' + _reaction_text(section.reactions['fire']))
+        if 'damage' in section.reactions:   # the on-damage reaction of the Verdancy (p. 35): its row, a must
+            features.append('on damage ' + _reaction_text(section.reactions['damage']))
         lines = [f"Playing {number}{letter} ({', '.join(str(f) for f in features)}):"]
         for k, row in enumerate(section.rows, start=1):
             lines.append(f"  row {k}:  " + '    '.join(action_text(a) for a in row))

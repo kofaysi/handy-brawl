@@ -2,7 +2,7 @@
 What a card is made of: the words used in the card data, the small typed objects, and the check of the data.
 
 A card (Card) has four sections A-D (Section). A section has a face (A-D), a life (healthy, wounded, exhausted),
-features (heavy, venom...), reactions (shield, dodge, fire), properties (rage, type) and rows of actions.
+features (heavy, venom...), reactions (shield, dodge, fire, damage), properties (rage, type) and rows of actions.
 An action (Action) is a name, an amount (a range, a number of positions...), a target and, for a condition
 like "pay fire", the actions that follow (`then`).
 
@@ -49,7 +49,7 @@ FEATURES = ('heavy', 'venom', 'webs', 'trap', 'invulnerability')
 ROTATION_ACTIONS = frozenset({'hit', 'arrow', 'maneuver', 'heal', 'resurrect', 'fireball', 'ablaze', 'claws'})
 POSITION_ACTIONS = frozenset({'delay', 'quicken', 'teleport'})
 FEATURE_STOPS = {'webs': POSITION_ACTIONS, 'venom': ROTATION_ACTIONS}
-REACTIONS = ('shield', 'dodge', 'fire')
+REACTIONS = ('shield', 'dodge', 'fire', 'damage')  # 'damage': the on-damage reaction of the Verdancy (p. 35)
 PROPS = ('rage',)
 
 
@@ -74,7 +74,8 @@ class Section:
     face: str
     life: str
     features: frozenset
-    reactions: dict  # 'shield' | 'dodge' | 'fire' -> tuple of actions after the arrow; () is a block with no action
+    reactions: dict  # 'shield' | 'dodge' | 'fire' | 'damage' -> tuple of actions after the arrow; () is a block with no
+    #                  action
     props: dict      # card specific values: 'rage'
     rows: tuple      # tuple of rows, a row is a tuple of actions
     side: 'str | None' = None  # the side of THIS section when it differs from the card's (werewolf, p. 25)

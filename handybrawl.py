@@ -214,6 +214,7 @@ def make_copy(d):
     d_new.prev = d.prev
     d_new.above = d.above  # the cards above an inspired card never change while it acts (see _tail)
     d_new.paid = d.paid    # the cards that paid the fire cost of this row (see pay_fire_deck)
+    d_new.reacting = d.reacting  # the cards whose on-damage row is running (see damage_card)
     if d.dead:
         d_new.set_dead()
     return d_new
@@ -335,21 +336,26 @@ def _mark_reaction(decks, kind):
     return decks
 
 
-def play_reaction(d, actions, actor, kind):
+def play_reaction(d, actions, actor, kind, skip_empty=False):
     """
     The actions after the arrow of a block or a dodge of the card `actor`, one after the other: each action is
     played on every deck made so far. The rotations of the reaction are marked with `kind` ('block' or 'dodge',
     see _mark_reaction); with kind=None nothing is marked.
+    With skip_empty=True the actions are played as in a monster row: an action without a result is skipped (E11) and
+    the decks so far go on to the next action (the on-damage row, see damage_card); [d] if no action had a result.
 
     :param d: the current deck
     :param actions: the actions after the arrow (cardmodel.Action)
     :param actor: the index of the card that reacts
     :param kind: 'block', 'dodge' or None
+    :param skip_empty: True: an action without a result is skipped; False: it ends the reaction with no deck
     :return: list of decks
     """
     decks = [d]
     for action in actions:
-        decks = [d_new for deck_j in decks for d_new in play_action(deck_j, action, actor)]
+        decks_new = [d_new for deck_j in decks for d_new in play_action(deck_j, action, actor)]
+        if decks_new or not skip_empty:
+            decks = get_unique_items(decks_new) if skip_empty else decks_new
     return _mark_reaction(decks, kind) if kind else decks
 
 
@@ -471,10 +477,38 @@ def damage_card(d, i):
     monster:
         Hit: Damage closest non-[empty heart] (unexhausted) enemy card in range X.
 
+    On-damage reaction (the Verdancy, book p. 35, verdancy-check.md R10-R16): "Whenever a card with [the reaction]
+    receives damage from any source, before you resolve that damage, activate the reaction row." If the section of
+    card i has the reaction `damage`, the row is played first (_damage_row_decks), then the damage is resolved on the
+    card with the same number, wherever the row has put it, one level below its life at that moment; nothing more if
+    it is exhausted by then (the deck after the row is the result). A block or a dodge is decided by the caller before
+    damage_card is called: a negated damage never comes here, so it runs no reaction (R15). No reaction on the top
+    card (p. 7), on an invulnerable card (p. 16), or on a card whose own row is running (Deck.reacting, R15).
+    Every damage of the engine comes through here (hit, arrow, claws, fireball, ablaze, trap), so all of them
+    trigger it. Several targets of one action (claws, fireball, ablaze) are found before the first damage and resolved
+    from the bottom (R16); a row is played below its card only, so it cannot move a target that waits above it.
+
     :param d: the current deck
     :param i: the i-th card in the deck [0, 1...]
     :return: list of new decks (one per section the card may rotate to), in the order of the sections A-D
     """
+    life = d.section(i).life
+    if life == 'exhausted':
+        return []
+    row = d.section(i).reactions.get('damage')
+    number = d.cards[i][0]
+    if row is None or i == 0 or d.is_invulnerable(i) or number in d.reacting:
+        return _damage_sections(d, i)
+    results = []
+    for d_row in _damage_row_decks(d, i, row):
+        places = [p for p, c in enumerate(d_row.cards) if c[0] == number]
+        damaged = _damage_sections(d_row, places[0]) if places else []
+        results.extend(damaged or [d_row])   # exhausted by the row (or gone): the row stays done, no damage
+    return get_unique_items(results)
+
+
+def _damage_sections(d, i):
+    """The damage of card i without a reaction: one deck per section of the next lower life (see damage_card)."""
     life = d.section(i).life
     if life == 'exhausted':
         return []
@@ -488,6 +522,39 @@ def damage_card(d, i):
             d_new.add_action([Event('hit', card=i)])
             ds_new.append(d_new)
     return ds_new
+
+
+def _damage_row_decks(d, i, row):
+    """
+    The decks after the card i of d has played its on-damage reaction row (book p. 35), before its damage.
+    The reacting card is treated as the top card (p. 6 Nested activations, R14): the row is played on the tail of the
+    deck from the card i down (_tail), so the cards above it cannot be targeted and cannot use their reactions or
+    features (they still count for conditions, Deck.above), and the actions follow the rules of the reacting card
+    (monster rules for a Verdant card, also in the hero's turn, R13). The row is a must: every action is played, an
+    action without a result has no effect (help card, E11). While it runs, the number of the card is in
+    Deck.reacting. The events of the row are marked with the reaction 'damage' (a block inside it keeps 'block').
+    [d] if no action of the row had a result.
+    """
+    tail = _tail(d, i)
+    tail.reacting = d.reacting + (d.cards[i][0],)
+    decks = play_reaction(tail, row, actor=0, kind=None, skip_empty=True)
+    if len(decks) == 1 and decks[0] is tail:
+        return [d]
+    results = []
+    for d_i in decks:
+        events = []      # the events of the whole row, newest first (each action made its own step from the tail)
+        step = d_i
+        while step is not None and step is not tail:
+            events.extend(step.actions)
+            step = step.prev
+        d_new = make_next(d)   # reacting, paid and above as in d: the row has ended
+        d_new.set_cards([[card[0], card[1]] for card in d.cards[:i]] + [[card[0], card[1]] for card in d_i.cards])
+        if d_i.dead:
+            d_new.set_dead()
+        d_new.actions = [_shift_event(event if event.reaction else replace(event, reaction='damage'), i)
+                         for event in events]
+        results.append(d_new)
+    return get_unique_items(results)
 
 
 # noinspection PyShadowingNames
@@ -1295,11 +1362,12 @@ def _claws_damage(d, k):
     changed) are included for a hero card that does not block or an exhausted card without a block.
     """
     reactions = d.section(k).reactions.get('shield')
+    if reactions is not None and d.side(k) == 'monster':
+        return play_reaction(d, reactions, actor=k, kind='block')   # the block is a must: no damage, no reaction
     damaged = damage_card(d, k) or [d]   # [] only for an exhausted card: it stays as it is
     if reactions is None:
         return damaged
-    blocked = play_reaction(d, reactions, actor=k, kind='block')
-    return blocked if d.side(k) == 'monster' else damaged + blocked
+    return damaged + play_reaction(d, reactions, actor=k, kind='block')
 
 
 def claws_deck(d, r, t, actor=0):

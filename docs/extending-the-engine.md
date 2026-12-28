@@ -26,6 +26,19 @@ Without a handler the action is refused with `NotImplementedError: The action 's
 1. `cardmodel.py`: add the name to `REACTIONS`. Then `sec('A', HEALTHY, counter=[rotate()])` works.
 2. `handybrawl.py`: write the code that offers the reaction. `play_reaction(d, actions, actor, kind)` plays the
    actions after the arrow; `kind` is the name that the menu shows (it goes to `Event.reaction`, see `events.py`).
+   With `skip_empty=True` the actions are played as in a monster row: an action without a result is skipped.
+
+The on-damage reaction (`damage`, the Verdancy, book p. 35) is offered in one place, `handybrawl.damage_card`: every
+damage of the engine (hit, arrow, claws, fireball, ablaze, trap) goes through it. Write it as
+`sec('A', HEALTHY, [...], damage=[heal(ALLY), claws(3, ENEMY)])`. If the damaged card shows it, `_damage_row_decks`
+plays the row first on `_tail(d, i)`: the reacting card is the top card of its row (p. 6 Nested activations), so the
+cards above it cannot be targeted and the actions follow the rules of the reacting card; every action is a must, an
+action without a target has no effect. Then the damage hits the card with the same number, wherever the row has put
+it, one level below its life at that moment (nothing if it is exhausted by then). `Deck.reacting` holds the numbers
+of the cards whose row is running (no second reaction during its own row); `make_copy` keeps it, the decks after the
+row have the value from before it, it is not part of the hash or of `==`. A block or a dodge is a result of its own
+that never calls `damage_card`, so a negated damage runs no reaction. The events of the row carry
+`reaction='damage'` (the menu shows `damage + 4`). The rulings: `docs/rules/verdancy-check.md` R10-R16.
 
 ## A new feature (like heavy, venom, webs, trap)
 
