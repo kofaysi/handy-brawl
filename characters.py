@@ -13,7 +13,7 @@ for _number in sorted(CARDS):
     _name = CARDS[_number].name
     CHARACTERS[_name] = CHARACTERS.get(_name, ()) + (_number,)
 
-IMPLEMENTED: set[str] = {'warrior', 'ogre', 'huntress'}
+IMPLEMENTED: set[str] = {'warrior', 'ogre', 'huntress', 'vampire'}
 
 LAST_CARD = max(CARDS)
 

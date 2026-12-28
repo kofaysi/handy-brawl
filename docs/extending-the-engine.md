@@ -36,7 +36,7 @@ Without a handler the action is refused with `NotImplementedError: The action 's
    the action functions need no check of their own.
 4. A feature that protects a card (Invulnerability): read it through `d.can_be_targeted(i)` in every function that
    picks a target (hit, arrow, delay, quicken, push, pull, teleport) and through `d.is_invulnerable(i)` where damage
-   comes without a target (the trap).
+   comes without a target (the trap). Area damage (Ablaze, Fireball) must skip invulnerable cards (book p. 16).
 
 ## A new section property (like rage)
 

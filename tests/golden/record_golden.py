@@ -19,6 +19,7 @@ from golden.replay import run_play_a_game, stdin_for  # noqa: E402
 START_HASH = '1A6A2A7A3A8A4A9A5A'  # the deck saved within play_a_game.py
 STUCK_HASH = '2A3A1A4A8A5A7A9A6A'  # see tests/test_play_a_game_stuck.py
 HUNTRESS_HASH = '10A6A11A7A12A8A13A9A14A'  # the mixed deck of 2023-02-27: the huntress, the ogre
+VAMPIRE_HASH = '1A15A6A16A10A17A2A18A7A11A'  # all four vampire cards, the warrior, the ogre, the huntress
 BASELINE = os.path.join(ROOT, 'tests', 'baseline', 'sim-seed2026-active.json')
 CASES = os.path.join(HERE, 'cases.json')
 
@@ -33,12 +34,15 @@ def build_cases():
     bad_stdin = 'y\n1A1A\nxyz\n1 6 2 7 3 8 4 9 5\n' + stdin_for(bad).split('\n', 1)[1]
     huntress = simulate.run(7, 1, 'active', 200, hashes=[HUNTRESS_HASH], progress=False)[0]
     assert huntress['outcome'] == 'loss'
+    vampire = simulate.run(7, 1, 'active', 200, hashes=[VAMPIRE_HASH], progress=False)[0]
+    assert vampire['outcome'] == 'loss'
     return [
         {'name': 'loss', 'stdin': stdin_for(loss)},
         {'name': 'win', 'stdin': stdin_for(win, win['start'])},
         {'name': 'stuck', 'stdin': stdin_for(stuck, STUCK_HASH)},
         {'name': 'bad_input', 'stdin': bad_stdin},
         {'name': 'huntress', 'stdin': stdin_for(huntress, HUNTRESS_HASH)},
+        {'name': 'vampire', 'stdin': stdin_for(vampire, VAMPIRE_HASH)},
     ]
 
 

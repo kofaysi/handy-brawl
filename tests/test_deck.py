@@ -20,7 +20,7 @@ def test_normalize_hash(raw, expected):
     assert deck.normalize_hash(raw) == expected
 
 
-@pytest.mark.parametrize('bad', ['', '1A1A', '0A', '15A6A11A', '1E2A', 'xyz'])
+@pytest.mark.parametrize('bad', ['', '1A1A', '0A', '19A6A11A', '1E2A', 'xyz'])
 def test_validate_hash_rejects(bad):
     with pytest.raises(ValueError):
         deck.validate_hash(bad)
@@ -32,7 +32,7 @@ def test_validate_hash_accepts():
 
 def test_validate_hash_message_for_unimplemented_cards():
     with pytest.raises(ValueError, match='not implemented'):
-        deck.validate_hash('15A6A11A')
+        deck.validate_hash('19A6A11A')
 
 
 def test_reverse_hash():

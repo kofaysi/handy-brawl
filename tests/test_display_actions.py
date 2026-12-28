@@ -149,6 +149,60 @@ def test_legend_explains_the_huntress_words_only_for_a_deck_with_a_huntress(caps
     assert plain.count('\n') < out.count('\n')
 
 
+def test_every_action_of_the_vampire_has_text():
+    words = set()
+    for number in range(15, 19):
+        for letter in 'ABCD':
+            section = cards.CARDS[number].sections[letter]
+            for row in section.rows:
+                for action in row:
+                    text = display.action_text(action)
+                    assert text.strip() and 'None' not in text, (number, letter, action)
+                    words.add(action.name)
+                    words.update(inner.name for inner in action.then)
+            assert 'None' not in display.describe_card([number, letter])
+    assert {'flip', 'inspire', 'resurrect', 'exhausted', 'pull', 'push'} <= words
+    assert display.action_text(Action('resurrect', 'any', 'ally')) == '+ resurrect ally (any distance)'
+    assert display.action_text(Action('inspire', 'any', 'ally')) == 'inspire any ally'
+    assert display.action_text(Action('pull', 3, 'ally')) == '<< pull 3 ally'
+    assert display.action_text(Action('push', 'inf', 'enemy')) == '>> push inf enemy'
+    # the condition Exhaustion: said in words (the old text 'exhausted 2 -> ...' did not say what is counted)
+    assert display.action_text(Action('exhausted', 2, None, (Action('resurrect', 'any', 'ally'), Action('rotate')))) == (
+        'if 2+ other allies exhausted -> + resurrect ally (any distance), \u27f3 rotate')
+    assert display.describe_card([18, 'A']) == (
+        "Playing 18A (vampire, healthy, invulnerability, block (none)):\n"
+        "  row 1:  if 2+ other allies exhausted -> + resurrect ally (any distance), + resurrect ally (any distance), "
+        "+ resurrect ally (any distance), \u27f3 rotate\n"
+        "  row 2:  \u2731 hit inf enemy    >> push 5 enemy")
+
+
+def test_legend_explains_the_vampire_words_only_for_a_deck_with_a_vampire(capsys):
+    out = _legend('1A15A2A16A3A17A4A18A5A', capsys)
+    for word in ('vampire', 'flip', '\u21a9', 'inspire', 'resurrect', 'pull', 'push', 'Invulnerability',
+                 'Exhaustion', 'block'):
+        assert word in out, word
+    for deck_hash in ('1A6A2A7A3A8A4A9A5A', '10A6A11A7A12A8A13A9A14A'):  # no vampire: no vampire legend
+        plain = _legend(deck_hash, capsys)
+        for word in ('vampire', 'inspire', 'resurrect', 'Invulnerability', 'Exhaustion'):
+            assert word not in plain, (deck_hash, word)
+    huntress = _legend('10A6A11A7A12A8A13A9A14A', capsys)
+    assert 'arrow' in huntress and 'arrow' not in out  # the huntress legend stays with the huntress
+
+
+def test_menu_labels_of_the_vampire_actions():
+    # flip ' ↩ N', resurrect ' + N' (the same as a heal: the card is turned back to its start face), pull and push
+    # are moves: pull 'card->place' (up), push 'place<-card' (down); a block of the vampire: 'block ⟳ N'
+    import play_a_game
+    assert [play_a_game.menu_action_text(Event('flip', card=0))] == [' \u21a9 0']
+    assert play_a_game.menu_action_text(Event('revive', card=2)) == ' + 2'
+    pulled = hb.play_action(deck.Deck('15A6A7A8A'), Action('pull', 3, 'ally'), 0)
+    assert [[play_a_game.menu_action_text(a) for a in d.actions] for d in pulled] == [['   3->1']]
+    pushed = hb.play_action(deck.Deck('15A1A2A3A4A'), Action('push', 3, 'enemy'), 0)
+    assert [[play_a_game.menu_action_text(a) for a in d.actions] for d in pushed] == [['4<-1   ']]
+    resurrected = hb.play_action(deck.Deck('18A1A2A15D16D'), Action('resurrect', 'any', 'ally'), 0)
+    assert [[play_a_game.menu_action_text(a) for a in d.actions] for d in resurrected] == [[' + 3']]
+
+
 # ---------------------------------------------------------------- the menu label of a reaction
 
 def _outcome_actions(hash_str):

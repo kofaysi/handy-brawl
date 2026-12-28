@@ -183,6 +183,20 @@ HUNTRESS_LEGEND = (
     "  trap: an enemy card that is moved over a card with trap is hit, shown as ' ✱ card'."
 )
 
+# printed at the start of a game that has a vampire card (after the huntress legend, if there is one)
+VAMPIRE_LEGEND = (
+    "The vampire actions:\n"
+    "  flip: the card turns over (A <-> C, B <-> D), shown as ' ↩ card'.\n"
+    "  inspire: an ally card of your choice plays its own actions; the menu shows what that card did.\n"
+    "  resurrect: the closest exhausted ally card turns back to its healthy side, shown as ' + card'.\n"
+    "  pull: a card is moved up, towards the top, shown as 'card->place'.\n"
+    "  push: a card is moved down, away from the top, shown as 'place<-card'.\n"
+    "  Invulnerability: a card with it cannot be targeted or hurt by enemy cards.\n"
+    "  Exhaustion: 'if 2+ other allies exhausted -> ...' acts only when 2 or more of the other cards of the same side are "
+    "exhausted.\n"
+    "  block: a card with a block turns away a hit on itself, shown as 'block ⟳ card'."
+)
+
 
 class Printer(game.Listener):
     """Prints the game to the terminal. The texts and their order are pinned by tests/golden/*.out."""
@@ -211,6 +225,8 @@ class Printer(game.Listener):
         print(card_action_symbols)
         if any(CARDS[card[0]].name == 'huntress' for card in start.cards):
             print(HUNTRESS_LEGEND)
+        if any(CARDS[card[0]].name == 'vampire' for card in start.cards):
+            print(VAMPIRE_LEGEND)
         self._print_deck(start, hb.get_status(start))
 
     @staticmethod

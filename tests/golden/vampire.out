@@ -1,0 +1,426 @@
+Do you wish to start a game with your own deck? ([Y]es/no) (In case of 'no', you will be served by the deck saved within the script): This application is a hobby type of project by Milan Žroutík <zroutik@e.email>.
+
+This application is simulating the Handy Brawl game designed by Igor Zuber.
+A card overview is required to play the game properly.
+The actions of the card that is played are shown before every menu (one line per row).
+Download the cards and the rules from the files section at https://boardgamegeek.com/boardgame/362692/handy-brawl.
+
+The hash for a deck is a string consisting of alternating integers and characters [A, B, C, D].
+The hash is written from the top card to the bottom card.
+The screen shows the deck the other way: the top card is on the right.
+Card numbers are represented by integers and the sections of the cards by letters.
+Lower case letters are allowed. Spaces are allowed.
+Missing letters represent the section 'A' of the card.
+    (Spaces between numbers are required in such case.)
+Use card numbers for the warrior and the ogre characters, in the range from 1 to 9.
+Some examples of a valid hash (top card of the deck first, bottom card of the deck last):
+    - 1A6A2A7A3A8A4A9A5A
+    - 1A 6A 2A 7A 3A 8A 4A 9A 5A
+    - 1 6 2 7 3 8 4 9 5
+To type a deck as the screen shows it, start the line with < and write the top card last:
+    - < 5 9 4 8 3 7 2 6 1
+A deck line copied from the screen (the line with the symbols ◼ ⬓ ◻) can be pasted as it is. No < is needed.
+Paste the line after "The new deck to play is:" to continue from that point.
+A menu line shows the deck before the top card goes to the bottom.
+
+Enter a hash for the deck to play (top card first, or start with < for the order of the screen): The accepted hash:  1A15A6A16A10A17A2A18A7A11A
+Welcome to the new game with the following deck.
+Each colour represents one of the characters.
+The life status is represented by square symbols:
+{'healthy': '◼', 'wounded': '⬓', 'exhausted': '◻'}
+The action is described by card indexes (0, 1,...) and symbols at the and of the line:
+{'hit': '✱', 'block': '⛨', 'heal': '+', 'rotate': '⟳', 'delay': '<-', 'quicken': '->', 'flip': '↩', 'dodge': 'X', 'push': '>>', 'pull': '<<'}
+The huntress actions:
+  arrow N: hit one card of the bottom 3 cards (N = 2: two different cards), shown as ' ✱ card'.
+  maneuver: rotate another card of the deck (its health does not rise), shown as ' ⟳ card'.
+  dodge: a card with dodge turns away a hit on itself, shown as 'dodge ⟳ card'.
+  block: a card with a block turns away a hit on itself, shown as 'block ⟳ card'.
+  trap: an enemy card that is moved over a card with trap is hit, shown as ' ✱ card'.
+The vampire actions:
+  flip: the card turns over (A <-> C, B <-> D), shown as ' ↩ card'.
+  inspire: an ally card of your choice plays its own actions; the menu shows what that card did.
+  resurrect: the closest exhausted ally card turns back to its healthy side, shown as ' + card'.
+  pull: a card is moved up, towards the top, shown as 'card->place'.
+  push: a card is moved down, away from the top, shown as 'place<-card'.
+  Invulnerability: a card with it cannot be targeted or hurt by enemy cards.
+  Exhaustion: 'if 2+ other allies exhausted -> ...' acts only when 2 or more of the other cards of the same side are exhausted.
+  block: a card with a block turns away a hit on itself, shown as 'block ⟳ card'.
+      [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [34m 2A◼[0m [94m17A◼[0m [92m10A◼[0m [94m16A◼[0m [32m 6A◼[0m [94m15A◼[0m [34m 1A◼[0m 
+{'hero': 4.0, 'monster': 6.0}
+Playing 1A (warrior, healthy):
+  row 1:  ✱ hit 2 any
+  row 2:  <- delay 2 any    ⟳ rotate
+Menu:
+  0 : [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [34m 2A◼[0m [94m17A◼[0m [92m10A◼[0m [94m16A◼[0m [32m 6A◼[0m [94m15A◼[0m [34m 1A◼[0m  (None)
+  1 : [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [34m 2A◼[0m [94m16C⬓[0m [94m17A◼[0m [92m10A◼[0m [32m 6A◼[0m [94m15A◼[0m [34m 1B◼[0m  (4<-3   ) ( ✱ 4) (5<-4   ) ( ⟳ 0)
+  2 : [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [34m 2A◼[0m [94m17A◼[0m [94m16C⬓[0m [92m10A◼[0m [32m 6A◼[0m [94m15A◼[0m [34m 1B◼[0m  (4<-3   ) ( ✱ 4) ( ⟳ 0)
+  3 : [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [34m 2A◼[0m [94m17A◼[0m [92m10A◼[0m [94m15A◼[0m [94m16A◼[0m [32m 6A◼[0m [34m 1B◼[0m  (3<-1   ) ( ⟳ 0)
+  4 : [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [34m 2A◼[0m [94m17A◼[0m [92m10A◼[0m [94m16A◼[0m [94m15A◼[0m [32m 6A◼[0m [34m 1B◼[0m  (2<-1   ) ( ⟳ 0)
+  5 : [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [92m10A◼[0m [34m 2A◼[0m [94m17A◼[0m [94m16A◼[0m [32m 6A◼[0m [94m15A◼[0m [34m 1B◼[0m  (6<-4   ) ( ⟳ 0)
+  6 : [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [34m 2A◼[0m [92m10A◼[0m [94m17A◼[0m [94m16A◼[0m [32m 6A◼[0m [94m15A◼[0m [34m 1B◼[0m  (5<-4   ) ( ⟳ 0)
+  7 : [92m11A◼[0m [32m 7A◼[0m [94m17A◼[0m [94m18A◼[0m [34m 2A◼[0m [92m10A◼[0m [94m16A◼[0m [32m 6A◼[0m [94m15A◼[0m [34m 1B◼[0m  (7<-5   ) ( ⟳ 0)
+  8 : [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [94m17A◼[0m [34m 2A◼[0m [92m10A◼[0m [94m16A◼[0m [32m 6A◼[0m [94m15A◼[0m [34m 1B◼[0m  (6<-5   ) ( ⟳ 0)
+  9 : [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [34m 2A◼[0m [94m17A◼[0m [92m10A◼[0m [94m16A◼[0m [32m 6A◼[0m [94m15A◼[0m [34m 1B◼[0m  ( ⟳ 0)
+ 10 : [92m11A◼[0m [34m 2A◼[0m [32m 7A◼[0m [94m18A◼[0m [94m17A◼[0m [92m10A◼[0m [94m16A◼[0m [32m 6A◼[0m [94m15A◼[0m [34m 1B◼[0m  (8<-6   ) ( ⟳ 0)
+ 11 : [92m11A◼[0m [32m 7A◼[0m [34m 2A◼[0m [94m18A◼[0m [94m17A◼[0m [92m10A◼[0m [94m16A◼[0m [32m 6A◼[0m [94m15A◼[0m [34m 1B◼[0m  (7<-6   ) ( ⟳ 0)
+ 12 : [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [34m 2A◼[0m [94m17A◼[0m [92m10A◼[0m [32m 6A◼[0m [94m16A◼[0m [94m15A◼[0m [34m 1B◼[0m  (3<-2   ) ( ⟳ 0)
+ 13 : [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [34m 2A◼[0m [94m17A◼[0m [32m 6B◼[0m [92m10A◼[0m [94m16A◼[0m [94m15A◼[0m [34m 1B◼[0m  (4<-2   ) (block ⟳ 4) ( ⟳ 0)
+ 14 : [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [34m 2A◼[0m [94m17A◼[0m [92m10A◼[0m [94m16A◼[0m [32m 6B◼[0m [94m15A◼[0m [34m 1A◼[0m  (block ⟳ 2)
+Choose deck variant to play: The new deck to play is:
+      [34m 1B◼[0m [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [34m 2A◼[0m [94m16C⬓[0m [94m17A◼[0m [92m10A◼[0m [32m 6A◼[0m [94m15A◼[0m 
+{'hero': 4.0, 'monster': 5.5}
+Playing 15A (vampire, healthy):
+  row 1:  ✱ hit 1 enemy    ✱ hit 1 enemy    ↩ flip
+  row 2:  ✱ hit 6 enemy    ⟳ rotate
+Menu:
+  1 : [34m 1B◼[0m [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [34m 2A◼[0m [94m16C⬓[0m [94m17A◼[0m [92m10D⬓[0m [32m 6A◼[0m [94m15B◼[0m  ( ✱ 2) ( ⟳ 0)
+A single outcome evaluated. Proceeding automatically to a new deck...
+The new deck to play is:
+      [94m15B◼[0m [34m 1B◼[0m [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [34m 2A◼[0m [94m16C⬓[0m [94m17A◼[0m [92m10D⬓[0m [32m 6A◼[0m 
+{'hero': 3.5, 'monster': 5.5}
+Playing 6A (ogre, healthy, block ⟳):
+  row 1:  << pull 5 enemy    ✱ hit 1 enemy
+Menu:
+  1 : [94m15B◼[0m [34m 1B◼[0m [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [94m16C⬓[0m [94m17A◼[0m [92m10D⬓[0m [34m 2D⬓[0m [32m 6A◼[0m  (   4->1) ( ✱ 1)
+A single outcome evaluated. Proceeding automatically to a new deck...
+The new deck to play is:
+      [32m 6A◼[0m [94m15B◼[0m [34m 1B◼[0m [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [94m16C⬓[0m [94m17A◼[0m [92m10D⬓[0m [34m 2D⬓[0m 
+{'hero': 3.0, 'monster': 5.5}
+Playing 2D (warrior, wounded):
+  row 1:  + heal any (any distance)    + heal any (any distance)    ⟳ rotate
+  row 2:  <- delay 3 any
+Menu:
+  0 : [32m 6A◼[0m [94m15B◼[0m [34m 1B◼[0m [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [94m16C⬓[0m [94m17A◼[0m [92m10D⬓[0m [34m 2D⬓[0m  (None)
+  1 : [32m 6A◼[0m [94m15B◼[0m [34m 1B◼[0m [92m11A◼[0m [32m 7A◼[0m [92m10D⬓[0m [94m18A◼[0m [94m16C⬓[0m [94m17A◼[0m [34m 2D⬓[0m  (4<-1   )
+  2 : [32m 6A◼[0m [94m15B◼[0m [34m 1B◼[0m [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [92m10D⬓[0m [94m16C⬓[0m [94m17A◼[0m [34m 2D⬓[0m  (3<-1   )
+  3 : [32m 6A◼[0m [94m15B◼[0m [34m 1B◼[0m [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [94m16C⬓[0m [92m10D⬓[0m [94m17A◼[0m [34m 2D⬓[0m  (2<-1   )
+  4 : [32m 6A◼[0m [94m15B◼[0m [34m 1B◼[0m [92m11A◼[0m [94m16C⬓[0m [32m 7A◼[0m [94m18A◼[0m [94m17A◼[0m [92m10D⬓[0m [34m 2D⬓[0m  (5<-3   )
+  5 : [32m 6A◼[0m [94m15B◼[0m [34m 1B◼[0m [94m16C⬓[0m [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [94m17A◼[0m [92m10D⬓[0m [34m 2D⬓[0m  (6<-3   )
+  6 : [32m 6A◼[0m [94m15B◼[0m [34m 1B◼[0m [92m11A◼[0m [32m 7A◼[0m [94m16C⬓[0m [94m18A◼[0m [94m17A◼[0m [92m10D⬓[0m [34m 2D⬓[0m  (4<-3   )
+  7 : [92m11A◼[0m [32m 6A◼[0m [94m15B◼[0m [34m 1B◼[0m [32m 7A◼[0m [94m18A◼[0m [94m16C⬓[0m [94m17A◼[0m [92m10D⬓[0m [34m 2D⬓[0m  (9<-6   )
+  8 : [32m 6A◼[0m [92m11A◼[0m [94m15B◼[0m [34m 1B◼[0m [32m 7A◼[0m [94m18A◼[0m [94m16C⬓[0m [94m17A◼[0m [92m10D⬓[0m [34m 2D⬓[0m  (8<-6   )
+  9 : [32m 6A◼[0m [94m15B◼[0m [92m11A◼[0m [34m 1B◼[0m [32m 7A◼[0m [94m18A◼[0m [94m16C⬓[0m [94m17A◼[0m [92m10D⬓[0m [34m 2D⬓[0m  (7<-6   )
+ 10 : [94m15B◼[0m [32m 6A◼[0m [34m 1B◼[0m [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [94m16C⬓[0m [94m17A◼[0m [92m10D⬓[0m [34m 2D⬓[0m  (9<-8   )
+ 11 : [34m 1B◼[0m [32m 6A◼[0m [94m15B◼[0m [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [94m16C⬓[0m [94m17A◼[0m [92m10D⬓[0m [34m 2D⬓[0m  (9<-7   )
+ 12 : [32m 6A◼[0m [34m 1B◼[0m [94m15B◼[0m [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [94m16C⬓[0m [94m17A◼[0m [92m10D⬓[0m [34m 2D⬓[0m  (8<-7   )
+ 13 : [32m 6A◼[0m [94m15B◼[0m [34m 1B◼[0m [92m11A◼[0m [94m17A◼[0m [32m 7A◼[0m [94m18A◼[0m [94m16C⬓[0m [92m10D⬓[0m [34m 2D⬓[0m  (5<-2   )
+ 14 : [32m 6A◼[0m [94m15B◼[0m [34m 1B◼[0m [92m11A◼[0m [32m 7A◼[0m [94m17A◼[0m [94m18A◼[0m [94m16C⬓[0m [92m10D⬓[0m [34m 2D⬓[0m  (4<-2   )
+ 15 : [32m 6A◼[0m [94m15B◼[0m [34m 1B◼[0m [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [94m17A◼[0m [94m16C⬓[0m [92m10D⬓[0m [34m 2D⬓[0m  (3<-2   )
+ 16 : [32m 6A◼[0m [94m15B◼[0m [34m 1B◼[0m [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [94m16C⬓[0m [94m17A◼[0m [92m10A◼[0m [34m 2C◻[0m  ( + 1) ( ⟳ 0)
+ 17 : [32m 6A◼[0m [94m15B◼[0m [34m 1B◼[0m [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [94m16A◼[0m [94m17A◼[0m [92m10A◼[0m [34m 2C◻[0m  ( + 1) ( + 3) ( ⟳ 0)
+ 18 : [32m 6A◼[0m [94m15B◼[0m [34m 1B◼[0m [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [94m16C⬓[0m [94m17A◼[0m [92m10D⬓[0m [34m 2C◻[0m  ( ⟳ 0)
+ 19 : [32m 6A◼[0m [94m15B◼[0m [34m 1B◼[0m [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [94m16A◼[0m [94m17A◼[0m [92m10D⬓[0m [34m 2C◻[0m  ( + 3) ( ⟳ 0)
+Choose deck variant to play: The new deck to play is:
+      [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1B◼[0m [92m11A◼[0m [32m 7A◼[0m [92m10D⬓[0m [94m18A◼[0m [94m16C⬓[0m [94m17A◼[0m 
+{'hero': 3.0, 'monster': 5.5}
+Playing 17A (vampire, healthy):
+  row 1:  << pull 3 enemy    ✱ hit 1 enemy    >> push 3 enemy    ⟳ rotate
+  row 2:  << pull 5 ally    ⟳ rotate
+Menu:
+  1 : [92m10C◻[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1B◼[0m [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [94m16C⬓[0m [94m17B◼[0m  (   3->1) ( ✱ 1) (9<-1   ) ( ⟳ 0)
+A single outcome evaluated. Proceeding automatically to a new deck...
+The new deck to play is:
+      [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1B◼[0m [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [94m16C⬓[0m 
+{'hero': 2.5, 'monster': 5.5}
+Playing 16C (vampire, wounded):
+  row 1:  >> push 2 enemy
+  row 2:  ✱ hit 5 enemy
+Menu:
+  1 : [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1B◼[0m [92m11B◼[0m [32m 7A◼[0m [94m18A◼[0m [94m16C⬓[0m  (dodge ⟳ 3)
+  2 : [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1A◼[0m [92m11A◼[0m [32m 7A◼[0m [94m18A◼[0m [94m16C⬓[0m  (block ⟳ 4)
+  3 : [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1B◼[0m [92m11C⬓[0m [32m 7A◼[0m [94m18A◼[0m [94m16C⬓[0m  ( ✱ 3)
+Choose deck variant to play: The new deck to play is:
+      [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1B◼[0m [92m11B◼[0m [32m 7A◼[0m [94m18A◼[0m 
+{'hero': 2.5, 'monster': 5.5}
+Playing 18A (vampire, healthy, invulnerability, block (none)):
+  row 1:  if 2+ other allies exhausted -> + resurrect ally (any distance), + resurrect ally (any distance), + resurrect ally (any distance), ⟳ rotate
+  row 2:  ✱ hit inf enemy    >> push 5 enemy
+Menu:
+  1 : [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1A◼[0m [32m 7A◼[0m [94m18A◼[0m  (block ⟳ 3) (9<-2   )
+  2 : [92m11C⬓[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1B◼[0m [32m 7A◼[0m [94m18A◼[0m  ( ✱ 2) (9<-2   )
+Choose deck variant to play: The new deck to play is:
+      [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1A◼[0m [32m 7A◼[0m 
+{'hero': 2.5, 'monster': 5.5}
+Playing 7A (ogre, healthy, heavy):
+  row 1:  ✱ hit 4 enemy    ⟳ rotate
+Menu:
+  1 : [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m [32m 7B◼[0m  ( ✱ 1) ( ⟳ 0)
+A single outcome evaluated. Proceeding automatically to a new deck...
+The new deck to play is:
+      [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m 
+{'hero': 2.0, 'monster': 5.5}
+Playing 1D (warrior, wounded):
+  row 1:  <- delay 3 any    ✱ hit 2 any    ✱ hit 2 any    ⟳ rotate
+  row 2:  -> quicken 2 any
+Menu:
+  0 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m  (None)
+  1 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [92m10C◻[0m [94m17D⬓[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m  (   5->4) ( ✱ 4)
+  2 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m17B◼[0m [92m10C◻[0m [94m16D◻[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m  (   6->4) ( ✱ 4)
+  3 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [94m17D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m  (   5->4) ( ✱ 4) (   4->3)
+  4 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [94m15B◼[0m [32m 6A◼[0m [34m 1D⬓[0m  (   2->1)
+  5 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [32m 6A◼[0m [94m15B◼[0m [34m 2D⬓[0m [34m 1D⬓[0m  (   3->1)
+  6 : [94m18A◼[0m [92m11B◼[0m [32m 7B◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m  (   9->7)
+  7 : [94m18A◼[0m [32m 7B◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m  (   9->8)
+  8 : [32m 7B◼[0m [94m18A◼[0m [94m16C⬓[0m [92m11B◼[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m  (   7->6)
+  9 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m17B◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m  (   6->5)
+ 10 : [32m 7B◼[0m [94m18A◼[0m [94m16C⬓[0m [94m17B◼[0m [92m11B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m  (   7->5)
+ 11 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [34m 2D⬓[0m [92m10C◻[0m [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m  (   4->3)
+ 12 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [32m 6A◼[0m [34m 2D⬓[0m [94m15B◼[0m [34m 1D⬓[0m  (   3->2)
+ 13 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [34m 2D⬓[0m [32m 6A◼[0m [92m10C◻[0m [94m15B◼[0m [34m 1D⬓[0m  (   4->2)
+ 14 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [94m15C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6D⬓[0m [34m 1C◻[0m  (4<-1   ) ( ✱ 4) (block ⟳ 1) ( ✱ 1) ( ⟳ 0)
+ 15 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [32m 6A◼[0m [34m 2D⬓[0m [94m15D◻[0m [34m 1C◻[0m  (3<-2   ) ( ✱ 1) ( ✱ 1) ( ⟳ 0)
+ 16 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [32m 6B◼[0m [92m10C◻[0m [34m 2D⬓[0m [94m15D◻[0m [34m 1C◻[0m  (4<-2   ) (block ⟳ 4) ( ✱ 1) ( ✱ 1) ( ⟳ 0)
+ 17 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [32m 6B◼[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [94m15D◻[0m [34m 1C◻[0m  (4<-2   ) (block ⟳ 4) (5<-4   ) ( ✱ 1) ( ✱ 1) ( ⟳ 0)
+ 18 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [94m15B◼[0m [34m 2D⬓[0m [32m 6D⬓[0m [34m 1C◻[0m  (3<-1   ) (block ⟳ 1) ( ✱ 1) ( ⟳ 0)
+ 19 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [94m15B◼[0m [32m 6D⬓[0m [34m 1C◻[0m  (2<-1   ) (block ⟳ 1) ( ✱ 1) ( ⟳ 0)
+ 20 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [94m15C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6B◼[0m [34m 1C◻[0m  (4<-1   ) ( ✱ 4) (block ⟳ 1) ( ⟳ 0)
+ 21 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [94m15C⬓[0m [32m 6B◼[0m [34m 1C◻[0m  (2<-1   ) (block ⟳ 1) ( ✱ 2) ( ⟳ 0)
+ 22 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [94m15C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6A◼[0m [34m 1C◻[0m  (4<-1   ) ( ✱ 4) ( ⟳ 0)
+ 23 : [32m 7B◼[0m [94m18A◼[0m [92m10C◻[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [34m 2D⬓[0m [32m 6B◼[0m [94m15C⬓[0m [34m 1C◻[0m  (7<-4   ) (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
+ 24 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [92m10C◻[0m [94m16C⬓[0m [94m17B◼[0m [34m 2D⬓[0m [32m 6B◼[0m [94m15C⬓[0m [34m 1C◻[0m  (6<-4   ) (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
+ 25 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [92m10C◻[0m [94m17B◼[0m [34m 2D⬓[0m [32m 6B◼[0m [94m15C⬓[0m [34m 1C◻[0m  (5<-4   ) (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
+ 26 : [92m11B◼[0m [32m 7B◼[0m [94m18A◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6B◼[0m [94m15C⬓[0m [34m 1C◻[0m  (9<-7   ) (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
+ 27 : [32m 7B◼[0m [92m11B◼[0m [94m18A◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6B◼[0m [94m15C⬓[0m [34m 1C◻[0m  (8<-7   ) (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
+ 28 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6B◼[0m [94m15C⬓[0m [34m 1C◻[0m  (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
+ 29 : [94m16C⬓[0m [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6B◼[0m [94m15C⬓[0m [34m 1C◻[0m  (9<-6   ) (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
+ 30 : [32m 7B◼[0m [94m16C⬓[0m [94m18A◼[0m [92m11B◼[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6B◼[0m [94m15C⬓[0m [34m 1C◻[0m  (8<-6   ) (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
+ 31 : [32m 7B◼[0m [94m18A◼[0m [94m16C⬓[0m [92m11B◼[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6B◼[0m [94m15C⬓[0m [34m 1C◻[0m  (7<-6   ) (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
+ 32 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m17B◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6B◼[0m [94m15C⬓[0m [34m 1C◻[0m  (6<-5   ) (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
+ 33 : [32m 7B◼[0m [94m17B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6B◼[0m [94m15C⬓[0m [34m 1C◻[0m  (8<-5   ) (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
+ 34 : [32m 7B◼[0m [94m18A◼[0m [94m17B◼[0m [92m11B◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6B◼[0m [94m15C⬓[0m [34m 1C◻[0m  (7<-5   ) (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
+ 35 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [34m 2D⬓[0m [92m10C◻[0m [32m 6B◼[0m [94m15C⬓[0m [34m 1C◻[0m  (4<-3   ) (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
+ 36 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [34m 2D⬓[0m [94m17B◼[0m [92m10C◻[0m [32m 6B◼[0m [94m15C⬓[0m [34m 1C◻[0m  (5<-3   ) (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
+ 37 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [34m 2D⬓[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [32m 6B◼[0m [94m15C⬓[0m [34m 1C◻[0m  (6<-3   ) (block ⟳ 2) ( ✱ 1) ( ⟳ 0)
+ 38 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [32m 6A◼[0m [34m 2D⬓[0m [94m15C⬓[0m [34m 1C◻[0m  (3<-2   ) ( ✱ 1) ( ⟳ 0)
+ 39 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [32m 6B◼[0m [92m10C◻[0m [34m 2D⬓[0m [94m15C⬓[0m [34m 1C◻[0m  (4<-2   ) (block ⟳ 4) ( ✱ 1) ( ⟳ 0)
+ 40 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [32m 6B◼[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [94m15C⬓[0m [34m 1C◻[0m  (4<-2   ) (block ⟳ 4) (5<-4   ) ( ✱ 1) ( ⟳ 0)
+ 41 : [32m 7B◼[0m [94m18A◼[0m [92m10C◻[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [34m 2D⬓[0m [32m 6D⬓[0m [94m15B◼[0m [34m 1C◻[0m  (7<-4   ) (block ⟳ 2) ( ✱ 2) ( ⟳ 0)
+ 42 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [92m10C◻[0m [94m16C⬓[0m [94m17B◼[0m [34m 2D⬓[0m [32m 6D⬓[0m [94m15B◼[0m [34m 1C◻[0m  (6<-4   ) (block ⟳ 2) ( ✱ 2) ( ⟳ 0)
+ 43 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [92m10C◻[0m [94m17B◼[0m [34m 2D⬓[0m [32m 6D⬓[0m [94m15B◼[0m [34m 1C◻[0m  (5<-4   ) (block ⟳ 2) ( ✱ 2) ( ⟳ 0)
+ 44 : [92m11B◼[0m [32m 7B◼[0m [94m18A◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6D⬓[0m [94m15B◼[0m [34m 1C◻[0m  (9<-7   ) (block ⟳ 2) ( ✱ 2) ( ⟳ 0)
+ 45 : [32m 7B◼[0m [92m11B◼[0m [94m18A◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6D⬓[0m [94m15B◼[0m [34m 1C◻[0m  (8<-7   ) (block ⟳ 2) ( ✱ 2) ( ⟳ 0)
+ 46 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6D⬓[0m [94m15B◼[0m [34m 1C◻[0m  (block ⟳ 2) ( ✱ 2) ( ⟳ 0)
+ 47 : [94m16C⬓[0m [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6D⬓[0m [94m15B◼[0m [34m 1C◻[0m  (9<-6   ) (block ⟳ 2) ( ✱ 2) ( ⟳ 0)
+ 48 : [32m 7B◼[0m [94m16C⬓[0m [94m18A◼[0m [92m11B◼[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6D⬓[0m [94m15B◼[0m [34m 1C◻[0m  (8<-6   ) (block ⟳ 2) ( ✱ 2) ( ⟳ 0)
+ 49 : [32m 7B◼[0m [94m18A◼[0m [94m16C⬓[0m [92m11B◼[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6D⬓[0m [94m15B◼[0m [34m 1C◻[0m  (7<-6   ) (block ⟳ 2) ( ✱ 2) ( ⟳ 0)
+ 50 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m17B◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6D⬓[0m [94m15B◼[0m [34m 1C◻[0m  (6<-5   ) (block ⟳ 2) ( ✱ 2) ( ⟳ 0)
+ 51 : [32m 7B◼[0m [94m17B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6D⬓[0m [94m15B◼[0m [34m 1C◻[0m  (8<-5   ) (block ⟳ 2) ( ✱ 2) ( ⟳ 0)
+ 52 : [32m 7B◼[0m [94m18A◼[0m [94m17B◼[0m [92m11B◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6D⬓[0m [94m15B◼[0m [34m 1C◻[0m  (7<-5   ) (block ⟳ 2) ( ✱ 2) ( ⟳ 0)
+ 53 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [34m 2D⬓[0m [92m10C◻[0m [32m 6D⬓[0m [94m15B◼[0m [34m 1C◻[0m  (4<-3   ) (block ⟳ 2) ( ✱ 2) ( ⟳ 0)
+ 54 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [34m 2D⬓[0m [94m17B◼[0m [92m10C◻[0m [32m 6D⬓[0m [94m15B◼[0m [34m 1C◻[0m  (5<-3   ) (block ⟳ 2) ( ✱ 2) ( ⟳ 0)
+ 55 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [34m 2D⬓[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [32m 6D⬓[0m [94m15B◼[0m [34m 1C◻[0m  (6<-3   ) (block ⟳ 2) ( ✱ 2) ( ⟳ 0)
+ 56 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [94m15B◼[0m [34m 2D⬓[0m [32m 6B◼[0m [34m 1C◻[0m  (3<-1   ) (block ⟳ 1) ( ⟳ 0)
+ 57 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [94m15B◼[0m [32m 6B◼[0m [34m 1C◻[0m  (2<-1   ) (block ⟳ 1) ( ⟳ 0)
+ 58 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [94m15B◼[0m [34m 2D⬓[0m [32m 6A◼[0m [34m 1C◻[0m  (3<-1   ) ( ⟳ 0)
+ 59 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [94m15B◼[0m [32m 6A◼[0m [34m 1C◻[0m  (2<-1   ) ( ⟳ 0)
+ 60 : [32m 7B◼[0m [94m18A◼[0m [92m10C◻[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [34m 2D⬓[0m [32m 6B◼[0m [94m15B◼[0m [34m 1C◻[0m  (7<-4   ) (block ⟳ 2) ( ⟳ 0)
+ 61 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [92m10C◻[0m [94m16C⬓[0m [94m17B◼[0m [34m 2D⬓[0m [32m 6B◼[0m [94m15B◼[0m [34m 1C◻[0m  (6<-4   ) (block ⟳ 2) ( ⟳ 0)
+ 62 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [92m10C◻[0m [94m17B◼[0m [34m 2D⬓[0m [32m 6B◼[0m [94m15B◼[0m [34m 1C◻[0m  (5<-4   ) (block ⟳ 2) ( ⟳ 0)
+ 63 : [92m11B◼[0m [32m 7B◼[0m [94m18A◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6B◼[0m [94m15B◼[0m [34m 1C◻[0m  (9<-7   ) (block ⟳ 2) ( ⟳ 0)
+ 64 : [32m 7B◼[0m [92m11B◼[0m [94m18A◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6B◼[0m [94m15B◼[0m [34m 1C◻[0m  (8<-7   ) (block ⟳ 2) ( ⟳ 0)
+ 65 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6B◼[0m [94m15B◼[0m [34m 1C◻[0m  (block ⟳ 2) ( ⟳ 0)
+ 66 : [94m16C⬓[0m [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6B◼[0m [94m15B◼[0m [34m 1C◻[0m  (9<-6   ) (block ⟳ 2) ( ⟳ 0)
+ 67 : [32m 7B◼[0m [94m16C⬓[0m [94m18A◼[0m [92m11B◼[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6B◼[0m [94m15B◼[0m [34m 1C◻[0m  (8<-6   ) (block ⟳ 2) ( ⟳ 0)
+ 68 : [32m 7B◼[0m [94m18A◼[0m [94m16C⬓[0m [92m11B◼[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6B◼[0m [94m15B◼[0m [34m 1C◻[0m  (7<-6   ) (block ⟳ 2) ( ⟳ 0)
+ 69 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m17B◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6B◼[0m [94m15B◼[0m [34m 1C◻[0m  (6<-5   ) (block ⟳ 2) ( ⟳ 0)
+ 70 : [32m 7B◼[0m [94m17B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6B◼[0m [94m15B◼[0m [34m 1C◻[0m  (8<-5   ) (block ⟳ 2) ( ⟳ 0)
+ 71 : [32m 7B◼[0m [94m18A◼[0m [94m17B◼[0m [92m11B◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6B◼[0m [94m15B◼[0m [34m 1C◻[0m  (7<-5   ) (block ⟳ 2) ( ⟳ 0)
+ 72 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [34m 2D⬓[0m [92m10C◻[0m [32m 6B◼[0m [94m15B◼[0m [34m 1C◻[0m  (4<-3   ) (block ⟳ 2) ( ⟳ 0)
+ 73 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [34m 2D⬓[0m [94m17B◼[0m [92m10C◻[0m [32m 6B◼[0m [94m15B◼[0m [34m 1C◻[0m  (5<-3   ) (block ⟳ 2) ( ⟳ 0)
+ 74 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [34m 2D⬓[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [32m 6B◼[0m [94m15B◼[0m [34m 1C◻[0m  (6<-3   ) (block ⟳ 2) ( ⟳ 0)
+ 75 : [32m 7B◼[0m [94m18A◼[0m [92m10C◻[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1C◻[0m  (7<-4   ) ( ⟳ 0)
+ 76 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [92m10C◻[0m [94m16C⬓[0m [94m17B◼[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1C◻[0m  (6<-4   ) ( ⟳ 0)
+ 77 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [92m10C◻[0m [94m17B◼[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1C◻[0m  (5<-4   ) ( ⟳ 0)
+ 78 : [92m11B◼[0m [32m 7B◼[0m [94m18A◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1C◻[0m  (9<-7   ) ( ⟳ 0)
+ 79 : [32m 7B◼[0m [92m11B◼[0m [94m18A◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1C◻[0m  (8<-7   ) ( ⟳ 0)
+ 80 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1C◻[0m  ( ⟳ 0)
+ 81 : [94m16C⬓[0m [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1C◻[0m  (9<-6   ) ( ⟳ 0)
+ 82 : [32m 7B◼[0m [94m16C⬓[0m [94m18A◼[0m [92m11B◼[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1C◻[0m  (8<-6   ) ( ⟳ 0)
+ 83 : [32m 7B◼[0m [94m18A◼[0m [94m16C⬓[0m [92m11B◼[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1C◻[0m  (7<-6   ) ( ⟳ 0)
+ 84 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m17B◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1C◻[0m  (6<-5   ) ( ⟳ 0)
+ 85 : [32m 7B◼[0m [94m17B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1C◻[0m  (8<-5   ) ( ⟳ 0)
+ 86 : [32m 7B◼[0m [94m18A◼[0m [94m17B◼[0m [92m11B◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1C◻[0m  (7<-5   ) ( ⟳ 0)
+ 87 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [34m 2D⬓[0m [92m10C◻[0m [32m 6A◼[0m [94m15B◼[0m [34m 1C◻[0m  (4<-3   ) ( ⟳ 0)
+ 88 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [34m 2D⬓[0m [94m17B◼[0m [92m10C◻[0m [32m 6A◼[0m [94m15B◼[0m [34m 1C◻[0m  (5<-3   ) ( ⟳ 0)
+ 89 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [34m 2D⬓[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [32m 6A◼[0m [94m15B◼[0m [34m 1C◻[0m  (6<-3   ) ( ⟳ 0)
+ 90 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [32m 6A◼[0m [34m 2D⬓[0m [94m15B◼[0m [34m 1C◻[0m  (3<-2   ) ( ⟳ 0)
+ 91 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [32m 6B◼[0m [92m10C◻[0m [34m 2D⬓[0m [94m15B◼[0m [34m 1C◻[0m  (4<-2   ) (block ⟳ 4) ( ⟳ 0)
+ 92 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [32m 6B◼[0m [94m17B◼[0m [92m10C◻[0m [34m 2D⬓[0m [94m15B◼[0m [34m 1C◻[0m  (4<-2   ) (block ⟳ 4) (5<-4   ) ( ⟳ 0)
+ 93 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [94m15C⬓[0m [92m10C◻[0m [34m 2C◻[0m [32m 6B◼[0m [34m 1C◻[0m  (4<-1   ) ( ✱ 4) (block ⟳ 1) ( ✱ 2) ( ⟳ 0)
+ 94 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [94m15C⬓[0m [92m10C◻[0m [34m 2C◻[0m [32m 6A◼[0m [34m 1C◻[0m  (4<-1   ) ( ✱ 4) ( ✱ 2) ( ⟳ 0)
+ 95 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [32m 6A◼[0m [34m 2C◻[0m [94m15C⬓[0m [34m 1C◻[0m  (3<-2   ) ( ✱ 2) ( ✱ 1) ( ⟳ 0)
+ 96 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [32m 6B◼[0m [92m10C◻[0m [34m 2C◻[0m [94m15C⬓[0m [34m 1C◻[0m  (4<-2   ) (block ⟳ 4) ( ✱ 2) ( ✱ 1) ( ⟳ 0)
+ 97 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [32m 6B◼[0m [94m17B◼[0m [92m10C◻[0m [34m 2C◻[0m [94m15C⬓[0m [34m 1C◻[0m  (4<-2   ) (block ⟳ 4) (5<-4   ) ( ✱ 2) ( ✱ 1) ( ⟳ 0)
+ 98 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [94m15B◼[0m [34m 2C◻[0m [32m 6B◼[0m [34m 1C◻[0m  (3<-1   ) (block ⟳ 1) ( ✱ 2) ( ⟳ 0)
+ 99 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [94m15B◼[0m [34m 2C◻[0m [32m 6A◼[0m [34m 1C◻[0m  (3<-1   ) ( ✱ 2) ( ⟳ 0)
+100 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [92m10C◻[0m [32m 6A◼[0m [34m 2C◻[0m [94m15B◼[0m [34m 1C◻[0m  (3<-2   ) ( ✱ 2) ( ⟳ 0)
+101 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [94m17B◼[0m [32m 6B◼[0m [92m10C◻[0m [34m 2C◻[0m [94m15B◼[0m [34m 1C◻[0m  (4<-2   ) (block ⟳ 4) ( ✱ 2) ( ⟳ 0)
+102 : [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [32m 6B◼[0m [94m17B◼[0m [92m10C◻[0m [34m 2C◻[0m [94m15B◼[0m [34m 1C◻[0m  (4<-2   ) (block ⟳ 4) (5<-4   ) ( ✱ 2) ( ⟳ 0)
+Choose deck variant to play: The new deck to play is:
+      [34m 1D⬓[0m [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [92m10C◻[0m [94m17D⬓[0m [34m 2D⬓[0m [32m 6A◼[0m [94m15B◼[0m 
+{'hero': 2.0, 'monster': 5.0}
+Playing 15B (vampire, healthy):
+  row 1:  << pull 3 ally    << pull 3 ally
+  row 2:  ✱ hit 3 enemy    ✱ hit 3 enemy    ✱ hit 3 enemy    ↩ flip
+Menu:
+  1 : [34m 1D⬓[0m [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [94m17D⬓[0m [32m 6A◼[0m [94m15B◼[0m  (   3->1) (   2->1)
+A single outcome evaluated. Proceeding automatically to a new deck...
+The new deck to play is:
+      [94m15B◼[0m [34m 1D⬓[0m [32m 7B◼[0m [94m18A◼[0m [92m11B◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [94m17D⬓[0m [32m 6A◼[0m 
+{'hero': 2.0, 'monster': 5.0}
+Playing 6A (ogre, healthy, block ⟳):
+  row 1:  << pull 5 enemy    ✱ hit 1 enemy
+Menu:
+  1 : [94m15B◼[0m [34m 1D⬓[0m [32m 7B◼[0m [94m18A◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [94m17D⬓[0m [92m11C⬓[0m [32m 6A◼[0m  (   5->1) ( ✱ 1)
+A single outcome evaluated. Proceeding automatically to a new deck...
+The new deck to play is:
+      [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m [32m 7B◼[0m [94m18A◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [94m17D⬓[0m [92m11C⬓[0m 
+{'hero': 1.5, 'monster': 5.0}
+Playing 11C (huntress, wounded):
+  row 1:  ✱ hit 1 any    ✱ hit 1 any    ⟳ rotate
+  row 2:  -> quicken 2 enemy    maneuver any ally
+Menu:
+  0 : [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m [32m 7B◼[0m [94m18A◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [94m17D⬓[0m [92m11C⬓[0m  (None)
+  1 : [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m [32m 7B◼[0m [94m18A◼[0m [92m10C◻[0m [94m16D◻[0m [34m 2D⬓[0m [94m17D⬓[0m [92m11C⬓[0m  (   4->3) ( ✱ 3)
+  2 : [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m [32m 7B◼[0m [94m18A◼[0m [92m10C◻[0m [34m 2D⬓[0m [94m16D◻[0m [94m17D⬓[0m [92m11C⬓[0m  (   4->3) ( ✱ 3) (   3->2)
+  3 : [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m [94m18A◼[0m [94m16C⬓[0m [32m 7B◼[0m [92m10C◻[0m [34m 2D⬓[0m [94m17D⬓[0m [92m11C⬓[0m  (   6->4)
+  4 : [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m [94m18A◼[0m [32m 7B◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [94m17D⬓[0m [92m11C⬓[0m  (   6->5)
+  5 : [94m15B◼[0m [34m 1D⬓[0m [32m 6A◼[0m [32m 7B◼[0m [94m18A◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [94m17D⬓[0m [92m11C⬓[0m  (   9->7)
+  6 : [94m15B◼[0m [32m 6A◼[0m [34m 1D⬓[0m [32m 7B◼[0m [94m18A◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [94m17D⬓[0m [92m11C⬓[0m  (   9->8)
+  7 : [32m 6A◼[0m [34m 1D⬓[0m [94m15B◼[0m [32m 7B◼[0m [94m18A◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [94m17D⬓[0m [92m11C⬓[0m  (   8->7)
+  8 : [32m 6A◼[0m [34m 1D⬓[0m [32m 7B◼[0m [94m15B◼[0m [94m18A◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [94m17D⬓[0m [92m11C⬓[0m  (   8->6)
+  9 : [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m [32m 7B◼[0m [94m18A◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [94m17C◻[0m [92m11D◻[0m  ( ✱ 1) ( ⟳ 0)
+ 10 : [32m 6A◼[0m [94m15B◼[0m [34m 1C◻[0m [32m 7B◼[0m [94m18A◼[0m [92m10C◻[0m [94m16D◻[0m [34m 2D⬓[0m [94m17D⬓[0m [92m11C⬓[0m  (   4->3) ( ✱ 3) ( ⟳ 7)
+ 11 : [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m [32m 7B◼[0m [94m18A◼[0m [92m10C◻[0m [94m16D◻[0m [34m 2C◻[0m [94m17D⬓[0m [92m11C⬓[0m  (   4->3) ( ✱ 3) ( ⟳ 2)
+ 12 : [32m 6A◼[0m [94m15B◼[0m [34m 1C◻[0m [32m 7B◼[0m [94m18A◼[0m [92m10C◻[0m [34m 2D⬓[0m [94m16D◻[0m [94m17D⬓[0m [92m11C⬓[0m  (   4->3) ( ✱ 3) (   3->2) ( ⟳ 7)
+ 13 : [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m [32m 7B◼[0m [94m18A◼[0m [92m10C◻[0m [34m 2C◻[0m [94m16D◻[0m [94m17D⬓[0m [92m11C⬓[0m  (   4->3) ( ✱ 3) (   3->2) ( ⟳ 3)
+ 14 : [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m [32m 7B◼[0m [94m18A◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [94m17D⬓[0m [92m11D◻[0m  ( ⟳ 0)
+ 15 : [32m 6A◼[0m [94m15B◼[0m [34m 1C◻[0m [94m18A◼[0m [94m16C⬓[0m [32m 7B◼[0m [92m10C◻[0m [34m 2D⬓[0m [94m17D⬓[0m [92m11C⬓[0m  (   6->4) ( ⟳ 7)
+ 16 : [32m 6A◼[0m [94m15B◼[0m [34m 1C◻[0m [94m18A◼[0m [32m 7B◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [94m17D⬓[0m [92m11C⬓[0m  (   6->5) ( ⟳ 7)
+ 17 : [94m15B◼[0m [34m 1C◻[0m [32m 6A◼[0m [32m 7B◼[0m [94m18A◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [94m17D⬓[0m [92m11C⬓[0m  (   9->7) ( ⟳ 8)
+ 18 : [94m15B◼[0m [32m 6A◼[0m [34m 1C◻[0m [32m 7B◼[0m [94m18A◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [94m17D⬓[0m [92m11C⬓[0m  (   9->8) ( ⟳ 7)
+ 19 : [32m 6A◼[0m [94m15B◼[0m [34m 1C◻[0m [32m 7B◼[0m [94m18A◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [94m17D⬓[0m [92m11C⬓[0m  ( ⟳ 7)
+ 20 : [32m 6A◼[0m [34m 1C◻[0m [94m15B◼[0m [32m 7B◼[0m [94m18A◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [94m17D⬓[0m [92m11C⬓[0m  (   8->7) ( ⟳ 8)
+ 21 : [32m 6A◼[0m [34m 1C◻[0m [32m 7B◼[0m [94m15B◼[0m [94m18A◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2D⬓[0m [94m17D⬓[0m [92m11C⬓[0m  (   8->6) ( ⟳ 8)
+ 22 : [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m [94m18A◼[0m [94m16C⬓[0m [32m 7B◼[0m [92m10C◻[0m [34m 2C◻[0m [94m17D⬓[0m [92m11C⬓[0m  (   6->4) ( ⟳ 2)
+ 23 : [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m [94m18A◼[0m [32m 7B◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2C◻[0m [94m17D⬓[0m [92m11C⬓[0m  (   6->5) ( ⟳ 2)
+ 24 : [94m15B◼[0m [34m 1D⬓[0m [32m 6A◼[0m [32m 7B◼[0m [94m18A◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2C◻[0m [94m17D⬓[0m [92m11C⬓[0m  (   9->7) ( ⟳ 2)
+ 25 : [94m15B◼[0m [32m 6A◼[0m [34m 1D⬓[0m [32m 7B◼[0m [94m18A◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2C◻[0m [94m17D⬓[0m [92m11C⬓[0m  (   9->8) ( ⟳ 2)
+ 26 : [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m [32m 7B◼[0m [94m18A◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2C◻[0m [94m17D⬓[0m [92m11C⬓[0m  ( ⟳ 2)
+ 27 : [32m 6A◼[0m [34m 1D⬓[0m [94m15B◼[0m [32m 7B◼[0m [94m18A◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2C◻[0m [94m17D⬓[0m [92m11C⬓[0m  (   8->7) ( ⟳ 2)
+ 28 : [32m 6A◼[0m [34m 1D⬓[0m [32m 7B◼[0m [94m15B◼[0m [94m18A◼[0m [94m16C⬓[0m [92m10C◻[0m [34m 2C◻[0m [94m17D⬓[0m [92m11C⬓[0m  (   8->6) ( ⟳ 2)
+Choose deck variant to play: The new deck to play is:
+      [92m11C⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m [32m 7B◼[0m [94m18A◼[0m [92m10C◻[0m [94m16D◻[0m [34m 2D⬓[0m [94m17D⬓[0m 
+{'hero': 1.5, 'monster': 4.5}
+Playing 17D (vampire, wounded):
+  row 1:  << pull 5 ally    ↩ flip
+  row 2:  << pull inf ally
+Menu:
+  1 : [92m11C⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m [94m18A◼[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2D⬓[0m [94m17B◼[0m  (   5->3) (block ⟳ 3) ( ↩ 0)
+A single outcome evaluated. Proceeding automatically to a new deck...
+The new deck to play is:
+      [94m17B◼[0m [92m11C⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m [94m18A◼[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2D⬓[0m 
+{'hero': 1.5, 'monster': 5.0}
+Playing 2D (warrior, wounded):
+  row 1:  + heal any (any distance)    + heal any (any distance)    ⟳ rotate
+  row 2:  <- delay 3 any
+Menu:
+  0 : [94m17B◼[0m [92m11C⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m [94m18A◼[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2D⬓[0m  (None)
+  1 : [94m17B◼[0m [92m11A◼[0m [32m 6A◼[0m [94m15B◼[0m [34m 1A◼[0m [94m18A◼[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2C◻[0m  ( + 5) ( + 8) ( ⟳ 0)
+  2 : [94m17B◼[0m [92m11C⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m [94m18A◼[0m [92m10C◻[0m [94m16D◻[0m [32m 7A◼[0m [34m 2D⬓[0m  (2<-1   )
+  3 : [94m17B◼[0m [92m11C⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m [94m16D◻[0m [94m18A◼[0m [92m10C◻[0m [32m 7A◼[0m [34m 2D⬓[0m  (4<-1   )
+  4 : [94m17B◼[0m [92m11C⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m [94m18A◼[0m [94m16D◻[0m [92m10C◻[0m [32m 7A◼[0m [34m 2D⬓[0m  (3<-1   )
+  5 : [94m17B◼[0m [92m11C⬓[0m [32m 6A◼[0m [92m10C◻[0m [94m15B◼[0m [34m 1D⬓[0m [94m18A◼[0m [32m 7A◼[0m [94m16D◻[0m [34m 2D⬓[0m  (6<-3   )
+  6 : [94m17B◼[0m [92m11C⬓[0m [32m 6A◼[0m [94m15B◼[0m [92m10C◻[0m [34m 1D⬓[0m [94m18A◼[0m [32m 7A◼[0m [94m16D◻[0m [34m 2D⬓[0m  (5<-3   )
+  7 : [94m17B◼[0m [92m11C⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m [92m10C◻[0m [94m18A◼[0m [32m 7A◼[0m [94m16D◻[0m [34m 2D⬓[0m  (4<-3   )
+  8 : [94m17B◼[0m [92m11C⬓[0m [94m15B◼[0m [32m 6A◼[0m [34m 1D⬓[0m [94m18A◼[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2D⬓[0m  (7<-6   )
+  9 : [94m15B◼[0m [94m17B◼[0m [92m11C⬓[0m [32m 6A◼[0m [34m 1D⬓[0m [94m18A◼[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2D⬓[0m  (9<-6   )
+ 10 : [94m17B◼[0m [94m15B◼[0m [92m11C⬓[0m [32m 6A◼[0m [34m 1D⬓[0m [94m18A◼[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2D⬓[0m  (8<-6   )
+ 11 : [92m11C⬓[0m [94m17B◼[0m [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m [94m18A◼[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2D⬓[0m  (9<-8   )
+ 12 : [94m17B◼[0m [32m 6A◼[0m [92m11C⬓[0m [94m15B◼[0m [34m 1D⬓[0m [94m18A◼[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2D⬓[0m  (8<-7   )
+ 13 : [32m 6A◼[0m [94m17B◼[0m [92m11C⬓[0m [94m15B◼[0m [34m 1D⬓[0m [94m18A◼[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2D⬓[0m  (9<-7   )
+ 14 : [94m17B◼[0m [92m11C⬓[0m [34m 1D⬓[0m [32m 6A◼[0m [94m15B◼[0m [94m18A◼[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2D⬓[0m  (7<-5   )
+ 15 : [94m17B◼[0m [34m 1D⬓[0m [92m11C⬓[0m [32m 6A◼[0m [94m15B◼[0m [94m18A◼[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2D⬓[0m  (8<-5   )
+ 16 : [94m17B◼[0m [92m11C⬓[0m [32m 6A◼[0m [34m 1D⬓[0m [94m15B◼[0m [94m18A◼[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2D⬓[0m  (6<-5   )
+ 17 : [94m17B◼[0m [92m11A◼[0m [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m [94m18A◼[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2C◻[0m  ( + 8) ( ⟳ 0)
+ 18 : [94m17B◼[0m [92m11C⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1A◼[0m [94m18A◼[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2C◻[0m  ( + 5) ( ⟳ 0)
+ 19 : [94m17B◼[0m [92m11C⬓[0m [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m [94m18A◼[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2C◻[0m  ( ⟳ 0)
+Choose deck variant to play: The new deck to play is:
+      [34m 2C◻[0m [94m17B◼[0m [92m11A◼[0m [32m 6A◼[0m [94m15B◼[0m [34m 1A◼[0m [94m18A◼[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m 
+{'hero': 2.0, 'monster': 5.0}
+Playing 16D (vampire, exhausted):
+  row 1:  inspire any ally
+Menu:
+  1 : [34m 2C◻[0m [94m17B◼[0m [92m11A◼[0m [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m [94m18A◼[0m [92m10C◻[0m [32m 7B◼[0m [94m16D◻[0m  ( ✱ 4) ( ⟳ 1)
+A single outcome evaluated. Proceeding automatically to a new deck...
+The new deck to play is:
+      [94m16D◻[0m [34m 2C◻[0m [94m17B◼[0m [92m11A◼[0m [32m 6A◼[0m [94m15B◼[0m [34m 1D⬓[0m [94m18A◼[0m [92m10C◻[0m [32m 7B◼[0m 
+{'hero': 1.5, 'monster': 5.0}
+Playing 7B (ogre, healthy, block ⟳):
+  row 1:  + heal ally (any distance)    ⟳ rotate
+  row 2:  ✱ hit 7 enemy    ⟳ rotate
+Menu:
+  1 : [94m16D◻[0m [34m 2C◻[0m [94m17B◼[0m [92m11A◼[0m [32m 6A◼[0m [94m15B◼[0m [34m 1C◻[0m [94m18A◼[0m [92m10C◻[0m [32m 7A◼[0m  ( ✱ 3) ( ⟳ 0)
+A single outcome evaluated. Proceeding automatically to a new deck...
+The new deck to play is:
+      [32m 7A◼[0m [94m16D◻[0m [34m 2C◻[0m [94m17B◼[0m [92m11A◼[0m [32m 6A◼[0m [94m15B◼[0m [34m 1C◻[0m [94m18A◼[0m [92m10C◻[0m 
+{'hero': 1.0, 'monster': 5.0}
+Playing 10C (huntress, exhausted, trap):
+  row 1:  maneuver any ally
+  row 2:  ✱ hit 1 any
+  row 3:  <- delay 1 any
+Menu:
+  0 : [32m 7A◼[0m [94m16D◻[0m [34m 2C◻[0m [94m17B◼[0m [92m11A◼[0m [32m 6A◼[0m [94m15B◼[0m [34m 1C◻[0m [94m18A◼[0m [92m10C◻[0m  (None)
+  1 : [32m 7A◼[0m [94m16D◻[0m [34m 2C◻[0m [94m17B◼[0m [92m11A◼[0m [94m15B◼[0m [32m 6A◼[0m [34m 1C◻[0m [94m18A◼[0m [92m10C◻[0m  (4<-3   )
+  2 : [32m 7A◼[0m [94m16D◻[0m [34m 2C◻[0m [92m11A◼[0m [94m17B◼[0m [32m 6A◼[0m [94m15B◼[0m [34m 1C◻[0m [94m18A◼[0m [92m10C◻[0m  (6<-5   )
+  3 : [32m 7A◼[0m [94m16D◻[0m [34m 2C◻[0m [94m17B◼[0m [92m11B◼[0m [32m 6A◼[0m [94m15B◼[0m [34m 1C◻[0m [94m18A◼[0m [92m10C◻[0m  ( ⟳ 5)
+  4 : [32m 7A◼[0m [94m16D◻[0m [94m17B◼[0m [34m 2C◻[0m [92m11A◼[0m [32m 6A◼[0m [94m15B◼[0m [34m 1C◻[0m [94m18A◼[0m [92m10C◻[0m  (7<-6   )
+  5 : [94m16D◻[0m [32m 7A◼[0m [34m 2C◻[0m [94m17B◼[0m [92m11A◼[0m [32m 6A◼[0m [94m15B◼[0m [34m 1C◻[0m [94m18A◼[0m [92m10C◻[0m  (9<-8   )
+  6 : [32m 7A◼[0m [34m 2C◻[0m [94m16D◻[0m [94m17B◼[0m [92m11A◼[0m [32m 6A◼[0m [94m15B◼[0m [34m 1C◻[0m [94m18A◼[0m [92m10C◻[0m  (8<-7   )
+  7 : [32m 7A◼[0m [94m16D◻[0m [34m 2C◻[0m [94m17B◼[0m [32m 6A◼[0m [92m11A◼[0m [94m15B◼[0m [34m 1C◻[0m [94m18A◼[0m [92m10C◻[0m  (5<-4   )
+  8 : [32m 7A◼[0m [94m16D◻[0m [34m 2C◻[0m [94m17B◼[0m [92m11A◼[0m [32m 6A◼[0m [34m 1C◻[0m [94m15B◼[0m [94m18A◼[0m [92m10C◻[0m  (3<-2   )
+Choose deck variant to play: The new deck to play is:
+      [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2C◻[0m [94m17B◼[0m [92m11A◼[0m [94m15B◼[0m [32m 6A◼[0m [34m 1C◻[0m [94m18A◼[0m 
+{'hero': 1.0, 'monster': 5.0}
+Playing 18A (vampire, healthy, invulnerability, block (none)):
+  row 1:  if 2+ other allies exhausted -> + resurrect ally (any distance), + resurrect ally (any distance), + resurrect ally (any distance), ⟳ rotate
+  row 2:  ✱ hit inf enemy    >> push 5 enemy
+Menu:
+  1 : [34m 1C◻[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2C◻[0m [94m17B◼[0m [92m11B◼[0m [94m15B◼[0m [32m 6A◼[0m [94m18A◼[0m  (dodge ⟳ 4) (9<-1   )
+  2 : [34m 1C◻[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2C◻[0m [94m17B◼[0m [92m11C⬓[0m [94m15B◼[0m [32m 6A◼[0m [94m18A◼[0m  ( ✱ 4) (9<-1   )
+Choose deck variant to play: The new deck to play is:
+      [94m18A◼[0m [34m 1C◻[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2C◻[0m [94m17B◼[0m [92m11B◼[0m [94m15B◼[0m [32m 6A◼[0m 
+{'hero': 1.0, 'monster': 5.0}
+Playing 6A (ogre, healthy, block ⟳):
+  row 1:  << pull 5 enemy    ✱ hit 1 enemy
+Menu:
+  1 : [94m18A◼[0m [34m 1C◻[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2C◻[0m [94m17B◼[0m [94m15B◼[0m [92m11C⬓[0m [32m 6A◼[0m  (   2->1) ( ✱ 1)
+A single outcome evaluated. Proceeding automatically to a new deck...
+The new deck to play is:
+      [32m 6A◼[0m [94m18A◼[0m [34m 1C◻[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2C◻[0m [94m17B◼[0m [94m15B◼[0m [92m11C⬓[0m 
+{'hero': 0.5, 'monster': 5.0}
+Playing 11C (huntress, wounded):
+  row 1:  ✱ hit 1 any    ✱ hit 1 any    ⟳ rotate
+  row 2:  -> quicken 2 enemy    maneuver any ally
+Menu:
+  0 : [32m 6A◼[0m [94m18A◼[0m [34m 1C◻[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2C◻[0m [94m17B◼[0m [94m15B◼[0m [92m11C⬓[0m  (None)
+  1 : [32m 6A◼[0m [94m18A◼[0m [34m 1C◻[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2C◻[0m [94m15B◼[0m [94m17B◼[0m [92m11C⬓[0m  (   2->1)
+  2 : [94m18A◼[0m [34m 1C◻[0m [32m 6A◼[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2C◻[0m [94m17B◼[0m [94m15B◼[0m [92m11C⬓[0m  (   9->7)
+  3 : [94m18A◼[0m [32m 6A◼[0m [34m 1C◻[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2C◻[0m [94m17B◼[0m [94m15B◼[0m [92m11C⬓[0m  (   9->8)
+  4 : [32m 6A◼[0m [94m18A◼[0m [34m 1C◻[0m [92m10C◻[0m [32m 7A◼[0m [34m 2C◻[0m [94m16D◻[0m [94m17B◼[0m [94m15B◼[0m [92m11C⬓[0m  (   4->3)
+  5 : [32m 6A◼[0m [94m18A◼[0m [34m 1C◻[0m [92m10C◻[0m [32m 7A◼[0m [34m 2C◻[0m [94m17B◼[0m [94m16D◻[0m [94m15B◼[0m [92m11C⬓[0m  (   4->2)
+  6 : [32m 6A◼[0m [94m18A◼[0m [34m 1C◻[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2C◻[0m [94m17B◼[0m [94m15D◻[0m [92m11D◻[0m  ( ✱ 1) ( ✱ 1) ( ⟳ 0)
+  7 : [32m 6A◼[0m [94m18A◼[0m [34m 1C◻[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2C◻[0m [94m17B◼[0m [94m15C⬓[0m [92m11D◻[0m  ( ✱ 1) ( ⟳ 0)
+  8 : [32m 6A◼[0m [94m18A◼[0m [34m 1C◻[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2C◻[0m [94m17B◼[0m [94m15B◼[0m [92m11D◻[0m  ( ⟳ 0)
+Choose deck variant to play: The new deck to play is:
+      [92m11C⬓[0m [32m 6A◼[0m [94m18A◼[0m [34m 1C◻[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2C◻[0m [94m15B◼[0m [94m17B◼[0m 
+{'hero': 0.5, 'monster': 5.0}
+Playing 17B (vampire, healthy):
+  row 1:  ✱ hit inf enemy    ✱ hit inf enemy    ↩ flip
+Menu:
+  1 : [92m11D◻[0m [32m 6A◼[0m [94m18A◼[0m [34m 1C◻[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2C◻[0m [94m15B◼[0m [94m17D⬓[0m  ( ✱ 9) ( ↩ 0)
+A single outcome evaluated. Proceeding automatically to a new deck...
+The new deck to play is:
+      [94m17D⬓[0m [92m11D◻[0m [32m 6A◼[0m [94m18A◼[0m [34m 1C◻[0m [92m10C◻[0m [32m 7A◼[0m [94m16D◻[0m [34m 2C◻[0m [94m15B◼[0m 
+{'hero': 0.0, 'monster': 4.5}
+21 : 15B2C16D7A10C1C18A6A11D17D : {'hero': 0.0, 'monster': 4.5} start deck: 1A15A6A16A10A17A2A18A7A11A length of game: 21

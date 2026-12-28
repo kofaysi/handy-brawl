@@ -1,5 +1,7 @@
 # Rules check: vampire (cards 15-18)
 
+Status: the vampire is playable since the commit "feat: the vampire is playable".
+
 This file compares the engine (`handybrawl.py`, `registry.py`, `deck.py`) and the card data (`cards.py`)
 with the official rules, version 2.5, for the four vampire cards. Same format as `huntress-check.md`.
 
@@ -11,7 +13,7 @@ with the official rules, version 2.5, for the four vampire cards. Same format as
 Code line numbers are from commit `2d01be4`.
 A trial deck like `16A 15C 1A 2A` lists the cards from the top; "place" is counted from 0 (the active card).
 The trial decks were played with `handybrawl.play_card` directly: `deck.validate_hash` refuses the vampire until
-she is added to `characters.IMPLEMENTED` (Task 10).
+she is added to `characters.IMPLEMENTED` (done in Task 10.6).
 
 Status: `ok` = the code does what the book says (checked by reading and by a small trial run),
 `diff` = the code does something else, `unclear` = the book does not say it clearly,

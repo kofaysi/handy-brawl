@@ -34,7 +34,7 @@ def test_random_deck_hash_with_characters():
 def test_cli_refuses_a_character_that_is_not_implemented():
     import pytest
     with pytest.raises(SystemExit) as e:
-        simulate.main(['--characters', 'vampire,ogre', '--decks', '1', '--quiet'])
+        simulate.main(['--characters', 'pyromancer,ogre', '--decks', '1', '--quiet'])
     assert e.value.code == 2
     with pytest.raises(SystemExit):
         simulate.main(['--characters', 'knight,ogre', '--decks', '1', '--quiet'])
@@ -57,3 +57,32 @@ def test_huntress_and_ogre_decks_play_to_the_end():
 def test_the_mixed_deck_of_2023_02_27_plays_to_the_end():
     games = simulate.run(1, 1, 'active', 200, hashes=['10A6A11A7A12A8A13A9A14A'], progress=False)
     assert games[0]['outcome'] in ('win', 'loss', 'stuck'), games[0]['outcome']
+
+
+def test_vampire_decks_play_to_the_end():
+    """Smoke test: 20 seeded decks of the vampire with the warrior and with the huntress, two policies, no exception."""
+    for heroes in ('warrior', 'huntress'):
+        for policy in ('first', 'random'):
+            games = simulate.run(2026, 20, policy, 200, progress=False, characters=(heroes, 'vampire'))
+            assert len(games) == 20
+            for g in games:
+                assert g['outcome'] in ('win', 'loss', 'stuck'), (heroes, policy, g['start'], g['outcome'])
+
+
+def test_the_three_way_mix_of_warrior_huntress_vampire_plays_to_the_end():
+    for policy in ('first', 'random'):
+        games = simulate.run(2026, 10, policy, 200, progress=False, characters=('warrior', 'huntress', 'vampire'))
+        for g in games:
+            assert g['outcome'] in ('win', 'loss', 'stuck'), (policy, g['start'], g['outcome'])
+
+
+def test_a_deck_with_all_four_vampire_cards_and_heroes_of_each_kind_plays_to_the_end():
+    import deck
+    import characters
+    for h in ('1A15A2A16A3A17A4A18A5A', '10A15B11A16B12A17C13A18D14A', '6A15A10A16A1A17A7A18A11A'):
+        assert deck.validate_hash(h) == h
+        assert {15, 16, 17, 18} <= {c[0] for c in deck.hash2deck(h)}
+        for policy in ('first', 'active', 'random'):
+            games = simulate.run(5, 1, policy, 200, hashes=[h], progress=False)
+            assert games[0]['outcome'] in ('win', 'loss', 'stuck'), (h, policy, games[0]['outcome'])
+    assert characters.implemented_cards() == list(range(1, 19))

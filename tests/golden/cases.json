@@ -18,5 +18,9 @@
   {
     "name": "huntress",
     "stdin": "y\n10A6A11A7A12A8A13A9A14A\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n"
+  },
+  {
+    "name": "vampire",
+    "stdin": "y\n1A15A6A16A10A17A2A18A7A11A\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n"
   }
 ]

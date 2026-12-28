@@ -9,20 +9,27 @@ The game is represented as a flow of turns.
 If one possible turn is evaluated, that turn is made automatically and requires no user interaction.
 Otherwise, possible outcome variants are offered to the user to choose from by entering a number.
 
-At the current version, the cards of the warrior (1-5), the ogre (6-9) and the huntress (10-14) can be played.
+At the current version, the cards of the warrior (1-5), the ogre (6-9), the huntress (10-14) and the vampire (15-18) can be played.
 The cards of the other characters are refused with a message.
 To add an action, a reaction, a feature or a character, see [docs/extending-the-engine.md](docs/extending-the-engine.md).
 
 The deck is visualised by a list of number+character+life triplets.
 The top card is on the right.
 Before every menu, the application shows the card that is played: its character, its life state,
-the features (heavy, block, dodge, trap) and one line per row of actions of the active section.
+the features (heavy, block, dodge, trap, invulnerability) and one line per row of actions of the active section.
 A block that is used as the answer to a hit is listed in the menu as `block ⟳` and the number of the card,
 a dodge of the huntress as `dodge ⟳` and the number.
 The huntress actions are shown as `arrow N` (a hit on one of the bottom 3 cards; `arrow 2` is two arrows at two
 different cards) and `maneuver` (rotates another card of the deck). In the menu an arrow and a trap show as
 `✱` and the number of the card that is hit, a maneuver as `⟳` and the number of the card that is rotated.
 At the start of a game with a huntress card, a short legend explains these words.
+The vampire actions are shown as `↩ flip` (the card turns over; in the menu `↩` and the number of the card),
+`inspire` (an ally card of your choice plays its own actions), `resurrect` (shown as `+` and the number of the card,
+like a heal), `<< pull` and `>> push` (a card is moved: `3->1` is the card 3 moved up to the place 1, `4<-1` is the
+card 1 moved down to the place 4). The card 18 has the condition Exhaustion, written
+`if 2+ other allies exhausted -> ...`: its actions are played only when 2 or more other cards of the same side
+are exhausted. Invulnerability is listed with the features: an invulnerable card cannot be targeted or hurt by its
+enemies. At the start of a game with a vampire card, a short legend explains these words.
 The cards in the deck are still shown only by number and section, so the rules and the card overview
 are still needed to play the game properly.
 Actions leading to the resulting outcome variant are listed.  
@@ -34,7 +41,8 @@ Playing 1A (warrior, healthy):
   row 2:  <- delay 2 any    ⟳ rotate
 ```
 Symbols: `✱ hit`, `<- delay`, `-> quicken`, `+ heal`, `>> push`, `<< pull`, `⟳ rotate`.
-The huntress words `arrow` and `maneuver` have no symbol; they are written as words.
+The huntress words `arrow` and `maneuver` and the vampire word `inspire` have no symbol; they are written as words.
+`↩ flip` is the flip of the vampire; `resurrect` is shown with `+`.
 When the output goes to a file or a pipe that cannot show a symbol, the symbol is replaced by `?`
 (the word of the action stays).
 
@@ -83,7 +91,7 @@ python play_a_game.py
 ## Reproducible simulation (no interaction)
 
 `simulate.py` plays complete games without a keyboard. The start decks are seeded shuffles of the cards 1-9 (or of the characters named with `--characters`,
-for example `--characters huntress,ogre`: the cards 6-14),
+for example `--characters huntress,ogre`: the cards 6-14, or `--characters warrior,vampire`),
 the menu choices are taken by a policy (`first`, `last`, `active`, `random`; the random one is seeded too).
 The results are written to JSON (the full menu of every turn included), so a later change of the code can be
 compared with an earlier run.

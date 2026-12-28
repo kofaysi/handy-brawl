@@ -338,3 +338,17 @@ def test_vampire_decks_play_to_the_end():
             assert len(games) == 10
             for g in games:
                 assert g['outcome'] in ('win', 'loss', 'stuck'), (g['start'], g['outcome'], g.get('error'))
+
+
+def test_exhausted_allies_does_not_count_the_actor_itself():
+    # p. 16: "X or more OTHER ally cards". Hand-built decks (vampire 17 and 18 and ogre 6 are monster cards, warrior 1
+    # is a hero card; 17C and 6C are exhausted, 1C is exhausted too).
+    assert hb.exhausted_allies(deck.Deck('17C1A'), 0) == 0  # the actor is exhausted: not counted; 1A is an enemy
+    # the actor 18A: the exhausted allies 6C and 17C count, the exhausted hero 1C does not
+    assert hb.exhausted_allies(deck.Deck('18A6C17C1C'), 0) == 2
+    assert hb.exhausted_allies(deck.Deck('18A6C17C1C'), 2) == 1  # the actor 17C: 6C only, 17C itself is not counted
+    assert hb.exhausted_allies(deck.Deck('18A6C17C1C'), 3) == 0  # the actor 1C (hero): no other exhausted hero
+    # the cards above an inspired card still count
+    tail = deck.Deck('18A1A')
+    tail.above = [[16, 'D'], [15, 'D']]
+    assert hb.exhausted_allies(tail, 0) == 2
