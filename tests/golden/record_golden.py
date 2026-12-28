@@ -27,6 +27,7 @@ SPIDER_HASH = '1A24A6A25A10A26A19A27A15A'
 WEREWOLF_HASH = '28A6A29A7A30A24A31A15A32A'  # all five werewolf cards, the ogre, the spider, the vampire
 # all four demon cards, the warrior, the ogre, the huntress, the pyromancer, the werewolf
 DEMON_HASH = '1A33A6A34A10A35A19A36A28A'
+VERDANCY_HASH = '10A42A11A43A12A44A13A45A14A'  # a real deck: the huntress against all four Verdancy cards
 BASELINE = os.path.join(ROOT, 'tests', 'baseline', 'sim-seed2026-active.json')
 CASES = os.path.join(HERE, 'cases.json')
 
@@ -51,6 +52,8 @@ def build_cases():
     assert werewolf['outcome'] in ('win', 'loss')
     demon = simulate.run(11, 1, 'random', 200, hashes=[DEMON_HASH], progress=False)[0]
     assert demon['outcome'] in ('win', 'loss')
+    verdancy = simulate.run(13, 1, 'random', 200, hashes=[VERDANCY_HASH], progress=False)[0]
+    assert verdancy['outcome'] in ('win', 'loss')
     return [
         {'name': 'loss', 'stdin': stdin_for(loss)},
         {'name': 'win', 'stdin': stdin_for(win, win['start'])},
@@ -62,6 +65,7 @@ def build_cases():
         {'name': 'spider', 'stdin': stdin_for(spider, SPIDER_HASH)},
         {'name': 'werewolf', 'stdin': stdin_for(werewolf, WEREWOLF_HASH)},
         {'name': 'demon', 'stdin': stdin_for(demon, DEMON_HASH)},
+        {'name': 'verdancy', 'stdin': stdin_for(verdancy, VERDANCY_HASH)},
     ]
 
 

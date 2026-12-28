@@ -27,8 +27,8 @@ def test_the_registry_lists_the_known_characters_in_card_order():
 
 def test_every_character_is_implemented():
     assert characters.IMPLEMENTED == {'warrior', 'ogre', 'huntress', 'vampire', 'pyromancer', 'spider', 'werewolf',
-                                       'demon'}
-    assert characters.implemented_cards() == list(range(1, 37))
+                                       'demon', 'verdancy'}
+    assert characters.implemented_cards() == list(range(1, 37)) + [42, 43, 44, 45]
 
 
 def test_unimplemented_reason():
@@ -43,7 +43,8 @@ def test_unimplemented_reason():
     assert characters.unimplemented_reason(32) is None
     assert characters.unimplemented_reason(33) is None
     assert characters.unimplemented_reason(36) is None
-    assert characters.unimplemented_reason(42) == 'Card 42 (verdancy) is not implemented yet.'
+    assert characters.unimplemented_reason(42) is None
+    assert characters.unimplemented_reason(45) is None
     # 37-41 have no data yet (a gap below the last card): the message names the card, not the range
     assert characters.unimplemented_reason(37) == 'Card 37 is not implemented yet.'
     assert characters.unimplemented_reason(41) == 'Card 41 is not implemented yet.'
@@ -85,6 +86,13 @@ def test_spider_cards_are_playable():
     assert deck.validate_hash(mixed) == mixed
     assert deck.validate_hash('10A24B19A25C11A26D20A27A12A') == '10A24B19A25C11A26D20A27A12A'
     assert {24, 25, 26, 27} <= set(characters.implemented_cards())
+
+
+def test_verdancy_cards_are_playable():
+    real = '1A42A2A43A3A44A4A45A5A'  # the warrior and all four Verdancy cards
+    assert deck.validate_hash(real) == real
+    assert deck.validate_hash('10A42B19A43C11A44D20A45A12A') == '10A42B19A43C11A44D20A45A12A'
+    assert {42, 43, 44, 45} <= set(characters.implemented_cards())
 
 
 def test_validate_hash_keeps_range_message():

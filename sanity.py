@@ -10,7 +10,7 @@ The sanity pass: every check that says "the engine still does what it did", one 
 The steps (see STEPS): the slow pytest tier, the 4 baselines (compare.py --check and --replay), the reproducibility of
 a plain simulation, and a stress run with the cards of all the characters. The mixed decks of the stress run are for
 stress only, they are not real decks (a real deck is one hero set against one monster set, 9 cards); they take 2 cards
-of every character, because all 36 cards in one deck make single menus with hundreds of thousands of outcomes.
+of every character, because all 40 cards in one deck make single menus with hundreds of thousands of outcomes.
 
 A step that runs longer than the timeout is killed together with all its sub-processes (simulate.py --verify starts
 some) and counts as failed. The output of a step is shown only when it fails.
@@ -24,7 +24,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PY = sys.executable
-ALL_CHARACTERS = 'warrior,huntress,pyromancer,werewolf,ogre,vampire,spider,demon'
+ALL_CHARACTERS = 'warrior,huntress,pyromancer,werewolf,ogre,vampire,spider,demon,verdancy'
 
 # (what it proves, the command without the interpreter)
 STEPS = [
@@ -33,7 +33,7 @@ STEPS = [
     ('every recorded state is reproduced by the engine', ['compare.py', '--replay']),
     ('a plain simulation is byte-identical for every PYTHONHASHSEED',
      ['simulate.py', '--seed', '2026', '--decks', '20', '--policy', 'random', '--verify']),
-    ('stress: mixed decks of all 8 characters (2 cards each), byte-identical for every PYTHONHASHSEED',
+    ('stress: mixed decks of all 9 characters (2 cards each), byte-identical for every PYTHONHASHSEED',
      ['simulate.py', '--seed', '2026', '--decks', '20', '--policy', 'random', '--verify',
       '--characters', ALL_CHARACTERS, '--cards-per-character', '2']),
 ]

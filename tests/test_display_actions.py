@@ -341,3 +341,13 @@ def test_the_rage_condition_void_and_death_have_a_readable_text():
     assert display.action_text(rage_count(3, void(), hit(1, 'enemy'))) == (
         'if 3+ rage on other allies -> void, ✱ hit 1 enemy')
     assert display.action_text(death()) == 'death'
+
+
+def test_every_character_has_a_colour_and_every_card_can_be_drawn():
+    # a character without a colour crashed the first deck line of play_a_game.py (KeyError 'verdancy')
+    import characters
+    assert set(characters.CHARACTERS) <= set(display.card_colours)
+    assert len(set(display.card_colours.values())) == len(display.card_colours)   # each character its own colour
+    for number, card in cards.CARDS.items():
+        for face in card.sections:
+            assert f'{number}{face}' in display.colour_card_hash([number, face])

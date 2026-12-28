@@ -62,8 +62,11 @@ that never calls `damage_card`, so a negated damage runs no reaction. The events
 1. `cards.py`: write the cards with `card(...)` and `sec(...)`. Run the tests: they name every wrong word.
 2. Compare the cards and the rules with the rulebook, row by row, in `docs/rules/<name>-check.md`
    (see `docs/rules/warrior-ogre-check.md`).
-3. Only after that check: add the character to `characters.IMPLEMENTED`.
-   Until then `deck.validate_hash()` refuses its cards with a readable message.
+3. `display.py`: give the character its own colour in `card_colours` (the deck line of `play_a_game.py` needs it).
+4. Only after that check: add the character to `characters.IMPLEMENTED`.
+   Until then `deck.validate_hash()` refuses its cards with a readable message. A number below the last card that has
+   no data yet (a character written later, like the Beastmaster 37-41) is refused with "Card N is not implemented
+   yet.".
 
 ## Reading a card in the engine
 

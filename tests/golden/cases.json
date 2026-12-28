@@ -38,5 +38,9 @@
   {
     "name": "demon",
     "stdin": "y\n1A33A6A34A10A35A19A36A28A\n11\n2\n91\n1\n5\n38\n13\n"
+  },
+  {
+    "name": "verdancy",
+    "stdin": "y\n10A42A11A43A12A44A13A45A14A\n30\n17\n14\n3\n1\n4\n10\n"
   }
 ]

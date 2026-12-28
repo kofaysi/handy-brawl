@@ -127,7 +127,7 @@ def test_a_deck_with_all_four_vampire_cards_and_heroes_of_each_kind_plays_to_the
         for policy in ('first', 'active', 'random'):
             games = simulate.run(5, 1, policy, 200, hashes=[h], progress=False)
             assert games[0]['outcome'] in ('win', 'loss', 'stuck'), (h, policy, games[0]['outcome'])
-    assert characters.implemented_cards() == list(range(1, 37))
+    assert characters.implemented_cards() == list(range(1, 37)) + [42, 43, 44, 45]
 
 
 def test_pyromancer_decks_play_to_the_end():
@@ -198,6 +198,25 @@ def test_a_deck_with_all_four_demon_cards_and_heroes_of_each_kind_plays_to_the_e
             assert games[0]['outcome'] in ('win', 'loss', 'stuck'), (h, policy, games[0]['outcome'])
 
 
+def test_verdancy_decks_play_to_the_end():
+    """Smoke test: 20 seeded decks of the Sentient Verdancy with each hero set, every policy, no exception."""
+    for heroes in ('warrior', 'huntress', 'pyromancer', 'werewolf'):
+        for policy in simulate.POLICIES:
+            games = simulate.run(2026, 20, policy, 200, progress=False, characters=(heroes, 'verdancy'))
+            assert len(games) == 20
+            for g in games:
+                assert g['outcome'] in ('win', 'loss', 'stuck'), (heroes, policy, g['start'], g['outcome'])
+
+
+def test_a_deck_with_all_four_verdancy_cards_and_heroes_of_each_kind_plays_to_the_end():
+    import deck
+    for h in ('1A42A2A43A3A44A4A45A5A', '10A42B19A43C11A44D20A45A12A', '28A42A1A43A10A44A19A45A6A'):
+        assert deck.validate_hash(h) == h
+        for policy in ('first', 'active', 'random'):
+            games = simulate.run(5, 1, policy, 200, hashes=[h], progress=False)
+            assert games[0]['outcome'] in ('win', 'loss', 'stuck'), (h, policy, games[0]['outcome'])
+
+
 def mixed_hash(seed, index, per_character=2):
     """A seeded deck with `per_character` cards of every character (all in section A), shuffled."""
     import random
@@ -235,7 +254,7 @@ def test_twenty_mixed_decks_of_every_character_play_to_the_end():
 
 @pytest.mark.slow
 def test_the_whole_card_set_in_one_deck_plays_its_first_turns():
-    """All 36 cards at once: a full game takes minutes (single menus have thousands of outcomes), so only 3 turns."""
+    """All 40 cards at once: a full game takes minutes (single menus have thousands of outcomes), so only 3 turns."""
     for index in range(3):
         h = simulate.random_deck_hash(2026, index, tuple(characters_module.CHARACTERS))
         for policy in simulate.POLICIES:

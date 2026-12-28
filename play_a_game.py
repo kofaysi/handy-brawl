@@ -251,6 +251,18 @@ DEMON_LEGEND = (
 )
 
 
+VERDANCY_LEGEND = (
+    "The Sentient Verdancy actions:\n"
+    "  on damage ...: a Verdancy card that is damaged (but not the top card) first plays the actions written after "
+    "'on damage', all of them, as if it were the top card (the cards above it are left out); then the damage is done. "
+    "The menu shows these actions as 'damage ...'. A block or a dodge that stops the damage stops them too.\n"
+    "  claws I / claws II: damages every enemy card at the odd (I) or the even (II) places, counted from the card "
+    "after the acting card (place 1), down to the bottom.\n"
+    "  claws N: damages every enemy card in range N, the most distant first.\n"
+    "  heavy (Weight): an enemy card cannot move it; its own allies can.\n"
+    "  A damaged healthy Verdancy card may turn to either of its two wounded sections: the menu shows both."
+)
+
 class Printer(game.Listener):
     """Prints the game to the terminal. The texts and their order are pinned by tests/golden/*.out."""
 
@@ -288,6 +300,8 @@ class Printer(game.Listener):
             print(WEREWOLF_LEGEND)
         if any(CARDS[card[0]].name == 'demon' for card in start.cards):
             print(DEMON_LEGEND)
+        if any(CARDS[card[0]].name == 'verdancy' for card in start.cards):
+            print(VERDANCY_LEGEND)
         self._print_deck(start, hb.get_status(start))
 
     @staticmethod
