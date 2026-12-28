@@ -96,15 +96,15 @@ def test_teleport_swaps_two_allies(monkeypatch):
     _add(monkeypatch, _hero(91, [teleport(ALLY)]), _hero(92, [rotate()]), _hero(93, [rotate()]))
     result = registry.play_action(Deck('91A92A93A'), teleport(ALLY))
     hashes = {d.hash_str for d in result}
-    # the active card 91 is not moved (errata E4): only the cards 92 and 93 swap
-    assert hashes == {'91A93A92A'}
+    # the active card 91 may be swapped too (errata E4, answered): three pairs
+    assert hashes == {'92A91A93A', '93A92A91A', '91A93A92A'}
     assert all(d.actions for d in result)
 
 
 def test_the_teleport_action_text_is_shown_in_a_menu_line(monkeypatch):
     _add(monkeypatch, _hero(91, [teleport(ALLY)]), _hero(92, [rotate()]), _hero(93, [rotate()]))
     result = registry.play_action(Deck('91A92A93A'), teleport(ALLY))
-    assert [play_a_game.menu_action_text(a) for a in result[0].actions] == ['1<->2']
+    assert sorted(play_a_game.menu_action_text(d.actions[0]) for d in result) == ['0<->1', '0<->2', '1<->2']
 
 
 def test_teleport_swaps_the_cards_without_touching_the_start_deck(monkeypatch):

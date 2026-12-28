@@ -696,9 +696,10 @@ def teleport_deck(d, t):
     """
     ds_new = []
 
-    # the active card (place 0) is not moved (errata E4, pyromancer check R12): "any two different cards" of the
-    # deck, but every other action says "other card" and a moved top card would be moved to the bottom instead
-    for i in range(1, len(d)):
+    # "any two different cards" of the deck: the active card (place 0) may be one of them (errata E4, answered by the
+    # user on 2026-12-28). The turn still ends with "move the top card to the bottom": the card that is on top after
+    # the swap does not act, it goes to the bottom (game.play, back_shift).
+    for i in range(len(d)):
         for j in range(i+1, len(d)):
             # Invulnerability (p. 16): no enemy action may swap such a card
             if not (d.can_be_targeted(i) and d.can_be_targeted(j)):

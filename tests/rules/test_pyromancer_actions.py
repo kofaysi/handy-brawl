@@ -216,20 +216,31 @@ def swaps(hash_str, target):
     return hashes(hb.teleport_deck(deck.Deck(hash_str), target))
 
 
-def test_teleport_swaps_two_cards_of_the_kind_on_the_icon_and_never_the_active_card():
-    # R11, R12 (E4): p. 21. Deck 0:19C (top, hero) 1:1A (hero) 2:6A (ogre) 3:3A (hero) 4:7A (ogre).
+def test_teleport_swaps_two_cards_of_the_kind_on_the_icon_the_active_card_included():
+    # R11, R12 (E4, answered by the user 2026-12-28: "any" two cards, the active card may be one of them): p. 21.
+    # Deck 0:19C (top, hero) 1:1A (hero) 2:6A (ogre) 3:3A (hero) 4:7A (ogre).
     deck_hash = '19C1A6A3A7A'
-    # two allies: only 1A and 3A (the top card is not moved)
-    assert swaps(deck_hash, 'ally') == ['19C3A6A1A7A']
+    # two allies: 19C, 1A and 3A form three pairs
+    assert swaps(deck_hash, 'ally') == sorted(['1A19C6A3A7A', '3A1A6A19C7A', '19C3A6A1A7A'])
     # two enemies: the two ogres
     assert swaps(deck_hash, 'enemy') == ['19C1A7A3A6A']
-    # one of each: every hero card below the top with every ogre
+    # one of each: every hero card (the top one too) with every ogre
     assert swaps(deck_hash, 'both') == sorted([
+        '6A1A19C3A7A',   # 19C <-> 6A
+        '7A1A6A3A19C',   # 19C <-> 7A
         '19C6A1A3A7A',   # 1A <-> 6A
         '19C7A6A3A1A',   # 1A <-> 7A
         '19C1A3A6A7A',   # 6A <-> 3A
         '19C1A6A7A3A',   # 3A <-> 7A
     ])
+
+
+def test_after_teleporting_the_top_card_the_new_top_card_is_moved_to_the_bottom_not_played():
+    # E4: the turn still ends with "move the top card to the bottom". 19C swaps with 6A: 6A is now on top and it goes to
+    # the bottom without acting; the next card to act is 1A.
+    swapped = hb.teleport_deck(deck.Deck('19C1A6A'), 'both')
+    top_swap = [d for d in swapped if d.hash_str == '6A1A19C'][0]
+    assert hb.back_shift(top_swap.cards) == [[1, 'A'], [19, 'C'], [6, 'A']]
 
 
 def test_pyromancer_heal_is_white_and_reaches_a_wounded_monster_card():
