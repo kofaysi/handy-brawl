@@ -1,6 +1,6 @@
 # Rules check: Sentient Verdancy (cards 42-45)
 
-Status: checked, not playable yet. Task 1 of `docs/superpowers/plans/2026-12-28-beastmaster-verdancy.md`. Same
+Status: checked and decided (2026-12-28), not playable yet. Task 1 of `docs/superpowers/plans/2026-12-28-beastmaster-verdancy.md`. Same
 format as `demon-check.md`. The card data is new: `cards.py` has no card 42-45 yet, so every Table C row is data to
 write (Task 4), and the engine rows say what the code does today with cards like these.
 
@@ -42,16 +42,17 @@ The first look of the design named three unknown icons. Read at 400 dpi: the "be
 
 ## Summary
 
-| Table | ok | fix | doubt | rows |
+| Table | ok | fix | decided | rows |
 |---|---|---|---|---|
 | Rules (R) | 11 | 5 | 3 | 19 |
 | Card data (C) | 0 | 15 | 1 | 16 |
 
-Errata: new E29 (`engine-decided`), E30, E31, E32, E33 (`open`, the four doubts), E34 (`engine-decided`).
+Errata: new E29 (`engine-decided`), E30, E31, E32, E33 (`answered`, the four doubts), E34 (`engine-decided`).
 
-Doubts (to ask the user, one at a time): R14 (can the reaction row reach the cards above the reacting card?), R15
-(what the pending damage does after the row, and a block or dodge first), R16 (several cards with the reaction damaged
-at once), C1 (the book picture of card 42 A differs from the printed card).
+Doubts, decided by the user on 2026-12-28: R14 (can the reaction row reach the cards above the reacting card? No), R15
+(what the pending damage does after the row: same card, life at that moment; block or dodge first), R16 (several cards
+with the reaction damaged at once: targets fixed at the start), C1 (the book picture of card 42 A differs from the
+printed card: the printed card).
 
 ## Table R: rules
 
@@ -70,9 +71,9 @@ at once), C1 (the book picture of card 42 A differs from the printed card).
 | R11 | p. 6: "You cannot deal damage to cards that are already [exhausted]." p. 16 Invulnerability: "cannot be damaged at all". The reaction is "activated when a card bearing it **receives** damage". | No code. | Task 2 | fix | claude: fix. No damage, no reaction: an exhausted or invulnerable card never reacts. (B, the exhausted side, has no reaction anyway.) |
 | R12 | p. 7: "a Reaction can never be activated on the top card." p. 6 Nested activations: the cards above an activated card "cannot use their reactions". | No code. | Task 2 | fix | claude: fix. The top card, an inspired card (it is the top card) and the cards above an inspired card do not react. |
 | R13 | p. 7: "If an explanation starts with 'HERO' or 'MONSTER' keywords, it explains how the card should be resolved if found on HERO or MONSTER card respectively." p. 10 Reactions: the actions are activated "according to standard rules of 1st step of the turn". | `hit_deck`, `move_deck`, `revive_deck`, `inspire_deck` decide by `d.side(0)` (the top card) and `d.is_ally(i)` (ally of the top card) and ignore `actor`. In the hero's turn a reacting Verdancy card would heal or resurrect "allies" of the hero and offer the player a choice. | Task 2 | fix | claude: fix. A reaction row is played by the rules of the reacting card: monster rules (closest, every action), ally and enemy of the reacting card's faction, ranges counted from the reacting card, also when a hero card is on top. |
-| R14 | p. 6 Nested activations: "Whenever a card is activated, treat it as a top card of the deck. ... the cards above the active one cannot be interacted with". The book does not say if a reaction row is such an activation. The examples (p. 34, p. 35) never target a card above the reacting card; the help card counts Claws I/II from the card that follows. | No code. | Task 2 | doubt | Provisional (claude): yes, the reacting card is treated as the top card for its row: the cards above it cannot be targeted (not hit, pushed, pulled, healed, resurrected, inspired). E30. Ask the user. |
-| R15 | p. 35: run the row first, then "resolve the damage that activated the reaction". Silent when the row changes the reacting card (damaged by a hero reaction, as in the Beastmaster example p. 33; moved; already exhausted) and when a block or dodge negates the damage. Spec doubt 1. | No code. | Task 2 | doubt | Provisional (claude): a block or dodge comes first; no damage, no reaction. After the row the damage hits the same card (by card number, wherever it is now), one level below its life at that moment; if it is exhausted by then, nothing. The reacting card does not react again during its own row (R12, R14). E31. Ask the user. |
-| R16 | p. 6 Damage: "If multiple targets are dealt damage at the same time, start resolving it from the ones closest to the bottom of the deck." Silent when the targets have on-damage reactions and a reaction row moves cards before the next damage (claws, Claws I/II, ablaze, fireball). | `claws_deck` fixes the target list first, then damages from the most distant one. | Task 2 | doubt | Provisional (claude): the targets are fixed when the action starts (by card number); from the bottom (start positions), each target plays its reaction and then takes its damage; a card that a reaction moves is still hit, a card moved into range is not. E32. Ask the user. |
+| R14 | p. 6 Nested activations: "Whenever a card is activated, treat it as a top card of the deck. ... the cards above the active one cannot be interacted with". The book does not say if a reaction row is such an activation. The examples (p. 34, p. 35) never target a card above the reacting card; the help card counts Claws I/II from the card that follows. | No code. | Task 2 | decided | user, 2026-12-28: the nested activation applies (p. 6). The reacting card is treated as the top card for its row: the cards above it cannot be targeted (not hit, pushed, pulled, healed, resurrected, inspired) and cannot use their reactions or features; they still count when the conditions of other cards are checked. E30. |
+| R15 | p. 35: run the row first, then "resolve the damage that activated the reaction". Silent when the row changes the reacting card (damaged by a hero reaction, as in the Beastmaster example p. 33; moved; already exhausted) and when a block or dodge negates the damage. Spec doubt 1. | No code. | Task 2 | decided | user, 2026-12-28: a block or dodge comes first; no damage, no reaction. After the row the damage hits the same card (by card number, wherever it is now), one level below its life at that moment; if it is exhausted by then, nothing. The reacting card does not react again during its own row (R12, R14). E31. |
+| R16 | p. 6 Damage: "If multiple targets are dealt damage at the same time, start resolving it from the ones closest to the bottom of the deck." Silent when the targets have on-damage reactions and a reaction row moves cards before the next damage (claws, Claws I/II, ablaze, fireball). | `claws_deck` fixes the target list first, then damages from the most distant one. | Task 2 | decided | user, 2026-12-28: the targets are fixed when the action starts (by card number); from the bottom (start positions), each target plays its reaction and then takes its damage; a card that a reaction moves is still hit, a card moved into range is not. E32. |
 | R17 | p. 3 and p. 11: the monster takes the first row "which, when resolved, would change the state of any other card". E12 (answered): the results of the reactions count. | `play_card` (a monster on top) takes the first row with a result. | Task 4 | ok | A Verdancy row that hits an ally is a change even if the reaction does more. No Verdancy section has a condition, a rotate or a "!" (E10 does not apply). |
 | R18 | p. 5 End of the game: the hero wins when all monster cards are exhausted. For the Verdancy: all four cards on B. | `get_status` counts life scores. | Task 4 | ok | Only B is exhausted. |
 | R19 | p. 5: "Allies are cards of the same set, while enemies are cards of different sets." The Verdancy is a monster set. | `deck.faction_of`: `monster` for the card side. | Task 4 | ok | A real deck is one hero set against the Verdancy; in a stress deck with another monster set the two are allies (as for the other monster sets). |
@@ -85,7 +86,7 @@ ally, `heal A`, `res A` resurrect ally, `insp A` inspire ally, `inf` the infinit
 
 | Id | Section | Life, features | Reaction | Printed rows | Code | Status | Decision |
 |---|---|---|---|---|---|---|---|
-| C1 | 42 A | healthy | OD -> ps inf E, ps inf E | h inf A, heal A / res A | none | doubt | Provisional: as printed. The book picture of 42 A (p. 34, card "1") shows row 1 "h2 A, ..." and row 2 "h inf A, ..." (the second icons are hidden). E33. Ask the user. |
+| C1 | 42 A | healthy | OD -> ps inf E, ps inf E | h inf A, heal A / res A | none | decided | user, 2026-12-28: as printed (the E19 principle: the data follows the printed v2.5 cards). The book picture of 42 A (p. 34, card "1") shows row 1 "h2 A, ..." and row 2 "h inf A, ..." (the second icons are hidden). E33. |
 | C2 | 42 B | exhausted | none | heal A / h3 A, heal A / res A | none | fix | claude: fix (write as printed). |
 | C3 | 42 C | wounded, heavy | OD -> ps inf E, pl inf A | heal A, cl2 E / ps3 E, h4 E | none | fix | claude: fix. |
 | C4 | 42 D | wounded, heavy | OD -> cl I E | ps2 E, ps3 E | none | fix | claude: fix. |
