@@ -165,7 +165,7 @@ def adjust_deck(d, p, t):
         Delay: Move any card up to X spaces towards the bottom of the deck.
         Feature: Trap Master
             If an enemy card moves over a card with this feature, deal damage to it.
-        Feature: Venom
+        Feature: Webs
             Prevents an enemy card directly in front of this card from performing actions that change cards position:
             DELAY, QUICKEN, TELEPORT.
 
@@ -378,9 +378,9 @@ def hit_deck(d, r=0, t='enemy'):
             hero: may activate any one block in range of the hit (a hero card is the target);
             monster: must activate the furthest block in range of the hit (a monster card is the target).
             A block negates the damage; then the actions after the arrow (rotate) are done.
-        Feature: Webs
+        Feature: Venom
             Prevents an enemy card directly in front of this card from performing actions
-            that change cards rotation: HIT, ARROW, MANEUVER, HEAL, RESURRECT, FIREBALL, ABLAZE.
+            that change the side or rotation of cards: HIT, ARROW, MANEUVER, HEAL, RESURRECT, FIREBALL, ABLAZE, CLAWS.
 
     :param d: the current deck
     :param r: the hit range, int or 'inf'
@@ -499,9 +499,9 @@ def revive_deck(d, a, t='ally'):
         a heal with another target (the ogre) takes only the cards of the type of the active card.
         Resurrect: Return closest ally card to its starting position (teal icon, the vampire); with the white
             icon (the pyromancer, p. 19): any exhausted card of the deck, the player chooses (E5).
-        Feature: Webs
+        Feature: Venom
             Prevents an enemy card directly in front of this card from performing actions
-            that change cards rotation: HIT, ARROW, MANEUVER, HEAL, RESURRECT, FIREBALL, ABLAZE.
+            that change the side or rotation of cards: HIT, ARROW, MANEUVER, HEAL, RESURRECT, FIREBALL, ABLAZE, CLAWS.
 
     :param d: the current deck
     :param a: action 'resurrect' or 'heal'
@@ -595,9 +595,9 @@ def maneuver_deck(d):
 
     Game rules applicable:
         Maneuver: Rotate other ally card in a way that its health level doesn't increase.
-        Feature: Webs
+        Feature: Venom
             Prevents an enemy card directly in front of this card from performing actions
-            that change cards rotation: HIT, ARROW, MANEUVER, HEAL, RESURRECT, FIREBALL, ABLAZE.
+            that change the side or rotation of cards: HIT, ARROW, MANEUVER, HEAL, RESURRECT, FIREBALL, ABLAZE, CLAWS.
 
     :param d: the current deck
     :return: list of new decks
@@ -624,9 +624,9 @@ def arrow_deck(d, n=1, e=-3):
     hero:
         Arrow: Deal damage to any one of the 3 (and) bottom cards.
         Double arrow: Two arrow actions that shall target different cards (targeting only one card is allowed).
-        Feature: Webs
+        Feature: Venom
             Prevents an enemy card directly in front of this card from performing actions
-            that change cards rotation: HIT, ARROW, MANEUVER, HEAL, RESURRECT, FIREBALL, ABLAZE.
+            that change the side or rotation of cards: HIT, ARROW, MANEUVER, HEAL, RESURRECT, FIREBALL, ABLAZE, CLAWS.
 
     :param d: the current deck
     :param n: the number of targets, different cards targets are targeted
@@ -679,7 +679,7 @@ def teleport_deck(d, t):
 
     Game rules applicable:
         Teleport: Swap places of 2 cards (of corresponding sides)
-        Feature: Venom
+        Feature: Webs
             Prevents an enemy card directly in front of this card from performing actions that change cards position:
             DELAY, QUICKEN, TELEPORT.
 

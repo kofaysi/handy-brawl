@@ -48,15 +48,13 @@ def feature_in_front(deck: 'Deck', feature: str) -> bool:
     """
     if len(deck) < 2:
         return False
-    # rules pending: the characters plan decides the rule (then: feature in features).
-    # Today's behaviour is kept: a set of features is never equal to a string, so this is always False.
-    return deck.section(1).features == feature
+    return feature in deck.section(1).features
 
 
 def is_stopped(deck: 'Deck', action_name: str) -> bool:
     """
     True if the action is stopped: the top card is a hero and the card behind it has a feature that stops it
-    (webs: hit, arrow, maneuver, heal, resurrect, fireball, ablaze; venom: delay, quicken, teleport).
+    (webs: delay, quicken, teleport; venom: hit, arrow, maneuver, heal, resurrect, fireball, ablaze, claws).
     The table is cardmodel.FEATURE_STOPS.
     """
     if deck.side(0) != 'hero':

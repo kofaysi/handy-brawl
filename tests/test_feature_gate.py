@@ -26,41 +26,37 @@ def stop(monkeypatch, feature):
 
 
 def test_feature_stop_tables():
-    assert ROTATION_ACTIONS == {'hit', 'arrow', 'maneuver', 'heal', 'resurrect', 'fireball', 'ablaze'}
+    # rulebook 2.5 pp. 23-24 (errata E2): webs = position, venom = side or rotation
+    assert ROTATION_ACTIONS == {'hit', 'arrow', 'maneuver', 'heal', 'resurrect', 'fireball', 'ablaze', 'claws'}
     assert POSITION_ACTIONS == {'delay', 'quicken', 'teleport'}
     for name in ROTATION_ACTIONS | POSITION_ACTIONS:
         assert name in ACTION_SPECS
-    assert FEATURE_STOPS == {'webs': ROTATION_ACTIONS, 'venom': POSITION_ACTIONS}
+    assert FEATURE_STOPS == {'webs': POSITION_ACTIONS, 'venom': ROTATION_ACTIONS}
     for feature in FEATURE_STOPS:
         assert feature in FEATURES
 
 
-def test_a_stopped_hero_action_gives_no_decks(monkeypatch):
-    deck = Deck(HERO_ON_TOP)
-    free = {name: registry.play_action(deck, action)
-            for name, action in (('hit', HIT), ('heal', HEAL), ('delay', DELAY))}
-    assert all(free.values())  # without webs all three have a result
-    stop(monkeypatch, 'webs')
-    for action in (HIT, MANEUVER, HEAL):
+def test_webs_stops_position_actions_only():
+    deck = Deck(HERO_ON_TOP)    # 27A (webs) is behind the hero 1A
+    for action in (DELAY, QUICKEN, TELEPORT):
         assert registry.is_stopped(deck, action.name)
         assert registry.play_action(deck, action) == []
-    # webs does not stop a position action, and a rotate is never stopped
-    assert not registry.is_stopped(deck, 'delay')
-    assert [d.hash_str for d in registry.play_action(deck, DELAY)] == [d.hash_str for d in free['delay']]
+    # a rotation action is not stopped, and a rotate never is
+    for action in (HIT, MANEUVER, HEAL):
+        assert not registry.is_stopped(deck, action.name)
+    assert registry.play_action(deck, HIT) != []
     assert registry.play_action(deck, rotate()) != []
     assert not registry.is_stopped(deck, 'rotate')
 
 
-def test_venom_stops_position_actions_only(monkeypatch):
-    deck = Deck(HERO_ON_TOP)
-    free_hit = registry.play_action(deck, HIT)
-    assert registry.play_action(deck, DELAY)
-    stop(monkeypatch, 'venom')
-    for action in (DELAY, QUICKEN, TELEPORT):
+def test_venom_stops_rotation_actions_only():
+    deck = Deck('1A24A2D')      # 24A (venom) is behind the hero 1A
+    for action in (HIT, MANEUVER, HEAL):
         assert registry.is_stopped(deck, action.name)
         assert registry.play_action(deck, action) == []
-    assert not registry.is_stopped(deck, 'hit')
-    assert [d.hash_str for d in registry.play_action(deck, HIT)] == [d.hash_str for d in free_hit]
+    for action in (DELAY, QUICKEN, TELEPORT):
+        assert not registry.is_stopped(deck, action.name)
+    assert registry.play_action(deck, DELAY) != []
     assert registry.play_action(deck, rotate()) != []
 
 
@@ -75,13 +71,8 @@ def test_a_monster_on_top_is_never_stopped(monkeypatch, feature):
     assert not any(registry.is_stopped(deck, a.name) for a in actions)
 
 
-def test_the_gate_is_inert_today():
-    # rules pending: today's behaviour is kept. The old code compared the set of features with a string,
-    # so no card ever stopped an action. The characters plan decides the rule (then: `feature in features`).
-    deck = Deck('1A27A2A')
-    assert deck.section(1).features == frozenset({'webs'})
-    assert registry.feature_in_front(deck, 'webs') is False
-    assert registry.feature_in_front(deck, 'venom') is False
+def test_the_gate_only_looks_at_the_card_behind_the_top_card():
+    deck = Deck('1A2A27A')      # the webs card is at the place 2
     for name in ROTATION_ACTIONS | POSITION_ACTIONS:
         assert registry.is_stopped(deck, name) is False
 
