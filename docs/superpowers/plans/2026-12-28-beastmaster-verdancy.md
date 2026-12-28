@@ -69,7 +69,7 @@ Each fix group (one action, reaction, feature or data group): failing test first
 
 Run "the check task" (book pp. 33-36). Rows that must be covered: the health of every section (A healthy, B/C/D?; the choice of sections, E3), the on-damage reaction icon and its row (pp. 35-36, the example with the Huntress: reaction first, then the damage; spec doubt 1: block against the damage, what the row may change), Claws I/II (spec doubt 2: only cards below the acting card), the strips and icons that the first look could not name (the bell/triangle strip on sections C and D and in the A rows, the flag on 43 C, the green arrow on 45 A/B), `inspire` "other closest ally" (`inspire-and-factions.md`: amount `closest`?), `heal`, `quicken`, `resurrect` colours, `push/pull` colours, the rows that start with a condition, the order of rows a monster takes (first row that changes something). Compare each row of `cards.py` (none yet: the data is new, Table C is the data to write in Task 4).
 
-- [ ] Steps of "the check task". Commits `docs: rules check of the verdancy` and `docs: decisions for the rules check of the verdancy`.
+- [x] Steps of "the check task". Commits `docs: rules check of the verdancy` and `docs: decisions for the rules check of the verdancy`. *(Done. Commits 85f5ade and d2ea0ea. Note: Verdancy is book pp. 34-35. Claws I/II direction settled by help card + E29 (not a doubt). Doubts answered by the user: R14 reacting card = top card (cards above untouchable); R15 block/dodge first, waiting damage hits same card number one level below its life now, no second reaction; R16 targets fixed at the start; C1 printed card wins. Ruling made alone: R13, a reaction row on the hero's turn is played by monster rules.)*
 
 ### Task 2: The on-damage reaction
 
