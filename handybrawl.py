@@ -497,18 +497,19 @@ def revive_deck(d, a, t='ally'):
         Target colour (rulebook 2.5, p. 5): white = any card, brown/black = a card of the own side.
         So a heal with the target 'any' (the warrior) may also take a wounded card of the other side,
         a heal with another target (the ogre) takes only the cards of the type of the active card.
-        Resurrect: Return closest ally card to its starting position.
+        Resurrect: Return closest ally card to its starting position (teal icon, the vampire); with the white
+            icon (the pyromancer, p. 19): any exhausted card of the deck, the player chooses (E5).
         Feature: Webs
             Prevents an enemy card directly in front of this card from performing actions
             that change cards rotation: HIT, ARROW, MANEUVER, HEAL, RESURRECT, FIREBALL, ABLAZE.
 
     :param d: the current deck
     :param a: action 'resurrect' or 'heal'
-    :param t: the target of the heal icon; only a heal with 'any' reaches the cards of both sides
+    :param t: the target of the icon; only 'any' (white) reaches the cards of both sides
     :return: new decks
     """
     ds_new = []
-    any_side = a == 'heal' and t == 'any'
+    any_side = t == 'any'   # white icon: any card of either side (the warrior's heal, the pyromancer's heal/resurrect)
     for i in range(1, len(d.cards)):
         if any_side or d.is_ally(i):
             if (a == 'heal' and d.section(i).life == 'wounded') \
@@ -683,14 +684,15 @@ def teleport_deck(d, t):
             DELAY, QUICKEN, TELEPORT.
 
     :param d: the current deck
-    # todo change 'any' to 'both' for teleporting one enemy and one ally, correct the code accordingly
-    :param t: the target of teleport ('ally', 'enemy', 'any')
+    :param t: the target of teleport: 'ally' (two allies), 'enemy' (two enemies), 'both' (one of each), p. 21
     :return: the new decks
     """
     ds_new = []
     first_card_type = d.side(0)
 
-    for i in range(len(d)):
+    # the active card (place 0) is not moved (errata E4, pyromancer check R12): "any two different cards" of the
+    # deck, but every other action says "other card" and a moved top card would be moved to the bottom instead
+    for i in range(1, len(d)):
         for j in range(i+1, len(d)):
             # Invulnerability (p. 16): no enemy action may swap such a card
             if not (d.can_be_targeted(i) and d.can_be_targeted(j)):
@@ -1140,7 +1142,7 @@ def _play_heal(d, a, actor):
 
 @handler('resurrect')
 def _play_resurrect(d, a, actor):
-    return revive_deck(d, a.name)  # rules pending: the target of the action is ignored (as before the refactor)
+    return revive_deck(d, a.name, t=a.target)  # white (any): any exhausted card; teal (ally): the closest ally
 
 
 @handler('arrow')

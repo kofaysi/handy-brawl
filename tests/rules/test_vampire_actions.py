@@ -206,11 +206,11 @@ def test_vampire_hero_push_and_pull_of_enemies_do_not_move_18a():
 def test_vampire_teleport_of_a_hero_does_not_swap_18a():
     # R10, p. 16 (teleport swaps two cards; a teleport that swaps an enemy card targets it). Deck 3A 18A 7D 2A:
     # teleport enemy (two enemy cards): the only two enemies are 18A and 7D: 18A is no target: no swap at all.
-    # Teleport both (one enemy, one ally): the pairs 3A-7D and 7D-2A only (the pairs 3A-18A and 18A-2A would
-    # swap 18A): 7D 18A 3A 2A and 3A 18A 2A 7D.
+    # Teleport both (one enemy, one ally): the active card 3A is not moved (E4), so the pair 7D-2A only (the pair
+    # 18A-2A would swap 18A): 3A 18A 2A 7D.
     assert hb.teleport_deck(deck.Deck('3A18A7D2A'), 'enemy') == []
     swapped = [d.hash_str for d in hb.teleport_deck(deck.Deck('3A18A7D2A'), 'both')]
-    assert swapped == ['7D18A3A2A', '3A18A2A7D']
+    assert swapped == ['3A18A2A7D']
 
 
 def test_vampire_allies_may_target_18a_pull_ally_brings_it_next_to_the_active_card():

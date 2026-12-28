@@ -97,14 +97,15 @@ def test_teleport_swaps_two_allies(monkeypatch):
     _add(monkeypatch, _hero(91, [teleport(ALLY)]), _hero(92, [rotate()]), _hero(93, [rotate()]))
     result = registry.play_action(Deck('91A92A93A'), teleport(ALLY))
     hashes = {d.hash_str for d in result}
-    assert hashes == {'92A91A93A', '93A92A91A', '91A93A92A'}
+    # the active card 91 is not moved (errata E4): only the cards 92 and 93 swap
+    assert hashes == {'91A93A92A'}
     assert all(d.actions for d in result)
 
 
 def test_the_teleport_action_text_is_shown_in_a_menu_line(monkeypatch):
-    _add(monkeypatch, _hero(91, [teleport(ALLY)]), _hero(92, [rotate()]))
-    result = registry.play_action(Deck('91A92A'), teleport(ALLY))
-    assert [play_a_game.menu_action_text(a) for a in result[0].actions] == ['0<->1']
+    _add(monkeypatch, _hero(91, [teleport(ALLY)]), _hero(92, [rotate()]), _hero(93, [rotate()]))
+    result = registry.play_action(Deck('91A92A93A'), teleport(ALLY))
+    assert [play_a_game.menu_action_text(a) for a in result[0].actions] == ['1<->2']
 
 
 def test_teleport_swaps_the_cards_without_touching_the_start_deck(monkeypatch):
@@ -153,7 +154,8 @@ def test_inspire_numbers_the_rotated_card_from_the_top_of_the_deck(monkeypatch):
 def test_inspire_numbers_the_swapped_cards_from_the_top_of_the_deck(monkeypatch):
     _add(monkeypatch, _hero(91, [inspire(ALLY)]), _hero(92, [teleport(ALLY)]), _hero(93, [rotate()]),
          _hero(94, [rotate()]))
-    assert _texts('91A92A93A94A', inspire(ALLY), '91A93A92A94A') == [['1<->2']]
+    # the inspired card 92 teleports the cards behind it (the places 2 and 3), not itself
+    assert _texts('91A92A93A94A', inspire(ALLY), '91A92A94A93A') == [['2<->3']]
 
 
 def test_inspire_numbers_the_moved_cards_from_the_top_of_the_deck(monkeypatch):

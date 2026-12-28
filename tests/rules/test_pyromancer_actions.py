@@ -12,7 +12,9 @@ import re
 import deck
 import handybrawl as hb
 from registry import play_action
-from cardmodel import Action
+import cards
+from cardmodel import (ANY, ALLY, BOTH, ENEMY, INF, Action, ablaze, delay, fireball, flip, heal, hit, maneuver, pay_fire,
+                       quicken, resurrect, rotate, teleport)
 from helpers import outcomes
 
 
@@ -205,3 +207,104 @@ def test_the_whole_row_with_cost_and_fireball_uses_the_cards_that_paid():
     result = outcomes('20B22A7A21B9A')
     assert '20B22A7D21A9D' in result     # paid with 21B: 7A -> 7D and 9A -> 9D
     assert '20B22B7D21B9A' in result     # paid with 22A: 7A -> 7D
+
+
+# ---------------------------------------------------------------- teleport, resurrect, heal (pp. 8, 19, 21)
+
+def swaps(hash_str, target):
+    """The decks after a teleport of the top card of the deck (a hero): hashes, sorted."""
+    return hashes(hb.teleport_deck(deck.Deck(hash_str), target))
+
+
+def test_teleport_swaps_two_cards_of_the_kind_on_the_icon_and_never_the_active_card():
+    # R11, R12 (E4): p. 21. Deck 0:19C (top, hero) 1:1A (hero) 2:6A (ogre) 3:3A (hero) 4:7A (ogre).
+    deck_hash = '19C1A6A3A7A'
+    # two allies: only 1A and 3A (the top card is not moved)
+    assert swaps(deck_hash, 'ally') == ['19C3A6A1A7A']
+    # two enemies: the two ogres
+    assert swaps(deck_hash, 'enemy') == ['19C1A7A3A6A']
+    # one of each: every hero card below the top with every ogre
+    assert swaps(deck_hash, 'both') == sorted([
+        '19C6A1A3A7A',   # 1A <-> 6A
+        '19C7A6A3A1A',   # 1A <-> 7A
+        '19C1A3A6A7A',   # 6A <-> 3A
+        '19C1A6A7A3A',   # 3A <-> 7A
+    ])
+
+
+def test_pyromancer_heal_is_white_and_reaches_a_wounded_monster_card():
+    # R15: p. 8 "Choose any card in the deck", the icon is white (any card): the wounded ogre 6D goes back to 6A.
+    d = deck.Deck('19A6D1A')
+    assert hashes(hb.revive_deck(d, 'heal', t='any')) == ['19A6A1A']
+    assert hashes(hb.revive_deck(d, 'heal', t='ally')) == []
+
+
+def test_pyromancer_resurrect_any_takes_any_exhausted_card_and_the_player_chooses():
+    # R14, E5: p. 19 "Choose any card in the deck and rotate it to its starting position".
+    d = deck.Deck('19A6C3C7A')
+    assert hashes(hb.revive_deck(d, 'resurrect', t='any')) == ['19A6A3C7A', '19A6C3A7A']
+
+
+def test_vampire_resurrect_ally_still_takes_only_the_closest_exhausted_ally():
+    # E5: the vampire's resurrect is teal (ally): the closest exhausted ally card of a monster; heroes are no allies.
+    d = deck.Deck('15A3C16D17C')
+    assert hashes(hb.revive_deck(d, 'resurrect', t='ally')) == ['15A3C16A17C']
+
+
+# ---------------------------------------------------------------- the card data against the printed cards
+
+# The rows of every section as printed on the cards 19-23 (docs/rules/pyromancer-check.md, Table C), read from
+# the card images: rows from the first row down, the last item says whether the section has the fire reaction.
+F = pay_fire
+
+
+def H():
+    return heal(ANY)
+
+
+R = rotate
+PRINTED = {
+19: dict(
+ A=([F(2,H(),H(),R())],[F(1,maneuver(),maneuver(),delay(2,ANY),R())],[delay(1,ANY),quicken(1,ANY)],True),
+ B=([F(3,ablaze(),R())],[F(2,hit(3,ANY),hit(3,ANY))],[delay(1,ANY),quicken(1,ANY),R()],False),
+ C=([F(3,teleport(ENEMY),hit(2,ANY))],[F(2,teleport(BOTH),R())],[teleport(ALLY),R()],False),
+ D=([F(4,resurrect(ANY),flip())],[maneuver(),delay(2,ANY)],True)),
+20: dict(
+ A=([F(2,ablaze())],[F(1,hit(4,ANY))],[H(),maneuver(),R()],False),
+ B=([F(2,ablaze(),R())],[F(1,fireball())],[delay(1,ANY),quicken(1,ANY)],True),
+ C=([F(4,hit(6,ANY),hit(6,ANY),hit(6,ANY))],[F(2,resurrect(ANY),H(),R())],[delay(1,ANY),quicken(1,ANY)],True),
+ D=([F(2,fireball(),R())],[F(1,hit(3,ANY))],[H(),maneuver()],False)),
+21: dict(
+ A=([F(2,fireball(),R())],[F(1,H(),H(),R())],[H(),maneuver(),R()],False),
+ B=([F(2,resurrect(ANY),R())],[F(1,delay(2,ANY),quicken(2,ANY))],[H(),maneuver()],True),
+ C=([F(3,flip())],[F(2,teleport(BOTH))],[delay(2,ANY),maneuver(),R()],False),
+ D=([F(3,resurrect(ANY))],[F(2,ablaze())],[H(),R()],True)),
+22: dict(
+ A=([F(2,teleport(BOTH))],[F(1,teleport(ALLY))],[delay(1,ANY),quicken(1,ANY)],True),
+ B=([F(2,hit(5,ANY),H())],[F(1,teleport(ENEMY),R())],[maneuver(),H()],False),
+ C=([F(2,fireball(),maneuver(),R())],[F(1,hit(INF,ANY),R())],[maneuver(),maneuver()],True),
+ D=([F(2,ablaze())],[F(1,delay(2,ANY),quicken(2,ANY))],[delay(1,ANY),quicken(1,ANY),R()],False)),
+23: dict(
+ A=([F(3,fireball(),fireball())],[F(2,ablaze(),H(),flip())],[delay(1,ANY),maneuver()],True),
+ B=([F(2,resurrect(ANY),R())],[F(2,hit(5,ANY),R())],[teleport(ALLY)],False),
+ C=([F(2,ablaze())],[F(1,H(),delay(1,ANY),R())],[quicken(1,ANY),maneuver()],True),
+ D=([F(2,hit(3,ANY),flip())],[teleport(ALLY),R()],False)),
+}
+
+
+def test_the_pyromancer_cards_match_the_printed_cards():
+    wrong = []
+    for number, faces in PRINTED.items():
+        for face, (*rows, fire) in faces.items():
+            section = cards.CARDS[number].sections[face]
+            if [list(row) for row in section.rows] != [list(row) for row in rows]:
+                wrong.append(f'{number}{face} rows')
+            if ('fire' in section.reactions) != fire:
+                wrong.append(f'{number}{face} fire reaction')
+    assert wrong == []
+
+
+def test_the_pyromancer_lives_are_healthy_wounded_exhausted_exhausted():
+    for number in range(19, 24):
+        sections = cards.CARDS[number].sections
+        assert [sections[f].life for f in 'ABCD'] == ['healthy', 'wounded', 'exhausted', 'exhausted']
