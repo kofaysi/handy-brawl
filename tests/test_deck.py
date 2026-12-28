@@ -20,7 +20,7 @@ def test_normalize_hash(raw, expected):
     assert deck.normalize_hash(raw) == expected
 
 
-@pytest.mark.parametrize('bad', ['', '1A1A', '0A', '33A6A11A', '1E2A', 'xyz'])
+@pytest.mark.parametrize('bad', ['', '1A1A', '0A', '37A6A11A', '1E2A', 'xyz'])
 def test_validate_hash_rejects(bad):
     with pytest.raises(ValueError):
         deck.validate_hash(bad)
@@ -30,9 +30,16 @@ def test_validate_hash_accepts():
     assert deck.validate_hash('1A6A2A7A3A8A4A9A5A') == '1A6A2A7A3A8A4A9A5A'
 
 
-def test_validate_hash_message_for_unimplemented_cards():
+def test_validate_hash_message_for_unimplemented_cards(monkeypatch):
+    import characters
+    monkeypatch.setattr(characters, 'IMPLEMENTED', characters.IMPLEMENTED - {'demon'})  # all 36 cards can be played now
     with pytest.raises(ValueError, match='not implemented'):
         deck.validate_hash('33A6A11A')
+
+
+def test_validate_hash_message_for_a_card_number_out_of_range():
+    with pytest.raises(ValueError, match='range 1 to 36'):
+        deck.validate_hash('37A6A11A')
 
 
 def test_reverse_hash():

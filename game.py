@@ -159,7 +159,7 @@ def play(start: Deck, choose: Callable[[Menu], int], listener: Listener | None =
         if decks_new is not None:  # the start deck is reported by started()
             listener.deck_played(new, status)
         if new.dead or new.hash_str not in visited:   # a dead deck (the action Death) ends the game: it is a loss
-            if new != prev and not new.dead:
+            if new != prev:
                 visited[new.hash_str] = prev.hash_str
             if turn is not None:
                 turn['after'] = new.hash_str

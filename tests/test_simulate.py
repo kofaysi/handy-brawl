@@ -31,8 +31,10 @@ def test_random_deck_hash_with_characters():
         assert numbers == list(range(6, 15))
 
 
-def test_cli_refuses_a_character_that_is_not_implemented():
+def test_cli_refuses_a_character_that_is_not_implemented(monkeypatch):
     import pytest
+    import characters
+    monkeypatch.setattr(characters, 'IMPLEMENTED', characters.IMPLEMENTED - {'demon'})  # all 36 cards can be played now
     with pytest.raises(SystemExit) as e:
         simulate.main(['--characters', 'demon,warrior', '--decks', '1', '--quiet'])
     assert e.value.code == 2
@@ -85,7 +87,7 @@ def test_a_deck_with_all_four_vampire_cards_and_heroes_of_each_kind_plays_to_the
         for policy in ('first', 'active', 'random'):
             games = simulate.run(5, 1, policy, 200, hashes=[h], progress=False)
             assert games[0]['outcome'] in ('win', 'loss', 'stuck'), (h, policy, games[0]['outcome'])
-    assert characters.implemented_cards() == list(range(1, 33))
+    assert characters.implemented_cards() == list(range(1, 37))
 
 
 def test_pyromancer_decks_play_to_the_end():
@@ -134,3 +136,22 @@ def test_werewolf_decks_play_to_the_end():
             assert len(games) == 20
             for g in games:
                 assert g['outcome'] in ('win', 'loss', 'stuck', 'max_turns'), (monsters, policy, g['start'], g['outcome'])
+
+
+def test_demon_decks_play_to_the_end():
+    """Smoke test: 20 seeded decks of the blood demon with each hero set, every policy, no exception."""
+    for heroes in ('warrior', 'huntress', 'pyromancer'):
+        for policy in simulate.POLICIES:
+            games = simulate.run(2026, 20, policy, 200, progress=False, characters=(heroes, 'demon'))
+            assert len(games) == 20
+            for g in games:
+                assert g['outcome'] in ('win', 'loss', 'stuck', 'max_turns'), (heroes, policy, g['start'], g['outcome'])
+
+
+def test_a_deck_with_all_four_demon_cards_and_heroes_of_each_kind_plays_to_the_end():
+    import deck
+    for h in ('1A33A2A34A3A35A4A36A5A', '10A33B19A34C11A35D20A36A12A', '28A33A1A34A10A35A19A36A24A'):
+        assert deck.validate_hash(h) == h
+        for policy in ('first', 'active', 'random'):
+            games = simulate.run(5, 1, policy, 200, hashes=[h], progress=False)
+            assert games[0]['outcome'] in ('win', 'loss', 'stuck'), (h, policy, games[0]['outcome'])

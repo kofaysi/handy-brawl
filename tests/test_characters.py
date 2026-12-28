@@ -24,10 +24,10 @@ def test_the_registry_lists_the_known_characters_in_card_order():
     assert characters.CHARACTERS['demon'] == (33, 34, 35, 36)
 
 
-def test_implemented_cards_are_the_warrior_the_ogre_the_huntress_the_vampire_the_pyromancer_the_spider_and_the_werewolf():
-    assert characters.IMPLEMENTED == {'warrior', 'ogre', 'huntress', 'vampire', 'pyromancer', 'spider',
-                                       'werewolf'}
-    assert characters.implemented_cards() == list(range(1, 33))
+def test_every_character_is_implemented():
+    assert characters.IMPLEMENTED == {'warrior', 'ogre', 'huntress', 'vampire', 'pyromancer', 'spider', 'werewolf',
+                                       'demon'}
+    assert characters.implemented_cards() == list(range(1, 37))
 
 
 def test_unimplemented_reason():
@@ -40,12 +40,15 @@ def test_unimplemented_reason():
     assert characters.unimplemented_reason(27) is None
     assert characters.unimplemented_reason(28) is None
     assert characters.unimplemented_reason(32) is None
-    assert characters.unimplemented_reason(33) == 'Card 33 (demon) is not implemented yet.'
+    assert characters.unimplemented_reason(33) is None
+    assert characters.unimplemented_reason(36) is None
     assert 'range 1 to 36' in characters.unimplemented_reason(37)
     assert 'range 1 to 36' in characters.unimplemented_reason(0)
 
 
-def test_validate_hash_refuses_unimplemented_card():
+def test_validate_hash_refuses_unimplemented_card(monkeypatch):
+    # every card of 1-36 can be played now: make the demon "not implemented" to test the message
+    monkeypatch.setattr(characters, 'IMPLEMENTED', characters.IMPLEMENTED - {'demon'})
     with pytest.raises(ValueError, match='demon'):
         deck.validate_hash('33A6A')
     with pytest.raises(ValueError, match='Card 33 '):

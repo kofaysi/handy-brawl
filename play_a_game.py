@@ -231,6 +231,18 @@ WEREWOLF_LEGEND = (
 )
 
 
+DEMON_LEGEND = (
+    "The blood demon actions:\n"
+    "  if N+ rage on other allies -> ...: the row is played only when the other demon cards show N or more rage counters "
+    "(the dots in their health icons; the top card's own dots do not count). Otherwise the next row is looked at.\n"
+    "  void: the closest enemy card that is not exhausted turns to its exhausted side (shown as ' void card'). No block "
+    "or dodge can stop it.\n"
+    "  death: you lose the game at once (shown as 'DEATH'). No block or dodge can stop it.\n"
+    "  claws N: damages every enemy card in range N, the most distant first (a block of a card protects only that card).\n"
+    "  A damaged wounded demon card can turn to either of its two exhausted sections: the menu shows both."
+)
+
+
 class Printer(game.Listener):
     """Prints the game to the terminal. The texts and their order are pinned by tests/golden/*.out."""
 
@@ -266,6 +278,8 @@ class Printer(game.Listener):
             print(SPIDER_LEGEND)
         if any(CARDS[card[0]].name == 'werewolf' for card in start.cards):
             print(WEREWOLF_LEGEND)
+        if any(CARDS[card[0]].name == 'demon' for card in start.cards):
+            print(DEMON_LEGEND)
         self._print_deck(start, hb.get_status(start))
 
     @staticmethod

@@ -60,7 +60,7 @@ Without a handler the action is refused with `NotImplementedError: The action 's
     d.can_be_targeted(i)   False for an invulnerable enemy card: an enemy action must skip it (allies may target it)
     d.above          the cards above an inspired card ([number, face]); they count only for conditions (p. 5)
 
-## A condition (pay fire, count rage, exhausted, swarm)
+## A condition (pay fire, rage, exhausted, swarm)
 
 A condition is an action with the actions that follow it in `then`:
 
@@ -73,5 +73,14 @@ action `exhausted` with the amount 2 ("2 or more OTHER exhausted ally cards in t
 actions of `then` one after the other like a monster row (an action without a result is skipped), else it gives no
 deck, so the monster goes on with its next row. An inspired card is played on a tail of the deck: the cards above it
 are kept in `Deck.above` (set by `handybrawl._tail`, copied by `make_copy`) and still count for a condition (p. 5).
-The other conditions (pay fire, count rage, swarm) have no handler yet.
+The condition Rage of the blood demon is the same shape: `rage_count(3, void(), rotate())` is the action `rage` with
+the amount 3 ("3 or more", never "more than", book p. 29); `handybrawl.rage_condition_deck` compares it with
+`rage_total(d, actor)`, the dots (`rage=N` on a section) of the other cards of the same set, the cards above an inspired
+card included. All four conditions (pay fire, rage, exhausted, swarm) have a handler now.
+
+Two actions end a game or ignore reactions: `death_deck` gives one deck with `Deck.dead` set (`'34A1A!'` is its hash,
+different from the living deck; `get_status` gives the hero no life, so the game is a loss at once, also when Death is
+played in an inspired card or a swarm row, which carry it out of their tail); `void_deck` exhausts the closest
+non-exhausted, targetable enemy and asks no block or dodge. A new action of this kind (no reaction may stop it) is
+written the same way: no `play_reaction`, a result deck for each choice of section.
 The text for a player is `pay fire 2 -> ✱ hit 3 any, ⟳ rotate`.

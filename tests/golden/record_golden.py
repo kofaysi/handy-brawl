@@ -23,6 +23,7 @@ VAMPIRE_HASH = '1A15A6A16A10A17A2A18A7A11A'  # all four vampire cards, the warri
 PYROMANCER_HASH = '1A19A6A20A10A21A7A22A15A23A'  # all five pyromancer cards, the warrior, the ogre, the huntress, the vampire
 SPIDER_HASH = '1A24A6A25A10A26A19A27A15A'  # all four spider cards, the warrior, the ogre, the huntress, the pyromancer, the vampire
 WEREWOLF_HASH = '28A6A29A7A30A24A31A15A32A'  # all five werewolf cards, the ogre, the spider, the vampire
+DEMON_HASH = '1A33A6A34A10A35A19A36A28A'  # all four demon cards, the warrior, the ogre, the huntress, the pyromancer, the werewolf
 BASELINE = os.path.join(ROOT, 'tests', 'baseline', 'sim-seed2026-active.json')
 CASES = os.path.join(HERE, 'cases.json')
 
@@ -45,6 +46,8 @@ def build_cases():
     assert spider['outcome'] in ('win', 'loss')
     werewolf = simulate.run(15, 1, 'random', 200, hashes=[WEREWOLF_HASH], progress=False)[0]
     assert werewolf['outcome'] in ('win', 'loss')
+    demon = simulate.run(11, 1, 'random', 200, hashes=[DEMON_HASH], progress=False)[0]
+    assert demon['outcome'] in ('win', 'loss')
     return [
         {'name': 'loss', 'stdin': stdin_for(loss)},
         {'name': 'win', 'stdin': stdin_for(win, win['start'])},
@@ -55,6 +58,7 @@ def build_cases():
         {'name': 'pyromancer', 'stdin': stdin_for(pyromancer, PYROMANCER_HASH)},
         {'name': 'spider', 'stdin': stdin_for(spider, SPIDER_HASH)},
         {'name': 'werewolf', 'stdin': stdin_for(werewolf, WEREWOLF_HASH)},
+        {'name': 'demon', 'stdin': stdin_for(demon, DEMON_HASH)},
     ]
 
 
