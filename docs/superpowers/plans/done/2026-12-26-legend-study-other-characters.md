@@ -252,7 +252,7 @@ Two characters because they are a hero/monster pair (the 2023 logs have no game 
 
 - Pyromancer rows: the condition `pay fire` (rotate X cards with the reaction `fire` to activate the actions after the arrow; the function `condition()` is an empty stub: ask what the book says, design the cost choice as a menu step), `fire` as a card reaction (`dodge`-like), `teleport` (the code uses `t == 'both'` in one branch and `any` in the data: see the todo comment in `teleport_deck`), `maneuver`, `heal`. The book text for `fireball` and `set ablaze` is in the comment block at the end of `handybrawl.py`: it is only notes (not code): check it against the book.
 - Spider rows: `swarm`, `resurrect` (`revive_deck(d, a)` with no target), `push`/`pull`, `heal`, the block of card 27, and the features `webs` and `venom`. KNOWN BUG to cover with a test once the rule is decided: `cards.py` stores `feature={'venom'}` (a set) while `hit_deck`, `maneuver_deck`, `teleport_deck` compare `.get('feature') == 'webs'` / `== 'venom'` (a string), so webs and venom never fire. Decide with the user which form is right (the sets match the `heavy`/`trap` features), fix the data or the checks, and note that the card sides with `feature` for cards 1-9 (`heavy`) must keep working: `adjust_deck` reads `heavy`.
-- [ ] **Steps:** table for each character (`docs/rules/pyromancer-check.md`, `docs/rules/spider-check.md`), the gate row by row, commit each table separately.
+- [ ] **Steps:** table for each character (`docs/rules/pyromancer-check.md`, `docs/rules/spider-check.md`), the gate row by row, commit each table separately. *(Not run here. Replaced by `2026-12-28-remaining-characters.md`.)*
 
 ### Task 12: Fix and close tasks, pyromancer and spider
 
@@ -265,15 +265,15 @@ These three are the hardest; do them last, one character at a time (cursed, then
 - Cursed rows: `claws` (empty `claws_deck(d, r, t)`; ask what it does), `inspire`, `teleport`, `maneuver`, `heal ... 'self'` (the `'self'` target is not handled by `revive_deck`: check), `pull`/`push`, and the transformation: section C of cards 28-31 has `type={'werewolf'}` and the werewolf card 32 has the same: the card changes side (hero to monster) when it is turned to side C. The engine reads the side from `cards[n]['header']['type']` everywhere (about 30 places in `handybrawl.py`); a card whose side changes with its section needs one helper `card_side(d, i) -> 'hero' | 'monster'` used by all of them. This is a design decision: ask the user first how the book says the transformation works and who is "ally" afterwards. KNOWN ISSUES to settle with the user, both caused by the Part A rules: card 30 side A has `('hit','inf','ally')`, which now hits allies and can hit the user's own heroes (check the colour on the printed card); card 30 side D has `('heal','any','any')`, which reaches monsters (check the printed colour: the old data was v2.3).
 - Werewolf (one card): all of the above for a monster; the same transformation.
 - Demon rows: `count rage` (a condition that counts rage; an empty `condition()`), `claws`, the block, `quicken`/`push`/`pull`.
-- [ ] **Steps:** for each character: check table + gate, fix tasks, close task. `deck.validate_hash` allows a character only after its close task. At the end all of `1..36` are valid and the gate message is only the range message.
+- [ ] **Steps:** for each character: check table + gate, fix tasks, close task. `deck.validate_hash` allows a character only after its close task. At the end all of `1..36` are valid and the gate message is only the range message. *(Not run here. Replaced by `2026-12-28-remaining-characters.md`.)*
 
 ### Task 14: Study again with the whole card set
 
 **Files:** `docs/study/<date>-all-characters.md` (new), `study.py` (a `--characters` option, if not there yet)
 
-- [ ] **Step 1:** extend `study.study` with `characters=('warrior','ogre')`; test `test_study_with_characters_is_deterministic`.
-- [ ] **Step 2:** run the study for the character sets that are implemented (for example `warrior,ogre`, `huntress,ogre`, `warrior,vampire`, `huntress,vampire`, and the sets that follow); write the report in plain words, with one list of surprises. Commit: `docs: study with the new characters`.
-- [ ] **Step 3:** run the slow tier and the solver on one deck of each new character pair (`find_shortest_by_recursion.py --hash ... --max-turns 10`); if the solver quirk shows (the search is not exhaustive: `--max-turns 9` may find nothing while `8` is true best), add the result to the report, do not change the solver here.
+- [ ] **Step 1:** extend `study.study` with `characters=('warrior','ogre')`; test `test_study_with_characters_is_deterministic`. *(Not run here. Replaced by `2026-12-28-remaining-characters.md`.)*
+- [ ] **Step 2:** run the study for the character sets that are implemented (for example `warrior,ogre`, `huntress,ogre`, `warrior,vampire`, `huntress,vampire`, and the sets that follow); write the report in plain words, with one list of surprises. Commit: `docs: study with the new characters`. *(Not run here. Replaced by `2026-12-28-remaining-characters.md`.)*
+- [ ] **Step 3:** run the slow tier and the solver on one deck of each new character pair (`find_shortest_by_recursion.py --hash ... --max-turns 10`); if the solver quirk shows (the search is not exhaustive: `--max-turns 9` may find nothing while `8` is true best), add the result to the report, do not change the solver here. *(Not run here. Replaced by `2026-12-28-remaining-characters.md`.)*
 
 ---
 
