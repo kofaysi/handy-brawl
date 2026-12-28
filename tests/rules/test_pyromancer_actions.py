@@ -97,3 +97,111 @@ def test_the_fire_reaction_rotation_is_marked_in_the_menu():
     result = hb.pay_fire_deck(d, Action('pay fire', 1, None, ()), 0)
     marked = [a for r in result for a in r.actions if a.kind == 'rotate' and a.reaction == 'fire']
     assert marked and all(a.card == 1 for a in marked)
+
+
+# ---------------------------------------------------------------- fireball and ablaze (pp. 19-20)
+# Fillers: ogre 7A and 9A (no active block in section A; hit: A -> D wounded -> C exhausted), vampire 15A (A -> C
+# wounded -> D exhausted), warrior 3A (A -> D -> C). Pyromancer cards: A healthy, B wounded, C and D exhausted.
+# 22A and 23A show the fire reaction, 21B too. Ogre 6A has a block (rotate A -> B), warrior 1B has a block (B -> A).
+
+FIREBALL = Action('fireball', None, 'any')
+ABLAZE = Action('ablaze', None, 'all')
+
+
+def with_paid(hash_str, *numbers):
+    """A deck in the middle of a row: the cards `numbers` have paid the fire cost."""
+    d = deck.Deck(hash_str)
+    d.paid = tuple(numbers)
+    return d
+
+
+def hashes(decks):
+    return sorted(d.hash_str for d in decks)
+
+
+def test_fireball_example_p19_damages_both_adjacent_cards_also_an_ally():
+    # R5, p. 19: 22A paid the cost (place 2); the cards at the places 1 and 3 are damaged. 21A is an ally
+    # (hero): 21A -> 21B. 7A is an ogre: 7A -> 7D. The paying card itself and the top card are not touched.
+    d = with_paid('20B21A22A7A', 22)
+    assert hashes(hb.fireball_deck(d, FIREBALL, 0)) == ['20B21B22A7D']
+
+
+def test_fireball_never_damages_the_top_card():
+    # R5, p. 19: "This effect doesn't damage the top card of the deck". 22A is at place 1, next to the top card.
+    d = with_paid('20B22A7A3A', 22)
+    assert hashes(hb.fireball_deck(d, FIREBALL, 0)) == ['20B22A7D3A']
+
+
+def test_fireball_with_nothing_to_damage_gives_no_deck():
+    d = with_paid('20B22A', 22)
+    assert hb.fireball_deck(d, FIREBALL, 0) == []
+
+
+def test_two_fireballs_need_two_different_paid_cards():
+    # R6, p. 19: two fireballs "choose two different cards that were used to pay the cost"; the second one is
+    # closer to the top than the first (Double actions, p. 9, E9). Deck: 0:23A 1:7A 2:21B 3:9A 4:22A 5:15A,
+    # paid: 21B and 22A. Both: 22A (9A -> 9D, 15A -> 15C), then 21B (7A -> 7D, 9A -> 9C). One of them alone is a result
+    # too (a hero action may be skipped). Never the same card twice.
+    d = with_paid('23A7A21B9A22A15A', 21, 22)
+    row = [FIREBALL, FIREBALL]
+    assert hashes(hb.play_hero_row(d, row)) == sorted([
+        '23A7D21B9D22A15A',     # only the fireball of 21B
+        '23A7A21B9D22A15C',     # only the fireball of 22A
+        '23A7D21B9C22A15C',     # both
+    ])
+
+
+def test_ablaze_example_p20_damages_all_cards_between_the_two_paid_cards():
+    # R7, p. 20: 22A (place 1) and 23A (place 5) paid. Between them: 7A, 3A (an ally hero card, "this effect also
+    # damages HERO cards", step 5) and 9A. 15A behind the paid card and the top card are not touched.
+    d = with_paid('20A22A7A3A9A23A15A', 22, 23)
+    assert hashes(hb.ablaze_deck(d, ABLAZE, 0)) == ['20A22A7D3D9D23A15A']
+
+
+def test_ablaze_with_three_paid_cards_gives_one_deck_for_each_pair_and_section_choice():
+    # R7: "Choose any two (different) cards ... used to pay". Paid: 22A (place 1), 21B (place 3), 23A (place 5).
+    # Pairs (1,3): 7A -> 7D. (3,5): 9A -> 9D. (1,5): 7A -> 7D, 21B -> 21C or 21D (two exhausted sections), 9A -> 9D.
+    d = with_paid('20A22A7A21B9A23A15A', 22, 21, 23)
+    assert hashes(hb.ablaze_deck(d, ABLAZE, 0)) == sorted([
+        '20A22A7D21B9A23A15A',
+        '20A22A7A21B9D23A15A',
+        '20A22A7D21C9D23A15A',
+        '20A22A7D21D9D23A15A',
+    ])
+
+
+def test_ablaze_with_nothing_between_the_paid_cards_gives_no_deck():
+    d = with_paid('20A22A23A', 22, 23)
+    assert hb.ablaze_deck(d, ABLAZE, 0) == []
+
+
+def test_ablaze_and_fireball_skip_invulnerable_cards():
+    # p. 16: invulnerability "cannot be damaged at all (not even by area effects like Pyromancer's Ablaze)".
+    # Vampire card 18A has it. Fireball: the card at place 1 is 18A, the other neighbour 7A is damaged.
+    d = with_paid('20B18A22A7A', 22)
+    assert hashes(hb.fireball_deck(d, FIREBALL, 0)) == ['20B18A22A7D']
+    # Ablaze: 18A is between 22A and 23A, 7A is too.
+    d = with_paid('20A22A18A7A23A', 22, 23)
+    assert hashes(hb.ablaze_deck(d, ABLAZE, 0)) == ['20A22A18A7D23A']
+
+
+def test_a_monster_block_is_mandatory_against_fireball_for_that_card_only():
+    # R17, p. 20-21: "if a targeted enemy card has an active [block], that reaction must be activated ... to that
+    # card only". 6A (ogre, block A -> B) is next to the paying card 22A; 3A is damaged anyway.
+    d = with_paid('20B3A22A6A', 22)
+    assert hashes(hb.fireball_deck(d, FIREBALL, 0)) == ['20B3D22A6B']
+
+
+def test_a_hero_block_is_optional_against_fireball():
+    # R17 (E8): the hero card 1B has a block (B -> A): both the damage (1B -> 1D) and the block are results.
+    d = with_paid('20B22A1B', 22)
+    assert hashes(hb.fireball_deck(d, FIREBALL, 0)) == ['20B22A1A', '20B22A1D']
+
+
+def test_the_whole_row_with_cost_and_fireball_uses_the_cards_that_paid():
+    # R5 through the cost: 20B row 2 is "F1 fireball". 22A (place 1) and 21B (place 3) have fire. Paying with
+    # 21B (-> 21A) and fireball from it damages the places 2 and 4; paying with 22A (-> 22B) damages the place 2
+    # (and not the top card).
+    result = outcomes('20B22A7A21B9A')
+    assert '20B22A7D21A9D' in result     # paid with 21B: 7A -> 7D and 9A -> 9D
+    assert '20B22B7D21B9A' in result     # paid with 22A: 7A -> 7D

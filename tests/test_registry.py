@@ -14,8 +14,8 @@ from events import Event
 
 
 def test_unknown_action_is_refused_readably():
-    with pytest.raises(NotImplementedError, match="'fireball'"):
-        hb.play_action(Deck('1A6A'), Action('fireball', None, ANY))
+    with pytest.raises(NotImplementedError, match="'nonsuch'"):
+        hb.play_action(Deck('1A6A'), Action('nonsuch', None, ANY))
 
 
 def names_in(actions):

@@ -39,10 +39,10 @@ def _trap_triggers(seg, start, k):
             and not seg.is_invulnerable(start))
 
 
-def _trap_damage(d, k):
+def _damage_with_block(d, k):
     """
-    The decks after the card k suffered the damage of one trap (book p. 13): the block of that card (and only
-    of that card) negates it, the actions after the arrow are done (mostly a rotate). On a MONSTER card the block
+    The decks after the card k suffered one damage that is not a hit (the damage of a trap, book p. 13; of a fireball or
+    an ablaze, pp. 19-21): the block of that card (and only of that card) negates it, the actions after the arrow are done (mostly a rotate). On a MONSTER card the block
     is a must; on a hero card it is the choice of the player (p. 10), so both results are given.
     """
     reactions = d.section(k).reactions.get('shield')
@@ -58,7 +58,7 @@ def _move_over_traps(d, i, steps):
     """
     Move the card i of the deck d by `steps` places (steps > 0: towards the bottom, steps < 0: towards the top),
     one place per step. At each step the card passes over one card; if that card has an active trap, the moved
-    card first resolves the damage (_trap_damage) and then goes on. If the damage (or the rotation of the block
+    card first resolves the damage (_damage_with_block) and then goes on. If the damage (or the rotation of the block
     that replaces it) made the moved card show an active heavy feature that it did not show before, the move ends
     at that exact spot (p. 13: "now has an active [heavy] feature, HERO must stop moving that card at that exact
     spot"). The stop applies to every mover: also a monster that pulls its own ally over the trap stops there
@@ -80,7 +80,7 @@ def _move_over_traps(d, i, steps):
         ends, going_on = [], []
         for seg, start in states:
             if _trap_triggers(seg, start, nxt):
-                for after in _trap_damage(move_card(seg, start, nxt), nxt):
+                for after in _damage_with_block(move_card(seg, start, nxt), nxt):
                     stopped = ('heavy' in after.section(nxt).features
                                and 'heavy' not in seg.section(start).features)
                     ends.append((after, stopped))
@@ -996,6 +996,87 @@ def pay_fire_deck(d, a, actor=0):
     return get_unique_items(results)
 
 
+def _area_damage(d, k):
+    """
+    The decks after the card k of d suffers the damage of a fireball or an ablaze (book pp. 19-21): the block of that
+    card negates it (a monster card must use it, a hero card may; the other cards are not protected, E8).
+    The top card, an exhausted card (p. 4) and a card with Invulnerability ("not even by area effects like Ablaze",
+    p. 16, ally or not) are not damaged: [d].
+    """
+    if k < 1 or d.section(k).life == 'exhausted' or d.is_invulnerable(k):
+        return [d]
+    return _damage_with_block(d, k)
+
+
+def _area_damage_in_order(d, places):
+    """
+    The decks after the cards at `places` suffer the area damage one after the other, "starting from the ones
+    closest to the bottom of the deck" (book p. 6). Decks of d itself (nothing changed) are included.
+    """
+    decks = [d]
+    for k in sorted(set(places), reverse=True):
+        decks = get_unique_items([d_new for deck_j in decks for d_new in _area_damage(deck_j, k)])
+    return decks
+
+
+def _paid_places(d, actor):
+    """The places in the deck of the cards that paid the cost of this row (Deck.paid holds their numbers)."""
+    place = {card[0]: i for i, card in enumerate(d.cards)}
+    return sorted(place[n] for n in d.paid if n in place and place[n] != actor)
+
+
+def fireball_deck(d, a, actor=0):
+    """
+    Fireball (the pyromancer, p. 19).
+
+    Game rules applicable:
+        "Choose exactly one card with [fire] that was used to pay [the] cost and damage both cards adjacent to it.
+        This effect doesn't damage the top card of the deck." Own cards are damaged too (p. 19 example).
+        "Two fireballs can be grouped together ... choose two different cards that were used to pay the cost", and
+        the second target is closer to the top than the first (Double actions p. 9, errata E9): after a fireball the
+        paid cards that count for the next one are the ones above the card that was used.
+        A targeted card with an active block: see _area_damage.
+    One result for every paid card (and every choice of block or section); the cards at the places p+1 and p-1 are
+    damaged, the closest to the bottom first. A paid card with nothing to damage gives no result.
+
+    :param d: the current deck (d.paid: the numbers of the cards that paid)
+    :param a: the action fireball
+    :param actor: the index of the card that acts
+    :return: the new decks
+    """
+    results = []
+    place = {card[0]: i for i, card in enumerate(d.cards)}
+    for p in _paid_places(d, actor):
+        above = tuple(n for n in d.paid if n in place and place[n] < p)
+        for d_new in _area_damage_in_order(d, [k for k in (p - 1, p + 1) if actor < k < len(d)]):
+            if d_new is not d:
+                d_new.paid = above
+                results.append(d_new)
+    return get_unique_items(results)
+
+
+def ablaze_deck(d, a, actor=0):
+    """
+    Ablaze (the pyromancer, p. 20).
+
+    Game rules applicable:
+        "Choose any two (different) cards with [fire] that were used to pay [the] cost and damage every card in
+        between them." Also own cards (p. 20 example). The damage is resolved from the cards closest to the bottom
+        (p. 6). A card with an active block, Invulnerability, an exhausted card: see _area_damage.
+    One result for every pair of paid cards (the order of the two does not matter); a pair with nothing damaged
+    between them gives no result.
+
+    :param d: the current deck (d.paid: the numbers of the cards that paid)
+    :param a: the action ablaze
+    :param actor: the index of the card that acts
+    :return: the new decks
+    """
+    results = []
+    for p, q in itertools.combinations(_paid_places(d, actor), 2):
+        results.extend(d_new for d_new in _area_damage_in_order(d, range(p + 1, q)) if d_new is not d)
+    return get_unique_items(results)
+
+
 def death_deck(d, t):
     """The action 'death': rules pending, so it is refused."""
     raise NotImplementedError("The action 'death' is not implemented yet.")
@@ -1090,6 +1171,16 @@ def _play_exhausted(d, a, actor):
 @handler('pay fire')
 def _play_pay_fire(d, a, actor):
     return pay_fire_deck(d, a, actor)  # the condition "pay the cost": X other cards with fire rotate (p. 17)
+
+
+@handler('fireball')
+def _play_fireball(d, a, actor):
+    return fireball_deck(d, a, actor)  # damage both cards next to a card that paid the cost (p. 19)
+
+
+@handler('ablaze')
+def _play_ablaze(d, a, actor):
+    return ablaze_deck(d, a, actor)  # damage every card between two cards that paid the cost (p. 20)
 
 
 @handler('death')
