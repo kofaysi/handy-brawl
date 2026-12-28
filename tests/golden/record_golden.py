@@ -40,7 +40,7 @@ def build_cases():
     assert huntress['outcome'] == 'loss'
     vampire = simulate.run(7, 1, 'active', 200, hashes=[VAMPIRE_HASH], progress=False)[0]
     assert vampire['outcome'] == 'loss'
-    pyromancer = simulate.run(7, 1, 'active', 200, hashes=[PYROMANCER_HASH], progress=False)[0]
+    pyromancer = simulate.run(14, 1, 'random', 200, hashes=[PYROMANCER_HASH], progress=False)[0]
     assert pyromancer['outcome'] in ('win', 'loss')
     spider = simulate.run(7, 1, 'active', 200, hashes=[SPIDER_HASH], progress=False)[0]
     assert spider['outcome'] in ('win', 'loss')
