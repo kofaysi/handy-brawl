@@ -239,6 +239,41 @@ def test_a_deck_with_all_five_beastmaster_cards_and_monsters_of_each_kind_plays_
             assert games[0]['outcome'] in ('win', 'loss', 'stuck'), (h, policy, games[0]['outcome'])
 
 
+
+REAL_PAIR = '37A38A39A40A41A42A43A44A45A'   # the real pair of the plan: all Beastmaster cards, all Verdancy cards
+
+
+def _real_pair_orders(n):
+    """The real pair in its printed order, then n - 1 seeded orders of it (the decks of simulate.py, seed 2026)."""
+    return [REAL_PAIR] + [simulate.random_deck_hash(2026, i, ('beastmaster', 'verdancy')) for i in range(n - 1)]
+
+
+def _play_real_pair(n):
+    import deck
+    for h in _real_pair_orders(n):
+        assert sorted(deck.Deck(h).cards) == sorted(deck.Deck(REAL_PAIR).cards), h
+        for policy in simulate.POLICIES:
+            game = simulate.run(2026, 1, policy, 200, hashes=[h], progress=False)[0]
+            assert game['outcome'] in ('win', 'loss', 'stuck'), (policy, h, game)
+
+
+def test_the_real_pair_plays_to_the_end_in_three_orders():
+    """The Beastmaster against the Sentient Verdancy, four policies, no exception and no max_turns.
+    The longest single menu of these games (and of the 20 orders of the slow test) is 0.035 s
+    (39D37D38B45A44A43A42B41D40D, 1963 outcomes): the branching of assist_offers is not capped."""
+    _play_real_pair(3)
+
+
+def test_the_beam_solver_runs_on_the_real_pair(capsys):
+    import autosolve
+    assert autosolve.main(['--hash', REAL_PAIR, '--method', 'beam', '--beam-width', '200']) == 0
+    assert 'not proven: beam search' in capsys.readouterr().out
+
+
+@pytest.mark.slow
+def test_twenty_orders_of_the_real_pair_play_to_the_end():
+    _play_real_pair(20)
+
 def mixed_hash(seed, index, per_character=2, beastmaster_pair=False):
     """
     A seeded deck with `per_character` cards of every character (all in section A), shuffled.
