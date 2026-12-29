@@ -2,6 +2,7 @@
 import pytest
 
 import characters as characters_module
+import game as game_module
 import simulate
 
 
@@ -238,35 +239,78 @@ def test_a_deck_with_all_five_beastmaster_cards_and_monsters_of_each_kind_plays_
             assert games[0]['outcome'] in ('win', 'loss', 'stuck'), (h, policy, games[0]['outcome'])
 
 
-def mixed_hash(seed, index, per_character=2):
-    """A seeded deck with `per_character` cards of every character (all in section A), shuffled."""
+def mixed_hash(seed, index, per_character=2, beastmaster_pair=False):
+    """
+    A seeded deck with `per_character` cards of every character (all in section A), shuffled.
+
+    `beastmaster_pair` (default False) takes exactly one Beastmaster hand card (37-39) and one animal card (40 or
+    41) instead of `per_character` Beastmaster cards, so that an assist can be offered in every deck.
+    """
     import random
     rng = random.Random(f'{seed}:{index}:mixed')
     numbers = []
     for name, cards_of in characters_module.CHARACTERS.items():
         if name not in characters_module.IMPLEMENTED:
             continue
-        numbers += rng.sample(cards_of, min(per_character, len(cards_of)))
+        if beastmaster_pair and name == 'beastmaster':
+            numbers += [rng.choice([n for n in cards_of if n <= 39]), rng.choice([n for n in cards_of if n >= 40])]
+        else:
+            numbers += rng.sample(cards_of, min(per_character, len(cards_of)))
     rng.shuffle(numbers)
     return ''.join(f'{n}A' for n in numbers)
 
 
-def _play_mixed(decks, policies, per_character=2):
+class _AssistCounter(game_module.Listener):
+    """Counts the menus that offer an animal card assist (an outcome with a used animal card, Deck.assisted)."""
+
+    def __init__(self):
+        self.menus_with_an_assist = 0
+
+    def menu_shown(self, menu):
+        if any(d.assisted for d in menu.decks):
+            self.menus_with_an_assist += 1
+
+
+def _assist_menus(h, policy):
+    """The number of menus with an assist in the game of the deck `h` (the same moves as simulate.run, index 0)."""
+    import random
     import deck
+    rng = random.Random(f'2026:0:{policy}:policy')
+    counter = _AssistCounter()
+    game_module.play(deck.Deck(h), lambda menu: simulate.choose_option(policy, rng, menu.decks, menu.candidates),
+                     counter, max_turns=200)
+    return counter.menus_with_an_assist
+
+
+def _play_mixed(decks, policies, per_character=2, beastmaster_pair=False):
+    """Play the seeded mixed decks; return how many menus offered an assist (counted only with beastmaster_pair)."""
+    import deck
+    assist_menus = 0
+    n_characters = len(characters_module.IMPLEMENTED)
     for index in range(decks):
-        h = mixed_hash(2026, index, per_character)
+        h = mixed_hash(2026, index, per_character, beastmaster_pair)
         assert deck.validate_hash(h) == h
-        assert len({c[0] for c in deck.Deck(h).cards}) == per_character * len(characters_module.IMPLEMENTED)
+        numbers = {c[0] for c in deck.Deck(h).cards}
+        if beastmaster_pair:
+            assert len(numbers) == per_character * (n_characters - 1) + 2
+            assert numbers & {37, 38, 39} and numbers & {40, 41}, h   # a hand card and an animal card in every deck
+        else:
+            assert len(numbers) == per_character * n_characters
         for policy in policies:
             game = simulate.run(2026, 1, policy, 200, hashes=[h], progress=False)[0]
             assert game['outcome'] in ('win', 'loss', 'stuck', 'max_turns'), (policy, h, game)
+            if beastmaster_pair:
+                assist_menus += _assist_menus(h, policy)
+    return assist_menus
 
 
 def test_a_few_mixed_decks_of_every_character_play_to_the_end():
-    """One card of each implemented character in one deck (a hero or a monster on top): no exception, four
-    policies. With two cards each (20 cards since the Beastmaster) one menu can take half a minute (a werewolf card
-    that inspires two enemies): that is the slow test below."""
-    _play_mixed(10, simulate.POLICIES, per_character=1)
+    """One card of each implemented character plus a second Beastmaster card, so that every deck has a Beastmaster
+    hand card (37-39) and an animal card (40/41): assists are offered next to the mechanics of the other characters
+    (inspire, webs, push/pull, teleport). No exception, four policies, and at least one menu offers an assist.
+    Pairs of cards of one character, and two cards of each (20 cards: one menu can take half a minute, a werewolf
+    card that inspires two enemies) are only in the slow test below, which does not finish in a reasonable time."""
+    assert _play_mixed(10, simulate.POLICIES, per_character=1, beastmaster_pair=True) > 0
 
 
 @pytest.mark.slow
