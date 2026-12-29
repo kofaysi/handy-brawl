@@ -676,8 +676,9 @@ def get_unique_items(lst) -> 'list':
     Get unique deck items out of the lst (list).
     The items must be Decks (they have `hash_str`): two decks are the same when their hash_str is the same and the same
     animal cards have assisted in the turn (Deck.assisted, the Beastmaster): inside a turn two decks with the same cards
-    but other animal cards used are both kept, a later placeholder or reaction may have other offers. For the cards
-    1-45 `assisted` is always (), so the key is the hash_str. The menu of a turn merges them (_unique_cards).
+    but other animal cards used are both kept, a later placeholder or reaction may have other offers. Without the
+    Beastmaster (no animal card has `assisted`) it is always (), so the key is the hash_str. The menu of a turn
+    merges them (_unique_cards).
     The first occurrence of each item is kept and the original order is preserved,
     so the result does not depend on PYTHONHASHSEED (a set() would order the decks by their randomised hash).
 
@@ -1620,7 +1621,7 @@ def claws_deck(d, r, t, actor=0):
 
 # ---------------------------------------------------------------- the action table
 # One small named function per action name: the deck, the action and the card that acts (registry.py).
-# An action without a handler is refused with NotImplementedError (registry.play_action). Every action of cards 1-36
+# An action without a handler is refused with NotImplementedError (registry.play_action). Every action of cards 1-45
 # has one.
 
 @handler('hit')
@@ -1745,5 +1746,5 @@ def _play_void(d, a, actor):
 
 @handler('claws')
 def _play_claws(d, a, actor):
-    # damage all enemies in range, the most distant first (p. 27)
+    # damage all enemies in range (Claws I and II: only those at odd or even places), the most distant first (p. 27)
     return claws_deck(d, r=a.amount, t=a.target, actor=actor)

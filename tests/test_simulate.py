@@ -351,9 +351,10 @@ def test_a_few_mixed_decks_of_every_character_play_to_the_end():
 @pytest.mark.slow
 def test_twenty_mixed_decks_of_every_character_play_to_the_end():
     """The decks 10-29 of the shape of the fast test (one card of each character, a Beastmaster hand card and an
-    animal card: 11 cards), four policies, to the end (about 2-3 minutes).
+    animal card: 11 cards), four policies, to the end (about 15 s; the whole slow tier takes about 53 s).
     Two cards of every character (20 cards) do not fit: measured on 2026-12-29, single menus of 0.3-1.4 million
-    outcomes (30-150 s, more than 3 GB) when a werewolf card inspires allies that inspire or fill a slot in turn;
+    outcomes (30-150 s, more than 3 GB) when werewolf inspire chains meet a large mixed deck (this also happens
+    with the cards 1-36 on the engine before the Beastmaster);
     5 of 80 games of mixed_hash(2026, 0-19, 2) did not end in 60 s; a cap of 10 turns does not avoid it (2 of the 20
     decks of sanity.py still grew past 3 GB in the first 10 turns), and neither does a single werewolf card (1 of 20
     decks). Real decks (9 cards) have menus below 0.05 s: this is a cost of the mixed shape, not of a rule, so the

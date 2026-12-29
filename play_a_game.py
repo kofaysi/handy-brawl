@@ -284,6 +284,7 @@ BEASTMASTER_LEGEND = (
     "never an assist."
 )
 
+
 class Printer(game.Listener):
     """Prints the game to the terminal. The texts and their order are pinned by tests/golden/*.out."""
 

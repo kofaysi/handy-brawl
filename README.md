@@ -150,8 +150,8 @@ python simulate.py --seed 2026 --decks 20 --policy random --verify --characters 
 Do not take all the cards of all 10 characters (45 cards). The engine lists every possible outcome of a turn, and for a
 hero row with two or three targeted actions their number grows with the third power of the deck size: one menu can
 have hundreds of thousands of outcomes (seconds each, gigabytes for a game), so 20 games of 200 turns do not finish.
-Since the Beastmaster this holds for 2 cards of every character (20 cards) too: a werewolf card that inspires allies
-which inspire or fill a slot in turn can make one menu of more than a million outcomes.
+This holds for 2 cards of every character (20 cards) too: werewolf inspire chains in large mixed decks (a werewolf
+card inspires allies which inspire or fill a slot in turn) can make one menu of more than a million outcomes.
 
 ## Solving a deck by itself
 

@@ -14,7 +14,7 @@ from cardmodel import (ACTION_SPECS, ALLY, ENEMY, EXHAUSTED, HEALTHY, HERO, MONS
 from deck import Deck
 from events import Event
 
-AMOUNTS = {'int': 1, 'inf': 'inf', 'any': 'any', 'all': 'all', 'none': None}
+AMOUNTS = {'int': 1, 'inf': 'inf', 'any': 'any', 'all': 'all', 'none': None, 'parity': 'odd', 'cost': 'free'}
 DECKS = ('1A6A2A7A3A', '6A1A7A2A3A')  # a hero on top, a monster on top
 
 

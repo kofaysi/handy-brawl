@@ -11,9 +11,10 @@ The steps (see STEPS): the slow pytest tier, the 4 baselines (compare.py --check
 a plain simulation, and a stress run with the cards of all the characters. The mixed decks of the stress run are for
 stress only, they are not real decks (a real deck is one hero set against one monster set, 9 cards); they take 1 card
 of every character (10 cards). All 45 cards in one deck make single menus with hundreds of thousands of outcomes, and
-so do 2 cards of every character (20 cards) since the Beastmaster: a werewolf card that inspires allies which inspire
-or fill a slot in turn made single menus of more than a million outcomes and 3 GB (measured on 2026-12-29), so the
-step did not finish in 900 s. The pairs of cards within a set are played by the real decks of the other steps.
+so do 2 cards of every character (20 cards): werewolf inspire chains in large mixed decks (a werewolf card inspires
+allies which inspire or fill a slot in turn) made single menus of more than a million outcomes and 3 GB (measured on
+2026-12-29; the cards 1-36 alone do the same on the engine before the Beastmaster), so the step did not finish in
+900 s. The pairs of cards within a set are played by the real decks of the other steps.
 
 A step that runs longer than the timeout is killed together with all its sub-processes (simulate.py --verify starts
 some) and counts as failed. The output of a step is shown only when it fails.
