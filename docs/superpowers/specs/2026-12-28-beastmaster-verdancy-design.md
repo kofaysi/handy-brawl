@@ -1,6 +1,6 @@
 # Beastmaster and Sentient Verdancy (cards 37-45): design
 
-Date: 2026-12-28. Status: waiting for the user's approval. Next step after approval: `superpowers:writing-plans`, one plan `docs/superpowers/plans/2026-12-28-beastmaster-verdancy.md`.
+Date: 2026-12-28. Status: waiting for the user's approval. Next step after approval: `superpowers:writing-plans`, one plan `docs/superpowers/plans/done/2026-12-28-beastmaster-verdancy.md`.
 
 ## Intent and why
 

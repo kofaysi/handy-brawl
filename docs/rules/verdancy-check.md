@@ -1,6 +1,6 @@
 # Rules check: Sentient Verdancy (cards 42-45)
 
-Status: playable (2026-12-28). Checked and decided in Task 1 of `docs/superpowers/plans/2026-12-28-beastmaster-verdancy.md`;
+Status: playable (2026-12-28). Checked and decided in Task 1 of `docs/superpowers/plans/done/2026-12-28-beastmaster-verdancy.md`;
 the engine rows were fixed in Tasks 2-3, the card data of every Table C row was written in Task 4 (`cards.py`, test
 `test_the_verdancy_cards_match_the_printed_cards`) and `verdancy` is in `characters.IMPLEMENTED`. Same format as
 `demon-check.md`. The text below is the check as it was written (the engine column says what the code did then).

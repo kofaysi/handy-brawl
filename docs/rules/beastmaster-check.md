@@ -1,7 +1,7 @@
 # Rules check: Beastmaster (cards 37-41)
 
 Status: playable (2026-12-28). Checked and decided in Task 5 of
-`docs/superpowers/plans/2026-12-28-beastmaster-verdancy.md`; the animal cards were done in Task 6, the action assists
+`docs/superpowers/plans/done/2026-12-28-beastmaster-verdancy.md`; the animal cards were done in Task 6, the action assists
 in Task 7, the reaction assists in Task 8, the card data of every Table C row in Task 9 (`cards.py`, test
 `test_the_beastmaster_cards_match_the_printed_cards`), and `beastmaster` is in `characters.IMPLEMENTED`. Same
 format as `verdancy-check.md`. The text below is the check as it was written (the Engine column says what the code
