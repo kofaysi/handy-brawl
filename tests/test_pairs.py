@@ -1,3 +1,13 @@
+import datetime
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
 import characters
 import deck
 import pairs
@@ -115,3 +125,96 @@ def test_a_pair_without_a_win_has_no_best(monkeypatch):
     monkeypatch.setattr(pairs, 'solve_order', _fake([NO_WIN, NO_WIN]))
     r = pairs.analyse([('warrior', 'ogre')], 2, 7, 5, 5, 'shortest', 1, False)[('warrior', 'ogre')]
     assert r['best'] is None and r['turns'] == [] and r['hero'] == []
+
+
+# ---------------------------------------------------------------- the table and the command line
+
+WIN_RESULT = {'orders': 8, 'wins': 2, 'no_win': 6, 'errors': 0, 'turns': [20, 30], 'hero': [0.5, 1.5],
+              'best': {'hash': '1A6A', 'turns': 20, 'hero': 1.5}}
+NO_WIN_RESULT = {'orders': 8, 'wins': 0, 'no_win': 8, 'errors': 0, 'turns': [], 'hero': [], 'best': None}
+
+
+def _table(result, orders=8):
+    return pairs.format_table(result, orders, 1000, 60, 'shortest')
+
+
+def test_table_row_for_a_pair_with_wins():
+    text = _table({('warrior', 'ogre'): WIN_RESULT})
+    assert '| warrior | ogre | 9 | 8 | 2 | 25.0% | 20 | 25.0 | 1.5 | `1A6A` |' in text
+    assert text.startswith('Pairs of a hero set and a monster set. 8 random start orders per pair; '
+                           'beam search, width 1000, at most 60 turns, objective shortest.')
+
+
+def test_table_row_for_a_pair_without_a_win_never_says_unwinnable():
+    text = _table({('warrior', 'ogre'): NO_WIN_RESULT})
+    assert '| warrior | ogre | 9 | 8 | 0 | no win found in 8 orders | - | - | - | - |' in text
+    assert 'unwinnable' not in text
+    assert 'lower bound' in text and '60 turns' in text
+
+
+def test_errors_column_only_when_there_are_errors():
+    assert 'Errors' not in _table({('warrior', 'ogre'): WIN_RESULT})
+    with_error = dict(WIN_RESULT, errors=1, no_win=5)
+    text = _table({('warrior', 'ogre'): with_error, ('huntress', 'ogre'): WIN_RESULT})
+    assert '| Errors |' in text
+    assert text.splitlines()[2].count('|') == text.splitlines()[4].count('|')   # header and rows have the same columns
+    assert '| 1 |' in text
+
+
+def test_the_table_text_has_no_time_or_host():
+    result = {('warrior', 'ogre'): WIN_RESULT, ('huntress', 'ogre'): NO_WIN_RESULT}
+    text = _table(result)
+    assert text == _table(result)
+    assert not re.search(r'\b(time|seconds|ms)\b', text)
+    assert str(datetime.date.today().year) not in text
+
+
+def _run(tmp_path, name, workers):
+    md, js = tmp_path / f'{name}.md', tmp_path / f'{name}.json'
+    code = pairs.main(['--orders', '2', '--beam-width', '5', '--max-depth', '5', '--pairs', 'warrior,ogre',
+                       'huntress,spider', '--workers', str(workers), '--out', str(md), '--json', str(js)])
+    assert code == 0
+    return md, js
+
+
+def test_cli_writes_markdown_and_json_and_is_byte_identical_for_two_worker_counts(tmp_path):
+    a_md, a_json = _run(tmp_path, 'a', 1)
+    b_md, b_json = _run(tmp_path, 'b', 2)
+    assert a_md.read_bytes() == b_md.read_bytes()
+    assert a_json.read_bytes() == b_json.read_bytes()
+    lines = a_md.read_text(encoding='utf-8').splitlines()
+    assert len([line for line in lines if line.startswith(('| warrior', '| huntress'))]) == 2
+    data = json.loads(a_json.read_text(encoding='utf-8'))
+    assert set(data['pairs']) == {'warrior,ogre', 'huntress,spider'}
+    assert len(data['pairs']['warrior,ogre']) == 2 and data['parameters']['orders'] == 2
+
+
+@pytest.mark.parametrize('argv', [
+    ['--pairs', 'warrior,knight'],
+    ['--pairs', 'ogre,warrior'],
+    ['--pairs', 'warrior,ogre', 'warrior,ogre'],
+    ['--pairs', 'warrior'],
+    ['--orders', '0'],
+    ['--beam-width', '0'],
+    ['--max-depth', '0'],
+    ['--workers', '0'],
+])
+def test_the_cli_refuses_bad_arguments(argv, capsys):
+    with pytest.raises(SystemExit) as exc:
+        pairs.main(argv)
+    assert exc.value.code == 2
+    err = capsys.readouterr().err
+    assert 'error' in err and 'Traceback' not in err
+
+
+def test_the_text_is_the_same_under_another_hash_seed(tmp_path):
+    root = Path(__file__).resolve().parent.parent
+    texts = []
+    for hash_seed in ('0', '4242'):
+        out = tmp_path / f'out-{hash_seed}.md'
+        subprocess.run([sys.executable, str(root / 'pairs.py'), '--orders', '2', '--beam-width', '5',
+                        '--max-depth', '5', '--pairs', 'warrior,ogre', '--workers', '1', '--out', str(out)],
+                       env=dict(os.environ, PYTHONHASHSEED=hash_seed), check=True, cwd=root,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        texts.append(out.read_bytes())
+    assert texts[0] == texts[1]
