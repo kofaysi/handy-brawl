@@ -174,6 +174,12 @@ search with a bound `--max-turns`.
 
 `study.py` compares the menu policies over seeds (`python study.py --seeds 2026 2027 --decks 50`).
 
+`pairs.py` samples random start orders of every hero set against every monster set (9 cards each), searches each order
+with the beam and writes a table of the win rates found, the turns and the hero life of the wins
+(`python pairs.py --orders 100 --seed 2026 --out report.md`; `--pairs warrior,ogre` for chosen pairs, `--workers` for
+the processes). The rate is a lower bound and "no win found" is not a proof that a pair cannot be won. The result for
+all 25 pairs is in `docs/study/2026-12-30-pairs.md`.
+
 ## Tests
 
 `pip install -r requirements-dev.txt` and then `pytest` (guards the baseline, the reproducibility and the equivalence of `play_a_game.py` and `simulate.py`).
