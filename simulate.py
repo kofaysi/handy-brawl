@@ -65,7 +65,8 @@ def random_deck_hash(seed, index, characters=DEFAULT_CHARACTERS, per_character=N
     `per_character` (default None: all of their cards) takes only that many cards of every character, seeded too.
     The number of outcomes of one turn grows with a power of the deck size, so a deck with the cards of all the
     characters (45 cards, a real deck has 9) can have hundreds of thousands of outcomes in one menu: for a stress
-    test of many characters take a few cards of each (2 each: 20 cards).
+    test of many characters take a few cards of each (1 each: 10 cards; 2 each, 20 cards, can already reach a
+    million outcomes in one menu).
     """
     rng = random.Random(f'{seed}:{index}:deck')
     cards_of = [sorted(characters_module.CHARACTERS[name]) for name in characters]

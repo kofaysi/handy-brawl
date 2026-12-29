@@ -9,8 +9,11 @@ The sanity pass: every check that says "the engine still does what it did", one 
 
 The steps (see STEPS): the slow pytest tier, the 4 baselines (compare.py --check and --replay), the reproducibility of
 a plain simulation, and a stress run with the cards of all the characters. The mixed decks of the stress run are for
-stress only, they are not real decks (a real deck is one hero set against one monster set, 9 cards); they take 2 cards
-of every character, because all 45 cards in one deck make single menus with hundreds of thousands of outcomes.
+stress only, they are not real decks (a real deck is one hero set against one monster set, 9 cards); they take 1 card
+of every character (10 cards). All 45 cards in one deck make single menus with hundreds of thousands of outcomes, and
+so do 2 cards of every character (20 cards) since the Beastmaster: a werewolf card that inspires allies which inspire
+or fill a slot in turn made single menus of more than a million outcomes and 3 GB (measured on 2026-12-29), so the
+step did not finish in 900 s. The pairs of cards within a set are played by the real decks of the other steps.
 
 A step that runs longer than the timeout is killed together with all its sub-processes (simulate.py --verify starts
 some) and counts as failed. The output of a step is shown only when it fails.
@@ -33,9 +36,9 @@ STEPS = [
     ('every recorded state is reproduced by the engine', ['compare.py', '--replay']),
     ('a plain simulation is byte-identical for every PYTHONHASHSEED',
      ['simulate.py', '--seed', '2026', '--decks', '20', '--policy', 'random', '--verify']),
-    ('stress: mixed decks of all 10 characters (2 cards each), byte-identical for every PYTHONHASHSEED',
+    ('stress: mixed decks of all 10 characters (1 card each), byte-identical for every PYTHONHASHSEED',
      ['simulate.py', '--seed', '2026', '--decks', '20', '--policy', 'random', '--verify',
-      '--characters', ALL_CHARACTERS, '--cards-per-character', '2']),
+      '--characters', ALL_CHARACTERS, '--cards-per-character', '1']),
 ]
 
 

@@ -17,7 +17,7 @@ def test_the_steps_are_the_five_commands_of_the_sanity_pass():
     assert commands[0] == '-m pytest -m slow -q'
     assert commands[1] == 'compare.py --check' and commands[2] == 'compare.py --replay'
     assert commands[3].endswith('--policy random --verify')
-    assert '--cards-per-character 2' in commands[4]
+    assert '--cards-per-character 1' in commands[4]
     assert all(name in commands[4] for name in sanity.ALL_CHARACTERS.split(','))
 
 
@@ -59,7 +59,7 @@ def test_run_steps_stops_at_the_first_failure_unless_keep_going():
 
 def test_main_list_and_wrong_step_number(capsys):
     assert sanity.main(['--list']) == 0
-    assert '--cards-per-character 2' in capsys.readouterr().out
+    assert '--cards-per-character 1' in capsys.readouterr().out
     assert sanity.main(['--only', '9']) == 2
 
 
