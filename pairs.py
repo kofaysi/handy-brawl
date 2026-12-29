@@ -26,6 +26,9 @@ import simulate
 
 Pair = tuple[str, str]
 
+# the beam stops when it has seen this many decks (autosolve's default); such a search is not a finished one
+MAX_STATES = autosolve.DEFAULT_MAX_STATES
+
 
 def _sets(side: str) -> list[str]:
     names = [n for n in characters.IMPLEMENTED if cards.CARDS[min(characters.CHARACTERS[n])].side == side]
@@ -59,13 +62,15 @@ def solve_order(task: tuple[str, str, int, int]) -> dict:
     Never raises: an exception becomes an 'error' result."""
     start_hash, objective, beam_width, max_depth = task
     try:
-        sol = autosolve.solve_beam(start_hash, objective, beam_width, max_depth)
+        sol = autosolve.solve_beam(start_hash, objective, beam_width, max_depth, max_states=MAX_STATES)
     except Exception as e:   # noqa: BLE001 - one bad order must not stop the run
         return {'hash': start_hash, 'outcome': 'error', 'turns': None, 'hero': None, 'states': None,
                 'error': f'{type(e).__name__}: {e}'}
     if sol.found:
         return {'hash': start_hash, 'outcome': 'win', 'turns': sol.turns, 'hero': sol.hero, 'states': sol.states}
-    return {'hash': start_hash, 'outcome': 'no_win', 'turns': None, 'hero': None, 'states': sol.states}
+    # solve_beam does not say that it stopped at the cap, but it has then seen exactly max_states decks
+    return {'hash': start_hash, 'outcome': 'no_win', 'turns': None, 'hero': None, 'states': sol.states,
+            'capped': sol.states >= MAX_STATES}
 
 
 def _summarise(results: list[dict]) -> dict:
@@ -76,6 +81,7 @@ def _summarise(results: list[dict]) -> dict:
         'wins': len(wins),
         'no_win': sum(r['outcome'] == 'no_win' for r in results),
         'errors': sum(r['outcome'] == 'error' for r in results),
+        'capped': sum(bool(r.get('capped')) for r in results),
         'turns': sorted(r['turns'] for r in wins),
         'hero': sorted(r['hero'] for r in wins),
         'best': best,
@@ -133,10 +139,14 @@ def format_table(result: dict[Pair, dict], orders: int, beam_width: int, max_dep
         if with_errors:
             row.append(str(r['errors']))
         lines.append('| ' + ' | '.join(row) + ' |')
-    lines += ['',
-              'The win rate is a lower bound found by the beam search, not a proof. '
-              '"No win found" does not mean that no win exists. '
-              f'Games longer than {max_depth} turns are not seen.']
+    note = ('The win rate is a lower bound found by the beam search, not a proof. '
+            '"No win found" does not mean that no win exists. '
+            f'Games longer than {max_depth} turns are not seen.')
+    capped = sum(r.get('capped', 0) for r in result.values())
+    if capped:
+        note += (f' {capped} searches stopped at the cap of {MAX_STATES:,} decks before they were finished and are '
+                 'counted as "no win found".')
+    lines += ['', note]
     return '\n'.join(lines) + '\n'
 
 

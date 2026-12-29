@@ -218,3 +218,27 @@ def test_the_text_is_the_same_under_another_hash_seed(tmp_path):
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         texts.append(out.read_bytes())
     assert texts[0] == texts[1]
+
+
+# ---------------------------------------------------------------- the state cap is not a "no win"
+
+def test_a_search_stopped_by_the_state_cap_is_marked_capped(monkeypatch):
+    h = pairs.order_hash(1, ('warrior', 'ogre'), 0)
+    monkeypatch.setattr(pairs, 'MAX_STATES', 50)
+    capped = pairs.solve_order((h, 'shortest', 1000, 60))
+    assert capped['outcome'] == 'no_win' and capped['capped'] is True
+    monkeypatch.setattr(pairs, 'MAX_STATES', 1_000_000)
+    assert pairs.solve_order((h, 'shortest', 1, 3))['capped'] is False
+
+
+def test_the_summary_counts_capped_searches(monkeypatch):
+    capped = dict(NO_WIN, capped=True)
+    monkeypatch.setattr(pairs, 'solve_order', _fake([capped, dict(NO_WIN, capped=False), _win(5, 1.0)]))
+    r = pairs.analyse([('warrior', 'ogre')], 3, 7, 5, 5, 'shortest', 1, False)[('warrior', 'ogre')]
+    assert r['capped'] == 1
+
+
+def test_the_note_names_the_state_cap_only_when_a_search_hit_it():
+    assert 'cap' not in _table({('warrior', 'ogre'): NO_WIN_RESULT})
+    text = _table({('warrior', 'ogre'): dict(NO_WIN_RESULT, capped=3)})
+    assert 'cap' in text and '3 searches' in text
