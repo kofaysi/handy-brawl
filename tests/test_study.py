@@ -39,6 +39,14 @@ def test_study_with_characters_is_deterministic():
     assert first['first']['games'] == 3
 
 
+def test_study_of_the_beastmaster_and_the_verdancy_is_deterministic():
+    # the study of 2026-12-29: the new sets, with each other and with an old set, every policy
+    for sets in (('beastmaster', 'verdancy'), ('beastmaster', 'ogre'), ('huntress', 'verdancy')):
+        first = study.study([7], 2, characters=sets)
+        assert first == study.study([7], 2, characters=sets), sets
+        assert all(c['games'] == 2 and c['error'] == 0 for c in first.values()), sets
+
+
 def test_the_default_characters_are_the_cards_1_to_9():
     # the study of 2026-12-26 was made with the warrior and the ogre: the default must not change
     assert study.study([7], 3, ['first']) == study.study([7], 3, ['first'], characters=('warrior', 'ogre'))
