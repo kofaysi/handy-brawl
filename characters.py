@@ -22,7 +22,7 @@ def build_characters(cards) -> dict[str, tuple[int, ...]]:
 CHARACTERS: dict[str, tuple[int, ...]] = build_characters(CARDS)
 
 IMPLEMENTED: set[str] = {'warrior', 'ogre', 'huntress', 'vampire', 'pyromancer', 'spider', 'werewolf', 'demon',
-                         'verdancy'}
+                         'beastmaster', 'verdancy'}
 
 LAST_CARD = max(CARDS)
 

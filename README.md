@@ -9,8 +9,7 @@ The game is represented as a flow of turns.
 If one possible turn is evaluated, that turn is made automatically and requires no user interaction.
 Otherwise, possible outcome variants are offered to the user to choose from by entering a number.
 
-At the current version, the cards of the warrior (1-5), the ogre (6-9), the huntress (10-14), the vampire (15-18), the pyromancer (19-23), the spider (24-27), the werewolf (28-32), the blood demon (33-36) and the Sentient Verdancy (42-45) can be played.
-The Beastmaster (37-41) is not written yet: its numbers are refused with "Card N is not implemented yet."
+At the current version, the cards of the warrior (1-5), the ogre (6-9), the huntress (10-14), the vampire (15-18), the pyromancer (19-23), the spider (24-27), the werewolf (28-32), the blood demon (33-36), the Beastmaster (37-41, with her animal cards 40 and 41) and the Sentient Verdancy (42-45) can be played.
 Other card numbers are refused with a message.
 To add an action, a reaction, a feature or a character, see [docs/extending-the-engine.md](docs/extending-the-engine.md).
 
@@ -58,6 +57,12 @@ that stops the damage stops the reaction too. `claws I` / `claws II` damage ever
 counted from the card after the acting one. `heavy` (Weight) cards cannot be moved by enemy cards. A healthy Verdancy
 card that is damaged may turn to either of its two wounded sections. At the start of a game with a Verdancy card, a
 short legend explains these words.
+The Beastmaster cards (37-39) have placeholders: `slot (an action assist)` may become the action of an
+`assist -> ...` row of an animal card (40, 41) that is not the top card, and the reaction `slot (a block or dodge
+assist) -> ...` may become the block of card 40 or the dodge of card 41. The animal card pays the cost first (it
+rotates or flips, the menu shows `assist ⟳ 4`) and assists at most once in a turn. The animal cards are always
+exhausted; on top they play only their last row, or none. At the start of a game with a Beastmaster card, a short
+legend explains these words.
 The cards in the deck are still shown only by number and section, so the rules and the card overview
 are still needed to play the game properly.
 Actions leading to the resulting outcome variant are listed.  
@@ -119,7 +124,7 @@ python play_a_game.py
 ## Reproducible simulation (no interaction)
 
 `simulate.py` plays complete games without a keyboard. The start decks are seeded shuffles of the cards 1-9 (or of the characters named with `--characters`,
-for example `--characters huntress,ogre`: the cards 6-14, `--characters warrior,vampire`, `--characters pyromancer,ogre`, `--characters warrior,spider`, `--characters werewolf,ogre`, `--characters warrior,demon`, or `--characters huntress,verdancy`),
+for example `--characters huntress,ogre`: the cards 6-14, `--characters warrior,vampire`, `--characters pyromancer,ogre`, `--characters warrior,spider`, `--characters werewolf,ogre`, `--characters warrior,demon`, `--characters huntress,verdancy`, or `--characters beastmaster,ogre`),
 the menu choices are taken by a policy (`first`, `last`, `active`, `random`; the random one is seeded too).
 The results are written to JSON (the full menu of every turn included), so a later change of the code can be
 compared with an earlier run.
@@ -134,15 +139,15 @@ python simulate.py --seed 2026 --decks 20 --policy random --verify
 results. Ad-hoc results go to `results/` (not tracked by git).
 
 Stress test with all the characters: the mixed decks are for stress only, they are not real decks (a real deck is one
-hero set against one monster set, 9 cards). Use `--cards-per-character 2` (18 cards):
+hero set against one monster set, 9 cards). Use `--cards-per-character 2` (20 cards):
 
 ```
-python simulate.py --seed 2026 --decks 20 --policy random --verify --characters warrior,huntress,pyromancer,werewolf,ogre,vampire,spider,demon,verdancy --cards-per-character 2
+python simulate.py --seed 2026 --decks 20 --policy random --verify --characters warrior,huntress,pyromancer,werewolf,beastmaster,ogre,vampire,spider,demon,verdancy --cards-per-character 2
 ```
 
 `python sanity.py` runs this together with the slow tests and the baseline checks (see `tests/baseline/README.md`).
 
-Do not take all the cards of all 9 characters (40 cards). The engine lists every possible outcome of a turn, and for a
+Do not take all the cards of all 10 characters (45 cards). The engine lists every possible outcome of a turn, and for a
 hero row with two or three targeted actions their number grows with the third power of the deck size: one menu can
 have hundreds of thousands of outcomes (seconds each, gigabytes for a game), so 20 games of 200 turns do not finish.
 

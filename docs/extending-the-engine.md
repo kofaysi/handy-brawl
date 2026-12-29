@@ -65,8 +65,8 @@ that never calls `damage_card`, so a negated damage runs no reaction. The events
 3. `display.py`: give the character its own colour in `card_colours` (the deck line of `play_a_game.py` needs it).
 4. Only after that check: add the character to `characters.IMPLEMENTED`.
    Until then `deck.validate_hash()` refuses its cards with a readable message. A number below the last card that has
-   no data yet (a character written later, like the Beastmaster 37-41) is refused with "Card N is not implemented
-   yet.".
+   no data yet (a character written later; none today, the Beastmaster 37-41 was one until it was written) is refused
+   with "Card N is not implemented yet.".
 
 ## Reading a card in the engine
 

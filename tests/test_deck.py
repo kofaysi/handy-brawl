@@ -20,7 +20,7 @@ def test_normalize_hash(raw, expected):
     assert deck.normalize_hash(raw) == expected
 
 
-@pytest.mark.parametrize('bad', ['', '1A1A', '0A', '37A6A11A', '1E2A', 'xyz'])
+@pytest.mark.parametrize('bad', ['', '1A1A', '0A', '46A6A11A', '1E2A', 'xyz'])
 def test_validate_hash_rejects(bad):
     with pytest.raises(ValueError):
         deck.validate_hash(bad)
@@ -42,8 +42,10 @@ def test_validate_hash_message_for_a_card_number_out_of_range():
         deck.validate_hash('46A6A11A')
 
 
-def test_validate_hash_message_for_a_card_number_without_data():
-    with pytest.raises(ValueError, match=r'Card 37 \(beastmaster\) is not implemented yet'):
+def test_validate_hash_message_for_a_card_number_without_data(monkeypatch):
+    import cards
+    monkeypatch.delitem(cards.CARDS, 37)   # every number 1-45 has data now: make a gap
+    with pytest.raises(ValueError, match='Card 37 is not implemented yet'):
         deck.validate_hash('37A6A11A')
 
 

@@ -127,7 +127,7 @@ def test_a_deck_with_all_four_vampire_cards_and_heroes_of_each_kind_plays_to_the
         for policy in ('first', 'active', 'random'):
             games = simulate.run(5, 1, policy, 200, hashes=[h], progress=False)
             assert games[0]['outcome'] in ('win', 'loss', 'stuck'), (h, policy, games[0]['outcome'])
-    assert characters.implemented_cards() == list(range(1, 37)) + [42, 43, 44, 45]
+    assert characters.implemented_cards() == list(range(1, 46))
 
 
 def test_pyromancer_decks_play_to_the_end():
@@ -217,6 +217,27 @@ def test_a_deck_with_all_four_verdancy_cards_and_heroes_of_each_kind_plays_to_th
             assert games[0]['outcome'] in ('win', 'loss', 'stuck'), (h, policy, games[0]['outcome'])
 
 
+def test_beastmaster_decks_play_to_the_end():
+    """Smoke test: 20 seeded decks of the Beastmaster with each monster set, every policy, no exception."""
+    for monsters in ('ogre', 'vampire', 'spider', 'demon', 'verdancy'):
+        for policy in simulate.POLICIES:
+            games = simulate.run(2026, 20, policy, 200, progress=False, characters=('beastmaster', monsters))
+            assert len(games) == 20
+            for g in games:
+                assert g['outcome'] in ('win', 'loss', 'stuck'), (monsters, policy, g['start'], g['outcome'])
+
+
+def test_a_deck_with_all_five_beastmaster_cards_and_monsters_of_each_kind_plays_to_the_end():
+    import deck
+    # the real pair, the p. 33 deck with the vampire, the animal cards on top and on other sections
+    for h in ('37A42A38A43A39A44A40A45A41A', '17C41A37A38A40A16A', '40D41C37A6A38B7A39A8A9A',
+              '41D24A37C25A40C26A38A27A39B'):
+        assert deck.validate_hash(h) == h
+        for policy in ('first', 'active', 'random'):
+            games = simulate.run(5, 1, policy, 200, hashes=[h], progress=False)
+            assert games[0]['outcome'] in ('win', 'loss', 'stuck'), (h, policy, games[0]['outcome'])
+
+
 def mixed_hash(seed, index, per_character=2):
     """A seeded deck with `per_character` cards of every character (all in section A), shuffled."""
     import random
@@ -230,21 +251,22 @@ def mixed_hash(seed, index, per_character=2):
     return ''.join(f'{n}A' for n in numbers)
 
 
-def _play_mixed(decks, policies):
+def _play_mixed(decks, policies, per_character=2):
     import deck
     for index in range(decks):
-        h = mixed_hash(2026, index)
+        h = mixed_hash(2026, index, per_character)
         assert deck.validate_hash(h) == h
-        assert len({c[0] for c in deck.Deck(h).cards}) == 2 * len(characters_module.IMPLEMENTED)
+        assert len({c[0] for c in deck.Deck(h).cards}) == per_character * len(characters_module.IMPLEMENTED)
         for policy in policies:
             game = simulate.run(2026, 1, policy, 200, hashes=[h], progress=False)[0]
             assert game['outcome'] in ('win', 'loss', 'stuck', 'max_turns'), (policy, h, game)
 
 
 def test_a_few_mixed_decks_of_every_character_play_to_the_end():
-    """Two cards of each implemented character in one deck (a hero or a monster on top): no exception,
-    four policies."""
-    _play_mixed(3, simulate.POLICIES)
+    """One card of each implemented character in one deck (a hero or a monster on top): no exception, four
+    policies. With two cards each (20 cards since the Beastmaster) one menu can take half a minute (a werewolf card
+    that inspires two enemies): that is the slow test below."""
+    _play_mixed(10, simulate.POLICIES, per_character=1)
 
 
 @pytest.mark.slow
@@ -254,7 +276,7 @@ def test_twenty_mixed_decks_of_every_character_play_to_the_end():
 
 @pytest.mark.slow
 def test_the_whole_card_set_in_one_deck_plays_its_first_turns():
-    """All 40 cards at once: a full game takes minutes (single menus have thousands of outcomes), so only 3 turns."""
+    """All 45 cards at once: a full game takes minutes (single menus have thousands of outcomes), so only 3 turns."""
     for index in range(3):
         h = simulate.random_deck_hash(2026, index, tuple(characters_module.CHARACTERS))
         for policy in simulate.POLICIES:

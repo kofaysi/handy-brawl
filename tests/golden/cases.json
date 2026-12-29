@@ -42,5 +42,9 @@
   {
     "name": "verdancy",
     "stdin": "y\n10A42A11A43A12A44A13A45A14A\n30\n17\n14\n3\n1\n4\n10\n"
+  },
+  {
+    "name": "beastmaster",
+    "stdin": "y\n37A42A38A43A39A44A40A45A41A\n26\n1\n48\n1\n3\n37\n9\n7\n0\n"
   }
 ]

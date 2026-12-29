@@ -64,8 +64,8 @@ def random_deck_hash(seed, index, characters=DEFAULT_CHARACTERS, per_character=N
 
     `per_character` (default None: all of their cards) takes only that many cards of every character, seeded too.
     The number of outcomes of one turn grows with a power of the deck size, so a deck with the cards of all the
-    characters (40 cards, a real deck has 9) can have hundreds of thousands of outcomes in one menu: for a stress
-    test of many characters take a few cards of each (2 each: 18 cards).
+    characters (45 cards, a real deck has 9) can have hundreds of thousands of outcomes in one menu: for a stress
+    test of many characters take a few cards of each (2 each: 20 cards).
     """
     rng = random.Random(f'{seed}:{index}:deck')
     cards_of = [sorted(characters_module.CHARACTERS[name]) for name in characters]
@@ -236,7 +236,7 @@ def make_parser():
                    help='the characters of the random decks, comma separated (default warrior,ogre)')
     p.add_argument('--cards-per-character', type=int, metavar='N',
                    help='take only N cards of every character, a stress deck of many characters stays small '
-                        '(default: all of their cards; with all 9 characters that is 40 cards, which is very slow)')
+                        '(default: all of their cards; with all 10 characters that is 45 cards, which is very slow)')
     p.add_argument('--hash', action='append', metavar='HASH',
                    help='simulate this deck instead of random ones, may be repeated, e.g. 1A6A2A7A3A8A4A9A5A')
     p.add_argument('--policy', choices=POLICIES, default='active', help='menu policy (default active)')

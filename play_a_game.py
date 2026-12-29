@@ -263,6 +263,25 @@ VERDANCY_LEGEND = (
     "  A damaged healthy Verdancy card may turn to either of its two wounded sections: the menu shows both."
 )
 
+
+BEASTMASTER_LEGEND = (
+    "The Beastmaster actions:\n"
+    "  Cards 37-39 are the Beastmaster, cards 40 and 41 her animal cards. An animal card is always exhausted: it is "
+    "never damaged, healed or resurrected (a maneuver may rotate it).\n"
+    "  slot (an action assist): a placeholder. It may become the action of one 'assist -> ...' row of an animal card "
+    "that is not the top card; the action is done by the card with the slot (ranges count from it). It may stay "
+    "empty.\n"
+    "  assist (cost ⟳ rotate) / assist (cost ↩ flip) -> ...: the animal card pays first: it rotates or flips, shown "
+    "as 'assist ⟳ card' / 'assist ↩ card'. 'then ⟳ rotate': the animal card rotates after the action, also when the "
+    "action is skipped.\n"
+    "  slot (a block or dodge assist) -> ...: the reaction placeholder. It may become the block (card 40) or the "
+    "dodge (card 41) of an 'assist -> block' / 'assist -> dodge' of an animal card, then the actions after it are "
+    "played. The block protects any own card in range of a hit, the dodge only the card with the slot; the rotate of "
+    "the card is shown as 'block ⟳ card' / 'dodge ⟳ card'.\n"
+    "  Each animal card assists at most once in a turn. An animal card on top plays only its last row (or none), "
+    "never an assist."
+)
+
 class Printer(game.Listener):
     """Prints the game to the terminal. The texts and their order are pinned by tests/golden/*.out."""
 
@@ -300,6 +319,8 @@ class Printer(game.Listener):
             print(WEREWOLF_LEGEND)
         if any(CARDS[card[0]].name == 'demon' for card in start.cards):
             print(DEMON_LEGEND)
+        if any(CARDS[card[0]].name == 'beastmaster' for card in start.cards):
+            print(BEASTMASTER_LEGEND)
         if any(CARDS[card[0]].name == 'verdancy' for card in start.cards):
             print(VERDANCY_LEGEND)
         self._print_deck(start, hb.get_status(start))

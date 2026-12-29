@@ -29,8 +29,8 @@ def test_the_registry_lists_the_known_characters_in_card_order():
 
 def test_every_character_is_implemented():
     assert characters.IMPLEMENTED == {'warrior', 'ogre', 'huntress', 'vampire', 'pyromancer', 'spider', 'werewolf',
-                                       'demon', 'verdancy'}
-    assert characters.implemented_cards() == list(range(1, 37)) + [42, 43, 44, 45]
+                                       'demon', 'beastmaster', 'verdancy'}
+    assert characters.implemented_cards() == list(range(1, 46))
 
 
 def test_unimplemented_reason():
@@ -47,9 +47,8 @@ def test_unimplemented_reason():
     assert characters.unimplemented_reason(36) is None
     assert characters.unimplemented_reason(42) is None
     assert characters.unimplemented_reason(45) is None
-    # 37-41 have data, the character is not playable yet
-    assert characters.unimplemented_reason(37) == 'Card 37 (beastmaster) is not implemented yet.'
-    assert characters.unimplemented_reason(41) == 'Card 41 (beastmaster) is not implemented yet.'
+    assert characters.unimplemented_reason(37) is None
+    assert characters.unimplemented_reason(41) is None
     assert 'range 1 to 45' in characters.unimplemented_reason(46)
     assert 'range 1 to 45' in characters.unimplemented_reason(0)
 
@@ -100,13 +99,12 @@ def test_verdancy_cards_are_playable():
 def test_validate_hash_keeps_range_message():
     with pytest.raises(ValueError, match='1 to 45'):
         deck.validate_hash('46A')
-    with pytest.raises(ValueError, match=r'Card 37 \(beastmaster\) is not implemented yet'):
-        deck.validate_hash('37A')
+    assert deck.validate_hash('37A') == '37A'
 
 
 def test_the_animal_cards_carry_the_name_of_their_hero_set(monkeypatch):
-    # book p. 31: cards 37-39 (hand icon) and 40-41 (paw icon) are one hero set. The data of 37-41 is written in Task 9;
-    # here the registry groups made-up cards with the name `beastmaster` into one character, in card order.
+    # book p. 31: cards 37-39 (hand icon) and 40-41 (paw icon) are one hero set. The registry groups made-up cards with
+    # the name `beastmaster` into one character, in card order (the printed cards: see the registry test above).
     patched = dict(CARDS)
     for n in range(37, 42):
         patched[n] = card(n, 'beastmaster', 'hero', *(sec(f, EXHAUSTED) for f in 'ABCD'))
@@ -114,5 +112,19 @@ def test_the_animal_cards_carry_the_name_of_their_hero_set(monkeypatch):
     assert built['beastmaster'] == (37, 38, 39, 40, 41)
     assert list(built)[-2:] == ['beastmaster', 'verdancy']
     assert built['verdancy'] == (42, 43, 44, 45)
-    # not playable before Task 9
-    assert 'beastmaster' not in characters.IMPLEMENTED
+
+
+def test_a_gap_in_the_card_numbers_names_the_card(monkeypatch):
+    # a card number below the last card without data (a character not written yet; none today) names the card
+    monkeypatch.delitem(CARDS, 40)
+    assert characters.unimplemented_reason(40) == 'Card 40 is not implemented yet.'
+    assert 'range 1 to 45' in characters.unimplemented_reason(46)
+
+
+def test_beastmaster_cards_are_playable():
+    real = '37A42A38A43A39A44A40A45A41A'  # the real pair: all five Beastmaster cards against the Verdancy
+    assert deck.validate_hash(real) == real
+    for number in range(37, 42):
+        for face in 'ABCD':
+            assert deck.validate_hash(f'{number}{face}6A') == f'{number}{face}6A'
+    assert {37, 38, 39, 40, 41} <= set(characters.implemented_cards())
