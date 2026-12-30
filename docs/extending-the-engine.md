@@ -41,6 +41,20 @@ row have the value from before it, it is not part of the hash or of `==`. A bloc
 that never calls `damage_card`, so a negated damage runs no reaction. The events of the row carry
 `reaction='damage'` (the menu shows `damage + 4`). The rulings: `docs/rules/verdancy-check.md` R10-R16.
 
+Skyfall (`skyfall`, the Assassin, book p. 37) is the reaction to a **move**, not to damage, so it is offered in the one
+function that moves a card step by step, `handybrawl._move_over_traps` (delay, quicken, push and pull of any set go
+through it; `teleport_deck` swaps two cards at once and never reaches it, and the end-of-turn move of the top card is
+not an action). Write it as `sec('A', WOUNDED, [...], skyfall=[rotate()])`. After every step of a card that shows
+Skyfall, `_skyfall_stops` adds the result "the move stops here": the card moved over is damaged (its own block
+negates it, E43; an exhausted or invulnerable card is not damaged but the stop is allowed), then the actions after the
+arrow are played (`REACTION_MARKS['skyfall']`, the menu shows `skyfall ⟳ 2`), then the trap of the card moved over, if
+any. The rest of the move is lost, and a card whose Skyfall row is running does not stop again (`Deck.reacting`, as for
+the on-damage row). The rulings: `docs/rules/assassin-check.md` R9, R13-R19.
+
+The cost of the Assassin is the same code as the cost of the Pyromancer: `_pay_deck(d, a, actor, reaction)` pays with
+the cards that show `reaction` (`fire` for `pay_fire`, `dodge` for `pay_dodge`); `Deck.paid` holds the numbers of the cards
+that paid, for `fireball`, `ablaze` and `backstab`.
+
 ## A new feature (like heavy, venom, webs, trap)
 
 1. `cardmodel.py`: add the name to `FEATURES`. Write it on a section: `sec(..., features=('flying',))`.

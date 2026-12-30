@@ -65,13 +65,16 @@ def _move_over_traps(d, i, steps):
     at that exact spot (p. 13: "now has an active [heavy] feature, HERO must stop moving that card at that exact
     spot"). The stop applies to every mover: also a monster that pulls its own ally over the trap stops there
     (vampire R13, decided by the user).
+    A moved card that shows Skyfall (the Assassin, p. 37, assassin-check.md R13-R19) may stop after any step, also
+    when an ally (delay, quicken) or an enemy (push, pull) moves it: see _skyfall_stops. That ends the move there,
+    as the heavy stop does: the rest of the steps is lost.
 
     The move is recorded as one move event per piece between two traps, so a move that passes no trap has
     exactly the one event of move_card(d, i, j).
 
     :return: a list with one entry per step 1..|steps| (shorter if every way had to stop): the list of
-             (deck, stopped) where the move may end after that step; stopped is True when the heavy rule ended
-             the move there
+             (deck, stopped) where the move may end after that step; stopped is True when the heavy rule or Skyfall
+             ended the move there
     """
     direction = 1 if steps > 0 else -1
     states = [(d, i)]   # (the deck where the last piece of the move starts, the place of the card in it)
@@ -81,15 +84,20 @@ def _move_over_traps(d, i, steps):
         nxt = pos + direction
         ends, going_on = [], []
         for seg, start in states:
+            moved = move_card(seg, start, nxt)
+            if 'skyfall' in seg.section(start).reactions and seg.cards[start][0] not in seg.reacting:
+                # the card moved over is now at the place before the moved card (nxt - direction)
+                ends.extend((d_stop, True) for d_stop in _skyfall_stops(
+                    moved, nxt, nxt - direction, _trap_passed(seg, start, nxt)))
             if _trap_triggers(seg, start, nxt):
-                for after in _damage_with_block(move_card(seg, start, nxt), nxt):
+                for after in _damage_with_block(moved, nxt):
                     stopped = ('heavy' in after.section(nxt).features
                                and 'heavy' not in seg.section(start).features)
                     ends.append((after, stopped))
                     if not stopped:
                         going_on.append((after, nxt))
             else:
-                ends.append((move_card(seg, start, nxt), False))
+                ends.append((moved, False))
                 going_on.append((seg, start))
         per_step.append(ends)
         states = going_on
@@ -97,6 +105,61 @@ def _move_over_traps(d, i, steps):
         if not states:
             break
     return per_step
+
+
+def _trap_passed(seg, start, k):
+    """True if the card `start` of `seg` passes a card that shows a trap and is an enemy of it at the step onto the
+    place k (the part of _trap_triggers that belongs to the passed card; the moved card is looked at later, see
+    _skyfall_stops)."""
+    return 'trap' in seg.section(k).features and not seg.same_faction(k, start)
+
+
+def _skyfall_stops(moved, place, passed, trap):
+    """
+    The decks after the card at the place `place` of `moved` (it has just been moved one step and shows Skyfall) stops
+    its movement (the Assassin, p. 37; assassin-check.md R13-R19, E43-E45).
+
+    Game rules applicable:
+        "Whenever a card with [Skyfall] is being moved over a different card, you may activate this reaction to
+        immediately stop the movement and deal damage to the last card that you moved over." The card moved over is the
+        one at the place `passed` of `moved`. It may be an ally, and it may be exhausted or invulnerable: then the stop
+        is allowed and nobody is damaged. The block of the damaged card negates the damage (the user, E43: a monster
+        must use it). After the damage the actions after the arrow are done (the rotate of the moved card, E45; the
+        events are marked 'skyfall'). The card whose Skyfall row is running does not stop again (Deck.reacting, no
+        loop).
+        If the card moved over shows a trap (`trap`), the trap damages the moved card after Skyfall has been resolved,
+        and a block that the rotation has made active may negate it (p. 45).
+    The moved card may be at another place after the damage (an on-damage row of the Verdancy moves cards), so it is
+    found again by its number.
+
+    :param moved: the deck after the step
+    :param place: the place of the moved card in `moved`
+    :param passed: the place of the card that was moved over
+    :param trap: True if the card moved over showed a trap and is an enemy of the moved card
+    :return: the decks after the stop (the stop after the first step is a result next to the plain step)
+    """
+    number = moved.cards[place][0]
+    if moved.section(passed).life == 'exhausted' or moved.is_invulnerable(passed):
+        damaged = [moved]
+    else:
+        damaged = _damage_with_block(moved, passed)
+    results = []
+    for d_hit in damaged:
+        here = next(p for p, c in enumerate(d_hit.cards) if c[0] == number)
+        saved = d_hit.reacting
+        d_hit.reacting = saved + (number,)
+        try:
+            rows = reaction_results(d_hit, here, 'skyfall')
+        finally:
+            d_hit.reacting = saved
+        for d_row in rows:
+            d_row.reacting = saved
+            here = next(p for p, c in enumerate(d_row.cards) if c[0] == number)
+            if trap and d_row.section(here).life != 'exhausted' and not d_row.is_invulnerable(here):
+                results.extend(_damage_with_block(d_row, here))
+            else:
+                results.append(d_row)
+    return get_unique_items(results)
 
 
 def rotate(f):
@@ -339,7 +402,8 @@ def _mark_reaction(decks, kind):
     return decks
 
 
-REACTION_MARKS = {'shield': 'block', 'dodge': 'dodge', 'fire': 'fire'}   # the mark of the rotation of each reaction
+# the mark of the rotation of each reaction
+REACTION_MARKS = {'shield': 'block', 'dodge': 'dodge', 'fire': 'fire', 'skyfall': 'skyfall'}
 
 
 def reaction_results(d, i, kind):

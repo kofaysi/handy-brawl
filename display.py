@@ -36,7 +36,8 @@ card_colours = dict(warrior=Fore.BLUE,
                     werewolf=Fore.LIGHTBLACK_EX,
                     demon=Fore.LIGHTCYAN_EX,
                     beastmaster=Fore.YELLOW,   # the brown border of her cards
-                    verdancy=Fore.CYAN)
+                    verdancy=Fore.CYAN,
+                    assassin=Fore.MAGENTA)   # the pink border of her cards
 
 card_status_symbols = dict(healthy='◼', wounded='⬓', exhausted='◻')
 
@@ -101,7 +102,9 @@ def action_text(action):
             return f'assist{cost} -> ' + {'shield': 'block'}.get(target, str(target))
         if name in ('void', 'death'):  # no range and no target to choose: the closest enemy / the game (p. 29)
             return name
-        if name in ('fireball', 'ablaze'):  # no range, no target to choose: the paid cards decide (pp. 19-20)
+        if name in ('fireball', 'ablaze', 'backstab'):  # no range or target to choose: the paid cards decide (pp. 19-20)
+            return name
+        if name == 'poison':  # any wounded card in the deck (p. 38)
             return name
         if name == 'claws' and rng in ('odd', 'even'):  # Claws I / II (Verdancy, p. 34): places, not a range
             places = {'odd': 'I (odd places)', 'even': 'II (even places)'}[rng]
@@ -152,6 +155,8 @@ def describe_card(card):
             features.append('dodge ' + _reaction_text(section.reactions['dodge']))
         if 'fire' in section.reactions:
             features.append('fire ' + _reaction_text(section.reactions['fire']))
+        if 'skyfall' in section.reactions:   # the reaction of the Assassin (p. 37): stop a move over a card, damage it
+            features.append('skyfall ' + _reaction_text(section.reactions['skyfall']))
         if 'damage' in section.reactions:   # the on-damage reaction of the Verdancy (p. 35): its row, a must
             features.append('on damage ' + _reaction_text(section.reactions['damage']))
         if 'slot' in section.reactions:   # the reaction placeholder of the Beastmaster (p. 31), then its row

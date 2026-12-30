@@ -55,10 +55,11 @@ FEATURES = ('heavy', 'venom', 'webs', 'trap', 'invulnerability')
 ROTATION_ACTIONS = frozenset({'hit', 'arrow', 'maneuver', 'heal', 'resurrect', 'fireball', 'ablaze', 'claws'})
 POSITION_ACTIONS = frozenset({'delay', 'quicken', 'teleport'})
 FEATURE_STOPS = {'webs': POSITION_ACTIONS, 'venom': ROTATION_ACTIONS}
+# 'skyfall': the reaction of the Assassin (p. 37) that stops a move of the card over another card and damages that card.
 # 'damage': the on-damage reaction of the Verdancy (p. 35). The Beastmaster (pp. 31-33, beastmaster-check.md "The data
 # shape of the assists"): 'slot' is the reaction placeholder of a Beastmaster section (its row: the actions after the
 # arrow), 'assist' the reaction assist of an animal section (one assist_reaction: the block or dodge it may become)
-REACTIONS = ('shield', 'dodge', 'fire', 'damage', 'slot', 'assist')
+REACTIONS = ('shield', 'dodge', 'fire', 'damage', 'slot', 'assist', 'skyfall')
 ASSIST_REACTIONS = ('shield', 'dodge')   # what a reaction placeholder may become (p. 32): a block or a dodge
 PROPS = ('rage',)
 
@@ -84,7 +85,8 @@ class Section:
     face: str
     life: str
     features: frozenset
-    reactions: dict  # 'shield' | 'dodge' | 'fire' | 'damage' | 'slot' -> tuple of actions after the arrow; () is a
+    reactions: dict  # 'shield' | 'dodge' | 'fire' | 'damage' | 'slot' | 'skyfall' -> tuple of the actions after the
+    #                  arrow; () is a
     #                  block with no action; 'assist' -> (one assist_reaction,)
     props: dict      # card specific values: 'rage'
     rows: tuple      # tuple of rows, a row is a tuple of actions

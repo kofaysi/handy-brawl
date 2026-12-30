@@ -12,8 +12,9 @@ import pytest
 import cards
 import deck
 import handybrawl as hb
-from cardmodel import (ANY, ENEMY, EXHAUSTED, HEALTHY, HERO, MONSTER, WOUNDED, backstab, card, delay, heal, hit,
-                       pay_dodge, pay_fire, poison, quicken, resurrect, rotate, sec, validate_card)
+from cardmodel import (ALLY, ANY, BOTH, ENEMY, EXHAUSTED, HEALTHY, HERO, MONSTER, WOUNDED, backstab, card, delay,
+                       heal, hit, pay_dodge, pay_fire, poison, pull, push, quicken, resurrect, rotate, sec, teleport,
+                       validate_card)
 from helpers import outcomes
 
 
@@ -326,3 +327,169 @@ def test_resurrect_returns_an_exhausted_assassin_card_to_the_wounded_a(monkeypat
     assassin(monkeypatch, 46, A=sec('A', WOUNDED, [resurrect(ANY)]))
     assassin(monkeypatch, 47)
     assert outcomes('46A47D') == ['46A47A', '46A47D']
+
+
+# ---------------------------------------------------------------- Skyfall (R13-R19, p. 37)
+
+def skyfaller(monkeypatch, number, row=None):
+    """A made-up Assassin card whose face A shows Skyfall followed by a rotate (as 49 A printed); B has no reaction.
+    `row` replaces the actions after the arrow (the default is the printed rotate)."""
+    assassin(monkeypatch, number, A=sec('A', WOUNDED, skyfall=[rotate()] if row is None else row))
+
+
+def delayer(monkeypatch, n=2):
+    """46 A: the hero row "delay n ally" (move one of the own cards, p. 37 "Quicken/Delay")."""
+    assassin(monkeypatch, 46, A=sec('A', WOUNDED, [delay(n, ALLY)]))
+
+
+def test_skyfall_stops_the_delay_after_any_step_and_damages_the_card_moved_over(monkeypatch):
+    # R13, p. 37: "You may activate the reaction at any point of the movement, but you have to move at least one
+    # space." 46 A delays the own card 47 (Skyfall) by up to 2. Without Skyfall 47 ends 1 or 2 places lower. With
+    # Skyfall it stops after 1 step (60 is the last card moved over: healthy -> wounded B) or after 2 steps (61 is
+    # damaged). After the damage the card rotates (R15): 47 A -> 47 B. The deck before: 46 47 60 61.
+    delayer(monkeypatch)
+    skyfaller(monkeypatch, 47)
+    monster(monkeypatch, 60)
+    monster(monkeypatch, 61)
+    assert outcomes('46A47A60A61A') == sorted([
+        '46A47A60A61A',      # do nothing
+        '46A60A47A61A',      # delay 1
+        '46A60A61A47A',      # delay 2
+        '46A60B47B61A',      # Skyfall after 1 step: 60 damaged, 47 rotated, the second step is lost (R13)
+        '46A60A61B47B',      # Skyfall after 2 steps: 61 damaged
+    ])
+
+
+def test_skyfall_is_optional_and_never_offered_before_the_first_step(monkeypatch):
+    # R13: the card must move at least one space. The result "47 rotated, nobody moved or damaged" does not exist.
+    delayer(monkeypatch)
+    skyfaller(monkeypatch, 47)
+    monster(monkeypatch, 60)
+    result = outcomes('46A47A60A')
+    assert '46A47B60A' not in result        # no Skyfall without a step
+    assert '46A60A47A' in result            # the plain delay is a result: Skyfall is a choice
+
+
+def test_skyfall_on_an_exhausted_card_moved_over_stops_the_movement_with_no_damage(monkeypatch):
+    # R17, p. 37: "You may activate the reaction on an exhausted card to stop the movement in a desired place, even
+    # though you will deal no damage." 60 C is exhausted: 47 stops behind it, rotated, 60 unchanged.
+    delayer(monkeypatch)
+    skyfaller(monkeypatch, 47)
+    monster(monkeypatch, 60)
+    monster(monkeypatch, 61)
+    result = outcomes('46A47A60C61A')
+    assert '46A60C47B61A' in result
+
+
+def test_skyfall_on_an_invulnerable_card_moved_over_stops_with_no_damage(monkeypatch):
+    # R17, p. 16: "cannot be damaged at all": the stop is allowed, nothing is damaged.
+    delayer(monkeypatch)
+    skyfaller(monkeypatch, 47)
+    monster(monkeypatch, 60, A=sec('A', HEALTHY, features=('invulnerability',)))
+    monster(monkeypatch, 61)
+    assert '46A60A47B61A' in outcomes('46A47A60A61A')
+
+
+def test_the_block_of_the_card_moved_over_negates_the_damage_of_skyfall(monkeypatch):
+    # R9, answered by the user (2026-12-30, E43): the damaged card's own block negates the damage; a monster must use
+    # it. 60 A shows a block that rotates it to the healthy B: 60 B, no damage; Skyfall still stops, 47 rotates.
+    delayer(monkeypatch)
+    skyfaller(monkeypatch, 47)
+    blocker(monkeypatch, 60)
+    result = outcomes('46A47A60A')
+    assert '46A60B47B' in result            # blocked: 60 rotated, 47 rotated, no damage
+    assert '46A60C47B' not in result        # the damage is not done: the block is a must for a monster
+
+
+def test_skyfall_may_damage_an_ally(monkeypatch):
+    # R19, p. 37: "deal damage to the last card that you moved over" (the Ooze version p. 45 adds "enemy", the hero
+    # version does not). 48 A is an Assassin card, wounded: it goes to the exhausted C or D, the player picks (R8).
+    delayer(monkeypatch)
+    skyfaller(monkeypatch, 47)
+    assassin(monkeypatch, 48)
+    result = outcomes('46A47A48A')
+    assert '46A48C47B' in result and '46A48D47B' in result
+
+
+def test_the_events_of_a_skyfall_are_the_move_the_damage_and_the_marked_rotate(monkeypatch):
+    # R15: the order is the stop and the damage, then the rotate after the arrow, marked with the reaction 'skyfall'.
+    # A deck lists the events of its turn newest first (as the menu line does): the rotate, the damage, the move.
+    delayer(monkeypatch)
+    skyfaller(monkeypatch, 47)
+    monster(monkeypatch, 60)
+    d = deck.Deck('46A47A60A')
+    stopped = [r for r in hb.play_card(d) if r.hash_str == '46A60B47B'][0]
+    assert [(str(e), e.reaction) for e in stopped.actions] == [(' \u27f3 2', 'skyfall'), (' \u2731 1', None),
+                                                              ('2<-1   ', None)]
+
+
+def test_skyfall_works_when_the_monster_moves_the_card(monkeypatch):
+    # R16, p. 37: "no matter if the movement was initiated by an ally (Quicken/Delay) or an enemy (Push/Pull)".
+    # 60 A (monster, top) pulls the furthest enemy within range 5 behind itself: that is 47 at place 3. The pull is a
+    # must to the end place, 47 passes 62 and 61. Skyfall may stop it after 1 step (62 damaged: 61 is not touched)
+    # or after 2 steps (61 damaged). 47 then rotates to B.
+    monster(monkeypatch, 60, A=sec('A', HEALTHY, [pull(5, ENEMY)]))
+    monster(monkeypatch, 61)
+    monster(monkeypatch, 62)
+    skyfaller(monkeypatch, 47)
+    result = outcomes('60A61A62A47A')
+    assert '60A47A61A62A' in result          # the whole pull
+    assert '60A61A47B62B' in result          # Skyfall after 1 step: 62 damaged
+    assert '60A47B61B62A' in result          # Skyfall after 2 steps: 61 damaged
+
+
+def test_a_card_moved_by_a_push_is_stopped_by_skyfall_too(monkeypatch):
+    # R16: push moves the closest enemy to the bottom. 60 A pushes 47 (place 1) down over 61 and 62.
+    monster(monkeypatch, 60, A=sec('A', HEALTHY, [push(5, ENEMY)]))
+    monster(monkeypatch, 61)
+    monster(monkeypatch, 62)
+    skyfaller(monkeypatch, 47)
+    result = outcomes('60A47A61A62A')
+    assert '60A61A62A47A' in result          # the whole push
+    assert '60A61B47B62A' in result          # Skyfall after 1 step: 61 damaged
+    assert '60A61A62B47B' in result          # Skyfall after 2 steps: 62 damaged
+
+
+def test_teleport_never_triggers_skyfall(monkeypatch):
+    # R14, p. 37: "you can't trigger this reaction when moving cards with Teleport". 46 A swaps one ally and one
+    # enemy: 47 (Skyfall) with 60, or the active 46 with 60 (E4). Nothing else: no stop, no damage, no rotate.
+    assassin(monkeypatch, 46, A=sec('A', WOUNDED, [teleport(BOTH)]))
+    skyfaller(monkeypatch, 47)
+    monster(monkeypatch, 60)
+    assert outcomes('46A47A60A') == sorted(['46A47A60A', '46A60A47A', '60A47A46A'])
+
+
+def test_a_card_whose_skyfall_row_is_running_does_not_trigger_skyfall_again(monkeypatch):
+    # R13 (no loop): the row after the arrow of 47 delays any card by 1. It moves 47 itself over 61: that move is
+    # the row of the Skyfall of 47, so it does not stop for a second Skyfall (and 61 is not damaged by it).
+    delayer(monkeypatch, 1)
+    skyfaller(monkeypatch, 47, row=[delay(1, ANY)])
+    monster(monkeypatch, 60)
+    monster(monkeypatch, 61)
+    result = outcomes('46A47A60A61A')
+    # Skyfall after the step: 60 damaged (60 B), then the row moves 47 over 61: 46 60 61 47
+    assert '46A60B61A47A' in result
+    assert not any('61B' in h for h in result)
+
+
+def test_skyfall_is_resolved_before_the_trap_of_the_card_moved_over(monkeypatch):
+    # R19, p. 45 (the trap example of the Ooze): "first activate the Skyfall reaction and resolve its damage. Then
+    # resolve the damage from the Trap." 60 A is a monster with a trap: 47 (wounded) passes it. A plain delay: the
+    # trap damages 47 (wounded -> exhausted 47 C or D). With Skyfall: 60 is damaged first (60 B), 47 rotates to B
+    # (still wounded), then the trap damages 47 (47 C or D).
+    delayer(monkeypatch)
+    skyfaller(monkeypatch, 47)
+    monster(monkeypatch, 60, A=sec('A', HEALTHY, features=('trap',)))
+    assert outcomes('46A47A60A') == sorted([
+        '46A47A60A',                       # do nothing
+        '46A60A47C', '46A60A47D',          # a plain delay: the trap
+        '46A60B47C', '46A60B47D',          # Skyfall, then the trap
+    ])
+
+
+def test_the_text_of_the_assassin_actions_and_reactions():
+    # the card text of the menu: backstab and poison have no range, Skyfall is shown like the other reactions
+    import display
+    assert display.action_text(backstab()) == 'backstab'
+    assert display.action_text(poison()) == 'poison'
+    assert display.action_text(pay_dodge(2, backstab())) == 'pay dodge 2 -> backstab'

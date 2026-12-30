@@ -285,6 +285,21 @@ BEASTMASTER_LEGEND = (
 )
 
 
+ASSASSIN_LEGEND = (
+    "The assassin actions:\n"
+    "  pay dodge N -> ...: a row with a cost. N other cards that show a dodge reaction turn over (shown as "
+    "'dodge ⟳ card') and then the actions after the arrow can be played. The top card cannot pay for itself. A dodge "
+    "can still turn away a hit on its own card.\n"
+    "  backstab: damages the card in front of a card that paid (closer to the top; never the top card), shown as "
+    "' ✱ card'. The block of the card does not stop it. Two backstabs need two different cards that paid.\n"
+    "  poison: damages any wounded card in the deck (never the top card). The block of the card does not stop it.\n"
+    "  skyfall: a card with it that is moved over another card may stop there and damage that card (the block of "
+    "that card can stop the damage), then it turns over, shown as 'skyfall ⟳ card'. The rest of the move is lost.\n"
+    "  An assassin card has no healthy side: A and B are wounded, C and D exhausted.\n"
+    "  A card on its starting side A is not healed again."
+)
+
+
 class Printer(game.Listener):
     """Prints the game to the terminal. The texts and their order are pinned by tests/golden/*.out."""
 
@@ -326,6 +341,8 @@ class Printer(game.Listener):
             print(BEASTMASTER_LEGEND)
         if any(CARDS[card[0]].name == 'verdancy' for card in start.cards):
             print(VERDANCY_LEGEND)
+        if any(CARDS[card[0]].name == 'assassin' for card in start.cards):
+            print(ASSASSIN_LEGEND)
         self._print_deck(start, hb.get_status(start))
 
     @staticmethod
