@@ -13,8 +13,8 @@ import cards
 import deck
 import handybrawl as hb
 from cardmodel import (ALLY, ANY, BOTH, ENEMY, EXHAUSTED, HEALTHY, HERO, MONSTER, WOUNDED, backstab, card, delay,
-                       heal, hit, pay_dodge, pay_fire, poison, pull, push, quicken, resurrect, rotate, sec, teleport,
-                       validate_card)
+                       flip, heal, hit, maneuver, pay_dodge, pay_fire, poison, pull, push, quicken, resurrect, rotate,
+                       sec, teleport, validate_card)
 from helpers import outcomes
 
 
@@ -493,3 +493,101 @@ def test_the_text_of_the_assassin_actions_and_reactions():
     assert display.action_text(backstab()) == 'backstab'
     assert display.action_text(poison()) == 'poison'
     assert display.action_text(pay_dodge(2, backstab())) == 'pay dodge 2 -> backstab'
+
+
+# ---------------------------------------------------------------- the printed cards (assassin-check.md, C1-C20)
+# Hand-read from the printed v2.5 cards (gamerules/2.5_-_a4.pdf, PDF page 11 = sides A/B, PDF page 12 = sides C/D),
+# row 1 first (B and D are printed upside down, so their icons are read from right to left). Per section: (life,
+# the reaction and its row, the rows). F(n, ...) is the cost n with the actions after the arrow. Delay and quicken:
+# pink = ally (A), black = enemy (E). The yellow icon with the swirl is dodge, the double chevron is Skyfall; both are
+# followed by a rotate. The rotate after an action row carries the red "!".
+
+def F(n, *actions):
+    return pay_dodge(n, *actions)
+
+
+DG, SF = 'dodge', 'skyfall'
+PRINTED = {
+    46: dict(A=('wounded', DG, [[F(3, backstab(), backstab(), rotate())], [F(1, quicken(2, ALLY))], [maneuver()]]),
+             B=('wounded', None, [[F(2, backstab())], [F(1, poison())], [delay(2, ALLY)]]),
+             C=('exhausted', SF, [[F(2, poison())], [F(2, delay(1, ALLY), maneuver())], [quicken(1, ALLY)]]),
+             D=('exhausted', DG, [[F(3, flip())], [F(2, backstab())], [maneuver(), maneuver()]])),
+    47: dict(A=('wounded', DG, [[F(2, backstab())], [F(1, poison())], [delay(1, ALLY)]]),
+             B=('wounded', SF, [[F(2, poison(), poison())], [F(2, backstab())], [delay(1, ALLY)]]),
+             C=('exhausted', DG, [[F(4, resurrect(ANY), rotate())], [F(3, backstab(), backstab())],
+                                  [delay(1, ALLY), delay(1, ENEMY)]]),
+             D=('exhausted', None, [[F(2, backstab())], [F(1, poison())], [maneuver(), delay(1, ALLY)]])),
+    48: dict(A=('wounded', DG, [[F(2, backstab())], [F(2, poison())], [delay(1, ENEMY), maneuver()]]),
+             B=('wounded', None, [[F(3, backstab())], [F(1, poison())], [delay(1, ALLY), delay(1, ENEMY)]]),
+             C=('exhausted', DG, [[F(3, teleport(BOTH))], [F(2, poison())], [quicken(1, ENEMY), delay(1, ENEMY)]]),
+             D=('exhausted', SF, [[F(4, resurrect(ANY))], [F(2, backstab(), rotate())],
+                                  [maneuver(), delay(1, ENEMY)]])),
+    49: dict(A=('wounded', SF, [[F(2, backstab())], [F(1, quicken(2, ALLY), delay(2, ENEMY))],
+                                [maneuver(), maneuver()]]),
+             B=('wounded', DG, [[F(3, delay(2, ALLY), maneuver(), quicken(2, ALLY))], [F(1, poison(), rotate())],
+                                [delay(1, ENEMY), maneuver()]]),
+             C=('exhausted', None, [[F(2, poison(), rotate())], [F(1, delay(2, ENEMY))], [maneuver()]]),
+             D=('exhausted', DG, [[F(4, resurrect(ANY), rotate())], [F(1, backstab(), rotate())],
+                                  [delay(1, ALLY)]])),
+    50: dict(A=('wounded', DG, [[F(2, backstab())], [F(2, poison())], [delay(1, ENEMY), maneuver()]]),
+             B=('wounded', None, [[F(3, poison(), poison())], [F(2, backstab(), rotate())],
+                                  [quicken(1, ENEMY), delay(1, ALLY), rotate()]]),
+             C=('exhausted', SF, [[F(3, flip())], [F(1, quicken(2, ALLY))], [maneuver()]]),
+             D=('exhausted', DG, [[F(2, backstab())], [F(2, poison())], [maneuver()]])),
+}
+
+
+def test_the_assassin_cards_match_the_printed_cards():
+    import cards as real_cards
+    wrong = []
+    for number, faces in PRINTED.items():
+        c = real_cards.CARDS[number]
+        if (c.name, c.side) != ('assassin', 'hero'):
+            wrong.append(f'{number} name/side')
+        assert validate_card(c) == [], number
+        for face, (life, reaction, rows) in faces.items():
+            section = real_cards.CARDS[number].sections[face]
+            if [list(row) for row in section.rows] != [list(row) for row in rows]:
+                wrong.append(f'{number}{face} rows')
+            if section.life != life:
+                wrong.append(f'{number}{face} life')
+            if section.features or section.props or section.side is not None:
+                wrong.append(f'{number}{face} feature/property/side')
+            expected = {} if reaction is None else {reaction: (rotate(),)}
+            if section.reactions != expected:
+                wrong.append(f'{number}{face} reaction')
+    assert wrong == []
+
+
+# ---------------------------------------------------------------- the real cards in play (worked out by hand)
+
+def test_a_backstab_of_the_real_46_b_ignores_the_block_of_the_ogre():
+    # 46 B row 1: F2, backstab. 47 A and 48 A show dodge (the cost 2 turns both to B). 6 A (ogre) is in front of 47,
+    # 7 A in front of 48. The backstab of 47 damages 6 A with no block: healthy -> wounded 6 D (cards 6: B is
+    # healthy, so the block of 6 A would give 6 B); the backstab of 48 damages 7 A -> 7 D.
+    result = outcomes('46B6A47A7A48A')
+    assert '46B6D47B7A48B' in result
+    assert '46B6A47B7D48B' in result
+    assert '46B6B47B7A48B' not in result      # the block is not used
+
+
+def test_the_real_47_b_stops_its_delay_with_skyfall_and_the_block_of_the_ogre_negates_the_damage():
+    # 46 B row 3: delay 2 ally (no cost). 47 B shows Skyfall followed by a rotate. 47 passes 6 A (a block that rotates
+    # it to 6 B: the damage is negated, the monster must use it) and then 7 A (no block: healthy -> wounded 7 D).
+    # 47 B turns to 47 A after each Skyfall stop.
+    result = outcomes('46B47B6A7A')
+    assert sorted(result) == sorted([
+        '46B47B6A7A',      # do nothing
+        '46B6A47B7A',      # delay 1
+        '46B6A7A47B',      # delay 2
+        '46B6B47A7A',      # Skyfall after 1 step: 6 A blocks and turns to 6 B, 47 turns to A
+        '46B6A7D47A',      # Skyfall after 2 steps: 7 A is damaged, 47 turns to A
+    ])
+
+
+def test_the_real_assassin_cards_have_a_text_and_a_colour():
+    import display
+    text = display.describe_card([49, 'A'])
+    assert 'skyfall \u27f3' in text and 'row 1:  pay dodge 2 -> backstab' in text
+    assert 'dodge \u27f3' in display.describe_card([46, 'A'])
+    assert display.colour_card_hash([46, 'A']).startswith(display.Fore.MAGENTA)   # no KeyError: the card has a colour

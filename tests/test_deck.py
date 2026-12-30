@@ -38,8 +38,8 @@ def test_validate_hash_message_for_unimplemented_cards(monkeypatch):
 
 
 def test_validate_hash_message_for_a_card_number_out_of_range():
-    with pytest.raises(ValueError, match='range 1 to 45'):
-        deck.validate_hash('46A6A11A')
+    with pytest.raises(ValueError, match='range 1 to 50'):
+        deck.validate_hash('51A6A11A')
 
 
 def test_validate_hash_message_for_a_card_number_without_data(monkeypatch):

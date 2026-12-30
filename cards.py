@@ -11,7 +11,8 @@ This module must not import the engine or colorama (the engine imports this modu
 """
 from cardmodel import (HERO, MONSTER, HEALTHY, WOUNDED, EXHAUSTED, ANY, ENEMY, ALLY, BOTH, INF,
                        hit, delay, quicken, push, pull, heal, resurrect, maneuver, rotate, flip, arrow, inspire,
-                       teleport, ablaze, fireball, claws, claws_odd, claws_even, void, death, pay_fire, rage_count,
+                       teleport, ablaze, fireball, claws, claws_odd, claws_even, void, death, pay_fire, pay_dodge,
+                       backstab, poison, rage_count,
                        exhausted_count, swarm, slot_action, assist_action, assist_reaction, sec, card)
 
 CARDS = {c.number: c for c in (
@@ -368,4 +369,50 @@ CARDS = {c.number: c for c in (
         sec('C', WOUNDED, [push(2, ENEMY), push(2, ENEMY)], features=('heavy',), damage=[resurrect(ALLY)]),
         sec('D', WOUNDED, [push(2, ENEMY), push(2, ENEMY)], features=('heavy',),
             damage=[heal(ALLY), claws(3, ENEMY)])),
+    # card 46. The Assassin cards (assassin-check.md C1-C20): a hero with no healthy section, A and B wounded, C and D
+    # exhausted (R10). The cost (red swirl) is paid with the dodge of other cards (pay_dodge, R1). Dodge and Skyfall
+    # (the yellow icons) are followed by a mandatory rotate. Colours: delay and quicken pink = ALLY, black = ENEMY.
+    card(46, 'assassin', HERO,
+        sec('A', WOUNDED, [pay_dodge(3, backstab(), backstab(), rotate())], [pay_dodge(1, quicken(2, ALLY))],
+            [maneuver()], dodge=[rotate()]),
+        sec('B', WOUNDED, [pay_dodge(2, backstab())], [pay_dodge(1, poison())], [delay(2, ALLY)]),
+        sec('C', EXHAUSTED, [pay_dodge(2, poison())], [pay_dodge(2, delay(1, ALLY), maneuver())],
+            [quicken(1, ALLY)], skyfall=[rotate()]),
+        sec('D', EXHAUSTED, [pay_dodge(3, flip())], [pay_dodge(2, backstab())], [maneuver(), maneuver()],
+            dodge=[rotate()])),
+    # card 47
+    card(47, 'assassin', HERO,
+        sec('A', WOUNDED, [pay_dodge(2, backstab())], [pay_dodge(1, poison())], [delay(1, ALLY)], dodge=[rotate()]),
+        sec('B', WOUNDED, [pay_dodge(2, poison(), poison())], [pay_dodge(2, backstab())], [delay(1, ALLY)],
+            skyfall=[rotate()]),
+        sec('C', EXHAUSTED, [pay_dodge(4, resurrect(ANY), rotate())], [pay_dodge(3, backstab(), backstab())],
+            [delay(1, ALLY), delay(1, ENEMY)], dodge=[rotate()]),
+        sec('D', EXHAUSTED, [pay_dodge(2, backstab())], [pay_dodge(1, poison())], [maneuver(), delay(1, ALLY)])),
+    # card 48
+    card(48, 'assassin', HERO,
+        sec('A', WOUNDED, [pay_dodge(2, backstab())], [pay_dodge(2, poison())], [delay(1, ENEMY), maneuver()],
+            dodge=[rotate()]),
+        sec('B', WOUNDED, [pay_dodge(3, backstab())], [pay_dodge(1, poison())], [delay(1, ALLY), delay(1, ENEMY)]),
+        sec('C', EXHAUSTED, [pay_dodge(3, teleport(BOTH))], [pay_dodge(2, poison())],
+            [quicken(1, ENEMY), delay(1, ENEMY)], dodge=[rotate()]),
+        sec('D', EXHAUSTED, [pay_dodge(4, resurrect(ANY))], [pay_dodge(2, backstab(), rotate())],
+            [maneuver(), delay(1, ENEMY)], skyfall=[rotate()])),
+    # card 49
+    card(49, 'assassin', HERO,
+        sec('A', WOUNDED, [pay_dodge(2, backstab())], [pay_dodge(1, quicken(2, ALLY), delay(2, ENEMY))],
+            [maneuver(), maneuver()], skyfall=[rotate()]),
+        sec('B', WOUNDED, [pay_dodge(3, delay(2, ALLY), maneuver(), quicken(2, ALLY))],
+            [pay_dodge(1, poison(), rotate())], [delay(1, ENEMY), maneuver()], dodge=[rotate()]),
+        sec('C', EXHAUSTED, [pay_dodge(2, poison(), rotate())], [pay_dodge(1, delay(2, ENEMY))], [maneuver()]),
+        sec('D', EXHAUSTED, [pay_dodge(4, resurrect(ANY), rotate())], [pay_dodge(1, backstab(), rotate())],
+            [delay(1, ALLY)], dodge=[rotate()])),
+    # card 50
+    card(50, 'assassin', HERO,
+        sec('A', WOUNDED, [pay_dodge(2, backstab())], [pay_dodge(2, poison())], [delay(1, ENEMY), maneuver()],
+            dodge=[rotate()]),
+        sec('B', WOUNDED, [pay_dodge(3, poison(), poison())], [pay_dodge(2, backstab(), rotate())],
+            [quicken(1, ENEMY), delay(1, ALLY), rotate()]),
+        sec('C', EXHAUSTED, [pay_dodge(3, flip())], [pay_dodge(1, quicken(2, ALLY))], [maneuver()],
+            skyfall=[rotate()]),
+        sec('D', EXHAUSTED, [pay_dodge(2, backstab())], [pay_dodge(2, poison())], [maneuver()], dodge=[rotate()])),
 )}

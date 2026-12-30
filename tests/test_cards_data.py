@@ -6,8 +6,8 @@ from cardmodel import validate_card
 from test_card_invariants import NEW_PROBLEMS, UNCHECKED
 
 
-def test_the_card_numbers_are_1_to_45():
-    assert sorted(cards.CARDS) == list(range(1, 46))
+def test_the_card_numbers_are_1_to_50():
+    assert sorted(cards.CARDS) == list(range(1, 51))
 
 
 @pytest.mark.parametrize('number', sorted(cards.CARDS))

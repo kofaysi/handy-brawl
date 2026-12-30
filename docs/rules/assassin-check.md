@@ -78,35 +78,35 @@ was settled by the book, the help card or the printed cards, or by an earlier an
 | R20 | p. 37: Wall (p. 39): "Enemy actions cannot move anything over a card with a Wall feature". | n/a. | Task 4 | decided | Skyfall and Wall interact only through the movement: a card that cannot pass the Wall stops before it (Tangled Hair check, R8). |
 | R21 | Webs and Venom (Spider, pp. 23-24) stop the actions of a listed set of icons: "the eight icons of the list on p. 24" (hit, arrow, maneuver, heal, resurrect, fireball, ablaze, claws). Backstab and Poison are not in the list. | `FEATURE_STOPS` in `cardmodel.py` names the actions. | existing | decided | claude: the lists are explicit, so Backstab and Poison are not stopped by Venom (an Assassin deck against the Spider is a stress deck only). The data of the Spider stays as it is. |
 
-## Table C: card data (printed cards v2.5; `cards.py` has no Assassin card yet)
+## Table C: card data (printed cards v2.5; `cards.py` has the Assassin cards since Task 3)
 
 All five cards have the same lives: **A and B wounded, C and D exhausted** (no healthy section, R10). Rows are listed from
 row 1 (the first row below the reaction row; the reaction itself is on the health row). Rows with a cost are written
-`F<n>: actions`. The code column is "none" for every row: the data is written in Task 3. Every section was read at 300
+`F<n>: actions`. The code column was "none" for every row; the data was written in Task 3 (commit "feat: the assassin cards"). Every section was read at 300
 dpi; the lower halves (B, D) from right to left.
 
 | Id | Section | Life | Reaction | Printed rows | Code | Status | Decision |
 |---|---|---|---|---|---|---|---|
-| C1 | 46 A | wounded | dg -> rot | F3: bs, bs (double, `!=`), rot / F1: q2 (A) / man | none | fix | claude: write as printed. |
-| C2 | 46 B | wounded | none | F2: bs / F1: ps / d2 (A) | none | fix | claude: write as printed. |
-| C3 | 46 C | exhausted | sf -> rot | F2: ps / F2: d1 (A), man / q1 (A) | none | fix | claude: write as printed. |
-| C4 | 46 D | exhausted | dg -> rot | F3: flip / F2: bs / man, man | none | fix | claude: write as printed. |
-| C5 | 47 A | wounded | dg -> rot | F2: bs / F1: ps / d1 (A) | none | fix | claude: write as printed. |
-| C6 | 47 B | wounded | sf -> rot | F2: ps, ps / F2: bs / d1 (A) | none | fix | claude: write as printed. |
-| C7 | 47 C | exhausted | dg -> rot | F4: res (any), rot / F3: bs, bs (double) / d1 (A), d1 (E) | none | fix | claude: write as printed. |
-| C8 | 47 D | exhausted | none | F2: bs / F1: ps / man, d1 (A) | none | fix | claude: write as printed. |
-| C9 | 48 A | wounded | dg -> rot | F2: bs / F2: ps / d1 (E), man | none | fix | claude: write as printed. |
-| C10 | 48 B | wounded | none | F3: bs / F1: ps / d1 (A), d1 (E) | none | fix | claude: write as printed. |
-| C11 | 48 C | exhausted | dg -> rot | F3: tp (both) / F2: ps / q1 (E), d1 (E) | none | fix | claude: write as printed. Teleport colours: pink + black = one ally and one enemy. |
-| C12 | 48 D | exhausted | sf -> rot | F4: res (any) / F2: bs, rot / man, d1 (E) | none | fix | claude: write as printed. |
-| C13 | 49 A | wounded | sf -> rot | F2: bs / F1: q2 (A), d2 (E) / man, man | none | fix | claude: write as printed. |
-| C14 | 49 B | wounded | dg -> rot | F3: d2 (A), man, q2 (A) / F1: ps, rot / d1 (E), man | none | fix | claude: write as printed. |
-| C15 | 49 C | exhausted | none | F2: ps, rot / F1: d2 (E) / man | none | fix | claude: write as printed. |
-| C16 | 49 D | exhausted | dg -> rot | F4: res (any), rot / F1: bs, rot / d1 (A) | none | fix | claude: write as printed. |
-| C17 | 50 A | wounded | dg -> rot | F2: bs / F2: ps / d1 (E), man | none | fix | claude: write as printed. |
-| C18 | 50 B | wounded | none | F3: ps, ps / F2: bs, rot / q1 (E), d1 (A), rot | none | fix | claude: write as printed. |
-| C19 | 50 C | exhausted | sf -> rot | F3: flip / F1: q2 (A) / man | none | fix | claude: write as printed. |
-| C20 | 50 D | exhausted | dg -> rot | F2: bs / F2: ps / man | none | fix | claude: write as printed. |
+| C1 | 46 A | wounded | dg -> rot | F3: bs, bs (double, `!=`), rot / F1: q2 (A) / man | as printed | fixed | claude: write as printed. Test `test_the_assassin_cards_match_the_printed_cards`. |
+| C2 | 46 B | wounded | none | F2: bs / F1: ps / d2 (A) | as printed | fixed | claude: write as printed. Test `test_the_assassin_cards_match_the_printed_cards`. |
+| C3 | 46 C | exhausted | sf -> rot | F2: ps / F2: d1 (A), man / q1 (A) | as printed | fixed | claude: write as printed. Test `test_the_assassin_cards_match_the_printed_cards`. |
+| C4 | 46 D | exhausted | dg -> rot | F3: flip / F2: bs / man, man | as printed | fixed | claude: write as printed. Test `test_the_assassin_cards_match_the_printed_cards`. |
+| C5 | 47 A | wounded | dg -> rot | F2: bs / F1: ps / d1 (A) | as printed | fixed | claude: write as printed. Test `test_the_assassin_cards_match_the_printed_cards`. |
+| C6 | 47 B | wounded | sf -> rot | F2: ps, ps / F2: bs / d1 (A) | as printed | fixed | claude: write as printed. Test `test_the_assassin_cards_match_the_printed_cards`. |
+| C7 | 47 C | exhausted | dg -> rot | F4: res (any), rot / F3: bs, bs (double) / d1 (A), d1 (E) | as printed | fixed | claude: write as printed. Test `test_the_assassin_cards_match_the_printed_cards`. |
+| C8 | 47 D | exhausted | none | F2: bs / F1: ps / man, d1 (A) | as printed | fixed | claude: write as printed. Test `test_the_assassin_cards_match_the_printed_cards`. |
+| C9 | 48 A | wounded | dg -> rot | F2: bs / F2: ps / d1 (E), man | as printed | fixed | claude: write as printed. Test `test_the_assassin_cards_match_the_printed_cards`. |
+| C10 | 48 B | wounded | none | F3: bs / F1: ps / d1 (A), d1 (E) | as printed | fixed | claude: write as printed. Test `test_the_assassin_cards_match_the_printed_cards`. |
+| C11 | 48 C | exhausted | dg -> rot | F3: tp (both) / F2: ps / q1 (E), d1 (E) | as printed | fixed | claude: write as printed. Test `test_the_assassin_cards_match_the_printed_cards`. Teleport colours: pink + black = one ally and one enemy. |
+| C12 | 48 D | exhausted | sf -> rot | F4: res (any) / F2: bs, rot / man, d1 (E) | as printed | fixed | claude: write as printed. Test `test_the_assassin_cards_match_the_printed_cards`. |
+| C13 | 49 A | wounded | sf -> rot | F2: bs / F1: q2 (A), d2 (E) / man, man | as printed | fixed | claude: write as printed. Test `test_the_assassin_cards_match_the_printed_cards`. |
+| C14 | 49 B | wounded | dg -> rot | F3: d2 (A), man, q2 (A) / F1: ps, rot / d1 (E), man | as printed | fixed | claude: write as printed. Test `test_the_assassin_cards_match_the_printed_cards`. |
+| C15 | 49 C | exhausted | none | F2: ps, rot / F1: d2 (E) / man | as printed | fixed | claude: write as printed. Test `test_the_assassin_cards_match_the_printed_cards`. |
+| C16 | 49 D | exhausted | dg -> rot | F4: res (any), rot / F1: bs, rot / d1 (A) | as printed | fixed | claude: write as printed. Test `test_the_assassin_cards_match_the_printed_cards`. |
+| C17 | 50 A | wounded | dg -> rot | F2: bs / F2: ps / d1 (E), man | as printed | fixed | claude: write as printed. Test `test_the_assassin_cards_match_the_printed_cards`. |
+| C18 | 50 B | wounded | none | F3: ps, ps / F2: bs, rot / q1 (E), d1 (A), rot | as printed | fixed | claude: write as printed. Test `test_the_assassin_cards_match_the_printed_cards`. |
+| C19 | 50 C | exhausted | sf -> rot | F3: flip / F1: q2 (A) / man | as printed | fixed | claude: write as printed. Test `test_the_assassin_cards_match_the_printed_cards`. |
+| C20 | 50 D | exhausted | dg -> rot | F2: bs / F2: ps / man | as printed | fixed | claude: write as printed. Test `test_the_assassin_cards_match_the_printed_cards`. |
 
 Counts of what is printed: 10 sections have the reaction dodge (46 A, 46 D, 47 A, 47 C, 48 A, 48 C, 49 B, 49 D, 50 A,
 50 D), 5 have Skyfall (46 C, 47 B, 48 D, 49 A, 50 C) and 5 have no reaction (46 B, 47 D, 48 B, 49 C, 50 B). Every row with a
