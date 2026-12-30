@@ -1,7 +1,7 @@
 # Rules check: the Assassin (cards 46-50)
 
-Status: checked and decided, not playable yet (2026-12-30). Task 1 of `docs/superpowers/plans/2026-12-30-assassin-tangled-hair.md`.
-Same format as `verdancy-check.md`. The cards do not exist in `cards.py` yet (`characters.LAST_CARD` is 45).
+Status: checked, decided and implemented; playable (2026-12-30). Task 1 of `docs/superpowers/plans/done/2026-12-30-assassin-tangled-hair.md`.
+Same format as `verdancy-check.md`. The cards are in `cards.py` (`characters.LAST_CARD` is 54).
 
 - `gamerules/Rulebook_-_2.5_-_EN.pdf`: The Assassin pp. 37-38 (Pay the cost and activate, Skyfall, Backstab, Poison).
   Also: Pyromancer pp. 17-21 (Pay the cost, Fireball, Ablaze: the Assassin cost "works exactly the same way"),

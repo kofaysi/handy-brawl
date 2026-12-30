@@ -276,6 +276,7 @@ def test_the_beam_solver_runs_on_the_real_pair(capsys):
 def test_twenty_orders_of_the_real_pair_play_to_the_end():
     _play_real_pair(20)
 
+
 def test_assassin_and_tangled_hair_decks_play_to_the_end():
     """Smoke test: 20 seeded decks of every applicable pairing (the Assassin against each monster set, each hero set
     against the Tangled Hair), every policy, no exception and no stuck game."""
@@ -403,7 +404,8 @@ def test_the_whole_card_set_in_one_deck_plays_its_first_turns():
 
 def test_a_random_deck_with_the_tangled_hair_has_card_51_at_the_bottom():
     # Tangled Hair, p. 40 (Additional setup step): "move the card 51 to the bottom of the deck", section A. The other
-    # cards keep a seeded order; a deck without card 51 is shuffled as before.
+    # cards keep a seeded order (a deck without card 51 is not touched: the baselines and
+    # test_random_deck_hash_default_is_unchanged pin it).
     for index in range(10):
         h = simulate.random_deck_hash(2026, index, ('assassin', 'tangled-hair'))
         assert h.endswith('51A')

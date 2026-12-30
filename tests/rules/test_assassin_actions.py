@@ -487,6 +487,47 @@ def test_skyfall_is_resolved_before_the_trap_of_the_card_moved_over(monkeypatch)
     ])
 
 
+def test_skyfall_stops_a_quicken_too(monkeypatch):
+    # R14, R16: quicken is a stepwise path as well. 46 A: quicken 2 ally; 47 (Skyfall) is at the bottom of
+    # 46 60 61 47. Step 1 passes 61, step 2 passes 60. Skyfall after step 1: 61 damaged (A -> B), 47 rotated to B;
+    # after step 2: 60 damaged.
+    assassin(monkeypatch, 46, A=sec('A', WOUNDED, [quicken(2, ALLY)]))
+    skyfaller(monkeypatch, 47)
+    monster(monkeypatch, 60)
+    monster(monkeypatch, 61)
+    assert outcomes('46A60A61A47A') == sorted([
+        '46A60A61A47A',      # do nothing
+        '46A60A47A61A',      # quicken 1
+        '46A47A60A61A',      # quicken 2
+        '46A60A47B61B',      # Skyfall after 1 step: 61 damaged
+        '46A47B60B61A',      # Skyfall after 2 steps: 60 damaged
+    ])
+
+
+def test_a_wall_ends_the_move_before_skyfall_can_use_the_step_over_it(monkeypatch):
+    # R20 (tangled-hair-check R4): delay 3 of 47 (Skyfall) in 46 47 61 62 60, 62 is a Wall. The step over 61 is made,
+    # the step over the Wall is not: so a plain delay 1, or Skyfall after that one step (61 damaged), nothing else.
+    delayer(monkeypatch, 3)
+    skyfaller(monkeypatch, 47)
+    monster(monkeypatch, 61)
+    monster(monkeypatch, 62, A=sec('A', HEALTHY, features=('wall',)))
+    monster(monkeypatch, 60)
+    assert outcomes('46A47A61A62A60A') == sorted([
+        '46A47A61A62A60A',    # do nothing
+        '46A61A47A62A60A',    # delay 1
+        '46A61B47B62A60A',    # Skyfall after 1 step
+    ])
+
+
+def test_the_top_card_with_skyfall_is_never_stopped_by_it(monkeypatch):
+    # R18, p. 7: a reaction can never be activated on the top card, and the top card is never moved by its own row.
+    # 46 A shows Skyfall and delays 47 over 60: the plain results only, no Skyfall event, 46 does not rotate.
+    assassin(monkeypatch, 46, A=sec('A', WOUNDED, [delay(1, ALLY)], skyfall=[rotate()]))
+    assassin(monkeypatch, 47)
+    monster(monkeypatch, 60)
+    assert outcomes('46A47A60A') == ['46A47A60A', '46A60A47A']
+
+
 def test_the_text_of_the_assassin_actions_and_reactions():
     # the card text of the menu: backstab and poison have no range, Skyfall is shown like the other reactions
     import display
