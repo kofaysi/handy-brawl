@@ -39,15 +39,37 @@
 
 ## Task 1: Look at one replay by hand (read only)
 
-- [ ] **Step 1:** Take one win from `results/pairs-seed2026.json` (for example `warrior,ogre`, first order). Re-solve it with `autosolve.solve_beam(hash, 'shortest', 1000, 60)` (about 0.6 s) and replay `solution.chain` with `game.play(Deck(hash), autosolve.chooser(solution))`. Check `len(result.turns) == solution.turns`.
-- [ ] **Step 2:** Print per turn: `n`, `actor`, `side`, `auto`, the chosen `menu[pick]` actions (`a.plain` and `Event.kind`), `hero`, `monster`. Find out how `delay`, `quicken`, `heal` and `hit` of the printed card show up as event kinds (for example whether a delay is a `move_down` of an enemy card). Write the mapping "printed action -> event kinds" into this plan as a short table.
-- [ ] **Step 3:** Decide the action families of the report from that mapping. If an action cannot be told from the events alone, use the printed section data of the card played (`cards.CARDS[n]`) and say which source each family uses.
+- [x] **Step 1:** Take one win from `results/pairs-seed2026.json` (for example `warrior,ogre`, first order). Re-solve it with `autosolve.solve_beam(hash, 'shortest', 1000, 60)` (about 0.6 s) and replay `solution.chain` with `game.play(Deck(hash), autosolve.chooser(solution))`. Check `len(result.turns) == solution.turns`. *(Done. Note: order 0 of warrior,ogre is `6A8A4A5A2A9A3A1A7A`, a win in 18 turns, hero life 2.0; the replay gives 18 turns, outcome win.)*
+- [x] **Step 2:** Print per turn: `n`, `actor`, `side`, `auto`, the chosen `menu[pick]` actions (`a.plain` and `Event.kind`), `hero`, `monster`. Find out how `delay`, `quicken`, `heal` and `hit` of the printed card show up as event kinds (for example whether a delay is a `move_down` of an enemy card). Write the mapping "printed action -> event kinds" into this plan as a short table. *(Done. Findings below.)*
+- [x] **Step 3:** Decide the action families of the report from that mapping. If an action cannot be told from the events alone, use the printed section data of the card played (`cards.CARDS[n]`) and say which source each family uses. *(Done. Events only; no printed data needed.)*
+
+**Findings of Task 1 (read from a real replay of order 0 of warrior,ogre):**
+
+- A menu entry is a whole outcome deck, not a printed row. `handybrawl._play_top_card` does not keep the row, the hero may skip any action of a row, and the outcomes are merged. A hero menu has 19 to 32 entries, many differing only in which card is targeted (`6<-5`, `5<-4`, ...). So "option by its action list" is far too fine to count. **Option key = the event signature**: the sorted kinds with counts, for example `hit+move_up` or `hit*2+rotate`, with the card positions dropped.
+- The card positions of an event cannot be safely read as a side (a monster hit showed up on a card of the monster side). The families below use **event kinds only** (source: `Event.kind` and `Event.reaction`), plus the life change of the turn for the effect.
+- The hero's menu always starts with a `none` entry ("do nothing"); a `stay` outcome means no action could be played.
+
+| printed action | event kinds (source: events) | family |
+|---|---|---|
+| hit N | `hit` (one event per point of damage) | hit |
+| delay N | `move_down` | delay |
+| quicken N | `move_up` | quicken |
+| push / pull (monster cards) | `move_down` / `move_up` (same kinds, not told apart from delay/quicken) | delay / quicken |
+| heal, resurrect | `revive` | heal |
+| rotate (self) | `rotate`, `reaction` None | rotate |
+| flip | `flip` | rotate/flip |
+| block, dodge, fire, skyfall, assist, damage reactions | `rotate` or `flip` with `reaction` set | reaction |
+| maneuver, teleport | `swap` | swap |
+| do nothing / no action possible | `none` / `stay` | none |
+| void, death | `void`, `death` | other |
+
+The action profile of a hero set (the warrior guess) counts these families over the **hero turns** of the winning lines.
 
 ## Task 2: The replay function
 
-- [ ] **Step 1 (test first):** In `tests/test_cardstudy.py`, a test for `replay(start_hash, chain)` on a small hand-made game (two turns, built like the existing `autosolve` tests). It returns one record per turn with `n`, `actor` (card number and section), `side`, `real_choice` (more than one candidate), `picked`, `options` (the action list of every option), `events` (kinds of the chosen option), `hero`, `monster`. See it fail.
-- [ ] **Step 2:** Implement `replay` in `cardstudy.py` with `game.play` and `autosolve.chooser`; no game logic is copied. The test passes. Also test that the replayed final status equals `Solution.hero`/`monster`.
-- [ ] **Step 3:** Commit (`feat: cardstudy replay of a winning line`).
+- [x] **Step 1 (test first):** In `tests/test_cardstudy.py`, a test for `replay(start_hash, chain)` on a small hand-made game (two turns, built like the existing `autosolve` tests). It returns one record per turn with `n`, `actor` (card number and section), `side`, `real_choice` (more than one candidate), `picked`, `options` (the action list of every option), `events` (kinds of the chosen option), `hero`, `monster`. See it fail. *(Done. Note: failed with ModuleNotFoundError, then passed. Record keys also hold `card`, `section`, `hero_delta`, `monster_delta`; an option is a list of event codes such as `hit`, `move_up`, `rotate:block`.)*
+- [x] **Step 2:** Implement `replay` in `cardstudy.py` with `game.play` and `autosolve.chooser`; no game logic is copied. The test passes. Also test that the replayed final status equals `Solution.hero`/`monster`. *(Done.)*
+- [x] **Step 3:** Commit (`feat: cardstudy replay of a winning line`). *(Done.)*
 
 ## Task 3: The metrics
 
