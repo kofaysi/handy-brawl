@@ -90,8 +90,8 @@ The action profile of a hero set (the warrior guess) counts these families over 
 
 ## Task 5: The report
 
-- [ ] **Step 1:** `format_report` writes, from the JSON only (no search): (a) three matrices (hero rows, monster columns): win rate, median turns, median hero life at the end, with the pairs printed in the book marked, plus row and column means; (b) the action profile per hero set; (c) the per-card table (hero and monster cards) with plays, effect rate, options picked and the suspect flags; (d) the caveat text from the Design section; (e) the thresholds used. Test the formatting on a tiny hand-made result.
-- [ ] **Step 2:** Commit (`feat: cardstudy report`).
+- [x] **Step 1:** `format_report` writes, from the JSON only (no search): (a) three matrices (hero rows, monster columns): win rate, median turns, median hero life at the end, with the pairs printed in the book marked, plus row and column means; (b) the action profile per hero set; (c) the per-card table (hero and monster cards) with plays, effect rate, options picked and the suspect flags; (d) the caveat text from the Design section; (e) the thresholds used. Test the formatting on a tiny hand-made result. *(Done. Note: `format_report(data)` plus `python cardstudy.py --from-json FILE --out REPORT.md` write the report from a stored JSON without a search; the run's wall time is stored in the JSON under `run` and printed when present. The five book pairs are marked `*`; whether the Assassin is printed with the Tangled Hair has not been checked, so that pair is not marked. The suspect lists are headed "open, to discuss". 6 tests failed first, then 21/21 passed. Looked at a real 10-order warrior,ogre report: the warrior uses a delay or quicken in 56.7% of its turns, which already speaks against the guess, but 10 orders prove nothing.)*
+- [x] **Step 2:** Commit (`feat: cardstudy report`). *(Done.)*
 
 ## Task 6: The run (needs the user's OK)
 

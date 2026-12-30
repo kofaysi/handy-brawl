@@ -10,7 +10,9 @@ defence actions look unused. "Not chosen in the line found" does not mean "usele
 """
 
 import argparse
+import json
 import os
+import statistics
 import sys
 import time
 from collections import Counter
@@ -194,7 +196,7 @@ def action_profile(records_by_hero: dict) -> dict:
         n = len(mine)
         names = sorted(set().union(*mine)) if mine else []
         share = {f: sum(f in fs for fs in mine) / n for f in names}
-        for f in ('hit', 'delay', 'quicken', 'heal', 'rotate', 'swap'):
+        for f in ('hit', 'delay', 'quicken', 'heal', 'rotate', 'swap', 'reaction'):
             share.setdefault(f, 0.0)
         out[hero] = {'turns': n, 'share': share,
                      'hit_only': sum(fs - {'rotate', 'none'} == {'hit'} for fs in mine) / n if n else 0.0,
@@ -252,6 +254,152 @@ def to_json_data(result: dict, orders, seed, beam_width, max_depth, objective) -
     return {'parameters': parameters, 'pairs': {f'{h},{m}': per_order for (h, m), per_order in result.items()}}
 
 
+# ---------------------------------------------------------------- the report (from the JSON only, no search)
+
+# The pairs that the book prints, one for each hero set (docs/study/2026-12-30-pairs.md). Whether the Assassin is
+# printed with the Tangled Hair has not been checked, so that pair is not marked.
+BOOK_PAIRS = {('warrior', 'ogre'), ('huntress', 'vampire'), ('pyromancer', 'spider'), ('werewolf', 'demon'),
+              ('beastmaster', 'verdancy')}
+
+CAVEAT = (
+    'The beam search finds wins, it does not prove optimal play, and the objective is the fewest turns, so damage '
+    'is favoured and defence actions (delay, quicken, heal, the reactions) are expected to look unused. "Not chosen '
+    'in the line found" does not mean that a card is useless. Every card is played in rotation, so "never played" '
+    'is not a signal; the signals are the options taken at a real choice and the effect of the plays. A second, '
+    'smaller run with the objective `safest` (hero life) shows whether the defence actions appear when they matter.')
+
+
+def _pct(x: float) -> str:
+    return f'{100 * x:.1f}%'
+
+
+def _matrix(title: str, heroes, monsters, cell, fmt) -> list[str]:
+    """One matrix: `cell(hero, monster)` is a number or None; the pairs of the book get a *."""
+    lines = [f'**{title}**', '', '| Hero \\ Monster | ' + ' | '.join(monsters) + ' | mean |',
+             '|' + '|'.join(['---'] * (len(monsters) + 2)) + '|']
+    cols: dict = {m: [] for m in monsters}
+    everything = []
+    for h in heroes:
+        values, row = [], []
+        for m in monsters:
+            v = cell(h, m)
+            values.append(v)
+            row.append('-' if v is None else fmt(v) + ('*' if (h, m) in BOOK_PAIRS else ''))
+            if v is not None:
+                cols[m].append(v)
+                everything.append(v)
+        present = [v for v in values if v is not None]
+        mean = fmt(statistics.fmean(present)) if present else '-'
+        lines.append(f'| {h} | ' + ' | '.join(row) + f' | {mean} |')
+    col_means = [fmt(statistics.fmean(cols[m])) if cols[m] else '-' for m in monsters]
+    total = fmt(statistics.fmean(everything)) if everything else '-'
+    lines.append('| mean | ' + ' | '.join(col_means) + f' | {total} |')
+    return lines + ['']
+
+
+def format_report(data: dict, min_offered: int = DEAD_OPTION_MIN_OFFERED, dead_min_share: float = DEAD_CARD_MIN_SHARE,
+                  dead_min_plays: int = DEAD_CARD_MIN_PLAYS, carry_factor: float = CARRY_FACTOR) -> str:
+    """The Markdown text of a run (the JSON of to_json_data(), loaded), without a search and without time stamps:
+    the same data gives the same text."""
+    par = data['parameters']
+    by_pair = {tuple(k.split(',')): v for k, v in data['pairs'].items()}
+    heroes = [h for h in pairs.hero_sets() if any(p[0] == h for p in by_pair)]
+    monsters = [m for m in pairs.monster_sets() if any(p[1] == m for p in by_pair)]
+    all_records = [r for per_order in by_pair.values() for o in per_order for r in o['records']]
+    wins = sum(o['outcome'] == 'win' for v in by_pair.values() for o in v)
+    searched = sum(len(v) for v in by_pair.values())
+    errors = sum(o['outcome'] == 'error' for v in by_pair.values() for o in v)
+
+    def of_wins(h, m, key):
+        got = [o[key] for o in by_pair.get((h, m), []) if o['outcome'] == 'win']
+        return statistics.median(got) if got else None
+
+    def rate(h, m):
+        per_order = by_pair.get((h, m))
+        return sum(o['outcome'] == 'win' for o in per_order) / len(per_order) if per_order else None
+
+    lines = ['# Card value study (stage 1: usage in the winning lines)', '',
+             f'{pairs._count(len(by_pair), "pair")}, {par["orders"]} random start orders per pair '
+             f'(seed {par["seed"]}), beam search width {par["beam_width"]}, '
+             f'at most {par["max_depth"]} turns, objective {par["objective"]}. '
+             f'{wins} wins found in {searched} orders' + (f', {errors} orders could not be searched' if errors else '')
+             + '. ' + (f'Wall time: {data["run"]["seconds"]} s on {data["run"]["workers"]} worker(s). '
+                       if 'run' in data else '') + 'The lines of the wins are replayed and counted.', '',
+             '## Caveat', '', CAVEAT, '', '## Pairs', '']
+    lines += _matrix('Win rate (a lower bound)', heroes, monsters, rate, _pct)
+    lines += _matrix('Median turns of the wins', heroes, monsters, lambda h, m: of_wins(h, m, 'turns'),
+                     lambda v: f'{v:.1f}')
+    lines += _matrix('Median hero life at the end of the wins', heroes, monsters,
+                     lambda h, m: of_wins(h, m, 'hero'), lambda v: f'{v:.1f}')
+    lines += ['The pairs marked * are printed in the book (the five of the pair study; whether the Assassin is printed '
+              'with the Tangled Hair has not been checked). The others are "possible in the book".', '']
+
+    by_hero = {h: [r for (hh, _), v in by_pair.items() if hh == h for o in v for r in o['records']] for h in heroes}
+    profile = action_profile(by_hero)
+    lines += ['## Action profile of the hero sets', '',
+              'Share of the hero turns of the winning lines whose option taken has the family '
+              '(events only: delay is a move_down, quicken a move_up, heal a revive). "hit only" is a turn with '
+              'nothing but hits (and the rotation of the card itself); "delay or quicken" is a turn with either.', '',
+              '| Hero | Hero turns | hit | delay | quicken | heal | rotate | swap | reaction | hit only | '
+              'delay or quicken |', '|' + '|'.join(['---'] * 11) + '|']
+    for h in heroes:
+        p = profile[h]
+        if not p['turns']:
+            lines.append(f'| {h} | 0 | ' + ' | '.join(['-'] * 9) + ' |')
+            continue
+        fam = ' | '.join(_pct(p['share'][f]) for f in ('hit', 'delay', 'quicken', 'heal', 'rotate', 'swap', 'reaction'))
+        lines.append(f'| {h} | {p["turns"]} | {fam} | {_pct(p["hit_only"])} | {_pct(p["timing"])} |')
+    lines.append('')
+
+    effect = effect_table(all_records)
+    share = effect_share(effect, factor=carry_factor)
+    dead_cards = dict(dead_card_suspects(effect, dead_min_share, dead_min_plays))
+    options = option_table(all_records)
+    fams = family_table(all_records)
+    dead_options = dead_option_suspects(fams, min_offered)
+    average = {name: 1 / len(numbers) for name, numbers in characters.CHARACTERS.items()}
+
+    lines += ['## Suspects (open, to discuss: none of them is a finding yet)', '', '**Dead options**', '']
+    lines += [f'- card {c} section {sec}: {fam}, offered {n} times, never taken' for (c, sec), fam, n in dead_options] \
+        or ['- none']
+    lines += ['', '**Dead cards**', '']
+    lines += [f'- card {c} ({share[c]["set"]}): {_pct(x)} of its {effect[c]["plays"]} plays without effect'
+              for c, x in dead_cards.items()] or ['- none']
+    lines += ['', '**Cards that carry their set**', '']
+    lines += [f'- card {c} ({s["set"]}): {_pct(s["share"])} of the damage of its set, the average is '
+              f'{_pct(average[s["set"]])}' for c, s in share.items() if s['carrying']] or ['- none']
+
+    lines += ['', '## Cards', '',
+              'Damage dealt: the monster life lost on the plays of a hero card, the hero life lost on the plays of a '
+              'monster card, summed over all the winning lines. Share: its part of the damage of its set.', '',
+              '| Card | Set | Side | Plays | No effect | Damage dealt | Share of set | Flags |',
+              '|---|---|---|---|---|---|---|---|']
+    for c, e in sorted(effect.items()):
+        flags = ', '.join(f for f, on in (('carrying', share[c]['carrying']), ('dead card?', c in dead_cards)) if on)
+        lines.append(f'| {c} | {share[c]["set"]} | {e["side"]} | {e["plays"]} | {_pct(e["no_effect"] / e["plays"])} | '
+                     f'{share[c]["dealt"]:.1f} | {_pct(share[c]["share"])} | {flags} |')
+    lines += ['', '## Options taken at the real choices', '',
+              'For each card and section: the plays, the real choices, and for each action family how many times the '
+              'menu offered an option with it and how many times the option taken had it (taken/offered). '
+              '"Do nothing" is not listed.', '',
+              '| Card | Section | Plays | Real choices | Families taken/offered | Suspects |',
+              '|---|---|---|---|---|---|']
+    suspects = {(key, fam) for key, fam, _ in dead_options}
+    for (c, sec), o in sorted(options.items()):
+        cells = fams.get((c, sec), {})
+        shown = ', '.join(f'{f} {x["picked"]}/{x["offered"]}' for f, x in sorted(cells.items()) if f != 'none')
+        bad = ', '.join(f for f in sorted(cells) if ((c, sec), f) in suspects)
+        lines.append(f'| {c} | {sec} | {o["plays"]} | {o["choices"]} | {shown} | {bad} |')
+
+    lines += ['', '## Thresholds', '',
+              f'- dead option: a family offered at least {min_offered} times at real choices and never taken',
+              f'- dead card: at least {_pct(dead_min_share).replace(".0%", "%")} of its plays without effect, '
+              f'with at least {dead_min_plays} plays',
+              f'- carrying: its share of the damage of its set is at least {carry_factor:.1f} times the average share '
+              'of the set', '']
+    return '\n'.join(lines)
+
+
 def make_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description='Search random start orders of hero and monster sets with the beam '
                                             'search, replay every win and keep the turns of the winning lines.')
@@ -264,6 +412,8 @@ def make_parser() -> argparse.ArgumentParser:
     p.add_argument('--pairs', nargs='+', metavar='HERO,MONSTER',
                    help='the pairs, each written like warrior,ogre (default: every hero set with every monster set)')
     p.add_argument('--json', help='write the result of every order, with its line and turns, to this file')
+    p.add_argument('--out', help='write the report (Markdown) to this file')
+    p.add_argument('--from-json', help='do not search: write the report from this stored JSON file (needs --out)')
     return p
 
 
@@ -279,14 +429,24 @@ def main(argv=None) -> int:
     for option in ('orders', 'beam_width', 'max_depth', 'workers'):
         if getattr(args, option) < 1:
             parser.error(f'--{option.replace("_", "-")} must be at least 1')
+    if args.from_json:
+        if not args.out:
+            parser.error('--from-json needs --out')
+        with open(args.from_json, encoding='utf-8') as f:
+            _write(args.out, format_report(json.load(f)))
+        return 0
     chosen = pairs._parse_pairs(parser, args.pairs)
     started = time.monotonic()
     result = analyse(chosen, args.orders, args.seed, args.beam_width, args.max_depth, args.objective, args.workers,
                      progress=True)
-    print(f'done in {time.monotonic() - started:.0f} s on {args.workers} worker(s)', file=sys.stderr)
+    seconds = round(time.monotonic() - started)
+    print(f'done in {seconds} s on {args.workers} worker(s)', file=sys.stderr)
+    data = to_json_data(result, args.orders, args.seed, args.beam_width, args.max_depth, args.objective)
+    data['run'] = {'seconds': seconds, 'workers': args.workers}
     if args.json:
-        data = to_json_data(result, args.orders, args.seed, args.beam_width, args.max_depth, args.objective)
         _write(args.json, simulate.canonical_json(data) + '\n')
+    if args.out:
+        _write(args.out, format_report(data))
     return 0
 
 

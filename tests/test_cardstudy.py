@@ -203,3 +203,61 @@ def test_analyse_gives_the_same_json_for_one_and_two_workers():
     assert simulate.canonical_json(cardstudy.to_json_data(one, 2, 2026, 1000, 60, 'shortest')) == \
         simulate.canonical_json(cardstudy.to_json_data(two, 2, 2026, 1000, 60, 'shortest'))
     assert one[PAIR_A][0]['hash'] == pairs.order_hash(2026, PAIR_A, 0)
+
+
+# ---------------------------------------------------------------- the report (from the JSON only, no search)
+
+def tiny_result():
+    """The JSON form of a run, by hand: two pairs, 2 orders of the first (a win and a miss), 1 of the second."""
+    win = {'hash': 'x', 'outcome': 'win', 'turns': 3, 'hero': 2.0, 'states': 1, 'chain': [], 'records': [
+        rec(2, 'A', 'hero', [['none'], ['hit', 'move_up'], ['move_down']], 1, monster_delta=-1.0),
+        rec(6, 'A', 'monster', [['hit']], 0, real=False, hero_delta=-0.5),
+        rec(4, 'B', 'hero', [['none'], ['hit']], 1, monster_delta=-1.0),
+        rec(7, 'A', 'monster', [['stay']], 0, real=False),
+    ]}
+    miss = {'hash': 'y', 'outcome': 'no_win', 'turns': None, 'hero': None, 'states': 1, 'chain': [], 'records': []}
+    other = {'hash': 'z', 'outcome': 'win', 'turns': 5, 'hero': 3.0, 'states': 1, 'chain': [], 'records': []}
+    return {'parameters': {'orders': 2, 'seed': 2026, 'beam_width': 1000, 'max_depth': 60, 'objective': 'shortest'},
+            'pairs': {'warrior,ogre': [win, miss], 'huntress,vampire': [other]}}
+
+
+def test_report_has_the_three_matrices_with_book_pairs_and_means():
+    text = cardstudy.format_report(tiny_result())
+    assert '| Hero \\ Monster | ogre | vampire | mean |' in text
+    assert '| warrior | 50.0%* | - | 50.0% |' in text          # win rate: 1 of 2; * = printed in the book
+    assert '| huntress | - | 100.0%* | 100.0% |' in text
+    assert '| mean | 50.0% | 100.0% | 75.0% |' in text
+    assert '| warrior | 3.0* | - | 3.0 |' in text              # median turns of the wins
+    assert '| warrior | 2.0* | - | 2.0 |' in text              # median hero life at the end of the wins
+    assert 'The pairs marked * are printed in the book' in text
+
+
+def test_report_has_the_action_profile_and_the_per_card_table():
+    text = cardstudy.format_report(tiny_result())
+    assert '| warrior | 2 | 100.0% | 0.0% | 50.0% | 0.0% | 0.0% | 0.0% | 0.0% | 50.0% | 50.0% |' in text
+    assert '| 2 | warrior | hero | 1 | 0.0% | 1.0 | 50.0% | carrying |' in text
+    assert '| 6 | ogre | monster | 1 | 0.0% | 0.5 | 100.0% | carrying |' in text
+    assert '| 2 | A | 1 | 1 | delay 0/1, hit 1/1, quicken 1/1 |  |' in text   # no suspect with the real thresholds
+
+
+def test_report_lists_the_suspects_with_the_thresholds_it_is_given():
+    text = cardstudy.format_report(tiny_result(), min_offered=1, dead_min_plays=1)
+    assert '- card 2 section A: delay, offered 1 times, never taken' in text
+    assert '- card 7 (ogre): 100.0% of its 1 plays without effect' in text
+    assert '| 2 | A | 1 | 1 | delay 0/1, hit 1/1, quicken 1/1 | delay |' in text
+    assert '- card 2 (warrior): 50.0% of the damage of its set, the average is 20.0%' in text
+
+
+def test_report_says_what_the_search_cannot_show_and_which_thresholds_it_used():
+    text = cardstudy.format_report(tiny_result())
+    assert 'does not mean that a card is useless' in text
+    assert 'at least 20 times' in text and '90%' in text and '2.0 times' in text
+    assert cardstudy.format_report(tiny_result()) == text       # no time stamps: the same data, the same text
+
+
+def test_main_can_write_the_report_from_a_stored_json(tmp_path):
+    source = tmp_path / 'run.json'
+    source.write_text(simulate.canonical_json(tiny_result()), encoding='utf-8')
+    out = tmp_path / 'report.md'
+    assert cardstudy.main(['--from-json', str(source), '--out', str(out)]) == 0
+    assert out.read_text(encoding='utf-8') == cardstudy.format_report(tiny_result())
