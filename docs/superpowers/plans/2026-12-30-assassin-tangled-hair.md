@@ -60,10 +60,10 @@ Read the Assassin rules (printed pages 37-38 and the Pink reference on pages 45-
 
 Do not assume the Assassin cost can be represented by `pay_fire`, or that Poison and Backstab bypass exactly the same reactions. Decide from the book and tests.
 
-- [ ] Render and read the relevant book/help-card pages and printed cards.
-- [ ] Write Table R and Table C; record errata and doubts.
-- [ ] Commit `docs: rules check of the assassin`.
-- [ ] Ask and record any genuine doubts; commit `docs: decisions for the assassin check`.
+- [x] Render and read the relevant book/help-card pages and printed cards. *(Done. Note: pp. 45-48 hold no Assassin/Tangled Hair reference, only the Ooze's monster Skyfall and the character list; printed cards read at 300 dpi.)*
+- [x] Write Table R and Table C; record errata and doubts. *(Done. Note: `docs/rules/assassin-check.md` / `tangled-hair-check.md`; errata E43-E50.)*
+- [x] Commit `docs: rules check of the assassin`. *(Done. Note: commit 267ff1a.)*
+- [x] Ask and record any genuine doubts; commit `docs: decisions for the assassin check`. *(Done. Note: one doubt, R9 (Skyfall vs block): the user decided the block negates the damage, 2026-12-30.)*
 
 ## Task 2: Check Tangled Hair
 
@@ -75,10 +75,10 @@ Read the Tangled Hair rules (printed pages 39-40 and the Light Brown reference o
 - Card 51 setup, its required starting position/section, the hourglass information, and the actual loss/time condition. Do not treat an icon as a timer rule without checking the book text and examples.
 - Every printed card row, target color, section/life, and mandatory marker.
 
-- [ ] Render and read the relevant book/help-card pages and printed cards.
-- [ ] Write Table R and Table C; record errata and doubts.
-- [ ] Commit `docs: rules check of Tangled Hair`.
-- [ ] Ask and record any genuine doubts; commit `docs: decisions for the Tangled Hair check`.
+- [x] Render and read the relevant book/help-card pages and printed cards. *(Done. Note: pp. 45-48 hold no Assassin/Tangled Hair reference, only the Ooze's monster Skyfall and the character list; printed cards read at 300 dpi.)*
+- [x] Write Table R and Table C; record errata and doubts. *(Done. Note: `docs/rules/assassin-check.md` / `tangled-hair-check.md`; errata E43-E50.)*
+- [x] Commit `docs: rules check of Tangled Hair`. *(Done. Note: commit ca527c1.)*
+- [x] Ask and record any genuine doubts; commit `docs: decisions for the Tangled Hair check`. *(Done. Note: no doubt for the user; the rulings are in the table (R2 partial moves, R12 card 51 counts as exhausted), errata E48-E50; committed together with the Assassin decision.)*
 
 ## Task 3: Assassin mechanics
 
