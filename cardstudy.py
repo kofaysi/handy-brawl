@@ -9,10 +9,19 @@ The beam finds wins, it does not prove optimal play, and the objective is "short
 defence actions look unused. "Not chosen in the line found" does not mean "useless".
 """
 
+from collections import Counter
+
 import autosolve
+import characters
 import deck
 import game
 import handybrawl as hb
+
+# Thresholds of the suspects (proposals, to be corrected by the user; see the plan, Task 3).
+DEAD_OPTION_MIN_OFFERED = 20     # a family offered at least this many times at a real choice and never taken
+DEAD_CARD_MIN_SHARE = 0.9        # a card with at least this share of its plays without effect ...
+DEAD_CARD_MIN_PLAYS = 20         # ... and at least this many plays
+CARRY_FACTOR = 2.0               # a card carries its set when its share of the damage is this many times the average
 
 
 def event_code(event) -> str:
@@ -61,3 +70,124 @@ def replay(start_hash: str, chain) -> list[dict]:
         })
         hero, monster = t['hero'], t['monster']
     return records
+
+
+# ---------------------------------------------------------------- the metrics (they read replay() records only)
+
+def signature(codes) -> str:
+    """The key of an option: its event codes, sorted, with counts: 'hit', 'hit*2', 'hit+move_up'. Card positions are
+    not part of it (a menu entry is a whole deck: the same option targets many cards)."""
+    return '+'.join(c if n == 1 else f'{c}*{n}' for c, n in sorted(Counter(codes).items()))
+
+
+def family_of(code: str) -> str:
+    """The action family of an event code (the table of the plan, Task 1; the source is the event alone)."""
+    if ':' in code:
+        return 'reaction'
+    return {'hit': 'hit', 'move_down': 'delay', 'move_up': 'quicken', 'revive': 'heal', 'rotate': 'rotate',
+            'flip': 'rotate', 'swap': 'swap', 'none': 'none', 'stay': 'none'}.get(code, 'other')
+
+
+def families(codes) -> set[str]:
+    return {family_of(c) for c in codes}
+
+
+def option_table(records) -> dict:
+    """(card, section) -> {'plays', 'choices' (real choices), 'options': signature -> {'offered', 'picked'}}.
+    An option is offered, and counted once per play, at every real choice whose menu holds it."""
+    table: dict = {}
+    for r in records:
+        entry = table.setdefault((r['card'], r['section']), {'plays': 0, 'choices': 0, 'options': {}})
+        entry['plays'] += 1
+        if not r['real_choice']:
+            continue
+        entry['choices'] += 1
+        for sig in {signature(o) for o in r['options']}:
+            entry['options'].setdefault(sig, {'offered': 0, 'picked': 0})['offered'] += 1
+        entry['options'][signature(r['events'])]['picked'] += 1
+    return table
+
+
+def family_table(records) -> dict:
+    """(card, section) -> family -> {'offered', 'picked'}: at the real choices of the card and section, how many
+    menus held an option with the family, and how many times the option taken had it."""
+    table: dict = {}
+    for r in records:
+        if not r['real_choice']:
+            continue
+        entry = table.setdefault((r['card'], r['section']), {})
+        offered = set().union(*(families(o) for o in r['options']))
+        taken = families(r['events'])
+        for fam in offered:
+            cell = entry.setdefault(fam, {'offered': 0, 'picked': 0})
+            cell['offered'] += 1
+            cell['picked'] += fam in taken
+    return table
+
+
+def dead_option_suspects(table: dict, min_offered: int = DEAD_OPTION_MIN_OFFERED) -> list:
+    """[((card, section), family, offered)] for the families offered at least `min_offered` times and never taken.
+    "Do nothing" is not an option of the card, so the family 'none' is skipped."""
+    return [(key, fam, cell['offered'])
+            for key, entry in sorted(table.items())
+            for fam, cell in sorted(entry.items())
+            if fam != 'none' and cell['offered'] >= min_offered and cell['picked'] == 0]
+
+
+def effect_table(records) -> dict:
+    """card -> {'side', 'plays', 'no_effect', 'monster_lost', 'hero_lost'}. A play has no effect when the option
+    taken is "do nothing" or "stay" (or empty) and neither life changed; a rotation alone counts as an effect.
+    The life lost is summed over the plays of the card (a monster card's damage is the hero life lost on its turn)."""
+    table: dict = {}
+    for r in records:
+        e = table.setdefault(r['card'], {'side': r['side'], 'plays': 0, 'no_effect': 0,
+                                         'monster_lost': 0.0, 'hero_lost': 0.0})
+        e['plays'] += 1
+        silent = all(c in ('none', 'stay') for c in r['events'])
+        e['no_effect'] += silent and r['hero_delta'] == 0 and r['monster_delta'] == 0
+        e['monster_lost'] += max(0.0, -r['monster_delta'])
+        e['hero_lost'] += max(0.0, -r['hero_delta'])
+    return table
+
+
+def dead_card_suspects(table: dict, min_share: float = DEAD_CARD_MIN_SHARE,
+                       min_plays: int = DEAD_CARD_MIN_PLAYS) -> list:
+    """[(card, share of its plays without effect)] for the cards with at least `min_plays` plays and `min_share`."""
+    return [(card, e['no_effect'] / e['plays']) for card, e in sorted(table.items())
+            if e['plays'] >= min_plays and e['no_effect'] / e['plays'] >= min_share]
+
+
+def effect_share(table: dict, sets: dict | None = None, factor: float = CARRY_FACTOR) -> dict:
+    """card -> {'set', 'dealt', 'share', 'carrying'}. `dealt` is the damage of the card: the monster life lost on
+    the plays of a hero card, the hero life lost on the plays of a monster card. `share` is its part of the damage
+    of its set (the character: `sets` is name -> card numbers, default characters.CHARACTERS); the card carries the
+    set when its share is at least `factor` times the average share 1/len(set)."""
+    sets = characters.CHARACTERS if sets is None else sets
+    owner = {n: name for name, numbers in sets.items() for n in numbers}
+    dealt = {c: (e['monster_lost'] if e['side'] == 'hero' else e['hero_lost']) for c, e in table.items()}
+    out = {}
+    for card in sorted(table):
+        name = owner[card]
+        total = sum(dealt.get(n, 0.0) for n in sets[name])
+        share = dealt[card] / total if total else 0.0
+        out[card] = {'set': name, 'dealt': dealt[card], 'share': share,
+                     'carrying': bool(total) and dealt[card] * len(sets[name]) >= factor * total}
+    return out
+
+
+def action_profile(records_by_hero: dict) -> dict:
+    """hero set -> {'turns' (hero turns), 'share' (family -> share of those turns whose option taken had it),
+    'hit_only' (turns with nothing but hits, apart from the rotation of the card itself and "do nothing"),
+    'timing' (turns with a delay or a quicken)}. Monster turns are not counted."""
+    out = {}
+    for hero, records in records_by_hero.items():
+        mine = [families(r['events']) for r in records if r['side'] == 'hero']
+        n = len(mine)
+        names = sorted(set().union(*mine)) if mine else []
+        share = {f: sum(f in fs for fs in mine) / n for f in names}
+        for f in ('hit', 'delay', 'quicken', 'heal', 'rotate', 'swap'):
+            share.setdefault(f, 0.0)
+        out[hero] = {'turns': n, 'share': share,
+                     'hit_only': sum(fs - {'rotate', 'none'} == {'hit'} for fs in mine) / n if n else 0.0,
+                     'timing': sum(bool(fs & {'delay', 'quicken'}) for fs in mine) / n if n else 0.0}
+    return out

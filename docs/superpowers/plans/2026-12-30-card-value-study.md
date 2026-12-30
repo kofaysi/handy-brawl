@@ -73,13 +73,13 @@ The action profile of a hero set (the warrior guess) counts these families over 
 
 ## Task 3: The metrics
 
-- [ ] **Step 1 (test first):** Hand-built turn records (no engine) and hand-written expected counts for:
+- [x] **Step 1 (test first):** Hand-built turn records (no engine) and hand-written expected counts for:
   - `option_table(records)`: per `(card number, section)`: plays, real choices, and for each distinct option (by its action list) how often it was picked and offered.
   - `effect_table(records)`: per card: plays, plays with no event and no life change, monster life lost on its plays, hero life lost on its plays (hero life lost on a monster card's turn is the damage of that card).
   - `action_profile(records_by_hero)`: share of chosen action families per hero set.
   - `dead_option_suspects` / `dead_card_suspects` / `effect_share`, with the thresholds as named constants at the top of the file. Proposal, for the user to correct: an option offered at least 20 times and picked 0 times in all wins is a dead-option suspect; a card with at least 90% of plays without effect is a dead-card suspect; a card is "carrying" when its share of the monster life lost is at least twice the average share of its set.
-- [ ] **Step 2:** Implement; tests pass; ruff clean.
-- [ ] **Step 3:** Commit (`feat: cardstudy usage metrics`).
+- [x] **Step 2:** Implement; tests pass; ruff clean. *(Done. Note: 9 new tests failed first. Rulings: the dead-option suspect works on action families (`family_table`), not raw signatures, see Task 1 findings; `family_of`/`signature` are the helpers; `action_profile` counts the share of hero turns that have each family and adds `hit_only` and `timing`. A play has "no effect" when the option taken is do-nothing/stay and no life changed; a lone rotation counts as an effect.)*
+- [x] **Step 3:** Commit (`feat: cardstudy usage metrics`).
 
 ## Task 4: The runner
 
