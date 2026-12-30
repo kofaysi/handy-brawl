@@ -62,6 +62,9 @@ FEATURE_STOPS = {'webs': POSITION_ACTIONS, 'venom': ROTATION_ACTIONS}
 REACTIONS = ('shield', 'dodge', 'fire', 'damage', 'slot', 'assist', 'skyfall')
 ASSIST_REACTIONS = ('shield', 'dodge')   # what a reaction placeholder may become (p. 32): a block or a dodge
 PROPS = ('rage',)
+# The conditional rows (red background): a hypnotized card never plays them (the Pied Piper, p. 41). The costs (pay
+# fire, pay dodge) and the assists are not conditions in this sense.
+CONDITIONS = frozenset({'exhausted', 'rage', 'swarm'})
 
 
 class Action(NamedTuple):
@@ -132,6 +135,7 @@ ACTION_SPECS = {s.name: s for s in (
     _spec('claws', 'int inf parity', (ENEMY,)),
     _spec('void', 'any', (ENEMY,)),
     _spec('death', 'all', (ENEMY,)),
+    _spec('hypnosis', 'any', (ENEMY,)),   # the Pied Piper (p. 41): like inspire, but an exhausted enemy of any distance
     _spec('pay fire', 'int', nested=True),
     _spec('pay dodge', 'int', nested=True),
     _spec('rage', 'int', nested=True),
@@ -171,6 +175,7 @@ def claws_odd(): return Action('claws', ODD, ENEMY)     # Claws I (Verdancy, p. 
 def claws_even(): return Action('claws', EVEN, ENEMY)   # Claws II: the even places behind the card
 def void(): return Action('void', ANYWHERE, ENEMY)
 def death(): return Action('death', ALL, ENEMY)
+def hypnosis(): return Action('hypnosis', ANYWHERE, ENEMY)  # the Pied Piper (p. 41): an exhausted enemy acts
 
 
 # the conditions: an amount and the actions that follow

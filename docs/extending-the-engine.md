@@ -132,6 +132,14 @@ card pays first (event marked `assist`), then the action is played as an action 
 Inside a turn two decks with the same cards but other animal cards used are two decks (`get_unique_items` keys on
 the hash and `assisted`); only the menu of a turn merges them (`_unique_cards`).
 
+Hypnosis of the Pied Piper (book p. 41, `docs/rules/pied-piper-check.md` R6-R8) is Inspire with an enemy: the action
+`hypnosis_deck` lets the player choose any exhausted, targetable enemy card; `_activate_tail` (shared with
+`inspire_deck`) plays it as the top card of a tail. For that activation the tail **lends** the card the faction of the
+Piper: `Deck.lent` (read by `Deck.faction(0)`, so by `is_ally` and `same_faction`; copied by `make_copy`, never kept in the
+decks that come back), so the Piper cards are its allies and every other card its enemy. While `Deck.lent` is set
+`_play_top_card` skips the conditional rows (`cardmodel.CONDITIONS`: exhausted, rage, swarm). A new condition must be
+added to that set.
+
 The reactions of a card are offered by one function, `handybrawl.reaction_results(d, i, kind)` (`kind` `shield`,
 `dodge` or `fire`): every call site (hit, push and pull, arrow, claws, trap, fireball and ablaze, the fire cost) asks it
 and decides itself when the reaction may be used and whether it is a must. A new reaction source goes there. The

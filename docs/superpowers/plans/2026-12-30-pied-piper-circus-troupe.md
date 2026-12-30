@@ -100,11 +100,11 @@ Read the Circus Troupe rules (printed page 43), its help card, and every referen
 - Produces: `hypnosis_deck(d: Deck, a: Action, actor: int) -> list[Deck]`: one deck for every legal exhausted enemy card, with that card's row played as an ally of the Piper, conditional rows skipped. A handler `hypnosis` in `handybrawl.py`, a `ACTION_SPECS` entry in `cardmodel.py`, menu text in `display.py` and `play_a_game.py`.
 - Consumes: `inspire_deck`, `Deck.faction`/`is_ally` (Task 10 of the remaining-characters plan), the tail/`Deck.above` helpers.
 
-- [ ] **Step 1: Failing tests**, by hand from the book (made-up cards through `monkeypatch`): only an exhausted enemy can be hypnotized; the hypnotized card hits the Piper's enemies and not the Piper cards; conditional rows of a hypnotized vampire/demon/Circus Troupe card are skipped; after the row the card is an enemy again; an exhausted card keeps its exhausted section unless its row changes it; the cards above the hypnotized card are handled as for Inspire; the hypnotized card's own reactions (block) behave as decided in Task 1; Rats and other monsters are enemies of each other (a hypnotized card does not target the Rats as an ally by mistake).
-- [ ] **Step 2: Run, expect FAIL for the intended reason.**
-- [ ] **Step 3: Implement** the smallest change that passes. Update the menu text and the extension note.
-- [ ] **Step 4: Run the new tests and the fast gate.** Cards 1-54: baselines and goldens unchanged, deterministic menu order.
-- [ ] **Step 5: Commit** `feat: the Pied Piper hypnosis`, updating the Table R statuses in the same commit.
+- [x] **Step 1: Failing tests**, by hand from the book (made-up cards through `monkeypatch`): only an exhausted enemy can be hypnotized; the hypnotized card hits the Piper's enemies and not the Piper cards; conditional rows of a hypnotized vampire/demon/Circus Troupe card are skipped; after the row the card is an enemy again; an exhausted card keeps its exhausted section unless its row changes it; the cards above the hypnotized card are handled as for Inspire; the hypnotized card's own reactions (block) behave as decided in Task 1; Rats and other monsters are enemies of each other (a hypnotized card does not target the Rats as an ally by mistake).
+- [x] **Step 2: Run, expect FAIL for the intended reason.** *(Done. Note: 11 of 12 failed with NotImplementedError (no handler); the faction unit test passed once `Deck.lent` existed.)*
+- [x] **Step 3: Implement** the smallest change that passes. Update the menu text and the extension note. *(Done. Note: `hypnosis_deck(d, actor)` (the action carries no number), `_activate_tail` shared with `inspire_deck`, `Deck.lent`, `cardmodel.CONDITIONS`; two consecutive hypnosis actions are not tested: no printed row has two. Faction of the Rats comes with Task 6.)*
+- [x] **Step 4: Run the new tests and the fast gate.** Cards 1-54: baselines and goldens unchanged, deterministic menu order. *(Done. Note: 822 passed, ruff clean, compare --check and --replay and simulate --verify exit 0.)*
+- [x] **Step 5: Commit** `feat: the Pied Piper hypnosis`, updating the Table R statuses in the same commit. *(Done. Note: see the git log.)*
 
 ## Task 4: Modifier reactions
 

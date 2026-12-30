@@ -107,6 +107,8 @@ def action_text(action):
             return name
         if name == 'poison':  # any wounded card in the deck (p. 38)
             return name
+        if name == 'hypnosis':  # an exhausted enemy card of the player's choice acts for the hero (p. 41)
+            return 'hypnosis (an exhausted enemy)'
         if name == 'claws' and rng in ('odd', 'even'):  # Claws I / II (Verdancy, p. 34): places, not a range
             places = {'odd': 'I (odd places)', 'even': 'II (even places)'}[rng]
             return f'claws {places} {target}' if target else f'claws {places}'

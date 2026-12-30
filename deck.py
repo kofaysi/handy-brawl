@@ -180,6 +180,12 @@ class Deck:
         # card: make_copy() keeps it, an inspired tail gets it and gives it back (handybrawl._tail, inspire_deck),
         # game.play clears it when the top card goes to the bottom. Not part of the hash or of ==.
         self.assisted: tuple[int, ...] = ()
+        # The faction that the top card of this deck has for the moment (the Pied Piper, book p. 41, pied-piper-check.md
+        # R7): a hypnotized card is an ally of the Piper's set while it activates its row, so the deck of its activation
+        # (handybrawl._tail) lends it that faction. faction() and so is_ally() read it for the place 0 only.
+        # make_copy() keeps it inside the activation; the decks after it are made from the deck before. Not part of
+        # the hash or of ==.
+        self.lent: str | None = None
 
     def __eq__(self, other):
         # use 'is' to compare for identity of two deck objects
@@ -238,6 +244,8 @@ class Deck:
 
     def faction(self, i=0):
         """The set of the i-th card (faction_of): 'hero', 'monster', 'werewolf-hero' or 'werewolf-monster'."""
+        if i == 0 and self.lent is not None:
+            return self.lent
         number, face = self.cards[i]
         return faction_of(number, face)
 
@@ -252,9 +260,7 @@ class Deck:
 
     def same_faction(self, i, j):
         """True if the i-th and the j-th card are of the same set, i.e. allies of each other."""
-        number_i, face_i = self.cards[i]
-        number_j, face_j = self.cards[j]
-        return faction_of(number_i, face_i) == faction_of(number_j, face_j)
+        return self.faction(i) == self.faction(j)
 
     def is_invulnerable(self, i):
         """True if the i-th card shows the feature Invulnerability (book p. 16)."""

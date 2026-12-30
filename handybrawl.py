@@ -17,7 +17,7 @@ It has no terminal display code and needs no colorama; colours and symbols live 
 import itertools
 from dataclasses import replace
 
-from cardmodel import ASSIST_COSTS, ASSIST_REACTIONS
+from cardmodel import ASSIST_COSTS, ASSIST_REACTIONS, CONDITIONS
 from cards import CARDS
 from registry import handler, play_action
 import deck
@@ -285,6 +285,7 @@ def make_copy(d):
     d_new.paid = d.paid    # the cards that paid the fire cost of this row (see pay_fire_deck)
     d_new.reacting = d.reacting  # the cards whose on-damage row is running (see damage_card)
     d_new.assisted = d.assisted  # the animal cards that have assisted in this turn (see slot_action_deck)
+    d_new.lent = d.lent    # the faction that the hypnotized top card has during its activation (hypnosis_deck)
     if d.dead:
         d_new.set_dead()
     return d_new
@@ -968,17 +969,51 @@ def inspire_deck(d, t='enemy'):
         if (t == 'ally' and d.is_ally(i)) or \
                 (t == 'enemy' and not d.is_ally(i)) or \
                 t == 'any':
-            for d_new_i in play_card(_tail(d, i)):
-                d_new = make_next(d)
-                d_new.set_cards([[card[0], card[1]] for card in d.cards[:i]] + d_new_i.cards)
-                if d_new_i.dead:   # Death in a nested activation ends the game (p. 29)
-                    d_new.set_dead()
-                d_new.assisted = d_new_i.assisted   # an animal card that assisted the inspired card stays used (R14)
-                d_new.actions = [_shift_event(event, i) for event in d_new_i.actions]
-                if deck_changed(d, d_new, 0):
-                    ds_new.append(d_new)
+            ds_new.extend(_activate_tail(d, i))
             if is_monster_turn:
                 return ds_new
+    return ds_new
+
+
+def _activate_tail(d, i, lent=None):
+    """
+    The decks after the card i of d has acted as if it were the top card of the deck (the cards above it do not exist,
+    the ranges are counted from its place): the activation of an inspired or a hypnotized card. `lent` is the faction
+    that the card has during the activation (Deck.lent); the decks that are returned do not keep it. Only the decks that
+    differ from d are returned.
+    """
+    ds_new = []
+    tail = _tail(d, i)
+    tail.lent = lent
+    for d_new_i in play_card(tail):
+        d_new = make_next(d)
+        d_new.set_cards([[card[0], card[1]] for card in d.cards[:i]] + d_new_i.cards)
+        if d_new_i.dead:   # Death in a nested activation ends the game (p. 29)
+            d_new.set_dead()
+        d_new.assisted = d_new_i.assisted   # an animal card that assisted the inspired card stays used (R14)
+        d_new.actions = [_shift_event(event, i) for event in d_new_i.actions]
+        if deck_changed(d, d_new, 0):
+            ds_new.append(d_new)
+    return ds_new
+
+
+def hypnosis_deck(d, actor=0):
+    """
+    The Pied Piper's Hypnosis (book p. 41, pied-piper-check.md R6-R8): the player chooses any exhausted enemy card of
+    the deck; it activates its own row as if it were the top card (as Inspire does) and, for that activation only,
+    treats the cards of the actor's set as allies and every other card as an enemy (Deck.lent). The conditional rows
+    of the card are skipped (see _play_top_card). An invulnerable card cannot be targeted (p. 16).
+
+    :param d: the current deck
+    :param actor: the place of the card that acts (the Piper)
+    :return: the new decks
+    """
+    ds_new = []
+    faction = d.faction(actor)
+    for i in range(actor + 1, len(d)):
+        if d.same_faction(i, actor) or d.section(i).life != 'exhausted' or d.is_invulnerable(i):
+            continue
+        ds_new.extend(_activate_tail(d, i, lent=faction))
     return ds_new
 
 
@@ -1290,6 +1325,9 @@ def _play_top_card(d):
 
     # the swarm row of a card on top is never activated (p. 24); nor is an assist row of an animal card (p. 32, user D4)
     rows = [row for row in d.section().rows if not (row and row[0].name in ('swarm', 'assist action'))]
+    if d.lent is not None:
+        # a hypnotized card never plays a conditional row (the Pied Piper, p. 41)
+        rows = [row for row in rows if not (row and row[0].name in CONDITIONS)]
     for i, row in enumerate(rows):
         if is_hero:
             # the hero may skip any action of the row, but not the rotate (book p. 3)
@@ -1831,6 +1869,11 @@ def _play_maneuver(d, a, actor):
 @handler('inspire')
 def _play_inspire(d, a, actor):
     return inspire_deck(d, t=a.target)
+
+
+@handler('hypnosis')
+def _play_hypnosis(d, a, actor):
+    return hypnosis_deck(d, actor)  # an exhausted enemy acts for the Piper (p. 41)
 
 
 @handler('teleport')
