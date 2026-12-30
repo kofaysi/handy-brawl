@@ -1,4 +1,6 @@
 """Guards: simulate.py gives the same result for the same seed, whatever the process or the run size."""
+import re
+
 import pytest
 
 import characters as characters_module
@@ -372,3 +374,13 @@ def test_the_whole_card_set_in_one_deck_plays_its_first_turns():
         for policy in simulate.POLICIES:
             game = simulate.run(2026, 1, policy, 3, hashes=[h], progress=False)[0]
             assert game['outcome'] in ('win', 'loss', 'stuck', 'max_turns'), (policy, h, game)
+
+
+def test_a_random_deck_with_the_tangled_hair_has_card_51_at_the_bottom():
+    # Tangled Hair, p. 40 (Additional setup step): "move the card 51 to the bottom of the deck", section A. The other
+    # cards keep a seeded order; a deck without card 51 is shuffled as before.
+    for index in range(10):
+        h = simulate.random_deck_hash(2026, index, ('assassin', 'tangled-hair'))
+        assert h.endswith('51A')
+        assert sorted(int(n) for n in re.findall(r'(\d+)A', h)) == [46, 47, 48, 49, 50, 51, 52, 53, 54]
+    assert len({simulate.random_deck_hash(2026, i, ('assassin', 'tangled-hair')) for i in range(10)}) > 1

@@ -415,4 +415,31 @@ CARDS = {c.number: c for c in (
         sec('C', EXHAUSTED, [pay_dodge(3, flip())], [pay_dodge(1, quicken(2, ALLY))], [maneuver()],
             skyfall=[rotate()]),
         sec('D', EXHAUSTED, [pay_dodge(2, backstab())], [pay_dodge(2, poison())], [maneuver()], dodge=[rotate()])),
+    # card 51. The Tangled Hair cards (tangled-hair-check.md C1-C16). 51 is exhausted (white hearts) on all four
+    # sections, Invulnerable and a Wall (E49); the sections are the timer A -> B -> D -> C: pull and rotate, heal and
+    # flip (a mandatory row, p. 39: it is the only row, so a plain row is the same), push and pull and rotate, Death.
+    # A bare block (shield=[]) negates the damage and does nothing after it.
+    card(51, 'tangled-hair', MONSTER,
+        sec('A', EXHAUSTED, [pull(INF, ALLY), rotate()], features=('invulnerability', 'wall')),
+        sec('B', EXHAUSTED, [heal(ALLY), flip()], features=('invulnerability', 'wall'), shield=[]),
+        sec('C', EXHAUSTED, [death()], features=('invulnerability', 'wall')),
+        sec('D', EXHAUSTED, [push(INF, ENEMY), pull(INF, ALLY), rotate()], features=('invulnerability', 'wall'),
+            shield=[])),
+    # cards 52-54: A, B healthy, C exhausted, D wounded; the block rotates (A, D) or flips (B) the card; the mandatory
+    # rows (rotate, flip) are plain rows, they are the only row of their section
+    card(52, 'tangled-hair', MONSTER,
+        sec('A', HEALTHY, features=('heavy',), shield=[rotate()]),
+        sec('B', HEALTHY, [rotate()], shield=[flip()]),
+        sec('C', EXHAUSTED),
+        sec('D', WOUNDED, [flip()], features=('heavy',), shield=[rotate()])),
+    card(53, 'tangled-hair', MONSTER,
+        sec('A', HEALTHY, features=('heavy',), shield=[rotate()]),
+        sec('B', HEALTHY, shield=[flip()]),
+        sec('C', EXHAUSTED, [rotate()]),
+        sec('D', WOUNDED, [flip()], features=('heavy',), shield=[rotate()])),
+    card(54, 'tangled-hair', MONSTER,
+        sec('A', HEALTHY, shield=[rotate()]),
+        sec('B', HEALTHY, [rotate()], features=('heavy',), shield=[flip()]),
+        sec('C', EXHAUSTED, [rotate()]),
+        sec('D', WOUNDED, shield=[rotate()])),
 )}

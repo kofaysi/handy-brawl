@@ -65,6 +65,10 @@ that paid, for `fireball`, `ablaze` and `backstab`.
 4. A feature that protects a card (Invulnerability): read it through `d.can_be_targeted(i)` in every function that
    picks a target (hit, arrow, delay, quicken, push, pull, teleport) and through `d.is_invulnerable(i)` where damage
    comes without a target (the trap). Area damage (Ablaze, Fireball) must skip invulnerable cards (book p. 16).
+5. A feature that limits a move (the Wall of the Tangled Hair, book p. 39): the check is in `_move_over_traps`, the one place
+   where delay, quicken, push and pull move a card step by step (the enemy of the Wall card is the one that is not an ally of
+   the top card). A swap (teleport) and the end-of-turn move never go through it, which is the exemption that the book
+   asks for.
 
 ## A new section property (like rage)
 

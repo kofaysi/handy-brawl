@@ -49,6 +49,7 @@ import characters as characters_module
 import handybrawl as hb
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+TANGLED_HAIR_CARD = 51  # the timer card of the Tangled Hair: a real game starts with it on the bottom, section A
 CARD_NUMBERS = list(range(1, 10))  # the warrior (1-5) and the ogre (6-9): the default characters
 DEFAULT_CHARACTERS = ('warrior', 'ogre')
 POLICIES = ('first', 'last', 'active', 'random')
@@ -60,7 +61,8 @@ FORMAT_VERSION = 1
 def random_deck_hash(seed, index, characters=DEFAULT_CHARACTERS, per_character=None):
     """
     The start deck number `index` of the run `seed`: a seeded shuffle of the cards of the characters (by default
-    the warrior and the ogre: the cards 1-9), all in section A. The characters are not checked here.
+    the warrior and the ogre: the cards 1-9), all in section A; card 51 (Tangled Hair), if it is there, is put at the
+    bottom after the shuffle (book p. 40). The characters are not checked here.
 
     `per_character` (default None: all of their cards) takes only that many cards of every character, seeded too.
     The number of outcomes of one turn grows with a power of the deck size, so a deck with the cards of all the
@@ -75,6 +77,9 @@ def random_deck_hash(seed, index, characters=DEFAULT_CHARACTERS, per_character=N
     else:
         numbers = [n for c in cards_of for n in rng.sample(c, min(per_character, len(c)))]
     rng.shuffle(numbers)
+    if TANGLED_HAIR_CARD in numbers:   # Tangled Hair, p. 40: after the shuffle card 51 goes to the bottom of the deck
+        numbers.remove(TANGLED_HAIR_CARD)
+        numbers.append(TANGLED_HAIR_CARD)
     return ''.join(f'{n}A' for n in numbers)
 
 

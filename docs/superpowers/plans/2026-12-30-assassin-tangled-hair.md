@@ -116,6 +116,8 @@ Implement only mechanics confirmed by Task 2. Add hand-built tests first (made-u
 
 Keep related changes surgical, update the check table, and preserve behavior for cards 1-45 unless separately approved.
 
+- [x] Task 4 steps 1-4 done, with tests first. *(Done. Note: Wall in `_move_over_traps` (feature `wall`, actor = top card; teleport and end-of-turn move exempt); mandatory-row tests (no new mechanism, E10); `simulate.random_deck_hash` puts 51 last; death on 51 C, 51 counts as exhausted (E49); data for 51-54 with the card name `tangled-hair`; the flip of a block is marked as the block; tests in `tests/rules/test_tangled_hair_actions.py`; `docs/rules/tangled-hair-check.md` statuses updated. `inspire` of 51 by a werewolf left unchanged (it would change play of cards 1-45).)*
+
 ## Task 5: Register and close both sets
 
 - [ ] Add both sets to `characters.IMPLEMENTED` only after their rule and card checks are complete.

@@ -38,6 +38,7 @@ card_colours = dict(warrior=Fore.BLUE,
                     beastmaster=Fore.YELLOW,   # the brown border of her cards
                     verdancy=Fore.CYAN,
                     assassin=Fore.MAGENTA)   # the pink border of her cards
+card_colours['tangled-hair'] = Fore.LIGHTRED_EX   # the light brown border of her cards (a name with a hyphen)
 
 card_status_symbols = dict(healthy='◼', wounded='⬓', exhausted='◻')
 

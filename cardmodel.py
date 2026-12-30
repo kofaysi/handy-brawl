@@ -47,7 +47,7 @@ ANYWHERE = 'any'  # the range of heal, maneuver, inspire...
 FREE = 'free'
 ASSIST_COSTS = (FREE, 'rotate', 'flip')
 
-FEATURES = ('heavy', 'venom', 'webs', 'trap', 'invulnerability')
+FEATURES = ('heavy', 'venom', 'webs', 'trap', 'invulnerability', 'wall')
 
 # The actions that a feature on the card behind a hero top card stops (see registry.is_stopped).
 # Rulebook 2.5, pp. 23-24 (errata E2): Webs stops the actions that change the POSITION of other cards, Venom those

@@ -68,6 +68,10 @@ def _move_over_traps(d, i, steps):
     A moved card that shows Skyfall (the Assassin, p. 37, assassin-check.md R13-R19) may stop after any step, also
     when an ally (delay, quicken) or an enemy (push, pull) moves it: see _skyfall_stops. That ends the move there,
     as the heavy stop does: the rest of the steps is lost.
+    A card that shows a Wall (Tangled Hair, p. 39, tangled-hair-check.md R1-R2, E50) cannot be passed by a card that an
+    enemy of the Wall card moves: the actor is the top card of the deck d (as for the target of delay and pull). The
+    step onto the other side of the Wall is not made, so a move "up to X" ends in front of it and a move that has
+    to go the whole way gives no result. Teleport does not come here (a swap), nor does the end-of-turn move.
 
     The move is recorded as one move event per piece between two traps, so a move that passes no trap has
     exactly the one event of move_card(d, i, j).
@@ -84,6 +88,8 @@ def _move_over_traps(d, i, steps):
         nxt = pos + direction
         ends, going_on = [], []
         for seg, start in states:
+            if 'wall' in seg.section(nxt).features and not seg.same_faction(nxt, 0):
+                continue   # the Wall of an enemy of the actor is in the way: this step is not made
             moved = move_card(seg, start, nxt)
             if 'skyfall' in seg.section(start).reactions and seg.cards[start][0] not in seg.reacting:
                 # the card moved over is now at the place before the moved card (nxt - direction)
@@ -389,16 +395,17 @@ def move_card(d, i, j):
 
 def _mark_reaction(decks, kind):
     """
-    Mark the rotation events in the actions of the decks made by a reaction (block or dodge) of a card:
+    Mark the rotation and flip events in the actions of the decks made by a reaction (block or dodge) of a card:
     the event gets `reaction=kind`, so the menu can tell it from a rotation that an action made
-    (the huntress maneuver has the same text).
+    (the huntress maneuver has the same text). The block of the Tangled Hair flips the card (p. 40, R9).
     The decks come from a fresh play_action() (make_next() starts with `actions = []`), so their actions are only
     the ones of the reaction: a rotation that an earlier action made (the huntress maneuver) is never in the list.
     Keep it so when a reaction can start a chain of actions: then mark only the reaction's own rotation.
     A rotation that is marked already (the cost of an assist, 'assist') keeps its mark.
     """
     for d in decks:
-        d.actions = [replace(a, reaction=kind) if a.kind == 'rotate' and a.reaction is None else a for a in d.actions]
+        d.actions = [replace(a, reaction=kind) if a.kind in ('rotate', 'flip') and a.reaction is None else a
+                     for a in d.actions]
     return decks
 
 
