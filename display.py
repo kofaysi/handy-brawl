@@ -102,7 +102,7 @@ def action_text(action):
             return f'assist{cost} -> ' + {'shield': 'block'}.get(target, str(target))
         if name in ('void', 'death'):  # no range and no target to choose: the closest enemy / the game (p. 29)
             return name
-        if name in ('fireball', 'ablaze', 'backstab'):  # no range or target to choose: the paid cards decide (pp. 19-20)
+        if name in ('fireball', 'ablaze', 'backstab'):  # no range or target to choose: the paid cards decide (p. 19)
             return name
         if name == 'poison':  # any wounded card in the deck (p. 38)
             return name
