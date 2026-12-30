@@ -27,7 +27,8 @@
         "titleBar.activeBackground": "#4e6629",
         "titleBar.activeForeground": "#e7e7e7",
         "titleBar.inactiveBackground": "#4e662999",
-        "titleBar.inactiveForeground": "#e7e7e799"
+        "titleBar.inactiveForeground": "#e7e7e799",
+        "modernActivityBarItem.activeForeground": "#e7e7e7"
     },
     "peacock.color": "#4e6629"
 }
