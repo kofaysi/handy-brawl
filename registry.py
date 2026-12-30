@@ -13,9 +13,10 @@ play_action() finds the handler of an action by its name. The handlers of the en
 in the section "the action table". An action without a handler is refused with a readable message.
 How to add an action: docs/extending-the-engine.md.
 """
+from contextlib import contextmanager
 from typing import TYPE_CHECKING, Callable
 
-from cardmodel import FEATURE_STOPS, Action
+from cardmodel import FEATURE_STOPS, MODIFIABLE_ACTIONS, Action
 
 if TYPE_CHECKING:
     from deck import Deck
@@ -35,6 +36,24 @@ def handler(*names: str):
             HANDLERS[name] = fn
         return fn
     return register
+
+
+# The modifier reactions of the Pied Piper (book p. 42): handybrawl sets `modifier_hook` to a function
+# (deck, action, actor) -> [(deck, action)], the ways to play the action with the modifiers used (the unmodified way
+# first). A monster chooses its row by the printed numbers: `modifiers_off()` turns the offer off while it does.
+modifier_hook: 'Callable | None' = None
+_modifiers_off = 0
+
+
+@contextmanager
+def modifiers_off():
+    """No modifier is offered inside this block (a monster chooses its row by the printed numbers, p. 42)."""
+    global _modifiers_off
+    _modifiers_off += 1
+    try:
+        yield
+    finally:
+        _modifiers_off -= 1
 
 
 # the names of all stopped actions: one set lookup is the whole cost of the gate for any other action
@@ -82,4 +101,16 @@ def play_action(deck: 'Deck', action: Action, actor: int = 0) -> list:
         raise NotImplementedError(f'The action {action.name!r} is not implemented yet.')
     if action.name in _STOPPABLE and is_stopped(deck, action.name):
         return []
+    if action.name in MODIFIABLE_ACTIONS and modifier_hook is not None and not _modifiers_off:
+        options = modifier_hook(deck, action, actor)
+        if len(options) > 1:
+            results = []
+            for deck_i, action_i in options:
+                played = fn(deck_i, action_i, actor)
+                results.extend(played)
+                if not played and deck_i is not deck and deck.side(actor) == 'monster':
+                    # a monster action that now does nothing (the modifiers took its range away): the deck with the
+                    # modifiers used is a result; an action of a hero without a target is skipped as always
+                    results.append(deck_i)
+            return results
     return fn(deck, action, actor)

@@ -17,8 +17,9 @@ It has no terminal display code and needs no colorama; colours and symbols live 
 import itertools
 from dataclasses import replace
 
-from cardmodel import ASSIST_COSTS, ASSIST_REACTIONS, CONDITIONS
+from cardmodel import ASSIST_COSTS, ASSIST_REACTIONS, CONDITIONS, INF, MODIFIABLE_ACTIONS
 from cards import CARDS
+import registry
 from registry import handler, play_action
 import deck
 from deck import faction_of, side_of
@@ -411,7 +412,62 @@ def _mark_reaction(decks, kind):
 
 
 # the mark of the rotation of each reaction
-REACTION_MARKS = {'shield': 'block', 'dodge': 'dodge', 'fire': 'fire', 'skyfall': 'skyfall'}
+REACTION_MARKS = {'shield': 'block', 'dodge': 'dodge', 'fire': 'fire', 'skyfall': 'skyfall', 'modifier': 'modifier'}
+
+
+def _modifier_users(d):
+    """The places of the cards of d that show a modifier reaction (the Pied Piper, p. 42), in deck order. The top
+    card is one of them: it may modify its own action (user's answer, pied-piper-check.md R10)."""
+    return [i for i in range(len(d)) if 'modifier' in d.section(i).reactions]
+
+
+def modifier_options(d, action, actor=0):
+    """
+    The ways to play `action` of the card `actor` of d with the modifier reactions of the Pied Piper (book p. 42,
+    pied-piper-check.md R9-R11): a list of (deck, action), the unmodified way first. The deck is d after the modifiers
+    that were used (their rotations, marked 'modifier'); the action has the changed number. A modifier adds its number
+    to the range or the power of an action that has one (MODIFIABLE_ACTIONS): the result is never below zero, and an
+    infinite range stays infinite. The cards that show a modifier may be used any number of times, each time on the
+    face they show then: a card with a rotate turns after the use and may modify again if the new face shows a
+    modifier; a bare modifier (the exhausted section C) is used once per card per action (R9, the user's answer).
+    Only the cards of d are used: the cards above an inspired or hypnotized card do not exist (p. 6).
+    A number above the size of the deck is cut to it (the same effect), so the search ends.
+
+    :param d: the current deck
+    :param action: the action about to be played
+    :param actor: the place of the card that acts
+    :return: [(d, action)] when no modifier can be used (the action has no number, or no card shows a modifier)
+    """
+    amount = action.amount
+    if action.name not in MODIFIABLE_ACTIONS or not (
+            amount == INF or (isinstance(amount, int) and not isinstance(amount, bool))):
+        return [(d, action)]   # no number (heal, resurrect, arrow, maneuver...) or a condition (p. 42)
+    if not _modifier_users(d):
+        return [(d, action)]
+    options = [(d, action)]
+    top = len(d)
+    seen = {(d.hash_str, amount, frozenset())}
+    queue = [(d, amount, frozenset())]
+    while queue:
+        current, value, bare_used = queue.pop(0)
+        for i in _modifier_users(current):
+            number = current.cards[i][0]
+            then = current.section(i).reactions['modifier']
+            if not then and number in bare_used:
+                continue   # a bare modifier works once per card per action
+            new_value = value if value == INF else min(top, max(0, value + current.section(i).props['mod']))
+            used = bare_used if then else bare_used | {number}
+            for d_new in (play_reaction(current, then, actor=i, kind='modifier') if then else [current]):
+                key = (d_new.hash_str, new_value, used)
+                if key in seen:
+                    continue
+                seen.add(key)
+                options.append((d_new, action._replace(amount=new_value)))
+                queue.append((d_new, new_value, used))
+    return options
+
+
+registry.modifier_hook = modifier_options
 
 
 def reaction_results(d, i, kind):
@@ -1316,6 +1372,29 @@ def _turn_unique(d):
     return get_unique_items if d.above else _unique_cards
 
 
+def _monster_row(d, row):
+    """The decks after a monster plays all the actions of `row` on d (an action without a result is skipped), or the
+    copy of d with the event 'stay' when no action had a result."""
+    decks = [d]
+    decks_new_j = []
+    for action in row:
+        if decks_new_j:
+            # the monster shall make all the available actions
+            decks = decks_new_j[:]
+            # else decks have not changed by the previous action and are going to suffer the next action
+        decks_new_j = [d
+                       for deck_j in decks
+                       for d in play_action(deck_j, action)]
+        if decks_new_j:
+            decks_new_j = get_unique_items(decks_new_j)
+    # if no valid result has been generated, use the input as the outcome; its empty actions become [Event('stay')]
+    if not decks_new_j:
+        # the input itself is never changed: its copy (same cards, actions and prev) gets the action
+        decks_new_j = [make_copy(d_j) if d_j is d else d_j for d_j in decks]
+        [d_j.add_action([Event('stay')]) for d_j in decks_new_j if d_j.actions == []]
+    return decks_new_j
+
+
 def _play_top_card(d):
     """The turn of the top card of d without the swarm group (see play_card)."""
     unique = _turn_unique(d)
@@ -1334,28 +1413,18 @@ def _play_top_card(d):
             decks_new_i.extend(play_hero_row(d, row))
             decks_new_i = unique(decks_new_i)
             continue
-        decks = [d]
-        decks_new_j = []
-        for action in row:
-            if decks_new_j:
-                # the monster shall make all the available actions
-                decks = decks_new_j[:]
-                # else decks have not changed by the previous action and are going to suffer the next action
-            decks_new_j = [d
-                           for deck_j in decks
-                           for d in play_action(deck_j, action)]
-            if decks_new_j:
-                decks_new_j = get_unique_items(decks_new_j)
-        # if no valid result has been generated, use the input as the outcome; its empty actions become [Event('stay')]
-        if not decks_new_j:
-            # the input itself is never changed: its copy (same cards, actions and prev) gets the action
-            decks_new_j = [make_copy(d_j) if d_j is d else d_j for d_j in decks]
-            [d_j.add_action([Event('stay')]) for d_j in decks_new_j if d_j.actions == []]
+        # the monster chooses its row by the printed numbers: the modifiers of the Pied Piper come after (p. 42)
+        with registry.modifiers_off():
+            decks_new_j = _monster_row(d, row)
         # collect deck_changed bools
         decks_new_j_changed = [deck_changed(d_j, d) for d_j in decks_new_j]
 
         # if any deck changed
         if any(decks_new_j_changed):
+            if _modifier_users(d):
+                # this is the chosen row: play it again, now with the ways to use the modifiers
+                decks_new_j = _monster_row(d, row)
+                decks_new_j_changed = [deck_changed(d_j, d) for d_j in decks_new_j]
             if not all(decks_new_j_changed):
                 decks_new_j = [deck_new_j for m, deck_new_j in enumerate(decks_new_j) if decks_new_j_changed[m]]
             decks_new_i.extend(decks_new_j)

@@ -9,40 +9,17 @@ C exhausted, D wounded (as printed); a made-up monster has A healthy, B wounded,
 """
 import pytest
 
-import cards
 import deck
 import handybrawl as hb
-from cardmodel import (ENEMY, EXHAUSTED, HEALTHY, HERO, MONSTER, WOUNDED, card, exhausted_count, hit, hypnosis, rotate,
+from cardmodel import (ENEMY, EXHAUSTED, HEALTHY, exhausted_count, hit, hypnosis, rotate,
                        sec)
-from helpers import outcomes
+from helpers import monster, outcomes, piper
 
 
 @pytest.fixture(autouse=True)
 def _fresh_status_cache(monkeypatch):
     # get_status keeps the life of (number, face) in a cache; the made-up cards change from test to test
     monkeypatch.setattr(hb, '_card_status', {})
-
-
-def piper(monkeypatch, number, A=None, B=None, C=None, D=None):
-    """A made-up Piper hero card: A and B healthy, C exhausted, D wounded, no rows by default."""
-    sections = {
-        'A': A or sec('A', HEALTHY),
-        'B': B or sec('B', HEALTHY),
-        'C': C or sec('C', EXHAUSTED),
-        'D': D or sec('D', WOUNDED),
-    }
-    monkeypatch.setitem(cards.CARDS, number, card(number, 'pied-piper', HERO, **sections))
-
-
-def monster(monkeypatch, number, A=None, B=None, C=None, D=None):
-    """A made-up monster card: A healthy, B wounded, C and D exhausted, no rows by default."""
-    sections = {
-        'A': A or sec('A', HEALTHY),
-        'B': B or sec('B', WOUNDED),
-        'C': C or sec('C', EXHAUSTED),
-        'D': D or sec('D', EXHAUSTED),
-    }
-    monkeypatch.setitem(cards.CARDS, number, card(number, 'test-monster', MONSTER, **sections))
 
 
 def hypnotizer(monkeypatch, number=55):

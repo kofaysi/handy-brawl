@@ -160,6 +160,9 @@ def describe_card(card):
             features.append('fire ' + _reaction_text(section.reactions['fire']))
         if 'skyfall' in section.reactions:   # the reaction of the Assassin (p. 37): stop a move over a card, damage it
             features.append('skyfall ' + _reaction_text(section.reactions['skyfall']))
+        if 'modifier' in section.reactions:   # the modifier of the Pied Piper (p. 42): +N or -N, then its rotate
+            number = f"{section.props.get('mod', 0):+d}"
+            features.append(f"modifier {number} " + _reaction_text(section.reactions['modifier']))
         if 'damage' in section.reactions:   # the on-damage reaction of the Verdancy (p. 35): its row, a must
             features.append('on damage ' + _reaction_text(section.reactions['damage']))
         if 'slot' in section.reactions:   # the reaction placeholder of the Beastmaster (p. 31), then its row

@@ -59,9 +59,14 @@ FEATURE_STOPS = {'webs': POSITION_ACTIONS, 'venom': ROTATION_ACTIONS}
 # 'damage': the on-damage reaction of the Verdancy (p. 35). The Beastmaster (pp. 31-33, beastmaster-check.md "The data
 # shape of the assists"): 'slot' is the reaction placeholder of a Beastmaster section (its row: the actions after the
 # arrow), 'assist' the reaction assist of an animal section (one assist_reaction: the block or dodge it may become)
-REACTIONS = ('shield', 'dodge', 'fire', 'damage', 'slot', 'assist', 'skyfall')
+REACTIONS = ('shield', 'dodge', 'fire', 'damage', 'slot', 'assist', 'skyfall', 'modifier')
 ASSIST_REACTIONS = ('shield', 'dodge')   # what a reaction placeholder may become (p. 32): a block or a dodge
-PROPS = ('rage',)
+# 'mod': the signed number of the reaction 'modifier' of the Pied Piper (p. 42): +1, -2. The reaction holds the actions
+# after the arrow (the rotate; none on the exhausted section C: a bare modifier), the number stands in the property.
+PROPS = ('rage', 'mod')
+# The actions whose number a modifier may change (p. 42: "range of actions such as Hit X or power of actions such as
+# Delay X"); not the arrow, the heal, the resurrect..., not the conditions
+MODIFIABLE_ACTIONS = frozenset({'hit', 'delay', 'quicken', 'push', 'pull', 'claws'})
 # The conditional rows (red background): a hypnotized card never plays them (the Pied Piper, p. 41). The costs (pay
 # fire, pay dodge) and the assists are not conditions in this sense.
 CONDITIONS = frozenset({'exhausted', 'rage', 'swarm'})
@@ -303,6 +308,10 @@ def validate_card(card):
         for prop in section.props:
             if prop not in PROPS:
                 problems.append(f'{where}: unknown property {prop!r}')
+        if ('modifier' in section.reactions) != ('mod' in section.props):
+            problems.append(f'{where}: a modifier needs the property mod (its number), and mod a modifier')
+        elif 'mod' in section.props and not isinstance(section.props['mod'], int):
+            problems.append(f'{where}: the property mod must be a number, found {section.props["mod"]!r}')
         for name, actions in section.reactions.items():
             if name not in REACTIONS:
                 problems.append(f'{where}: unknown reaction {name!r}')

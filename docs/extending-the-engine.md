@@ -140,6 +140,16 @@ decks that come back), so the Piper cards are its allies and every other card it
 `_play_top_card` skips the conditional rows (`cardmodel.CONDITIONS`: exhausted, rage, swarm). A new condition must be
 added to that set.
 
+The modifier of the Pied Piper (book p. 42, `pied-piper-check.md` R9-R11) is a reaction that changes a number before an
+action is played: write it as `sec('A', HEALTHY, ..., modifier=[rotate()], mod=-2)` (`modifier=[]` for the bare modifier of
+the exhausted section C). `registry.play_action` asks `handybrawl.modifier_options(d, action, actor)` for every action in
+`cardmodel.MODIFIABLE_ACTIONS` (hit, delay, quicken, push, pull, claws with a number): it gives the unmodified way and every
+way to use the modifier cards (a search over the faces, a number above the deck size is cut, so it ends). A monster chooses
+its row first by the printed numbers (`registry.modifiers_off()` around `_monster_row`) and plays the chosen row again with
+the modifiers; a monster action that the modifiers leave with no result gives the deck with the modifiers used as a result.
+Only the cards of the deck count (the cards above an inspired or hypnotized card do not exist). A new action that has a
+number a modifier may change must be added to `MODIFIABLE_ACTIONS`.
+
 The reactions of a card are offered by one function, `handybrawl.reaction_results(d, i, kind)` (`kind` `shield`,
 `dodge` or `fire`): every call site (hit, push and pull, arrow, claws, trap, fireball and ablaze, the fire cost) asks it
 and decides itself when the reaction may be used and whether it is a must. A new reaction source goes there. The
