@@ -11,8 +11,8 @@ import pytest
 import cards
 import deck
 import handybrawl as hb
-from cardmodel import (ALLY, ENEMY, EXHAUSTED, HEALTHY, HERO, INF, MONSTER, WOUNDED, card, death, delay, flip, heal,
-                       hit, pull, push, quicken, rotate, sec, teleport, validate_card)
+from cardmodel import (ALLY, ANY, ENEMY, EXHAUSTED, HEALTHY, HERO, INF, MONSTER, WOUNDED, card, death, delay, flip,
+                       heal, hit, inspire, pull, push, quicken, rotate, sec, teleport, validate_card)
 from helpers import outcomes
 
 
@@ -244,3 +244,37 @@ def test_the_bare_block_of_51_b_negates_the_hit_on_the_card_in_front_of_it(monke
     # 52 A neither turns nor is hurt (its own block would turn it to 52 B).
     hero(monkeypatch, 46, A=sec('A', WOUNDED, [hit(3, ENEMY)]))
     assert outcomes('46A52A51B') == ['46A52A51B']
+
+
+# ---------------------------------------------------------------- Invulnerability and inspire, heal (R6, pp. 16, 40)
+
+def test_a_werewolf_cannot_inspire_the_invulnerable_card_51():
+    # R6: "cannot be targeted by any enemy action". 28 B: inspire enemy, then a heal. Inspiring 51 C would be Death.
+    # The real pair werewolf / Tangled Hair: no result is dead, and 51 never turns.
+    result = hb.play_card(deck.Deck('28B51C52A29A'))
+    assert not any(d.dead for d in result)
+    assert all('51C' in d.hash_str for d in result)
+
+
+def test_an_enemy_inspire_skips_a_card_that_cannot_be_targeted(monkeypatch):
+    # R6: 46 A: inspire enemy. 60 is an enemy with Invulnerability: it cannot be inspired; 61 can (it rotates itself).
+    hero(monkeypatch, 46, A=sec('A', WOUNDED, [inspire(ENEMY)]))
+    monster(monkeypatch, 60, A=sec('A', HEALTHY, [rotate()], features=('invulnerability',)))
+    monster(monkeypatch, 61, A=sec('A', HEALTHY, [rotate()]))
+    assert outcomes('46A60A61A') == ['46A60A61A', '46A60A61B']
+
+
+def test_an_ally_inspire_still_reaches_an_invulnerable_ally(monkeypatch):
+    # p. 16: "Allies can still target cards with Invulnerability."
+    hero(monkeypatch, 46, A=sec('A', WOUNDED, [inspire(ALLY)]))
+    monster(monkeypatch, 60)
+    hero(monkeypatch, 47, A=sec('A', WOUNDED, [rotate()], features=('invulnerability',)))
+    assert outcomes('46A47A60A') == ['46A47A60A', '46A47B60A']
+
+
+def test_a_white_heal_skips_an_enemy_card_that_cannot_be_targeted(monkeypatch):
+    # R6: 46 A: heal any (white). 60 is a wounded enemy with Invulnerability on face B: it is not healed; 61 is.
+    hero(monkeypatch, 46, A=sec('A', WOUNDED, [heal(ANY)]))
+    monster(monkeypatch, 60, B=sec('B', WOUNDED, features=('invulnerability',)))
+    monster(monkeypatch, 61)
+    assert outcomes('46A60B61B') == ['46A60B61A', '46A60B61B']

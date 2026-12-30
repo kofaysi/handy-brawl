@@ -712,6 +712,8 @@ def revive_deck(d, a, t='ally'):
     for i in range(1, len(d.cards)):
         if CARDS[d.cards[i][0]].is_animal:
             continue   # an animal card never changes its exhausted state (p. 31, user D2): no heal, no resurrect
+        if not d.can_be_targeted(i):
+            continue   # Invulnerability (p. 16): an enemy card that shows it cannot be targeted by a heal
         # black icon of the werewolf (p. 27): an enemy card; every other colour: a card of the own side as before
         if any_side or d.is_ally(i) != (t == 'enemy'):
             # a card that shows its starting section A already is not returned to it (a wounded Assassin card on A)
@@ -961,6 +963,8 @@ def inspire_deck(d, t='enemy'):
     ds_new = []
     is_monster_turn = d.side(0) == 'monster'
     for i in range(1, len(d)):
+        if not d.can_be_targeted(i):
+            continue   # Invulnerability (p. 16, 40): no enemy action may inspire such a card; an ally still can
         if (t == 'ally' and d.is_ally(i)) or \
                 (t == 'enemy' and not d.is_ally(i)) or \
                 t == 'any':
