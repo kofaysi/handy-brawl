@@ -92,16 +92,18 @@ Skyfall is its own task (Task 3b), because it is a new kind of reaction that int
 
 Each group must have a test that fails for the intended reason before implementation. Update Table R statuses in the same commit as the corresponding fix. Do not change behavior for cards 1-45 without approval.
 
+*(Done. Note: group 1 commit 520c07c (`pay dodge`, one shared `_pay_deck`), group 2 commit 56d94e0 (Backstab, Poison, and the hero without a healthy section), group 3 commit 2169678 (cards 46-50). Venom/Webs do not stop Backstab and Poison, R21.)*
+
 ## Task 3b: Skyfall (the on-move reaction)
 
 **Seam:** a reaction that interrupts stepwise movement of a card. Treat it like the on-damage reaction of the Verdancy plan: first list every code path that moves a card (delay, quicken, maneuver, and any other that changes a card's position, plus teleport, which must be excluded), then decide from Task 1 where the hook sits.
 
-- [ ] **Step 1: Map the movement paths.** List each function in `handybrawl.py` that moves cards and say whether the movement is stepwise. Write the list into Table R. A path that is not stepwise (Teleport) never triggers Skyfall.
-- [ ] **Step 2: Failing tests** by hand from the book examples (pages 37-38 and 45-48). Cover at least: the card must move at least one space before Skyfall can stop it; every legal stopping point; optional activation (taking it and declining it give two results); damage lands on the card the book names; the moved card loses its remaining movement; exhausted cards; movement started by an ally and by an enemy; Teleport never triggers it; no loop when Skyfall's own row moves cards.
-- [ ] **Step 3: Run, expect FAIL for the intended reason.**
-- [ ] **Step 4: Implement** the smallest hook that passes; add the menu text in `display.py` and the extension note in `docs/extending-the-engine.md`.
-- [ ] **Step 5: Run the new tests and the fast gate.** Baselines and goldens for cards 1-45 stay unchanged, and the menu order stays deterministic.
-- [ ] **Step 6: Commit** `feat: the skyfall reaction`, updating the Table R statuses in the same commit.
+- [x] **Step 1: Map the movement paths.** List each function in `handybrawl.py` that moves cards and say whether the movement is stepwise. Write the list into Table R. A path that is not stepwise (Teleport) never triggers Skyfall. *(Done. Note: the map is Table R R14 of `assassin-check.md`: everything goes through `_move_over_traps`; teleport and the end-of-turn move are not stepwise.)*
+- [x] **Step 2: Failing tests** by hand from the book examples (pages 37-38 and 45-48). Cover at least: the card must move at least one space before Skyfall can stop it; every legal stopping point; optional activation (taking it and declining it give two results); damage lands on the card the book names; the moved card loses its remaining movement; exhausted cards; movement started by an ally and by an enemy; Teleport never triggers it; no loop when Skyfall's own row moves cards. *(Done. Note: in `tests/rules/test_assassin_actions.py` (hand-derived, made-up cards through monkeypatch); the user ruled on R9 (block negates Skyfall damage).)*
+- [x] **Step 3: Run, expect FAIL for the intended reason.** *(Done. Note: 9 of 11 failed on the missing behaviour; the teleport and no-step tests pass already by design (they pin an absence).)*
+- [x] **Step 4: Implement** the smallest hook that passes; add the menu text in `display.py` and the extension note in `docs/extending-the-engine.md`. *(Done. Note: `_skyfall_stops` hooked into `_move_over_traps`; menu text in `display.py` and `play_a_game.py` (legend); the note in `docs/extending-the-engine.md`.)*
+- [x] **Step 5: Run the new tests and the fast gate.** Baselines and goldens for cards 1-45 stay unchanged, and the menu order stays deterministic. *(Done. Note: 756 passed; baselines and goldens unchanged.)*
+- [x] **Step 6: Commit** `feat: the skyfall reaction`, updating the Table R statuses in the same commit. *(Done. Note: commit 9871148 (`feat: the skyfall reaction`); it ran before the Assassin data (3.3) because the data uses the reaction.)*
 
 ## Task 4: Tangled Hair mechanics and data
 
