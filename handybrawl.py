@@ -1385,14 +1385,15 @@ def exhausted_condition_deck(d, a, actor=0):
     return _play_after_condition(d, a, actor)
 
 
-def fire_sources(d, actor=0):
+def fire_sources(d, actor=0, reaction='fire'):
     """
-    The places of the cards that can pay a fire cost of the card `actor` (book p. 17): the OTHER ally cards of the
-    deck whose active section shows the reaction `fire`. The acting card never pays its own cost (p. 18 step 2).
+    The places of the cards that can pay a cost of the card `actor` (book p. 17): the OTHER ally cards of the deck whose
+    active section shows the reaction `reaction`: `fire` for the cost of the Pyromancer, `dodge` for the cost of the
+    Assassin (p. 37, assassin-check.md R1). The acting card never pays its own cost (p. 18 step 2).
     The cards above an inspired card do not exist (p. 7), so only the cards of the deck d are looked at.
     """
     return [i for i in range(len(d))
-            if i != actor and d.same_faction(i, actor) and 'fire' in d.section(i).reactions]
+            if i != actor and d.same_faction(i, actor) and reaction in d.section(i).reactions]
 
 
 def pay_fire_deck(d, a, actor=0):
@@ -1415,7 +1416,22 @@ def pay_fire_deck(d, a, actor=0):
     :param actor: the index of the card that acts (a hero: the top card)
     :return: the new decks
     """
-    sources = fire_sources(d, actor)
+    return _pay_deck(d, a, actor, 'fire')
+
+
+def pay_dodge_deck(d, a, actor=0):
+    """
+    The cost of the Assassin (red icon with a swirl and a number X, p. 37): "This resource system works exactly the
+    same way, but instead of paying with [fire] reactions, player must pay with [dodge] instead." So the same as
+    pay_fire_deck, but the sources are the other cards that show `dodge`, each rotated by its own dodge row. The
+    dodge reaction can still be used in the regular way (p. 37), that is a different path (hit_deck, move_deck...).
+    """
+    return _pay_deck(d, a, actor, 'dodge')
+
+
+def _pay_deck(d, a, actor, reaction):
+    """The cost `a` (amount X, then = the actions after the arrow) paid with the cards that show `reaction`."""
+    sources = fire_sources(d, actor, reaction)
     if len(sources) < a.amount:
         return []
     mandatory = any(action[0] in MANDATORY_ACTIONS for action in a.then)
@@ -1424,7 +1440,7 @@ def pay_fire_deck(d, a, actor=0):
         decks = [d]
         for i in combo:
             decks = [d_new for deck_j in decks
-                     for d_new in reaction_results(deck_j, i, 'fire')]
+                     for d_new in reaction_results(deck_j, i, reaction)]
         for d_paid in decks:
             d_paid.paid = tuple(d_paid.cards[i][0] for i in combo)
             outs = play_hero_row(d_paid, a.then, actor)
@@ -1697,6 +1713,11 @@ def _play_exhausted(d, a, actor):
 @handler('pay fire')
 def _play_pay_fire(d, a, actor):
     return pay_fire_deck(d, a, actor)  # the condition "pay the cost": X other cards with fire rotate (p. 17)
+
+
+@handler('pay dodge')
+def _play_pay_dodge(d, a, actor):
+    return pay_dodge_deck(d, a, actor)  # the cost of the Assassin: X other cards with dodge rotate (p. 37)
 
 
 @handler('fireball')
