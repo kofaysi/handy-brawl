@@ -12,7 +12,8 @@ import pytest
 import cards
 import deck
 import handybrawl as hb
-from cardmodel import ANY, EXHAUSTED, HERO, WOUNDED, card, delay, pay_dodge, pay_fire, quicken, rotate, sec
+from cardmodel import (ANY, ENEMY, EXHAUSTED, HEALTHY, HERO, MONSTER, WOUNDED, backstab, card, delay, heal, hit,
+                       pay_dodge, pay_fire, poison, quicken, resurrect, rotate, sec, validate_card)
 from helpers import outcomes
 
 
@@ -94,3 +95,234 @@ def test_the_rotation_of_a_paying_card_is_marked_as_the_dodge_reaction(monkeypat
     d = deck.Deck('46A47A48A')
     paid = [r for r in hb.play_card(d) if r.hash_str == '46A47B48A'][0]
     assert [(str(e), e.reaction) for e in paid.actions] == [(' \u27f3 1', 'dodge')]
+
+
+# ---------------------------------------------------------------- the made-up monsters for Backstab and Poison
+
+def monster(monkeypatch, number, A=None, B=None, C=None, D=None):
+    """A made-up monster card: A healthy, B wounded, C and D exhausted, no rows, no reactions by default."""
+    sections = {
+        'A': A or sec('A', HEALTHY),
+        'B': B or sec('B', WOUNDED),
+        'C': C or sec('C', EXHAUSTED),
+        'D': D or sec('D', EXHAUSTED),
+    }
+    monkeypatch.setitem(cards.CARDS, number, card(number, 'ogre', MONSTER, **sections))
+
+
+def blocker(monkeypatch, number):
+    """A monster whose healthy A and B both show a block that rotates the card (as 52 A and 52 B printed, R5):
+    A healthy (block), B healthy (block), C wounded, D exhausted. A damage with no block takes A to C, a block
+    gives B."""
+    monster(monkeypatch, number,
+            A=sec('A', HEALTHY, shield=[rotate()]), B=sec('B', HEALTHY, shield=[rotate()]),
+            C=sec('C', WOUNDED), D=sec('D', EXHAUSTED))
+
+
+def hero_with(monkeypatch, row):
+    """46 A has one row: the cost 1 paid with dodge, then `row`. 47 A shows dodge and turns to a plain 47 B."""
+    assassin(monkeypatch, 46, A=sec('A', WOUNDED, [pay_dodge(1, *row)]))
+    assassin(monkeypatch, 47, A=sec('A', WOUNDED, dodge=[rotate()]), B=sec('B', EXHAUSTED))
+
+
+# ---------------------------------------------------------------- Backstab (R3-R6, p. 38)
+
+def test_backstab_damages_the_card_in_front_of_the_card_that_paid(monkeypatch):
+    # R3: 47 A pays (it turns to 47 B). The card in front of 47 (closer to the top) is 60 A: healthy -> wounded 60 B.
+    hero_with(monkeypatch, [backstab()])
+    monster(monkeypatch, 60)
+    assert outcomes('46A60A47A') == ['46A60A47A', '46A60A47B', '46A60B47B']
+
+
+def test_backstab_does_not_damage_the_active_card(monkeypatch):
+    # R3: "this effect cannot damage active cards (usually the top card of the deck)". 47 is right behind the top
+    # card: its front card is 46. Paying is a result, the Backstab has no target.
+    hero_with(monkeypatch, [backstab()])
+    assert outcomes('46A47A') == ['46A47A', '46A47B']
+
+
+def test_backstab_ignores_the_block_of_the_card_it_damages(monkeypatch):
+    # R5: p. 38 "This action ignores enemy [block] reaction. You deal damage without triggering it." 60 A shows a block
+    # that rotates it to the healthy B. The Backstab damages it with no block: 60 A -> wounded 60 C.
+    hero_with(monkeypatch, [backstab()])
+    blocker(monkeypatch, 60)
+    result = outcomes('46A60A47A')
+    assert '46A60C47B' in result
+    assert '46A60B47B' not in result          # the block is not used
+
+
+def test_a_hit_on_the_same_card_is_blocked_as_a_control(monkeypatch):
+    # R5, the control of the test above: a hit (any hero hit) on 60 A makes the monster use its block (p. 10).
+    assassin(monkeypatch, 46, A=sec('A', WOUNDED, [hit(1, ENEMY)]))
+    blocker(monkeypatch, 60)
+    assert outcomes('46A60A') == ['46A60A', '46A60B']
+
+
+def test_backstab_does_not_damage_an_exhausted_card(monkeypatch):
+    # R3, p. 6: "You cannot deal damage to cards that are already [exhausted]": the paid 47 has nothing to damage.
+    hero_with(monkeypatch, [backstab()])
+    monster(monkeypatch, 60, A=sec('A', EXHAUSTED))
+    assert outcomes('46A60A47A') == ['46A60A47A', '46A60A47B']
+
+
+def test_backstab_does_not_damage_an_invulnerable_card(monkeypatch):
+    # R5, p. 16: "cannot be damaged at all". The invulnerability is not bypassed.
+    hero_with(monkeypatch, [backstab()])
+    monster(monkeypatch, 60, A=sec('A', HEALTHY, features=('invulnerability',)))
+    assert outcomes('46A60A47A') == ['46A60A47A', '46A60A47B']
+
+
+def test_backstab_damages_an_ally_in_front_too(monkeypatch):
+    # R3: the icon is white (any card). 48 A is an Assassin card (wounded) in front of 47: damage takes it to the
+    # exhausted C or D, the player picks (R8).
+    hero_with(monkeypatch, [backstab()])
+    assassin(monkeypatch, 48)
+    result = outcomes('46A48A47A')
+    assert '46A48C47B' in result and '46A48D47B' in result
+
+
+def test_backstab_does_not_bypass_the_on_damage_reaction(monkeypatch):
+    # R5: only the block is ignored. 60 A has an on-damage row (a rotate of itself, as in the Verdancy, p. 35): the row
+    # runs first (60 A -> 60 B wounded), then the damage hits it: wounded -> exhausted C or D.
+    hero_with(monkeypatch, [backstab()])
+    monster(monkeypatch, 60, A=sec('A', HEALTHY, damage=[rotate()]))
+    result = outcomes('46A60A47A')
+    assert '46A60C47B' in result and '46A60D47B' in result
+    assert '46A60B47B' not in result
+
+
+def test_one_backstab_uses_exactly_one_of_the_paid_cards(monkeypatch):
+    # R3: cost 2, paid by 47 and 49. Exactly one of them stabs: the card in front of 47 (60) or in front of 49 (61).
+    assassin(monkeypatch, 46, A=sec('A', WOUNDED, [pay_dodge(2, backstab())]))
+    for n in (47, 49):
+        assassin(monkeypatch, n, A=sec('A', WOUNDED, dodge=[rotate()]), B=sec('B', EXHAUSTED))
+    monster(monkeypatch, 60)
+    monster(monkeypatch, 61)
+    result = outcomes('46A60A47A61A49A')
+    assert '46A60B47B61A49B' in result
+    assert '46A60A47B61B49B' in result
+    assert '46A60B47B61B49B' not in result
+
+
+def test_two_backstabs_need_two_different_paid_cards_and_the_second_is_closer_to_the_top(monkeypatch):
+    # R6, p. 38 and p. 9 (E24): the second target is closer to the top than the first. 49 (place 4) stabs 61 first,
+    # then 47 (place 2) stabs 60. The order 47 first and 49 second is not allowed.
+    assassin(monkeypatch, 46, A=sec('A', WOUNDED, [pay_dodge(2, backstab(), backstab())]))
+    for n in (47, 49):
+        assassin(monkeypatch, n, A=sec('A', WOUNDED, dodge=[rotate()]), B=sec('B', EXHAUSTED))
+    monster(monkeypatch, 60)
+    monster(monkeypatch, 61)
+    result = outcomes('46A60A47A61A49A')
+    assert '46A60B47B61B49B' in result                 # both stab
+    assert '46A60B47B61A49B' in result                 # only the first one
+    assert '46A60A47B61B49B' in result                 # only the second one
+    assert '46A60A47B61A49B' in result                 # paid, none stabs
+
+
+def test_the_two_backstabs_cannot_use_the_same_paid_card(monkeypatch):
+    # R6: "choose two different cards". Cost 1, one paid card: the second backstab cannot stab again. The cards are
+    # monsters with two healthy-to-exhausted steps, so a second damage of 60 would show as 60 C or D.
+    assassin(monkeypatch, 46, A=sec('A', WOUNDED, [pay_dodge(1, backstab(), backstab())]))
+    assassin(monkeypatch, 47, A=sec('A', WOUNDED, dodge=[rotate()]), B=sec('B', EXHAUSTED))
+    monster(monkeypatch, 60)
+    result = outcomes('46A60A47A')
+    assert not any(h.startswith('46A60C') or h.startswith('46A60D') for h in result)
+
+
+# ---------------------------------------------------------------- Poison (R7, p. 38)
+
+def test_poison_damages_any_wounded_card_in_the_deck(monkeypatch):
+    # R7: 60 B is wounded and far from the top: it is damaged to C or D. 61 A (healthy) is not a target.
+    hero_with(monkeypatch, [poison()])
+    monster(monkeypatch, 60)
+    monster(monkeypatch, 61)
+    monster(monkeypatch, 62)
+    result = outcomes('46A61A62A60B47A')
+    assert '46A61A62A60C47B' in result and '46A61A62A60D47B' in result
+    assert not any(h.startswith('46A61B') for h in result)
+
+
+def test_poison_does_not_target_a_healthy_or_an_exhausted_card(monkeypatch):
+    # R7: only wounded cards. 60 A is healthy, 61 C is exhausted: the paid card has nothing to poison.
+    hero_with(monkeypatch, [poison()])
+    monster(monkeypatch, 60)
+    monster(monkeypatch, 61)
+    assert outcomes('46A60A61C47A') == ['46A60A61C47A', '46A60A61C47B']
+
+
+def test_poison_ignores_the_block(monkeypatch):
+    # R5, R7: 60 B shows a block that rotates it to the healthy A. Poison damages it (wounded -> exhausted C or D).
+    hero_with(monkeypatch, [poison()])
+    monster(monkeypatch, 60, B=sec('B', WOUNDED, shield=[rotate()]))
+    result = outcomes('46A60B47A')
+    assert '46A60C47B' in result and '46A60D47B' in result
+    assert '46A60A47B' not in result
+
+
+def test_poison_does_not_target_an_invulnerable_card(monkeypatch):
+    # R5 and p. 16: "cannot be damaged at all".
+    hero_with(monkeypatch, [poison()])
+    monster(monkeypatch, 60, B=sec('B', WOUNDED, features=('invulnerability',)))
+    assert outcomes('46A60B47A') == ['46A60B47A', '46A60B47B']
+
+
+def test_poison_does_not_target_the_active_card(monkeypatch):
+    # R7 (E47): the active card is wounded, but it is never a target. 47 turns to the exhausted B when it pays.
+    hero_with(monkeypatch, [poison()])
+    assert outcomes('46A47A') == ['46A47A', '46A47B']
+
+
+def test_poison_may_target_a_wounded_ally(monkeypatch):
+    # R7: white = any card. 48 A is a wounded Assassin card: poison takes it to the exhausted C or D (a bad move).
+    hero_with(monkeypatch, [poison()])
+    assassin(monkeypatch, 48)
+    result = outcomes('46A48A47A')
+    assert '46A48C47B' in result and '46A48D47B' in result
+
+
+def test_poison_does_not_bypass_the_on_damage_reaction(monkeypatch):
+    # R5: the on-damage row of a wounded card runs before the damage. 60 B has a row that rotates it to A (healthy);
+    # the damage then takes A to the wounded C. (A damage with no reaction would give the exhausted C or D.)
+    hero_with(monkeypatch, [poison()])
+    monster(monkeypatch, 60, B=sec('B', WOUNDED, damage=[rotate()]),
+            C=sec('C', WOUNDED))
+    result = outcomes('46A60B47A')
+    assert '46A60C47B' in result
+    assert '46A60D47B' not in result
+
+
+# ---------------------------------------------------------------- the data shape of the Assassin (R10, p. 37)
+
+def test_a_hero_card_may_have_no_healthy_section():
+    # R10: the Assassin cards show A and B wounded, C and D exhausted (help card: "wounded, exhausted").
+    shape = card(46, 'assassin', HERO, A=sec('A', WOUNDED), B=sec('B', WOUNDED),
+                 C=sec('C', EXHAUSTED), D=sec('D', EXHAUSTED))
+    assert validate_card(shape) == []
+
+
+def test_a_card_with_a_healthy_section_still_starts_healthy():
+    # R10 is no loosening for the other sets: a card that has a healthy section keeps the rule "face A is healthy".
+    bad = card(46, 'assassin', HERO, A=sec('A', WOUNDED), B=sec('B', HEALTHY),
+               C=sec('C', EXHAUSTED), D=sec('D', EXHAUSTED))
+    assert any('face A must be healthy' in problem for problem in validate_card(bad))
+
+
+def test_heal_does_not_offer_a_card_that_is_on_its_starting_section(monkeypatch):
+    # R10, p. 9: "rotate it to its starting position". A wounded card on A is there already: no result for it.
+    assassin(monkeypatch, 46, A=sec('A', WOUNDED, [heal(ANY)]))
+    assassin(monkeypatch, 47)
+    assert outcomes('46A47A') == ['46A47A']
+
+
+def test_heal_returns_a_wounded_card_from_b_to_a(monkeypatch):
+    # R10: 47 B is wounded and not on its starting position: the heal turns it to A.
+    assassin(monkeypatch, 46, A=sec('A', WOUNDED, [heal(ANY)]))
+    assassin(monkeypatch, 47)
+    assert outcomes('46A47B') == ['46A47A', '46A47B']
+
+
+def test_resurrect_returns_an_exhausted_assassin_card_to_the_wounded_a(monkeypatch):
+    # R10: there is no healthy section: an exhausted card comes back wounded, on A.
+    assassin(monkeypatch, 46, A=sec('A', WOUNDED, [resurrect(ANY)]))
+    assassin(monkeypatch, 47)
+    assert outcomes('46A47D') == ['46A47A', '46A47D']

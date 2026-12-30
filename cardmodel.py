@@ -124,6 +124,8 @@ ACTION_SPECS = {s.name: s for s in (
     _spec('inspire', 'any', (ALLY, ENEMY)),
     _spec('teleport', 'any', (ALLY, BOTH, ENEMY)),
     _spec('ablaze', 'none', (ALL,)),
+    _spec('backstab', 'none', (ANY,)),
+    _spec('poison', 'none', (ANY,)),
     _spec('fireball', 'none', (ANY,)),
     _spec('claws', 'int inf parity', (ENEMY,)),
     _spec('void', 'any', (ENEMY,)),
@@ -160,6 +162,8 @@ def inspire(target): return Action('inspire', ANYWHERE, target)
 def teleport(target): return Action('teleport', ANYWHERE, target)
 def ablaze(): return Action('ablaze', None, ALL)
 def fireball(): return Action('fireball', None, ANY)
+def backstab(): return Action('backstab', None, ANY)   # the Assassin (p. 38): the card in front of a card that paid
+def poison(): return Action('poison', None, ANY)       # the Assassin (p. 38): any wounded card in the deck
 def claws(n, target): return Action('claws', n, target)
 def claws_odd(): return Action('claws', ODD, ENEMY)     # Claws I (Verdancy, p. 34): the odd places behind the card
 def claws_even(): return Action('claws', EVEN, ENEMY)   # Claws II: the even places behind the card
@@ -271,9 +275,12 @@ def validate_card(card):
     # changes that state, so face A need not be healthy and not every life appears; every other check stays
     if not card.is_animal:
         start = card.sections.get('A')
-        if start is not None and start.life != HEALTHY:
+        lives = {section.life for section in card.sections.values()}
+        # a hero of the Assassin (assassin-check.md R10) has no healthy section: A and B wounded, C and D exhausted
+        no_healthy = lives == {WOUNDED, EXHAUSTED}
+        if start is not None and start.life != (WOUNDED if no_healthy else HEALTHY):
             problems.append(f'{who}: face A must be healthy (a revive returns the card to A)')
-        if {section.life for section in card.sections.values()} != set(LIVES):
+        if lives != set(LIVES) and not no_healthy:
             problems.append(f'{who}: the faces must show every life (healthy, wounded, exhausted)')
     for face, section in card.sections.items():
         where = f'{who} {face}'

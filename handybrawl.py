@@ -643,8 +643,9 @@ def revive_deck(d, a, t='ally'):
             continue   # an animal card never changes its exhausted state (p. 31, user D2): no heal, no resurrect
         # black icon of the werewolf (p. 27): an enemy card; every other colour: a card of the own side as before
         if any_side or d.is_ally(i) != (t == 'enemy'):
-            if (a == 'heal' and d.section(i).life == 'wounded') \
-                    or (a == 'resurrect' and d.section(i).life == 'exhausted'):
+            # a card that shows its starting section A already is not returned to it (a wounded Assassin card on A)
+            if d.cards[i][1] != 'A' and ((a == 'heal' and d.section(i).life == 'wounded')
+                                         or (a == 'resurrect' and d.section(i).life == 'exhausted')):
                 d_new = revive_card(d, i)
                 ds_new.append(d_new)
                 if d.side(0) == 'monster':
@@ -1509,6 +1510,63 @@ def fireball_deck(d, a, actor=0):
     return get_unique_items(results)
 
 
+def backstab_deck(d, a, actor=0):
+    """
+    Backstab (the Assassin, p. 38; assassin-check.md R3, R5, R6).
+
+    Game rules applicable:
+        "Choose exactly one card with [dodge] that was used to pay [the] cost and damage the card that is in front of it
+        (closer to the top of the deck). Remember this effect cannot damage active cards (usually the top card of the
+        deck)." "This action ignores enemy [block] reaction. You deal damage without triggering it." A card is a valid
+        choice when it paid the cost of this row, whatever it shows now (E44). The card in front may be an ally (white
+        icon). An exhausted or invulnerable card in front cannot be damaged (pp. 6, 16).
+        "Two backstabs can be grouped together ... choose two different cards that were used to pay the cost" and the
+        second target is closer to the top than the first (Double actions p. 9, errata E24): after a backstab the paid
+        cards that count for the next one are the ones above the card that was used.
+    One result for every paid card (and every section the damaged card may rotate to); the damage is damage_card, so
+    only the block is bypassed: the on-damage reaction of the damaged card still runs (R5).
+
+    :param d: the current deck (d.paid: the numbers of the cards that paid)
+    :param a: the action backstab
+    :param actor: the index of the card that acts
+    :return: the new decks
+    """
+    results = []
+    place = {card[0]: i for i, card in enumerate(d.cards)}
+    for p in _paid_places(d, actor):
+        k = p - 1
+        if k <= actor or d.section(k).life == 'exhausted' or d.is_invulnerable(k):
+            continue
+        above = tuple(n for n in d.paid if n in place and place[n] < p)
+        for d_new in damage_card(d, k):
+            if d_new is not d:
+                d_new.paid = above
+                results.append(d_new)
+    return get_unique_items(results)
+
+
+def poison_deck(d, a, actor=0):
+    """
+    Poison (the Assassin, p. 38; assassin-check.md R5, R7).
+
+    Game rules applicable:
+        "Damage any wounded card in the deck. This action ignores enemy [block] reaction. You deal damage without
+        triggering it." White icon: a card of either side. No range. Never the active card (E47), never an invulnerable
+        card (p. 16). The damage is damage_card: the on-damage reaction of the card still runs (R5).
+    One result for every wounded card (and every section it may rotate to).
+
+    :param d: the current deck
+    :param a: the action poison
+    :param actor: the index of the card that acts
+    :return: the new decks
+    """
+    results = []
+    for k in range(actor + 1, len(d)):
+        if d.section(k).life == 'wounded' and not d.is_invulnerable(k):
+            results.extend(d_new for d_new in damage_card(d, k) if d_new is not d)
+    return get_unique_items(results)
+
+
 def ablaze_deck(d, a, actor=0):
     """
     Ablaze (the pyromancer, p. 20).
@@ -1713,6 +1771,16 @@ def _play_exhausted(d, a, actor):
 @handler('pay fire')
 def _play_pay_fire(d, a, actor):
     return pay_fire_deck(d, a, actor)  # the condition "pay the cost": X other cards with fire rotate (p. 17)
+
+
+@handler('backstab')
+def _play_backstab(d, a, actor):
+    return backstab_deck(d, a, actor)  # the card in front of a card that paid, no block (p. 38)
+
+
+@handler('poison')
+def _play_poison(d, a, actor):
+    return poison_deck(d, a, actor)  # any wounded card in the deck, no block (p. 38)
 
 
 @handler('pay dodge')
