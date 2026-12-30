@@ -125,6 +125,8 @@ Implement only what Task 2 confirmed. Add hand-built tests first (made-up cards 
 2. The block without a Rotate, if the existing reaction code cannot express it.
 3. Circus Troupe card data and display text from Table C (cards 60-63, set name `circus-troupe` unless the data names say otherwise), with real-hash tests.
 
+- [x] Groups 1 and 2 *(Done. Note: `symbol` property, `stunt()` condition, `partner_suit`, `symbol_condition_deck`, display text and validation are in, with 10 mechanics tests in `tests/rules/test_circus_troupe_actions.py`. The block without a rotate needed no code: `shield=[]` already expresses it. Mutation checks caught a wrong `partner_suit`.)*
+- [ ] Group 3, the card data 60-63 and its printed-table test, lands together with the Piper data in Task 6/7 *(Note: adding 60-63 alone breaks the card-numbering and colour tests, which would need changing twice; the data and its tests are kept ready in the session scratchpad.)*
 - [ ] Tests first for each group, run and see them fail for the intended reason, implement, run, gates, update the check-table statuses in the same commit. Commits: `feat: the circus troupe stunt with a partner`, `feat: circus troupe block without rotate` (only if needed), `feat: the circus troupe cards 60-63`.
 
 ## Task 6: Pied Piper cards, the Rats and data

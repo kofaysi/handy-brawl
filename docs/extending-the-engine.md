@@ -150,6 +150,13 @@ the modifiers; a monster action that the modifiers leave with no result gives th
 Only the cards of the deck count (the cards above an inspired or hypnotized card do not exist). A new action that has a
 number a modifier may change must be added to `MODIFIABLE_ACTIONS`.
 
+The Circus Troupe (book p. 43, `docs/rules/circus-troupe-check.md`) has a condition by a suit: `stunt('diamonds', hit(INF,
+ENEMY), rotate())` is the action `symbol` with the suit as its amount, and every section of the card carries the property
+`symbol='hearts'` (`cardmodel.SUITS`). `handybrawl.symbol_condition_deck` compares the amount with `partner_suit(d, actor)`,
+the symbol of the first card below the actor that shows one (a hero, the Rats or a monster of another set has none), and
+plays the actions after it like the other conditions (`_play_after_condition`); no partner gives no result, so no row is
+activated. `symbol` is in `cardmodel.CONDITIONS`, so a hypnotized card skips such rows.
+
 The reactions of a card are offered by one function, `handybrawl.reaction_results(d, i, kind)` (`kind` `shield`,
 `dodge` or `fire`): every call site (hit, push and pull, arrow, claws, trap, fireball and ablaze, the fire cost) asks it
 and decides itself when the reaction may be used and whether it is a must. A new reaction source goes there. The

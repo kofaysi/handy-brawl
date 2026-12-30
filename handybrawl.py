@@ -1547,6 +1547,38 @@ def rage_condition_deck(d, a, actor=0):
     return _play_after_condition(d, a, actor)
 
 
+def partner_suit(d, actor=0):
+    """The suit (`symbol`) of the next closest Circus Troupe card behind the card `actor` of d (Stunt with a Partner,
+    p. 43, circus-troupe-check.md R2): the first card below it that shows a symbol, whatever its section and life. A
+    hero, the Rats or a monster of another set has no symbol and is skipped. None if there is no such card."""
+    for i in range(actor + 1, len(d)):
+        suit = d.section(i).props.get('symbol')
+        if suit is not None:
+            return suit
+    return None
+
+
+def symbol_condition_deck(d, a, actor=0):
+    """
+    The condition Stunt with a Partner (red circle with a suit, the Circus Troupe).
+
+    Game rules applicable:
+        "Whenever a Circus Troupe card is activated, activate the conditional row whose symbol matches the symbol of
+        next closest Circus Troupe card. ... If there's no Circus Troupe card in front of the currently active one, no
+        row is activated" (p. 43). A card has a row for each of the other three suits, so at most one row matches; a
+        row of another suit is not met and gives no result.
+        Met: the actions after it are played as in a monster row (see _play_after_condition).
+
+    :param d: the current deck
+    :param a: the action 'symbol' (amount = the suit, then = the actions after it)
+    :param actor: the index of the card that acts
+    :return: the new decks, [] if the condition is not met
+    """
+    if partner_suit(d, actor) != a.amount:
+        return []
+    return _play_after_condition(d, a, actor)
+
+
 def exhausted_condition_deck(d, a, actor=0):
     """
     The condition Exhaustion (red icon with the tombstone and "X+", card 18).
@@ -2003,6 +2035,11 @@ def _play_assist_action(d, a, actor):
 @handler('assist reaction')
 def _play_assist_reaction(d, a, actor):
     return []  # an offer of an animal card, used only through a reaction placeholder (slot_reaction_results)
+
+
+@handler('symbol')
+def _play_symbol(d, a, actor):
+    return symbol_condition_deck(d, a, actor)  # the condition Stunt with a Partner: the suit of the next card (p. 43)
 
 
 @handler('rage')

@@ -92,6 +92,10 @@ def action_text(action):
         if name == 'rage' and then:  # the condition Rage (p. 29): X or more counters on the OTHER cards of the set
             return (f'if {rng}+ rage on other allies -> '
                     + ', '.join(action_text(inner) for inner in then))
+        if name == 'symbol' and then:  # the condition Stunt with a Partner (p. 43): the suit of the next Circus card
+            suit = {'hearts': '♥', 'diamonds': '♦', 'clubs': '♣', 'spades': '♠'}.get(str(rng), str(rng))
+            return (f'if the next Circus card is {suit} -> '
+                    + ', '.join(action_text(inner) for inner in then))
         if name == 'slot action':  # the action placeholder of the Beastmaster (p. 31)
             return 'slot (an action assist)'
         if name == 'assist action' and then:  # an action assist of an animal card (p. 32): cost, action, rotate after
@@ -152,6 +156,9 @@ def describe_card(card):
         name = CARDS[number].name
         section = CARDS[number].sections[letter]
         features = [name, section.life] + sorted(section.features)
+        if 'symbol' in section.props:   # the suit of a Circus Troupe card (p. 43)
+            features.append('suit ' + {'hearts': '♥', 'diamonds': '♦', 'clubs': '♣', 'spades': '♠'}.get(
+                section.props['symbol'], str(section.props['symbol'])))
         if 'shield' in section.reactions:
             features.append('block ' + _reaction_text(section.reactions['shield']))
         if 'dodge' in section.reactions:

@@ -63,13 +63,16 @@ REACTIONS = ('shield', 'dodge', 'fire', 'damage', 'slot', 'assist', 'skyfall', '
 ASSIST_REACTIONS = ('shield', 'dodge')   # what a reaction placeholder may become (p. 32): a block or a dodge
 # 'mod': the signed number of the reaction 'modifier' of the Pied Piper (p. 42): +1, -2. The reaction holds the actions
 # after the arrow (the rotate; none on the exhausted section C: a bare modifier), the number stands in the property.
-PROPS = ('rage', 'mod')
+PROPS = ('rage', 'mod', 'symbol')
+# the suits of the Circus Troupe (p. 43): the 'symbol' of a card (the same on all its sections) and the amount of the
+# condition `stunt`
+SUITS = ('hearts', 'diamonds', 'clubs', 'spades')
 # The actions whose number a modifier may change (p. 42: "range of actions such as Hit X or power of actions such as
 # Delay X"); not the arrow, the heal, the resurrect..., not the conditions
 MODIFIABLE_ACTIONS = frozenset({'hit', 'delay', 'quicken', 'push', 'pull', 'claws'})
 # The conditional rows (red background): a hypnotized card never plays them (the Pied Piper, p. 41). The costs (pay
 # fire, pay dodge) and the assists are not conditions in this sense.
-CONDITIONS = frozenset({'exhausted', 'rage', 'swarm'})
+CONDITIONS = frozenset({'exhausted', 'rage', 'swarm', 'symbol'})
 
 
 class Action(NamedTuple):
@@ -146,6 +149,7 @@ ACTION_SPECS = {s.name: s for s in (
     _spec('rage', 'int', nested=True),
     _spec('exhausted', 'int', nested=True),
     _spec('swarm', 'none', nested=True),
+    _spec('symbol', 'suit', nested=True),   # the condition of the Circus Troupe (p. 43): written with stunt()
     # the Beastmaster (pp. 31-32, beastmaster-check.md "The data shape of the assists"): the action placeholder of a
     # Beastmaster row, and the action assist that an animal card offers to fill it (cost, then the offered action)
     _spec('slot action', 'none', nested=True),
@@ -190,6 +194,9 @@ def pay_dodge(cost, *then): return Action('pay dodge', cost, None, tuple(then))
 def rage_count(threshold, *then): return Action('rage', threshold, None, tuple(then))  # p. 29: X or more rage counters
 def exhausted_count(at_least, *then): return Action('exhausted', at_least, None, tuple(then))  # p. 16: X or more
 def swarm(*then): return Action('swarm', None, None, tuple(then))
+# the condition of the Circus Troupe (p. 43, Stunt with a Partner): the row is activated if the next closest Circus
+# Troupe card shows this suit (its `symbol`)
+def stunt(suit, *then): return Action('symbol', suit, None, tuple(then))
 
 
 # the assists of the Beastmaster (pp. 31-32)
@@ -247,6 +254,8 @@ def amount_kind(amount):
         return 'parity'
     if amount in ASSIST_COSTS:
         return 'cost'
+    if amount in SUITS:
+        return 'suit'
     return 'other'
 
 
@@ -312,6 +321,8 @@ def validate_card(card):
             problems.append(f'{where}: a modifier needs the property mod (its number), and mod a modifier')
         elif 'mod' in section.props and not isinstance(section.props['mod'], int):
             problems.append(f'{where}: the property mod must be a number, found {section.props["mod"]!r}')
+        if 'symbol' in section.props and section.props['symbol'] not in SUITS:
+            problems.append(f'{where}: the property symbol must be one of {SUITS}, found {section.props["symbol"]!r}')
         for name, actions in section.reactions.items():
             if name not in REACTIONS:
                 problems.append(f'{where}: unknown reaction {name!r}')
