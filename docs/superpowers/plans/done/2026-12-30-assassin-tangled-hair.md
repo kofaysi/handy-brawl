@@ -120,13 +120,13 @@ Keep related changes surgical, update the check table, and preserve behavior for
 
 ## Task 5: Register and close both sets
 
-- [ ] Add both sets to `characters.IMPLEMENTED` only after their rule and card checks are complete.
-- [ ] Add focused card-data/playability tests and a golden transcript for the Assassin–Tangled Hair pair.
-- [ ] Smoke-test 20 seeded decks per applicable pairing: Assassin against every implemented monster set, and every implemented hero set against Tangled Hair. Run all four existing policies; report outcomes and any stuck games.
-- [ ] Run the slow test tier and the full fast gate.
-- [ ] Run a small seeded `study.py` report for the real Assassin–Tangled Hair pair; describe it as a policy study, not a balance result.
-- [ ] Update README, the engine extension guide, and the game legend for new mechanics and setup. Do not change `pairs.py`: it discovers implemented sets automatically; verify it recognizes the new sets with a small CLI run.
-- [ ] Commit the playable-set changes, then move this plan to `docs/superpowers/plans/done/` in a separate documentation commit.
+- [x] Add both sets to `characters.IMPLEMENTED` only after their rule and card checks are complete. *(Done. Note: `assassin` and `tangled-hair`; the count tests and the unimplemented-example hash 46A6A (now 55A6A) were updated.)*
+- [x] Add focused card-data/playability tests and a golden transcript for the Assassin–Tangled Hair pair. *(Done. Note: card-data tests in `tests/rules/test_assassin_actions.py` and `test_tangled_hair_actions.py`; golden case `assassin` (the real pair, seed 10 random); the intro text of `play_a_game.py` (cards 1 to 54) changed, so the 11 other goldens were re-recorded in a separate commit (only the intro lines differ).)*
+- [x] Smoke-test 20 seeded decks per applicable pairing: Assassin against every implemented monster set, and every implemented hero set against Tangled Hair. Run all four existing policies; report outcomes and any stuck games. *(Done. Note: `tests/test_simulate.py` (6 Assassin pairings + 5 hero sets against Tangled Hair, 4 policies, 20 decks each): 0 stuck, 0 errors; almost all games lost (wins: assassin/ogre 3, /vampire 1, /spider 1, /tangled-hair 1, beastmaster/tangled-hair 1, all with `active`).)*
+- [x] Run the slow test tier and the full fast gate. *(Done. Note: slow tier 7 passed (the whole-card-set test now uses decks 2, 3, 4: the shuffle of 54 cards changed which decks explode); the fast gate was green (see the ledger).)*
+- [x] Run a small seeded `study.py` report for the real Assassin–Tangled Hair pair; describe it as a policy study, not a balance result. *(Done. Note: `docs/study/2026-12-30-assassin-tangled-hair.md`, seeds 2026-2028, 25 decks, a policy study.)*
+- [x] Update README, the engine extension guide, and the game legend for new mechanics and setup. Do not change `pairs.py`: it discovers implemented sets automatically; verify it recognizes the new sets with a small CLI run. *(Done. Note: README, the legend `TANGLED_HAIR_LEGEND` and the intro; `pairs.py` unchanged and verified with a small CLI run (`--pairs assassin,tangled-hair warrior,tangled-hair assassin,ogre`; `tangled-hair,ogre` is refused as not a hero set).)*
+- [x] Commit the playable-set changes, then move this plan to `docs/superpowers/plans/done/` in a separate documentation commit. *(Done. Note: commit "feat: the Assassin and the Tangled Hair are playable"; the plan was moved in the next commit.)*
 
 ## Review focus
 
