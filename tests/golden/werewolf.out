@@ -12,15 +12,17 @@ Card numbers are represented by integers and the sections of the cards by letter
 Lower case letters are allowed. Spaces are allowed.
 Missing letters represent the section 'A' of the card.
     (Spaces between numbers are required in such case.)
-Use card numbers from 1 to 45, each card once: the warrior 1-5, the ogre 6-9, the huntress 10-14, the vampire 15-18,
+Use card numbers from 1 to 54, each card once: the warrior 1-5, the ogre 6-9, the huntress 10-14, the vampire 15-18,
 the pyromancer 19-23, the spider 24-27, the werewolf 28-32, the blood demon 33-36,
-the Beastmaster 37-41 (40 and 41 are her animal cards) and the Sentient Verdancy 42-45.
+the Beastmaster 37-41 (40 and 41 are her animal cards), the Sentient Verdancy 42-45,
+the Assassin 46-50 and the Tangled Hair 51-54 (a real game starts with card 51 at the bottom).
 Some examples of a valid hash (top card of the deck first, bottom card of the deck last):
     - 1A6A2A7A3A8A4A9A5A
     - 1A 6A 2A 7A 3A 8A 4A 9A 5A
     - 1 6 2 7 3 8 4 9 5
     - 10A6A11A7A12A8A13A9A14A (the huntress and the ogre)
     - 37A42A38A43A39A44A40A45A41A (the Beastmaster and the Sentient Verdancy)
+    - 46A52A47A53A48A54A49A50A51A (the Assassin and the Tangled Hair)
 To type a deck as the screen shows it, start the line with < and write the top card last:
     - < 5 9 4 8 3 7 2 6 1
 A deck line copied from the screen (the line with the symbols ◼ ⬓ ◻) can be pasted as it is. No < is needed.

@@ -88,16 +88,18 @@ def request_deck():
                    "Lower case letters are allowed. Spaces are allowed.\n" \
                    "Missing letters represent the section 'A' of the card.\n" \
                    "    (Spaces between numbers are required in such case.)\n" \
-                   "Use card numbers from 1 to 45, each card once: the warrior 1-5, the ogre 6-9, " \
+                   "Use card numbers from 1 to 54, each card once: the warrior 1-5, the ogre 6-9, " \
                    "the huntress 10-14, the vampire 15-18,\n" \
                    "the pyromancer 19-23, the spider 24-27, the werewolf 28-32, the blood demon 33-36,\n" \
-                   "the Beastmaster 37-41 (40 and 41 are her animal cards) and the Sentient Verdancy 42-45.\n" \
+                   "the Beastmaster 37-41 (40 and 41 are her animal cards), the Sentient Verdancy 42-45,\n" \
+                   "the Assassin 46-50 and the Tangled Hair 51-54 (a real game starts with card 51 at the bottom).\n" \
                    "Some examples of a valid hash (top card of the deck first, bottom card of the deck last):\n" \
                    "    - 1A6A2A7A3A8A4A9A5A\n" \
                    "    - 1A 6A 2A 7A 3A 8A 4A 9A 5A\n" \
                    "    - 1 6 2 7 3 8 4 9 5\n" \
                    "    - 10A6A11A7A12A8A13A9A14A (the huntress and the ogre)\n" \
                    "    - 37A42A38A43A39A44A40A45A41A (the Beastmaster and the Sentient Verdancy)\n" \
+                   "    - 46A52A47A53A48A54A49A50A51A (the Assassin and the Tangled Hair)\n" \
                    "To type a deck as the screen shows it, start the line with < and write the top card last:\n" \
                    "    - < 5 9 4 8 3 7 2 6 1\n" \
                    "A deck line copied from the screen (the line with the symbols ◼ ⬓ ◻) can be pasted as it is. " \
@@ -299,6 +301,18 @@ ASSASSIN_LEGEND = (
     "  A card on its starting side A is not healed again."
 )
 
+TANGLED_HAIR_LEGEND = (
+    "The tangled hair:\n"
+    "  Card 51 is the timer: it is Invulnerable and never changes except by its own rows. In a real game it starts on "
+    "the bottom of the deck on side A (the book, p. 40); each turn it is on top it turns A -> B -> D -> C, and on C it "
+    "is Death: you lose at once. It counts as exhausted, so you win when 52, 53 and 54 are exhausted.\n"
+    "  Wall: an enemy card (a hero) cannot move any card over a card with a Wall (delay, quicken, push, pull). "
+    "Teleport can.\n"
+    "  A row with the red '!' (mandatory) is played even if it changes nothing but the card itself, shown as "
+    "' ⟳ card' or ' ↩ card'.\n"
+    "  block: a block that flips the card is shown as 'block ↩ card'."
+)
+
 
 class Printer(game.Listener):
     """Prints the game to the terminal. The texts and their order are pinned by tests/golden/*.out."""
@@ -343,6 +357,8 @@ class Printer(game.Listener):
             print(VERDANCY_LEGEND)
         if any(CARDS[card[0]].name == 'assassin' for card in start.cards):
             print(ASSASSIN_LEGEND)
+        if any(CARDS[card[0]].name == 'tangled-hair' for card in start.cards):
+            print(TANGLED_HAIR_LEGEND)
         self._print_deck(start, hb.get_status(start))
 
     @staticmethod
