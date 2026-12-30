@@ -2,7 +2,7 @@
 
 > **For agentic workers:** Keep this file up to date while you run it, not at the end. Mark each step `- [x]` right after it is done and add a short italic note `*(Done. Note: ...)*`. When the plan is done: `git mv` it to `docs/superpowers/plans/done/` and commit.
 >
-> **Status: plan only.** Written 2026-12-30 while another session was running (the assassin/Tangled Hair work). Nothing here has been built or run. No separate design spec: the "Design" section below is the spec, agreed in conversation. It has not had a fresh-reader review. The scope was cut on the user's request to **stage 1 only** (usage from the winning lines); counterfactual tests are in "Maybe later".
+> **Status (2026-12-30): Tasks 1-5 done and committed (replay, metrics, runner, report; `tests/test_cardstudy.py` 21 tests). Task 6 (the long run) waits: the user said "not now" when asked if the machine is free. Resume at Task 6 step 1 when the user says so.** No separate design spec: the "Design" section below is the spec, agreed in conversation. It has not had a fresh-reader review. The scope was cut on the user's request to **stage 1 only** (usage from the winning lines); counterfactual tests are in "Maybe later".
 
 **Goal:** Replace the pair table by matrices, and find out from the beam-search wins of `pairs.py` which cards and options of a card look **dead** (never chosen, or chosen with no effect) and which cards carry an unusual share of the effect. Also answer the user's guess that the warrior wins with hit actions only (delay and quicken not used).
 
