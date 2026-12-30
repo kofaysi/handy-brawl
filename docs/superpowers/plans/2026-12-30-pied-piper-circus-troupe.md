@@ -75,7 +75,7 @@ Do not assume Hypnosis can reuse `inspire_deck` unchanged, or that a modifier fi
 - [x] Render and read the relevant book/help-card pages and printed cards 55-59. *(Done. Note: book p. 41-42 at 130 dpi, cards at 250 dpi, the Rats icon at 500 dpi, the help cards (pages 3-4) read. The Rats' healthy section B is Death; the help card lists it.)*
 - [x] Write Table R and Table C; record errata and doubts. Check the card numbers on the page images. *(Done. Note: `docs/rules/pied-piper-check.md`; the numbers are confirmed: 55-58 Piper, 59 Rats; page 14 is mirrored. Errata E51-E53. Two doubts: R9 (a bare modifier on C: reuse) and R10 (the top card's own modifier).)*
 - [x] Commit `docs: rules check of the Pied Piper`. *(Done. Note: see the git log.)*
-- [ ] Ask and record any genuine doubts, one at a time; commit `docs: decisions for the Pied Piper check`.
+- [x] Ask and record any genuine doubts, one at a time; commit `docs: decisions for the Pied Piper check`. *(Done. Note: R9 once per card per action (a bare modifier is not reusable on one action); R10 the top card may use its own modifier; both answered 2026-12-31; E52 and E53 closed.)*
 
 ## Task 2: Check the Circus Troupe
 
