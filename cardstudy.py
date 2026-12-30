@@ -9,13 +9,22 @@ The beam finds wins, it does not prove optimal play, and the objective is "short
 defence actions look unused. "Not chosen in the line found" does not mean "useless".
 """
 
+import argparse
+import os
+import sys
+import time
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
 
 import autosolve
 import characters
 import deck
 import game
 import handybrawl as hb
+import pairs
+import simulate
+
+Pair = pairs.Pair
 
 # Thresholds of the suspects (proposals, to be corrected by the user; see the plan, Task 3).
 DEAD_OPTION_MIN_OFFERED = 20     # a family offered at least this many times at a real choice and never taken
@@ -191,3 +200,95 @@ def action_profile(records_by_hero: dict) -> dict:
                      'hit_only': sum(fs - {'rotate', 'none'} == {'hit'} for fs in mine) / n if n else 0.0,
                      'timing': sum(bool(fs & {'delay', 'quicken'}) for fs in mine) / n if n else 0.0}
     return out
+
+
+# ---------------------------------------------------------------- the runner
+
+def study_order(task: tuple[str, str, int, int]) -> dict:
+    """Search one start order with the beam and replay the win. `task` is (start_hash, objective, beam_width,
+    max_depth), as for pairs.solve_order, and the numbers are the same. Never raises: an exception becomes an
+    'error' result. The result has 'records' (replay(), [] when there is no win) and 'chain' ([] when no win)."""
+    start_hash, objective, beam_width, max_depth = task
+    try:
+        sol = autosolve.solve_beam(start_hash, objective, beam_width, max_depth, max_states=pairs.MAX_STATES)
+        if not sol.found:
+            return {'hash': start_hash, 'outcome': 'no_win', 'turns': None, 'hero': None, 'states': sol.states,
+                    'capped': sol.states >= pairs.MAX_STATES, 'chain': [], 'records': []}
+        records = replay(start_hash, sol.chain)
+        if len(records) != sol.turns or (records[-1]['hero'], records[-1]['monster']) != (sol.hero, sol.monster):
+            raise RuntimeError(f'the replay of {start_hash} does not end where the search said it does')
+        return {'hash': start_hash, 'outcome': 'win', 'turns': sol.turns, 'hero': sol.hero, 'states': sol.states,
+                'chain': list(sol.chain), 'records': records}
+    except Exception as e:   # noqa: BLE001 - one bad order must not stop the run
+        return {'hash': start_hash, 'outcome': 'error', 'turns': None, 'hero': None, 'states': None,
+                'error': f'{type(e).__name__}: {e}', 'chain': [], 'records': []}
+
+
+def analyse(chosen, orders, seed, beam_width, max_depth, objective, workers, progress) -> dict[Pair, list[dict]]:
+    """Search `orders` random start orders of every pair; returns pair -> [study_order() result, ...] in index order.
+    The same arguments give the same result for any number of workers."""
+    chosen = list(chosen)
+    tasks = [(pairs.order_hash(seed, pair, i), objective, beam_width, max_depth)
+             for pair in chosen for i in range(orders)]
+    workers = min(workers, pairs.MAX_WORKERS)
+    pool = ProcessPoolExecutor(max_workers=workers) if workers > 1 else None
+    try:
+        stream = pool.map(study_order, tasks, chunksize=2) if pool else map(study_order, tasks)
+        out = {}
+        for k, pair in enumerate(chosen):
+            out[pair] = [next(stream) for _ in range(orders)]
+            if progress:
+                print(f'pair {k + 1}/{len(chosen)} done', file=sys.stderr, flush=True)
+    finally:
+        if pool:
+            pool.shutdown()
+    return out
+
+
+def to_json_data(result: dict, orders, seed, beam_width, max_depth, objective) -> dict:
+    """The JSON form of analyse(): the parameters and, per pair, every order with its line and its turn records."""
+    parameters = {'orders': orders, 'seed': seed, 'beam_width': beam_width, 'max_depth': max_depth,
+                  'objective': objective}
+    return {'parameters': parameters, 'pairs': {f'{h},{m}': per_order for (h, m), per_order in result.items()}}
+
+
+def make_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(description='Search random start orders of hero and monster sets with the beam '
+                                            'search, replay every win and keep the turns of the winning lines.')
+    p.add_argument('--orders', type=int, default=100, help='random start orders per pair (default 100)')
+    p.add_argument('--seed', type=int, default=2026)
+    p.add_argument('--beam-width', type=int, default=1000)
+    p.add_argument('--max-depth', type=int, default=60, help='the most turns of a game that is looked at')
+    p.add_argument('--objective', choices=autosolve.OBJECTIVES, default='shortest')
+    p.add_argument('--workers', type=int, default=os.cpu_count() or 1, help='processes (default: all cores)')
+    p.add_argument('--pairs', nargs='+', metavar='HERO,MONSTER',
+                   help='the pairs, each written like warrior,ogre (default: every hero set with every monster set)')
+    p.add_argument('--json', help='write the result of every order, with its line and turns, to this file')
+    return p
+
+
+def _write(path: str, text: str) -> None:
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, 'w', encoding='utf-8', newline='\n') as f:
+        f.write(text)
+
+
+def main(argv=None) -> int:
+    parser = make_parser()
+    args = parser.parse_args(argv)
+    for option in ('orders', 'beam_width', 'max_depth', 'workers'):
+        if getattr(args, option) < 1:
+            parser.error(f'--{option.replace("_", "-")} must be at least 1')
+    chosen = pairs._parse_pairs(parser, args.pairs)
+    started = time.monotonic()
+    result = analyse(chosen, args.orders, args.seed, args.beam_width, args.max_depth, args.objective, args.workers,
+                     progress=True)
+    print(f'done in {time.monotonic() - started:.0f} s on {args.workers} worker(s)', file=sys.stderr)
+    if args.json:
+        data = to_json_data(result, args.orders, args.seed, args.beam_width, args.max_depth, args.objective)
+        _write(args.json, simulate.canonical_json(data) + '\n')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

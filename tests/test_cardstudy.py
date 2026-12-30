@@ -3,6 +3,8 @@ import autosolve
 import cardstudy
 import deck
 import handybrawl as hb
+import pairs
+import simulate
 
 # A hand-made game: three cards, a win in 5 turns with 2.0 hero life (see test_autosolve.py, checked there
 # against a plain search that has no visited set).
@@ -166,3 +168,38 @@ def test_action_profile_counts_the_share_of_hero_turns_with_each_family():
     assert p['share']['quicken'] == 0.0
     assert p['hit_only'] == 2 / 3   # hit+rotate and hit: nothing but hits and the rotation of the card itself
     assert p['timing'] == 1 / 3     # a delay or a quicken
+
+
+# ---------------------------------------------------------------- the runner
+
+PAIR_A = ('warrior', 'ogre')
+PAIR_B = ('huntress', 'vampire')
+
+
+def test_study_order_agrees_with_pairs_solve_order_and_keeps_the_line():
+    start = pairs.order_hash(2026, PAIR_A, 0)
+    task = (start, 'shortest', 1000, 60)
+    plain = pairs.solve_order(task)
+    studied = cardstudy.study_order(task)
+    assert plain['outcome'] == studied['outcome'] == 'win'
+    for key in ('hash', 'turns', 'hero', 'states'):
+        assert studied[key] == plain[key]
+    assert studied['chain'][0] == start and len(studied['chain']) == studied['turns'] + 1
+    assert len(studied['records']) == studied['turns']
+    assert studied['records'][-1]['hero'] == studied['hero']
+
+
+def test_study_order_reports_a_miss_without_records_and_an_error():
+    missed = cardstudy.study_order((pairs.order_hash(2026, PAIR_A, 0), 'shortest', 5, 3))   # 3 turns: no win
+    assert missed['outcome'] == 'no_win' and missed['records'] == [] and missed['chain'] == []
+    broken = cardstudy.study_order(('not a deck', 'shortest', 5, 3))
+    assert broken['outcome'] == 'error' and broken['records'] == [] and 'error' in broken
+
+
+def test_analyse_gives_the_same_json_for_one_and_two_workers():
+    one = cardstudy.analyse([PAIR_A, PAIR_B], 2, 2026, 1000, 60, 'shortest', 1, progress=False)
+    two = cardstudy.analyse([PAIR_A, PAIR_B], 2, 2026, 1000, 60, 'shortest', 2, progress=False)
+    assert list(one) == [PAIR_A, PAIR_B] and all(len(v) == 2 for v in one.values())
+    assert simulate.canonical_json(cardstudy.to_json_data(one, 2, 2026, 1000, 60, 'shortest')) == \
+        simulate.canonical_json(cardstudy.to_json_data(two, 2, 2026, 1000, 60, 'shortest'))
+    assert one[PAIR_A][0]['hash'] == pairs.order_hash(2026, PAIR_A, 0)

@@ -83,10 +83,10 @@ The action profile of a hero set (the warrior guess) counts these families over 
 
 ## Task 4: The runner
 
-- [ ] **Step 1 (test first):** The runner on two tiny pairs with `--orders 2` gives the same JSON with 1 worker and with 2 workers (the property `pairs.py` has), and each record keeps its chain. The turns of an order equal `pairs.solve_order` for the same hash (the cross-check).
-- [ ] **Step 2:** Implement `python cardstudy.py --orders 100 --seed 2026 --workers 8 --out docs/study/2026-12-30-card-value.md --json results/cardstudy-seed2026.json [--pairs hero,monster ...] [--objective shortest|safest]`. Per order: `solve_beam`; if found, `replay`; keep the records. The search is the expensive part: about 0.6 s of wall time per search on 16 cores, so 100 orders of 36 pairs is about 25 minutes there and about twice that on 8 workers.
-- [ ] **Step 3:** Cross-check on a small real run: `--pairs warrior,ogre --orders 10` gives the same `turns` per order as the same 10 orders in `results/pairs-seed2026.json`. If a number differs, stop and find out why before anything else.
-- [ ] **Step 4:** Commit (`feat: cardstudy runner`).
+- [x] **Step 1 (test first):** The runner on two tiny pairs with `--orders 2` gives the same JSON with 1 worker and with 2 workers (the property `pairs.py` has), and each record keeps its chain. The turns of an order equal `pairs.solve_order` for the same hash (the cross-check). *(Done. Note: 3 tests failed first, then 16/16 passed in 19 s.)*
+- [x] **Step 2:** Implement `python cardstudy.py --orders 100 --seed 2026 --workers 8 --out docs/study/2026-12-30-card-value.md --json results/cardstudy-seed2026.json [--pairs hero,monster ...] [--objective shortest|safest]`. Per order: `solve_beam`; if found, `replay`; keep the records. The search is the expensive part: about 0.6 s of wall time per search on 16 cores, so 100 orders of 36 pairs is about 25 minutes there and about twice that on 8 workers. *(Done. Note: `--out` (the report) is added in Task 5, not here. Ruling: `analyse` and `study_order` live in `cardstudy.py` and reuse `pairs.MAX_STATES`, `pairs.MAX_WORKERS` and the private `pairs._parse_pairs`; `pairs.py` is untouched. The JSON is about 11 KB per order, so about 40 MB for the full run; `results/` is gitignored.)*
+- [x] **Step 3:** Cross-check on a small real run: `--pairs warrior,ogre --orders 10` gives the same `turns` per order as the same 10 orders in `results/pairs-seed2026.json`. If a number differs, stop and find out why before anything else. *(Done. Note: 10 of 10 orders of warrior,ogre agree with `results/pairs-seed2026.json` on hash, outcome, turns and hero life; 9 s on 2 workers.)*
+- [x] **Step 4:** Commit (`feat: cardstudy runner`). *(Done.)*
 
 ## Task 5: The report
 
