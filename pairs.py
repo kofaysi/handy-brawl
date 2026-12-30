@@ -29,6 +29,9 @@ Pair = tuple[str, str]
 # the beam stops when it has seen this many decks (autosolve's default); such a search is not a finished one
 MAX_STATES = autosolve.DEFAULT_MAX_STATES
 
+# ProcessPoolExecutor refuses more workers than this on Windows
+MAX_WORKERS = 61
+
 
 def _sets(side: str) -> list[str]:
     names = [n for n in characters.IMPLEMENTED if cards.CARDS[min(characters.CHARACTERS[n])].side == side]
@@ -73,9 +76,15 @@ def solve_order(task: tuple[str, str, int, int]) -> dict:
             'capped': sol.states >= MAX_STATES}
 
 
-def _summarise(results: list[dict]) -> dict:
+def _summarise(results: list[dict], objective: str = 'shortest') -> dict:
     wins = [r for r in results if r['outcome'] == 'win']
-    best = min(enumerate(wins), key=lambda iw: (iw[1]['turns'], -iw[1]['hero'], iw[0]), default=(None, None))[1]
+    if objective == 'safest':   # the most hero life, then the fewest turns, then the lowest index
+        def rank(iw):
+            return (-iw[1]['hero'], iw[1]['turns'], iw[0])
+    else:                       # the fewest turns, then the most hero life, then the lowest index
+        def rank(iw):
+            return (iw[1]['turns'], -iw[1]['hero'], iw[0])
+    best = min(enumerate(wins), key=rank, default=(None, None))[1]
     return {
         'orders': len(results),
         'wins': len(wins),
@@ -96,6 +105,7 @@ def analyse(pairs, orders, seed, beam_width, max_depth, objective, workers, prog
     """
     pairs = list(pairs)
     tasks = [(order_hash(seed, pair, i), objective, beam_width, max_depth) for pair in pairs for i in range(orders)]
+    workers = min(workers, MAX_WORKERS)
     pool = ProcessPoolExecutor(max_workers=workers) if workers > 1 else None
     try:
         # lazy and in task order: a pair is summarised (and reported) as soon as its last order is in
@@ -103,7 +113,7 @@ def analyse(pairs, orders, seed, beam_width, max_depth, objective, workers, prog
         out = {}
         for k, pair in enumerate(pairs):
             per_order = [next(stream) for _ in range(orders)]
-            out[pair] = _summarise(per_order)
+            out[pair] = _summarise(per_order, objective)
             if keep is not None:
                 keep[pair] = per_order
             if progress:
@@ -116,6 +126,10 @@ def analyse(pairs, orders, seed, beam_width, max_depth, objective, workers, prog
 
 # ---------------------------------------------------------------- the table
 
+def _count(n: int, word: str, plural: str | None = None) -> str:
+    return f'{n} {word}' if n == 1 else f'{n} {plural or word + "s"}'
+
+
 def format_table(result: dict[Pair, dict], orders: int, beam_width: int, max_depth: int, objective: str) -> str:
     """The Markdown text of an analysis: no time stamps, the same result gives the same text."""
     with_errors = any(r['errors'] for r in result.values())
@@ -123,8 +137,8 @@ def format_table(result: dict[Pair, dict], orders: int, beam_width: int, max_dep
             'Median turns', 'Most hero life', 'Best order']
     if with_errors:
         head.append('Errors')
-    lines = [f'Pairs of a hero set and a monster set. {orders} random start orders per pair; '
-             f'beam search, width {beam_width}, at most {max_depth} turns, objective {objective}.',
+    lines = [f'Pairs of a hero set and a monster set. {_count(orders, "random start order")} per pair; '
+             f'beam search, width {beam_width}, at most {_count(max_depth, "turn")}, objective {objective}.',
              '',
              '| ' + ' | '.join(head) + ' |',
              '|' + '|'.join(['---'] * len(head)) + '|']
@@ -134,17 +148,20 @@ def format_table(result: dict[Pair, dict], orders: int, beam_width: int, max_dep
             cells = [f'{100 * r["wins"] / r["orders"]:.1f}%', str(min(r['turns'])),
                      f'{statistics.median(r["turns"]):.1f}', f'{max(r["hero"]):.1f}', f'`{r["best"]["hash"]}`']
         else:
-            cells = [f'no win found in {r["orders"]} orders', '-', '-', '-', '-']
+            searched = r['orders'] - r['errors']
+            said = f'no win found in {_count(searched, "order")}' if searched else 'no order could be searched'
+            cells = [said, '-', '-', '-', '-']
         row = [hero, monster, str(n_cards), str(r['orders']), str(r['wins'])] + cells
         if with_errors:
             row.append(str(r['errors']))
         lines.append('| ' + ' | '.join(row) + ' |')
     note = ('The win rate is a lower bound found by the beam search, not a proof. '
             '"No win found" does not mean that no win exists. '
-            f'Games longer than {max_depth} turns are not seen.')
+            f'Games longer than {_count(max_depth, "turn")} are not seen.')
     capped = sum(r.get('capped', 0) for r in result.values())
     if capped:
-        note += (f' {capped} searches stopped at the cap of {MAX_STATES:,} decks before they were finished and are '
+        note += (f' {_count(capped, "search", "searches")} stopped at the cap of {MAX_STATES:,} decks before they '
+                 'were finished and are '
                  'counted as "no win found".')
     lines += ['', note]
     return '\n'.join(lines) + '\n'

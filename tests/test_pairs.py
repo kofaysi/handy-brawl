@@ -242,3 +242,34 @@ def test_the_note_names_the_state_cap_only_when_a_search_hit_it():
     assert 'cap' not in _table({('warrior', 'ogre'): NO_WIN_RESULT})
     text = _table({('warrior', 'ogre'): dict(NO_WIN_RESULT, capped=3)})
     assert 'cap' in text and '3 searches' in text
+
+
+# ---------------------------------------------------------------- the deferred minors of the final review
+
+def test_more_workers_than_the_platform_allows_are_clamped():
+    # ProcessPoolExecutor refuses more than 61 workers on Windows: a big machine must not crash
+    r = pairs.analyse([('warrior', 'ogre')], 1, 7, 5, 5, 'shortest', 100, False)
+    assert r[('warrior', 'ogre')]['orders'] == 1
+
+
+def test_a_pair_where_every_order_failed_does_not_claim_a_search():
+    all_failed = dict(NO_WIN_RESULT, no_win=0, errors=8)
+    text = _table({('warrior', 'ogre'): all_failed})
+    assert 'no order could be searched' in text and 'no win found in 8 orders' not in text
+    some_failed = dict(NO_WIN_RESULT, no_win=6, errors=2)
+    assert 'no win found in 6 orders' in _table({('warrior', 'ogre'): some_failed})
+
+
+def test_best_follows_the_objective(monkeypatch):
+    two_wins = [_win(7, 0.5), _win(9, 1.5)]
+    for objective, turns in (('shortest', 7), ('safest', 9)):
+        monkeypatch.setattr(pairs, 'solve_order', _fake(two_wins))
+        r = pairs.analyse([('warrior', 'ogre')], 2, 7, 5, 5, objective, 1, False)[('warrior', 'ogre')]
+        assert r['best']['turns'] == turns
+
+
+def test_the_text_is_grammatical_for_a_count_of_one():
+    text = pairs.format_table({('warrior', 'ogre'): dict(NO_WIN_RESULT, orders=1, no_win=1)}, 1, 1000, 1, 'shortest')
+    assert 'no win found in 1 order |' in text
+    assert '1 random start order per pair' in text and 'at most 1 turn,' in text
+    assert 'longer than 1 turn are' in text
