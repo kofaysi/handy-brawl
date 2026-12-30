@@ -1,0 +1,152 @@
+# Pied Piper and Circus Troupe (cards 55-63) Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+>
+> **Keep this file up to date while you run it, not at the end.** Mark each step `- [x]` right after it is done and add a short italic note `*(Done. Note: ...)*` (a ruling, a correction, a finding, the commit). When the plan is done: `git mv` it to `docs/superpowers/plans/done/` and commit (`docs: mark pied-piper-circus-troupe plan done and move it to done`).
+>
+> **Status: plan only.** Written 2026-12-30. Nothing here has been built or run. No separate design spec: the check tables from Task 1 and Task 2 (`docs/rules/pied-piper-check.md`, `docs/rules/circus-troupe-check.md`) with their recorded decisions are the spec. Do not start Task 3 or Task 5 before the matching decisions commit exists.
+
+**Goal:** Make the Pied Piper hero set (4 hero cards and the Rats monster card) and the Circus Troupe monster set (4 cards) playable and correct against rulebook v2.5. The real pair is the full Piper set against the full Circus Troupe set.
+
+**Scope:** These are the next sets after cards 1-54. This plan does not include the Monk (hero) or the Ooze (monster), the pair after this one. It does not change solver strategy or make balance claims.
+
+**Card numbers (expected, confirm on the page images):** the printed cards PDF `gamerules/2.5_-_a4.pdf` page 13 (sides A/B) shows four blue Piper cards, one grey Rats card and four red Circus Troupe cards; page 14 holds sides C/D. So Piper 55-58, Rats 59, Circus Troupe 60-63. Page 15 (Monk 64-68, Ooze 69-72) is the next pair. `characters.LAST_CARD` is 54 today.
+
+**Architecture:** The same method as the finished character plans: check the book and printed cards first, record rules and data in check tables, ask only genuine doubts, then hand-derived failing tests and one mechanic at a time. Three seams are new and are separate tasks, because each touches shared engine paths: a *temporary faction change* (Hypnosis), a *modifier reaction* that changes a number before an action resolves, and a *conditional row chosen by the symbol of another card* (Stunt with a Partner). Reuse `inspire_deck`, `Deck.faction`/`is_ally` (werewolf work) and the existing condition handlers where the book says the behaviour matches; do not assume it does.
+
+**Tech stack:** Python 3.14 in `.venv`, pytest, ruff, `pdftotext`/`pdftoppm` (Poppler). No new dependency.
+
+**Sources:** `gamerules/Rulebook_-_2.5_-_EN.pdf` (25 PDF pages; the text layer has no icons, so read page images):
+- Pied Piper: printed pages 41-42 (PDF page 21). Circus Troupe: printed pages 43 (left half of PDF page 22; the Monk is on the right half). Verify page numbers on the rendered images.
+- Reference lists: printed pages 47-48 (set colours: Piper light blue, Circus Troupe red).
+- Referenced rules: Inspire (hero and monster versions), the Werewolf factions (p. 25-26: "This works the same as for the Werewolf hero"), the Vampire's Block without Rotate, the condition rows of the Pyromancer and the Blood Demon.
+- `gamerules/Reference_Cards_-_2.5_-_EN_-_A4.pdf` (help cards) and the printed cards as above. These files are local and gitignored: never add them to Git. Use `docs/rules/rulebook-errata.md` for official-material errors (next free id: E51).
+
+## Working mode
+
+1. Treat new card data and new behaviour as unverified until checked against the v2.5 book and printed cards.
+2. Read printed cards at 200 dpi; crop and re-read small or ambiguous icons at 400 dpi (the modifier numbers, the stance-like symbols in the Circus Troupe health icons and the colour of each target are easy to misread, see E21). Table C records every face, life level, feature, symbol, reaction, row, target, amount and mandatory marker.
+3. Table R records each rule, page and short quote, current engine behaviour, a hand-built trial deck where possible, status, decision.
+4. Ask the user only for genuine doubts, one at a time, in plain words, with an example deck, the page and what the code does (memory note "Rules check one by one"). Record any provisional ruling and erratum.
+5. Add official-material mistakes to `docs/rules/rulebook-errata.md` in the same commit as the check table that finds them.
+6. If a fix changes play for cards 1-54, stop and ask first. If approved, re-record baselines/goldens in a separate commit.
+
+## Global constraints
+
+- Never push. Never commit `gamerules/` or `.superpowers/`. Never edit or delete `tests/20*.txt`. Stage explicit paths; never `git add -A`.
+- Preserve deterministic menu ordering and existing behaviour for cards 1-54 unless a separately approved rule change says otherwise.
+- Derive tests from the book and printed cards, not from engine output. Keep rules-table wording short and plain.
+- No new action may raise `NotImplementedError` during a game. Unimplemented cards keep being refused with a readable message.
+- Follow existing code and naming patterns; extract shared logic only when both the old and the new rules need the same semantics.
+- Fast gate before each implementation commit: `.venv/Scripts/python -m pytest -q`, `.venv/Scripts/python -m ruff check .`, `compare.py --check`, `compare.py --replay`, and `PYTHONIOENCODING=utf-8 .venv/Scripts/python simulate.py --seed 2026 --decks 20 --policy random --verify`. All must pass.
+- Before closing either set: `.venv/Scripts/python -m pytest -m slow -q`.
+- Commit trailer: `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`.
+- Cards 55-63 do not exist in `cards.py` yet. Until a set's data is final, rule tests use made-up cards through `monkeypatch`, as the Verdancy and Assassin tests did. Real-hash tests come with the data tasks.
+- Another session may be editing the working tree (the card value study plan only creates `cardstudy.py`, its test, and docs). Check `git status` before each commit.
+
+## Review Focus
+
+1. **Hypnosis and factions.** A hypnotized card treats the Piper hero cards as allies and the Piper's enemies as enemies *only while it activates its own row*; afterwards it is a monster again. Both the engine's ally/enemy tests and the loss/win rule (exhausted cards, Rats) must not be left in the changed state. Owned by Task 3.
+2. **Modifier timing.** Modifiers are applied after the enemy has chosen its row, so a modified row may never change which row is chosen. A number below zero becomes zero; infinity stays infinity; actions without a number cannot be modified; a condition cannot be modified; each action of a row can be modified separately, even twice by the same card. Owned by Task 4.
+3. **Rats and win/loss.** The Rats are a monster card inside the hero set, they start on a non-healthy section, and they are enemies of the Piper and of other monsters (p. 41: "The hero and Rats treat each other as enemies. Rats and different monsters treat each other as enemies as well. This works the same as for the Werewolf hero."). **User's reading (2026-12-30): the Rats count as a monster card**, so the win rule "all monster cards exhausted" includes them, in a deck of the 4 Piper cards, the Rats and the 4 cards of a monster set. Task 1 checks this against the book and the werewolf rules and records it as a ruling, not a doubt. Owned by Tasks 1, 3 and 6.
+4. **Circus Troupe with no partner.** If no Circus Troupe card is in front of the active card, no row is activated at all (not even the first row); the turn still ends and the card still goes to the bottom. A monster that finds no row must not hang the solver or `simulate`. Owned by Task 5.
+5. **Hypnosis against a monster whose rows are conditional** (vampire resurrect, demon rage, Circus Troupe symbol): conditional rows are skipped, the next unconditional row is taken. Owned by Task 3.
+
+## File structure
+
+- Create: `docs/rules/pied-piper-check.md`, `docs/rules/circus-troupe-check.md`.
+- Create: `tests/rules/test_pied_piper_actions.py`, `tests/rules/test_circus_troupe_actions.py` (the Piper tests are split by task, if one file gets large).
+- Modify as the check tables decide: `cards.py`, `cardmodel.py`, `handybrawl.py`, `deck.py`, `characters.py`, `display.py`, `play_a_game.py`, `game.py`, `README.md`, `docs/extending-the-engine.md`. Not `pairs.py` (see Task 7).
+- Append errata only when the checks find an official-material problem.
+- Create a short study report for the real pair under `docs/study/` after both sets are playable.
+
+## Task 1: Check the Pied Piper
+
+Read the Piper rules (printed pages 41-42), its help card, and every referenced rule. Check all printed faces of the five cards 55-59. Cover at least:
+
+- Hypnosis: "works exactly like Inspire with the following changes". List the Inspire rules from the book and say for each whether it carries over (who may be targeted, range, the tail of cards, the rotate after the action, what happens to the cards above the inspired card, the nested-activation rules). Exhausted enemies only; the ally/enemy change during the hypnotized row; conditional rows skipped; what happens when the hypnotized card has no row that changes anything.
+- Summon the Rats: the Rats card turns to its healthy section; only the Rats can be the target; what happens when the Rats are already healthy, or are in the middle of the deck; the starting section of the Rats is not healthy (which one, and does the deck start with it).
+- Modifiers (reaction): the printed shapes (`-2`, `+1`, ...), which sections have them, which actions of which cards they may modify (any character, also monsters? "Before an action of any character is resolved"), whether a modifier reaction is followed by a rotate (as every reaction), and the rules in "Reactions - Modifiers" (negative to zero, infinity, no number, no conditions, several per row).
+- The Rats card: its life levels, its reactions, its rows, who its enemies are, the Rats and other monsters ("treat each other as enemies"), and the same "works the same as for the Werewolf hero" rule (a card in a hero set that is a monster).
+- Every printed card row, target colour, section/life, and mandatory action.
+
+Do not assume Hypnosis can reuse `inspire_deck` unchanged, or that a modifier fits the existing reaction types. Decide from the book and tests.
+
+- [ ] Render and read the relevant book/help-card pages and printed cards 55-59.
+- [ ] Write Table R and Table C; record errata and doubts. Check the card numbers on the page images.
+- [ ] Commit `docs: rules check of the Pied Piper`.
+- [ ] Ask and record any genuine doubts, one at a time; commit `docs: decisions for the Pied Piper check`.
+
+## Task 2: Check the Circus Troupe
+
+Read the Circus Troupe rules (printed page 43), its help card, and every referenced rule. Check all printed faces of cards 60-63. Cover at least:
+
+- The symbol in every health icon: "the same across different sections of the same card, but different cards have different symbols". Record each card's symbol, and how many different symbols there are.
+- "Stunt with a Partner": every row starts with a condition that includes one symbol; activate the row whose symbol matches the symbol of the *next closest* Circus Troupe card. Define "next closest" with the examples (cards above an inspired tail, exhausted cards, a card in the other faction, a card on a section with a different symbol). If no Circus Troupe card is in front of the active one, no row is activated.
+- The relation to the ordinary monster rule (first row that changes the state of a card): the conditional row is chosen by the symbol, not by effect. What happens when the matching row changes nothing.
+- Block reactions not followed by a Rotate (like the Vampire): when the block is used, which card rotates, whether it must be used, and what "the red set colour is like the condition colour" means for reading the cards (the arrow separates condition and action).
+- Every printed card row, target colour, section/life and mandatory marker.
+
+- [ ] Render and read the relevant book/help-card pages and printed cards 60-63.
+- [ ] Write Table R and Table C; record errata and doubts.
+- [ ] Commit `docs: rules check of the Circus Troupe`.
+- [ ] Ask and record any genuine doubts, one at a time; commit `docs: decisions for the Circus Troupe check`.
+
+## Task 3: Hypnosis (the temporary faction change)
+
+**Seam:** a card that is an enemy of the Piper acts for the Piper for one row. Before the tests, list every place where ally/enemy or the card side is read (`Deck.is_ally`, `Deck.faction`, `Deck.side`, `get_status`, target selection in every action, `inspire_deck`), and write the list into Table R. Decide from Task 1 whether the change is a field of the nested activation (a Deck attribute that is copied by `make_copy` and cleared when the row ends) or a parameter that is passed down.
+
+**Interfaces:** (names are decided by the check table; the plan fixes only the shape)
+- Produces: `hypnosis_deck(d: Deck, a: Action, actor: int) -> list[Deck]`: one deck for every legal exhausted enemy card, with that card's row played as an ally of the Piper, conditional rows skipped. A handler `hypnosis` in `handybrawl.py`, a `ACTION_SPECS` entry in `cardmodel.py`, menu text in `display.py` and `play_a_game.py`.
+- Consumes: `inspire_deck`, `Deck.faction`/`is_ally` (Task 10 of the remaining-characters plan), the tail/`Deck.above` helpers.
+
+- [ ] **Step 1: Failing tests**, by hand from the book (made-up cards through `monkeypatch`): only an exhausted enemy can be hypnotized; the hypnotized card hits the Piper's enemies and not the Piper cards; conditional rows of a hypnotized vampire/demon/Circus Troupe card are skipped; after the row the card is an enemy again; an exhausted card keeps its exhausted section unless its row changes it; the cards above the hypnotized card are handled as for Inspire; the hypnotized card's own reactions (block) behave as decided in Task 1; Rats and other monsters are enemies of each other (a hypnotized card does not target the Rats as an ally by mistake).
+- [ ] **Step 2: Run, expect FAIL for the intended reason.**
+- [ ] **Step 3: Implement** the smallest change that passes. Update the menu text and the extension note.
+- [ ] **Step 4: Run the new tests and the fast gate.** Cards 1-54: baselines and goldens unchanged, deterministic menu order.
+- [ ] **Step 5: Commit** `feat: the Pied Piper hypnosis`, updating the Table R statuses in the same commit.
+
+## Task 4: Modifier reactions
+
+**Seam:** a reaction that changes a number of another action before it resolves. First list every place where an action's number is read (hit range, delay, quicken, pull, push, claws range, and so on, per `ACTION_SPECS`) and every place where reactions are offered (block, dodge, fire, assist, skyfall, on damage). Decide from Task 1 where the hook sits so that the row is chosen first and the number is changed after.
+
+**Interfaces:**
+- Produces: a reaction kind `modifier` with an operator and a number (`cardmodel`), and a function `apply_modifiers(d: Deck, a: Action, actor: int) -> list[tuple[Deck, Action]]`: every way of using none, one or more available modifier reactions (each card once, rotated as the printed reaction says), with the changed number; negative results become 0; an infinite or numberless action is returned unchanged.
+- Consumes: the reaction machinery of the block/dodge/fire code, `Deck.set_face` for the rotation.
+
+- [ ] **Step 1: Failing tests**: the book example (`-2` decreases a hit range or a delay power by 2); the row choice is not changed by a modifier that would remove its only target; negative becomes zero; infinity unchanged; Heal/Resurrect/Arrow cannot be modified; conditions cannot be modified; two modifiers on two actions of one row, and the same card modifying a second action after it rotated to a face that has another modifier; a modifier of a card that has been exhausted or is above an inspired tail; a modifier on an enemy action and on the Piper's own action (as the check table decides).
+- [ ] **Step 2: Run, expect FAIL for the intended reason. Step 3: Implement. Step 4: Run, fast gate (the menu may offer many more lines: check that the solver and `simulate` stay inside their time limits and report the cost). Step 5: Commit** `feat: modifier reactions`.
+
+## Task 5: Circus Troupe mechanics
+
+Implement only what Task 2 confirmed. Add hand-built tests first (made-up cards through `monkeypatch`), then the smallest engine change:
+
+1. `symbol` as a section property (as `rage` is) and the conditional row `symbol(S) -> actions`: chosen by the symbol of the next closest Circus Troupe card. The condition handler returns `[]` when no card or no row matches, so the monster takes no row, as the book says.
+2. The block without a Rotate, if the existing reaction code cannot express it.
+3. Circus Troupe card data and display text from Table C (cards 60-63, set name `circus-troupe` unless the data names say otherwise), with real-hash tests.
+
+- [ ] Tests first for each group, run and see them fail for the intended reason, implement, run, gates, update the check-table statuses in the same commit. Commits: `feat: the circus troupe stunt with a partner`, `feat: circus troupe block without rotate` (only if needed), `feat: the circus troupe cards 60-63`.
+
+## Task 6: Pied Piper cards, the Rats and data
+
+- [ ] Add cards 55-58 (Piper) and 59 (Rats) from Table C with the Rats' starting section as the book says, the `Summon the Rats` action, the Rats' side/faction, and the display text. Real-hash tests for every section (printed-table test as in `test_the_pyromancer_cards_match_the_printed_cards`).
+- [ ] The Rats count as a monster card for the win rule (user's reading, 2026-12-30). Test: a deck where every monster card is exhausted except the Rats is not won; a deck where the Rats and the monster set are exhausted is won. Use the existing werewolf side/faction code (`Deck.side(i)`, `Deck.faction(i)`); change `get_status` only if it does not already count a monster-side card of a hero set. If this changes play for cards 1-54, stop and ask first.
+- [ ] Commit `feat: the Pied Piper cards 55-59`.
+
+## Task 7: Register and close both sets
+
+- [ ] Add both sets to `characters.IMPLEMENTED` only after their rule and card checks are complete. Update the count tests and the unimplemented-example hash (the first unimplemented card becomes 64).
+- [ ] Verify `pairs.py` without changing it: it classifies a set by the side of its first card (`pairs._sets`) and builds the start deck from every card of both sets, as for the Werewolf. So the Piper (55-59, first card a hero) is a hero set of five cards, and a pair is 5 + 4 = 9 cards. Check with a small CLI run (`--pairs pied-piper,circus-troupe pied-piper,ogre warrior,circus-troupe`) and a test that `pied-piper` is in `hero_sets()` and `circus-troupe` in `monster_sets()`. The real pairs of the Piper are the Piper against *every* monster set (the player chooses the monster), not only the Circus Troupe.
+- [ ] Add card-data/playability tests and a golden transcript for the real pair (a new case; the intro text changes, so re-record the other goldens in a separate commit, as before).
+- [ ] Smoke-test 20 seeded decks per applicable pairing: the Piper against every implemented monster set and every implemented hero set against the Circus Troupe, all four policies; report outcomes and any stuck games.
+- [ ] Run the slow test tier and the full fast gate.
+- [ ] Run a small seeded `study.py` report for the real pair; describe it as a policy study, not a balance result (`docs/study/<date>-pied-piper-circus-troupe.md`).
+- [ ] Update README, the engine extension guide and the game legend (Hypnosis, Summon the Rats, modifiers, symbols).
+- [ ] Commit the playable-set changes, then move this plan to `docs/superpowers/plans/done/` in a separate documentation commit.
+
+## Self-review notes
+
+- Coverage: Piper check (1), Circus Troupe check (2), Hypnosis (3), modifiers (4), Stunt with a Partner (5), Piper data and Rats (6), close (7). Every rule line of printed pages 41-43 is assigned to one of these tasks: Hypnosis, Summon the Rats, Modifiers, the Rats card, Stunt with a Partner, the Block without Rotate.
+- Why Task 3 and Task 4 come before the data: both seams change shared paths, and the card data needs them (as the Skyfall reaction did before the Assassin data).
+- Cost if the order is wrong: the Piper data in Task 6 would be written against an engine that cannot express it; keep tasks 3 and 4 first.
+- Not in this plan on purpose: the Monk, the Ooze (cards 64-72), the card value study and any balance claims.
