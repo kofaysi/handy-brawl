@@ -30,6 +30,8 @@ DEMON_HASH = '1A33A6A34A10A35A19A36A28A'
 VERDANCY_HASH = '10A42A11A43A12A44A13A45A14A'  # a real deck: the huntress against all four Verdancy cards
 # the real pair of the plan: all five Beastmaster cards against all four Verdancy cards
 BEASTMASTER_HASH = '37A42A38A43A39A44A40A45A41A'
+# the real pair: all five Assassin cards against all four Tangled Hair cards, card 51 at the bottom (book p. 40)
+ASSASSIN_HASH = '47A52A46A53A49A54A48A50A51A'
 BASELINE = os.path.join(ROOT, 'tests', 'baseline', 'sim-seed2026-active.json')
 CASES = os.path.join(HERE, 'cases.json')
 
@@ -58,6 +60,8 @@ def build_cases():
     assert verdancy['outcome'] in ('win', 'loss')
     beastmaster = simulate.run(2, 1, 'random', 200, hashes=[BEASTMASTER_HASH], progress=False)[0]
     assert beastmaster['outcome'] in ('win', 'loss')
+    assassin = simulate.run(10, 1, 'random', 200, hashes=[ASSASSIN_HASH], progress=False)[0]
+    assert assassin['outcome'] in ('win', 'loss')
     return [
         {'name': 'loss', 'stdin': stdin_for(loss)},
         {'name': 'win', 'stdin': stdin_for(win, win['start'])},
@@ -71,6 +75,7 @@ def build_cases():
         {'name': 'demon', 'stdin': stdin_for(demon, DEMON_HASH)},
         {'name': 'verdancy', 'stdin': stdin_for(verdancy, VERDANCY_HASH)},
         {'name': 'beastmaster', 'stdin': stdin_for(beastmaster, BEASTMASTER_HASH)},
+        {'name': 'assassin', 'stdin': stdin_for(assassin, ASSASSIN_HASH)},
     ]
 
 

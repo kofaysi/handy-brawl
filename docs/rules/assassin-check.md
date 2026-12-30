@@ -40,7 +40,7 @@ cost 2 (the dodge-cost), then the actions after the arrow; `d1`/`q2` delay 1 / q
 
 ## Summary
 
-| Table | ok | fix | decided | doubt | rows |
+| Table | ok | fixed | decided | doubt | rows |
 |---|---|---|---|---|---|
 | Rules (R) | 4 | 9 | 8 | 0 | 21 |
 | Card data (C) | 0 | 20 | 0 | 0 | 20 |

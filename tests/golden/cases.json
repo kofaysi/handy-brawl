@@ -46,5 +46,9 @@
   {
     "name": "beastmaster",
     "stdin": "y\n37A42A38A43A39A44A40A45A41A\n26\n1\n48\n1\n3\n37\n9\n7\n0\n"
+  },
+  {
+    "name": "assassin",
+    "stdin": "y\n47A52A46A53A49A54A48A50A51A\n16\n2\n18\n7\n14\n5\n31\n1\n8\n1\n6\n10\n17\n"
   }
 ]

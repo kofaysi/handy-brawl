@@ -1,0 +1,528 @@
+Do you wish to start a game with your own deck? ([Y]es/no) (In case of 'no', you will be served by the deck saved within the script): This application is a hobby type of project by Milan Žroutík <zroutik@e.email>.
+
+This application is simulating the Handy Brawl game designed by Igor Zuber.
+A card overview is required to play the game properly.
+The actions of the card that is played are shown before every menu (one line per row).
+Download the cards and the rules from the files section at https://boardgamegeek.com/boardgame/362692/handy-brawl.
+
+The hash for a deck is a string consisting of alternating integers and characters [A, B, C, D].
+The hash is written from the top card to the bottom card.
+The screen shows the deck the other way: the top card is on the right.
+Card numbers are represented by integers and the sections of the cards by letters.
+Lower case letters are allowed. Spaces are allowed.
+Missing letters represent the section 'A' of the card.
+    (Spaces between numbers are required in such case.)
+Use card numbers from 1 to 54, each card once: the warrior 1-5, the ogre 6-9, the huntress 10-14, the vampire 15-18,
+the pyromancer 19-23, the spider 24-27, the werewolf 28-32, the blood demon 33-36,
+the Beastmaster 37-41 (40 and 41 are her animal cards), the Sentient Verdancy 42-45,
+the Assassin 46-50 and the Tangled Hair 51-54 (a real game starts with card 51 at the bottom).
+Some examples of a valid hash (top card of the deck first, bottom card of the deck last):
+    - 1A6A2A7A3A8A4A9A5A
+    - 1A 6A 2A 7A 3A 8A 4A 9A 5A
+    - 1 6 2 7 3 8 4 9 5
+    - 10A6A11A7A12A8A13A9A14A (the huntress and the ogre)
+    - 37A42A38A43A39A44A40A45A41A (the Beastmaster and the Sentient Verdancy)
+    - 46A52A47A53A48A54A49A50A51A (the Assassin and the Tangled Hair)
+To type a deck as the screen shows it, start the line with < and write the top card last:
+    - < 5 9 4 8 3 7 2 6 1
+A deck line copied from the screen (the line with the symbols ◼ ⬓ ◻) can be pasted as it is. No < is needed.
+Paste the line after "The new deck to play is:" to continue from that point.
+A menu line shows the deck before the top card goes to the bottom.
+
+Enter a hash for the deck to play (top card first, or start with < for the order of the screen): The accepted hash:  47A52A46A53A49A54A48A50A51A
+Welcome to the new game with the following deck.
+Each colour represents one of the characters.
+The life status is represented by square symbols:
+{'healthy': '◼', 'wounded': '⬓', 'exhausted': '◻'}
+The action is described by card indexes (0, 1,...) and symbols at the and of the line:
+{'hit': '✱', 'block': '⛨', 'heal': '+', 'rotate': '⟳', 'delay': '<-', 'quicken': '->', 'flip': '↩', 'dodge': 'X', 'push': '>>', 'pull': '<<'}
+The assassin actions:
+  pay dodge N -> ...: a row with a cost. N other cards that show a dodge reaction turn over (shown as 'dodge ⟳ card') and then the actions after the arrow can be played. The top card cannot pay for itself. A dodge can still turn away a hit on its own card.
+  backstab: damages the card in front of a card that paid (closer to the top; never the top card), shown as ' ✱ card'. The block of the card does not stop it. Two backstabs need two different cards that paid.
+  poison: damages any wounded card in the deck (never the top card). The block of the card does not stop it.
+  skyfall: a card with it that is moved over another card may stop there and damage that card (the block of that card can stop the damage), then it turns over, shown as 'skyfall ⟳ card'. The rest of the move is lost.
+  An assassin card has no healthy side: A and B are wounded, C and D exhausted.
+  A card on its starting side A is not healed again.
+The tangled hair:
+  Card 51 is the timer: it is Invulnerable and never changes except by its own rows. In a real game it starts on the bottom of the deck on side A (the book, p. 40); each turn it is on top it turns A -> B -> D -> C, and on C it is Death: you lose at once. It counts as exhausted, so you win when 52, 53 and 54 are exhausted.
+  Wall: an enemy card (a hero) cannot move any card over a card with a Wall (delay, quicken, push, pull). Teleport can.
+  A row with the red '!' (mandatory) is played even if it changes nothing but the card itself, shown as ' ⟳ card' or ' ↩ card'.
+  block: a block that flips the card is shown as 'block ↩ card'.
+      [91m51A◻[0m [35m50A⬓[0m [35m48A⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46A⬓[0m [91m52A◼[0m [35m47A⬓[0m 
+{'hero': 2.5, 'monster': 3.0}
+Playing 47A (assassin, wounded, dodge ⟳):
+  row 1:  pay dodge 2 -> backstab
+  row 2:  pay dodge 1 -> poison
+  row 3:  <- delay 1 ally
+Menu:
+  0 : [91m51A◻[0m [35m50A⬓[0m [35m48A⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46A⬓[0m [91m52A◼[0m [35m47A⬓[0m  (None)
+  1 : [91m51A◻[0m [35m50A⬓[0m [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46B⬓[0m [91m52D⬓[0m [35m47A⬓[0m  (dodge ⟳ 2) (dodge ⟳ 6) ( ✱ 1)
+  2 : [91m51A◻[0m [35m50B⬓[0m [35m48A⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46B⬓[0m [91m52D⬓[0m [35m47A⬓[0m  (dodge ⟳ 2) (dodge ⟳ 7) ( ✱ 1)
+  3 : [91m51A◻[0m [35m50A⬓[0m [35m48B⬓[0m [91m54D⬓[0m [35m49A⬓[0m [91m53A◼[0m [35m46B⬓[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 2) (dodge ⟳ 6) ( ✱ 5)
+  4 : [91m51A◻[0m [35m50B⬓[0m [35m48B⬓[0m [91m54D⬓[0m [35m49A⬓[0m [91m53A◼[0m [35m46A⬓[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 6) (dodge ⟳ 7) ( ✱ 5)
+  5 : [91m51A◻[0m [35m50A⬓[0m [35m48A⬓[0m [91m54A◼[0m [35m49A⬓[0m [35m46A⬓[0m [91m53A◼[0m [91m52A◼[0m [35m47A⬓[0m  (3<-2   )
+  6 : [91m51A◻[0m [35m50A⬓[0m [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46B⬓[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 2) (dodge ⟳ 6)
+  7 : [91m51A◻[0m [35m50B⬓[0m [35m48A⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46B⬓[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 2) (dodge ⟳ 7)
+  8 : [91m51A◻[0m [35m50A⬓[0m [35m48A⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46B⬓[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 2)
+  9 : [91m51A◻[0m [35m50A⬓[0m [35m48A⬓[0m [35m49B⬓[0m [91m54B◼[0m [91m53A◼[0m [35m46A⬓[0m [91m52A◼[0m [35m47A⬓[0m  (5<-4   ) (block ⟳ 4) (skyfall ⟳ 5)
+ 10 : [91m51A◻[0m [35m50A⬓[0m [35m48A⬓[0m [35m49A⬓[0m [91m54A◼[0m [91m53A◼[0m [35m46A⬓[0m [91m52A◼[0m [35m47A⬓[0m  (5<-4   )
+ 11 : [91m51A◻[0m [35m48A⬓[0m [35m50A⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46A⬓[0m [91m52A◼[0m [35m47A⬓[0m  (7<-6   )
+ 12 : [91m51A◻[0m [35m50B⬓[0m [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46A⬓[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 6) (dodge ⟳ 7)
+ 13 : [91m51A◻[0m [35m50A⬓[0m [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46A⬓[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 6)
+ 14 : [91m51A◻[0m [35m50B⬓[0m [35m48A⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46A⬓[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 7)
+ 15 : [91m51A◻[0m [35m50A⬓[0m [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46D◻[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 6) ( ✱ 2)
+ 16 : [91m51A◻[0m [35m50B⬓[0m [35m48A⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46D◻[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 7) ( ✱ 2)
+ 17 : [91m51A◻[0m [35m50A⬓[0m [35m48A⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46D◻[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 2) ( ✱ 2)
+ 18 : [91m51A◻[0m [35m50A⬓[0m [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46C◻[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 6) ( ✱ 2)
+ 19 : [91m51A◻[0m [35m50B⬓[0m [35m48A⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46C◻[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 7) ( ✱ 2)
+ 20 : [91m51A◻[0m [35m50A⬓[0m [35m48A⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46C◻[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 2) ( ✱ 2)
+ 21 : [91m51A◻[0m [35m50A⬓[0m [35m48A⬓[0m [91m54A◼[0m [35m49D◻[0m [91m53A◼[0m [35m46B⬓[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 2) ( ✱ 4)
+ 22 : [91m51A◻[0m [35m50A⬓[0m [35m48A⬓[0m [91m54A◼[0m [35m49C◻[0m [91m53A◼[0m [35m46B⬓[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 2) ( ✱ 4)
+ 23 : [91m51A◻[0m [35m50B⬓[0m [35m48D◻[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46B⬓[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 2) (dodge ⟳ 7) ( ✱ 6)
+ 24 : [91m51A◻[0m [35m50A⬓[0m [35m48D◻[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46B⬓[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 2) ( ✱ 6)
+ 25 : [91m51A◻[0m [35m50B⬓[0m [35m48C◻[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46B⬓[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 2) (dodge ⟳ 7) ( ✱ 6)
+ 26 : [91m51A◻[0m [35m50A⬓[0m [35m48C◻[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46B⬓[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 2) ( ✱ 6)
+ 27 : [91m51A◻[0m [35m50D◻[0m [35m48A⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46B⬓[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 2) ( ✱ 7)
+ 28 : [91m51A◻[0m [35m50C◻[0m [35m48A⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46B⬓[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 2) ( ✱ 7)
+ 29 : [91m51A◻[0m [35m50A⬓[0m [35m48B⬓[0m [91m54A◼[0m [35m49D◻[0m [91m53A◼[0m [35m46A⬓[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 6) ( ✱ 4)
+ 30 : [91m51A◻[0m [35m50B⬓[0m [35m48A⬓[0m [91m54A◼[0m [35m49D◻[0m [91m53A◼[0m [35m46A⬓[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 7) ( ✱ 4)
+ 31 : [91m51A◻[0m [35m50A⬓[0m [35m48B⬓[0m [91m54A◼[0m [35m49C◻[0m [91m53A◼[0m [35m46A⬓[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 6) ( ✱ 4)
+ 32 : [91m51A◻[0m [35m50B⬓[0m [35m48A⬓[0m [91m54A◼[0m [35m49C◻[0m [91m53A◼[0m [35m46A⬓[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 7) ( ✱ 4)
+ 33 : [91m51A◻[0m [35m50B⬓[0m [35m48D◻[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46A⬓[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 6) (dodge ⟳ 7) ( ✱ 6)
+ 34 : [91m51A◻[0m [35m50A⬓[0m [35m48D◻[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46A⬓[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 6) ( ✱ 6)
+ 35 : [91m51A◻[0m [35m50B⬓[0m [35m48C◻[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46A⬓[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 6) (dodge ⟳ 7) ( ✱ 6)
+ 36 : [91m51A◻[0m [35m50A⬓[0m [35m48C◻[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46A⬓[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 6) ( ✱ 6)
+ 37 : [91m51A◻[0m [35m50D◻[0m [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46A⬓[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 6) ( ✱ 7)
+ 38 : [91m51A◻[0m [35m50C◻[0m [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46A⬓[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 6) ( ✱ 7)
+ 39 : [91m51A◻[0m [35m50D◻[0m [35m48A⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46A⬓[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 7) ( ✱ 7)
+ 40 : [91m51A◻[0m [35m50C◻[0m [35m48A⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46A⬓[0m [91m52A◼[0m [35m47A⬓[0m  (dodge ⟳ 7) ( ✱ 7)
+Choose deck variant to play: The new deck to play is:
+      [35m47A⬓[0m [91m51A◻[0m [35m50B⬓[0m [35m48A⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46D◻[0m [91m52A◼[0m 
+{'hero': 2.0, 'monster': 3.0}
+Playing 52A (tangled-hair, healthy, heavy, block ⟳):
+Menu:
+  0 : [35m47A⬓[0m [91m51A◻[0m [35m50B⬓[0m [35m48A⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46D◻[0m [91m52A◼[0m  ((None,)) (dodge ⟳ 7) ( ✱ 2)
+A single outcome evaluated. Proceeding automatically to a new deck...
+The new deck to play is:
+      [91m52A◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50B⬓[0m [35m48A⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46D◻[0m 
+{'hero': 2.0, 'monster': 3.0}
+Playing 46D (assassin, exhausted, dodge ⟳):
+  row 1:  pay dodge 3 -> ↩ flip
+  row 2:  pay dodge 2 -> backstab
+  row 3:  maneuver any ally    maneuver any ally
+Menu:
+  0 : [91m52A◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50B⬓[0m [35m48A⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46D◻[0m  (None)
+  1 : [91m52A◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50B⬓[0m [35m48B⬓[0m [91m54D⬓[0m [35m49A⬓[0m [91m53A◼[0m [35m46D◻[0m  (dodge ⟳ 4) (dodge ⟳ 7) ( ✱ 3)
+  2 : [91m52A◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50B⬓[0m [35m48B⬓[0m [91m54A◼[0m [35m49B⬓[0m [91m53A◼[0m [35m46D◻[0m  ( ⟳ 2) ( ⟳ 4)
+  3 : [91m52A◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50B⬓[0m [35m48A⬓[0m [91m54A◼[0m [35m49B⬓[0m [91m53A◼[0m [35m46D◻[0m  ( ⟳ 2) ( ⟳ 7)
+  4 : [91m52A◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50B⬓[0m [35m48A⬓[0m [91m54A◼[0m [35m49B⬓[0m [91m53A◼[0m [35m46D◻[0m  ( ⟳ 2)
+  5 : [91m52A◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50A⬓[0m [35m48A⬓[0m [91m54A◼[0m [35m49B⬓[0m [91m53A◼[0m [35m46D◻[0m  ( ⟳ 2) ( ⟳ 5)
+  6 : [91m52A◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50B⬓[0m [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46D◻[0m  (dodge ⟳ 4) (dodge ⟳ 7)
+  7 : [91m52A◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50B⬓[0m [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46D◻[0m  ( ⟳ 4)
+  8 : [91m52A◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50A⬓[0m [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46D◻[0m  ( ⟳ 4) ( ⟳ 5)
+  9 : [91m52A◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50B⬓[0m [35m48A⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46D◻[0m  ( ⟳ 7)
+ 10 : [91m52A◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50A⬓[0m [35m48A⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46D◻[0m  ( ⟳ 5) ( ⟳ 7)
+ 11 : [91m52A◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50A⬓[0m [35m48A⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46D◻[0m  ( ⟳ 5)
+Choose deck variant to play: The new deck to play is:
+      [35m46D◻[0m [91m52A◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50B⬓[0m [35m48B⬓[0m [91m54A◼[0m [35m49B⬓[0m [91m53A◼[0m 
+{'hero': 2.0, 'monster': 3.0}
+Playing 53A (tangled-hair, healthy, heavy, block ⟳):
+Menu:
+  0 : [35m46D◻[0m [91m52A◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50B⬓[0m [35m48B⬓[0m [91m54A◼[0m [35m49B⬓[0m [91m53A◼[0m  ((None,)) ( ⟳ 2) ( ⟳ 4)
+A single outcome evaluated. Proceeding automatically to a new deck...
+The new deck to play is:
+      [91m53A◼[0m [35m46D◻[0m [91m52A◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50B⬓[0m [35m48B⬓[0m [91m54A◼[0m [35m49B⬓[0m 
+{'hero': 2.0, 'monster': 3.0}
+Playing 49B (assassin, wounded, dodge ⟳):
+  row 1:  pay dodge 3 -> <- delay 2 ally, maneuver any ally, -> quicken 2 ally
+  row 2:  pay dodge 1 -> poison, ⟳ rotate
+  row 3:  <- delay 1 enemy    maneuver any ally
+Menu:
+  0 : [91m53A◼[0m [35m46D◻[0m [91m52A◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50B⬓[0m [35m48B⬓[0m [91m54A◼[0m [35m49B⬓[0m  (None)
+  1 : [91m53A◼[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50B⬓[0m [35m48B⬓[0m [91m54A◼[0m [35m49B⬓[0m  ( ⟳ 5)
+  2 : [91m53A◼[0m [35m46C◻[0m [91m52A◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50B⬓[0m [35m48B⬓[0m [91m54A◼[0m [35m49B⬓[0m  ( ⟳ 7)
+  3 : [91m53A◼[0m [35m46D◻[0m [91m52A◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50A⬓[0m [35m48B⬓[0m [91m54A◼[0m [35m49B⬓[0m  ( ⟳ 3)
+  4 : [91m53A◼[0m [35m46D◻[0m [91m52A◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50B⬓[0m [35m48A⬓[0m [91m54A◼[0m [35m49B⬓[0m  ( ⟳ 2)
+  5 : [91m53A◼[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50B⬓[0m [91m54A◼[0m [35m48B⬓[0m [35m49B⬓[0m  (2<-1   ) ( ⟳ 5)
+  6 : [91m53A◼[0m [35m46D◻[0m [91m52A◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50B⬓[0m [91m54A◼[0m [35m48B⬓[0m [35m49B⬓[0m  (2<-1   )
+  7 : [91m53A◼[0m [35m46C◻[0m [91m52A◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50B⬓[0m [91m54A◼[0m [35m48B⬓[0m [35m49B⬓[0m  (2<-1   ) ( ⟳ 7)
+  8 : [91m53A◼[0m [35m46D◻[0m [91m52A◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50A⬓[0m [91m54A◼[0m [35m48B⬓[0m [35m49B⬓[0m  (2<-1   ) ( ⟳ 3)
+  9 : [91m53A◼[0m [35m46D◻[0m [91m52A◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50B⬓[0m [91m54A◼[0m [35m48A⬓[0m [35m49B⬓[0m  (2<-1   ) ( ⟳ 1)
+ 10 : [91m53A◼[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50B⬓[0m [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m  (dodge ⟳ 5) ( ⟳ 0)
+ 11 : [91m53A◼[0m [35m46C◻[0m [91m52A◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50B⬓[0m [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m  (dodge ⟳ 7) ( ⟳ 0)
+ 12 : [91m53A◼[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50B⬓[0m [35m48D◻[0m [91m54A◼[0m [35m49A⬓[0m  (dodge ⟳ 5) ( ✱ 2) ( ⟳ 0)
+ 13 : [91m53A◼[0m [35m46C◻[0m [91m52A◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50B⬓[0m [35m48D◻[0m [91m54A◼[0m [35m49A⬓[0m  (dodge ⟳ 7) ( ✱ 2) ( ⟳ 0)
+ 14 : [91m53A◼[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50B⬓[0m [35m48C◻[0m [91m54A◼[0m [35m49A⬓[0m  (dodge ⟳ 5) ( ✱ 2) ( ⟳ 0)
+ 15 : [91m53A◼[0m [35m46C◻[0m [91m52A◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50B⬓[0m [35m48C◻[0m [91m54A◼[0m [35m49A⬓[0m  (dodge ⟳ 7) ( ✱ 2) ( ⟳ 0)
+ 16 : [91m53A◼[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50D◻[0m [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m  (dodge ⟳ 5) ( ✱ 3) ( ⟳ 0)
+ 17 : [91m53A◼[0m [35m46C◻[0m [91m52A◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50D◻[0m [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m  (dodge ⟳ 7) ( ✱ 3) ( ⟳ 0)
+ 18 : [91m53A◼[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50C◻[0m [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m  (dodge ⟳ 5) ( ✱ 3) ( ⟳ 0)
+ 19 : [91m53A◼[0m [35m46C◻[0m [91m52A◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50C◻[0m [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m  (dodge ⟳ 7) ( ✱ 3) ( ⟳ 0)
+ 20 : [91m53A◼[0m [35m46D◻[0m [91m52A◼[0m [35m47D◻[0m [91m51A◻[0m [35m50B⬓[0m [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m  (dodge ⟳ 5) ( ✱ 5) ( ⟳ 0)
+ 21 : [91m53A◼[0m [35m46C◻[0m [91m52A◼[0m [35m47D◻[0m [91m51A◻[0m [35m50B⬓[0m [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m  (dodge ⟳ 7) ( ✱ 5) ( ⟳ 0)
+ 22 : [91m53A◼[0m [35m46D◻[0m [91m52A◼[0m [35m47C◻[0m [91m51A◻[0m [35m50B⬓[0m [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m  (dodge ⟳ 5) ( ✱ 5) ( ⟳ 0)
+ 23 : [91m53A◼[0m [35m46C◻[0m [91m52A◼[0m [35m47C◻[0m [91m51A◻[0m [35m50B⬓[0m [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m  (dodge ⟳ 7) ( ✱ 5) ( ⟳ 0)
+Choose deck variant to play: The new deck to play is:
+      [35m49A⬓[0m [91m53A◼[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50C◻[0m [35m48B⬓[0m [91m54A◼[0m 
+{'hero': 1.5, 'monster': 3.0}
+Playing 54A (tangled-hair, healthy, block ⟳):
+Menu:
+  0 : [35m49A⬓[0m [91m53A◼[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50C◻[0m [35m48B⬓[0m [91m54A◼[0m  ((None,)) (dodge ⟳ 5) ( ✱ 3) ( ⟳ 0)
+A single outcome evaluated. Proceeding automatically to a new deck...
+The new deck to play is:
+      [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50C◻[0m [35m48B⬓[0m 
+{'hero': 1.5, 'monster': 3.0}
+Playing 48B (assassin, wounded):
+  row 1:  pay dodge 3 -> backstab
+  row 2:  pay dodge 1 -> poison
+  row 3:  <- delay 1 ally    <- delay 1 enemy
+Menu:
+  0 : [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50C◻[0m [35m48B⬓[0m  (None)
+  1 : [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46D◻[0m [35m47A⬓[0m [91m52B◼[0m [91m51A◻[0m [35m50C◻[0m [35m48B⬓[0m  (4<-3   ) (block ⟳ 3) (skyfall ⟳ 4)
+  2 : [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46D◻[0m [35m47B⬓[0m [91m52A◼[0m [91m51A◻[0m [35m50C◻[0m [35m48B⬓[0m  (4<-3   )
+  3 : [91m54A◼[0m [35m49A⬓[0m [35m46D◻[0m [91m53A◼[0m [91m52A◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50C◻[0m [35m48B⬓[0m  (6<-5   )
+  4 : [35m49B⬓[0m [91m54B◼[0m [91m53A◼[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50C◻[0m [35m48B⬓[0m  (8<-7   ) (block ⟳ 7) (skyfall ⟳ 8)
+  5 : [35m49A⬓[0m [91m54A◼[0m [91m53A◼[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50C◻[0m [35m48B⬓[0m  (8<-7   )
+  6 : [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46C◻[0m [91m52A◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50C◻[0m [35m48B⬓[0m  (dodge ⟳ 5)
+  7 : [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46D◻[0m [91m52B◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50C◻[0m [35m48B⬓[0m  (4<-3   ) (block ⟳ 3) (skyfall ⟳ 4) (4<-3   )
+  8 : [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46C◻[0m [91m52A◼[0m [35m47D◻[0m [91m51A◻[0m [35m50C◻[0m [35m48B⬓[0m  (dodge ⟳ 5) ( ✱ 3)
+  9 : [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46C◻[0m [91m52A◼[0m [35m47C◻[0m [91m51A◻[0m [35m50C◻[0m [35m48B⬓[0m  (dodge ⟳ 5) ( ✱ 3)
+ 10 : [91m54A◼[0m [35m49D◻[0m [91m53A◼[0m [35m46C◻[0m [91m52A◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50C◻[0m [35m48B⬓[0m  (dodge ⟳ 5) ( ✱ 7)
+ 11 : [91m54A◼[0m [35m49C◻[0m [91m53A◼[0m [35m46C◻[0m [91m52A◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50C◻[0m [35m48B⬓[0m  (dodge ⟳ 5) ( ✱ 7)
+Choose deck variant to play: The new deck to play is:
+      [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46D◻[0m [91m52B◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50C◻[0m 
+{'hero': 1.5, 'monster': 3.0}
+Playing 50C (assassin, exhausted, skyfall ⟳):
+  row 1:  pay dodge 3 -> ↩ flip
+  row 2:  pay dodge 1 -> -> quicken 2 ally
+  row 3:  maneuver any ally
+Menu:
+  0 : [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46D◻[0m [91m52B◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50C◻[0m  (None)
+  1 : [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [91m52D⬓[0m [35m46D◻[0m [35m47A⬓[0m [91m51A◻[0m [35m50C◻[0m  (dodge ⟳ 4) (   4->3) (block ↩ 4) (skyfall ⟳ 3)
+  2 : [35m48B⬓[0m [91m54A◼[0m [91m53A◼[0m [35m46D◻[0m [35m49B⬓[0m [91m52B◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50C◻[0m  (dodge ⟳ 2) (   6->4) (skyfall ⟳ 4)
+  3 : [35m48B⬓[0m [91m54A◼[0m [91m53A◼[0m [35m46D◻[0m [35m49A⬓[0m [91m52B◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50C◻[0m  (dodge ⟳ 2) (   6->4)
+  4 : [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46D◻[0m [91m52B◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50C◻[0m  (dodge ⟳ 2)
+  5 : [91m54A◼[0m [35m48B⬓[0m [35m49A⬓[0m [91m53A◼[0m [35m46D◻[0m [91m52B◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50C◻[0m  (dodge ⟳ 2) (   8->7)
+  6 : [91m54A◼[0m [35m49A⬓[0m [35m48B⬓[0m [91m53A◼[0m [35m46D◻[0m [91m52B◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50C◻[0m  (dodge ⟳ 2) (   8->6)
+  7 : [35m48B⬓[0m [91m54A◼[0m [91m53B◼[0m [35m49B⬓[0m [35m46D◻[0m [91m52B◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50C◻[0m  (dodge ⟳ 2) (   6->5) (block ⟳ 6) (skyfall ⟳ 5)
+  8 : [35m48B⬓[0m [91m54A◼[0m [91m53A◼[0m [35m49A⬓[0m [35m46D◻[0m [91m52B◼[0m [35m47B⬓[0m [91m51A◻[0m [35m50C◻[0m  (dodge ⟳ 2) (   6->5)
+  9 : [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [91m52B◼[0m [35m46D◻[0m [35m47B⬓[0m [91m51A◻[0m [35m50C◻[0m  (dodge ⟳ 2) (   4->3)
+ 10 : [35m48B⬓[0m [91m54A◼[0m [91m53A◼[0m [35m46C◻[0m [35m49B⬓[0m [91m52B◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50C◻[0m  (dodge ⟳ 4) (   6->4) (skyfall ⟳ 4)
+ 11 : [35m48B⬓[0m [91m54A◼[0m [91m53A◼[0m [35m46C◻[0m [35m49A⬓[0m [91m52B◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50C◻[0m  (dodge ⟳ 4) (   6->4)
+ 12 : [35m48B⬓[0m [91m54A◼[0m [35m49B⬓[0m [91m53A◼[0m [35m46D◻[0m [91m52B◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50C◻[0m  ( ⟳ 6)
+ 13 : [35m48A⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46D◻[0m [91m52B◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50C◻[0m  ( ⟳ 8)
+ 14 : [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46C◻[0m [91m52B◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50C◻[0m  (dodge ⟳ 4)
+ 15 : [91m54A◼[0m [35m48B⬓[0m [35m49A⬓[0m [91m53A◼[0m [35m46C◻[0m [91m52B◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50C◻[0m  (dodge ⟳ 4) (   8->7)
+ 16 : [91m54A◼[0m [35m49A⬓[0m [35m48B⬓[0m [91m53A◼[0m [35m46C◻[0m [91m52B◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50C◻[0m  (dodge ⟳ 4) (   8->6)
+ 17 : [35m48B⬓[0m [91m54A◼[0m [91m53B◼[0m [35m49B⬓[0m [35m46C◻[0m [91m52B◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50C◻[0m  (dodge ⟳ 4) (   6->5) (block ⟳ 6) (skyfall ⟳ 5)
+ 18 : [35m48B⬓[0m [91m54A◼[0m [91m53A◼[0m [35m49A⬓[0m [35m46C◻[0m [91m52B◼[0m [35m47A⬓[0m [91m51A◻[0m [35m50C◻[0m  (dodge ⟳ 4) (   6->5)
+ 19 : [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [91m52B◼[0m [35m46C◻[0m [35m47A⬓[0m [91m51A◻[0m [35m50C◻[0m  (dodge ⟳ 4) (   4->3)
+ 20 : [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [91m52B◼[0m [35m47B⬓[0m [35m46D◻[0m [91m51A◻[0m [35m50C◻[0m  (dodge ⟳ 2) (   4->2)
+ 21 : [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [91m52B◼[0m [35m47A⬓[0m [35m46C◻[0m [91m51A◻[0m [35m50C◻[0m  (dodge ⟳ 4) (   4->2)
+ 22 : [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [91m52B◼[0m [35m47D◻[0m [35m46D◻[0m [91m51A◻[0m [35m50C◻[0m  (dodge ⟳ 4) (   4->2) ( ✱ 3) (skyfall ⟳ 2)
+ 23 : [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [91m52B◼[0m [35m47C◻[0m [35m46D◻[0m [91m51A◻[0m [35m50C◻[0m  (dodge ⟳ 4) (   4->2) ( ✱ 3) (skyfall ⟳ 2)
+Choose deck variant to play: The new deck to play is:
+      [35m50C◻[0m [35m48B⬓[0m [91m54A◼[0m [35m49A⬓[0m [91m53A◼[0m [35m46C◻[0m [91m52B◼[0m [35m47A⬓[0m [91m51A◻[0m 
+{'hero': 1.5, 'monster': 3.0}
+Playing 51A (tangled-hair, exhausted, invulnerability, wall):
+  row 1:  << pull inf ally    ⟳ rotate
+Menu:
+  1 : [35m50C◻[0m [35m48B⬓[0m [35m49A⬓[0m [91m53A◼[0m [35m46C◻[0m [91m52B◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51B◻[0m  (   6->1) ( ⟳ 0)
+A single outcome evaluated. Proceeding automatically to a new deck...
+The new deck to play is:
+      [91m51B◻[0m [35m50C◻[0m [35m48B⬓[0m [35m49A⬓[0m [91m53A◼[0m [35m46C◻[0m [91m52B◼[0m [35m47A⬓[0m [91m54A◼[0m 
+{'hero': 1.5, 'monster': 3.0}
+Playing 54A (tangled-hair, healthy, block ⟳):
+Menu:
+  0 : [91m51B◻[0m [35m50C◻[0m [35m48B⬓[0m [35m49A⬓[0m [91m53A◼[0m [35m46C◻[0m [91m52B◼[0m [35m47A⬓[0m [91m54A◼[0m  ((None,)) (   6->1) ( ⟳ 0)
+A single outcome evaluated. Proceeding automatically to a new deck...
+The new deck to play is:
+      [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m48B⬓[0m [35m49A⬓[0m [91m53A◼[0m [35m46C◻[0m [91m52B◼[0m [35m47A⬓[0m 
+{'hero': 1.5, 'monster': 3.0}
+Playing 47A (assassin, wounded, dodge ⟳):
+  row 1:  pay dodge 2 -> backstab
+  row 2:  pay dodge 1 -> poison
+  row 3:  <- delay 1 ally
+Menu:
+  0 : [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m48B⬓[0m [35m49A⬓[0m [91m53A◼[0m [35m46C◻[0m [91m52B◼[0m [35m47A⬓[0m  (None)
+  1 : [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m48B⬓[0m [35m49A⬓[0m [35m46D◻[0m [91m53B◼[0m [91m52B◼[0m [35m47A⬓[0m  (3<-2   ) (block ⟳ 2) (skyfall ⟳ 3)
+  2 : [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m48B⬓[0m [35m49A⬓[0m [35m46C◻[0m [91m53A◼[0m [91m52B◼[0m [35m47A⬓[0m  (3<-2   )
+  3 : [91m54A◼[0m [91m51B◻[0m [35m48B⬓[0m [35m50C◻[0m [35m49A⬓[0m [91m53A◼[0m [35m46C◻[0m [91m52B◼[0m [35m47A⬓[0m  (6<-5   )
+  4 : [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m [35m48B⬓[0m [91m53A◼[0m [35m46C◻[0m [91m52B◼[0m [35m47A⬓[0m  (5<-4   )
+  5 : [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49B⬓[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m [91m52B◼[0m [35m47A⬓[0m  (5<-4   ) ( ✱ 4) (skyfall ⟳ 5)
+  6 : [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49B⬓[0m [35m48C◻[0m [91m53A◼[0m [35m46C◻[0m [91m52B◼[0m [35m47A⬓[0m  (5<-4   ) ( ✱ 4) (skyfall ⟳ 5)
+Choose deck variant to play: The new deck to play is:
+      [35m47A⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49B⬓[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m [91m52B◼[0m 
+{'hero': 1.0, 'monster': 3.0}
+Playing 52B (tangled-hair, healthy, block ↩ flip):
+  row 1:  ⟳ rotate
+Menu:
+  1 : [35m47A⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49B⬓[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m [91m52A◼[0m  ( ⟳ 0)
+A single outcome evaluated. Proceeding automatically to a new deck...
+The new deck to play is:
+      [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49B⬓[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m 
+{'hero': 1.0, 'monster': 3.0}
+Playing 46C (assassin, exhausted, skyfall ⟳):
+  row 1:  pay dodge 2 -> poison
+  row 2:  pay dodge 2 -> <- delay 1 ally, maneuver any ally
+  row 3:  -> quicken 1 ally
+Menu:
+  0 : [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49B⬓[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m  (None)
+  1 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m48D◻[0m [35m49B⬓[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (3<-2   ) ( ⟳ 2)
+  2 : [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m48D◻[0m [35m49B⬓[0m [91m53A◼[0m [35m46C◻[0m  (   3->2)
+  3 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50D◻[0m [35m48D◻[0m [35m49A⬓[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (3<-2   ) ( ⟳ 4)
+  4 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m48D◻[0m [35m49A⬓[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (3<-2   )
+  5 : [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m48D◻[0m [35m49A⬓[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (3<-2   ) ( ⟳ 7)
+  6 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m48C◻[0m [35m49A⬓[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (3<-2   ) ( ⟳ 3)
+  7 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m49B⬓[0m [35m50D◻[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (4<-3   ) (skyfall ⟳ 4) ( ⟳ 3)
+  8 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m49A⬓[0m [35m50D◻[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (4<-3   ) ( ⟳ 3)
+  9 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m49B⬓[0m [35m50C◻[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (4<-3   ) (skyfall ⟳ 4)
+ 10 : [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51B◻[0m [35m49B⬓[0m [35m50C◻[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (4<-3   ) (skyfall ⟳ 4) ( ⟳ 7)
+ 11 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m49A⬓[0m [35m50C◻[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (4<-3   )
+ 12 : [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51B◻[0m [35m49A⬓[0m [35m50C◻[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (4<-3   ) ( ⟳ 7)
+ 13 : [35m47A⬓[0m [91m52B◼[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49B⬓[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (8<-7   ) (block ⟳ 7) (skyfall ⟳ 8) ( ⟳ 3)
+ 14 : [35m47B⬓[0m [91m52A◼[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49B⬓[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (8<-7   ) ( ⟳ 3)
+ 15 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49B⬓[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) ( ⟳ 3)
+ 16 : [91m52A◼[0m [91m54A◼[0m [35m47A⬓[0m [91m51B◻[0m [35m50C◻[0m [35m49B⬓[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m  (   7->6)
+ 17 : [35m47A⬓[0m [91m52B◼[0m [91m54A◼[0m [91m51B◻[0m [35m50D◻[0m [35m49A⬓[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (8<-7   ) (block ⟳ 7) (skyfall ⟳ 8) ( ⟳ 4)
+ 18 : [35m47B⬓[0m [91m52A◼[0m [91m54A◼[0m [91m51B◻[0m [35m50D◻[0m [35m49A⬓[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (8<-7   ) ( ⟳ 4)
+ 19 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50D◻[0m [35m49A⬓[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) ( ⟳ 4)
+ 20 : [35m47B⬓[0m [91m52B◼[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (8<-7   ) (block ⟳ 7) (skyfall ⟳ 8) ( ⟳ 8)
+ 21 : [35m47A⬓[0m [91m52B◼[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (8<-7   ) (block ⟳ 7) (skyfall ⟳ 8)
+ 22 : [35m47B⬓[0m [91m52A◼[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (8<-7   )
+ 23 : [35m47A⬓[0m [91m52A◼[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (8<-7   ) ( ⟳ 8)
+ 24 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7)
+ 25 : [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) ( ⟳ 7)
+ 26 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m49B⬓[0m [35m50C◻[0m [35m48C◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (4<-3   ) (skyfall ⟳ 4) ( ⟳ 2)
+ 27 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m49A⬓[0m [35m50C◻[0m [35m48C◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (4<-3   ) ( ⟳ 2)
+ 28 : [35m47A⬓[0m [91m52B◼[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m [35m48C◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (8<-7   ) (block ⟳ 7) (skyfall ⟳ 8) ( ⟳ 2)
+ 29 : [35m47B⬓[0m [91m52A◼[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m [35m48C◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (8<-7   ) ( ⟳ 2)
+ 30 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m [35m48C◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) ( ⟳ 2)
+ 31 : [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49B⬓[0m [91m53A◼[0m [35m48D◻[0m [35m46C◻[0m  (   2->1)
+ 32 : [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49B⬓[0m [91m53B◼[0m [35m48C◻[0m [35m46C◻[0m  (   2->1) (block ⟳ 2) (skyfall ⟳ 1)
+ 33 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m48D◻[0m [35m49D◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (3<-2   ) ( ✱ 2) (skyfall ⟳ 3) ( ⟳ 3)
+ 34 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50D◻[0m [35m48C◻[0m [35m49D◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (3<-2   ) ( ✱ 2) (skyfall ⟳ 3) ( ⟳ 4)
+ 35 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m48C◻[0m [35m49D◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (3<-2   ) ( ✱ 2) (skyfall ⟳ 3)
+ 36 : [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m48C◻[0m [35m49D◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (3<-2   ) ( ✱ 2) (skyfall ⟳ 3) ( ⟳ 7)
+ 37 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m48D◻[0m [35m49C◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (3<-2   ) ( ✱ 2) (skyfall ⟳ 3) ( ⟳ 3)
+ 38 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50D◻[0m [35m48C◻[0m [35m49C◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (3<-2   ) ( ✱ 2) (skyfall ⟳ 3) ( ⟳ 4)
+ 39 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m48C◻[0m [35m49C◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (3<-2   ) ( ✱ 2) (skyfall ⟳ 3)
+ 40 : [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m48C◻[0m [35m49C◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) (3<-2   ) ( ✱ 2) (skyfall ⟳ 3) ( ⟳ 7)
+ 41 : [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51B◻[0m [35m49D◻[0m [35m50D◻[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m  (   4->3) ( ✱ 4) (skyfall ⟳ 3)
+ 42 : [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51B◻[0m [35m49C◻[0m [35m50D◻[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m  (   4->3) ( ✱ 4) (skyfall ⟳ 3)
+ 43 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49D◻[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) ( ✱ 3)
+ 44 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49C◻[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) ( ✱ 3)
+ 45 : [91m52A◼[0m [35m47D◻[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) ( ✱ 7)
+ 46 : [91m52A◼[0m [35m47C◻[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m [35m48D◻[0m [91m53A◼[0m [35m46C◻[0m  (dodge ⟳ 3) (dodge ⟳ 7) ( ✱ 7)
+Choose deck variant to play: The new deck to play is:
+      [35m46C◻[0m [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49B⬓[0m [91m53A◼[0m [35m48D◻[0m 
+{'hero': 1.0, 'monster': 3.0}
+Playing 48D (assassin, exhausted, skyfall ⟳):
+  row 1:  pay dodge 4 -> + resurrect any (any distance)
+  row 2:  pay dodge 2 -> backstab, ⟳ rotate
+  row 3:  maneuver any ally    <- delay 1 enemy
+Menu:
+  0 : [35m46C◻[0m [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49B⬓[0m [91m53A◼[0m [35m48D◻[0m  (None)
+  1 : [35m46C◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m [91m53D⬓[0m [35m48C◻[0m  (dodge ⟳ 2) (dodge ⟳ 6) ( ✱ 1) ( ⟳ 0)
+  2 : [35m46C◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54D⬓[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m [91m53A◼[0m [35m48C◻[0m  (dodge ⟳ 2) (dodge ⟳ 6) ( ✱ 5) ( ⟳ 0)
+  3 : [35m46C◻[0m [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50D◻[0m [35m49B⬓[0m [91m53A◼[0m [35m48D◻[0m  ( ⟳ 3)
+  4 : [35m46C◻[0m [91m52A◼[0m [91m54A◼[0m [35m47A⬓[0m [91m51B◻[0m [35m50D◻[0m [35m49B⬓[0m [91m53A◼[0m [35m48D◻[0m  ( ⟳ 3) (6<-5   )
+  5 : [35m46C◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49B⬓[0m [91m53A◼[0m [35m48D◻[0m  ( ⟳ 6)
+  6 : [35m46D◻[0m [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49B⬓[0m [91m53A◼[0m [35m48D◻[0m  ( ⟳ 8)
+  7 : [35m46C◻[0m [91m52A◼[0m [91m54A◼[0m [35m47B⬓[0m [91m51B◻[0m [35m50C◻[0m [35m49B⬓[0m [91m53A◼[0m [35m48D◻[0m  ( ⟳ 6) (6<-5   )
+  8 : [35m46D◻[0m [91m52A◼[0m [91m54A◼[0m [35m47A⬓[0m [91m51B◻[0m [35m50C◻[0m [35m49B⬓[0m [91m53A◼[0m [35m48D◻[0m  ( ⟳ 8) (6<-5   )
+  9 : [35m46C◻[0m [91m52A◼[0m [91m54A◼[0m [35m47A⬓[0m [91m51B◻[0m [35m50C◻[0m [35m49B⬓[0m [91m53A◼[0m [35m48D◻[0m  (6<-5   )
+ 10 : [35m46C◻[0m [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m [91m53A◼[0m [35m48D◻[0m  ( ⟳ 2)
+ 11 : [35m46C◻[0m [91m52A◼[0m [91m54A◼[0m [35m47A⬓[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m [91m53A◼[0m [35m48D◻[0m  ( ⟳ 2) (6<-5   )
+ 12 : [35m46C◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m [91m53A◼[0m [35m48C◻[0m  (dodge ⟳ 2) (dodge ⟳ 6) ( ⟳ 0)
+Choose deck variant to play: The new deck to play is:
+      [35m48C◻[0m [35m46C◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m [91m53D⬓[0m 
+{'hero': 1.0, 'monster': 2.5}
+Playing 53D (tangled-hair, wounded, heavy, block ⟳):
+  row 1:  ↩ flip
+Menu:
+  1 : [35m48C◻[0m [35m46C◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m [91m53B◼[0m  ( ↩ 0)
+A single outcome evaluated. Proceeding automatically to a new deck...
+The new deck to play is:
+      [91m53B◼[0m [35m48C◻[0m [35m46C◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m 
+{'hero': 1.0, 'monster': 3.0}
+Playing 49A (assassin, wounded, skyfall ⟳):
+  row 1:  pay dodge 2 -> backstab
+  row 2:  pay dodge 1 -> -> quicken 2 ally, <- delay 2 enemy
+  row 3:  maneuver any ally    maneuver any ally
+Menu:
+  0 : [91m53B◼[0m [35m48C◻[0m [35m46C◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (None)
+  1 : [91m53B◼[0m [35m48C◻[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50D◻[0m [35m49A⬓[0m  ( ⟳ 1) ( ⟳ 6)
+  2 : [91m53B◼[0m [35m48D◻[0m [35m46C◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50D◻[0m [35m49A⬓[0m  ( ⟳ 1) ( ⟳ 7)
+  3 : [91m53B◼[0m [35m48C◻[0m [35m46C◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50D◻[0m [35m49A⬓[0m  ( ⟳ 1)
+  4 : [91m53B◼[0m [35m48C◻[0m [35m46C◻[0m [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50D◻[0m [35m49A⬓[0m  ( ⟳ 1) ( ⟳ 4)
+  5 : [91m53B◼[0m [35m46C◻[0m [35m48D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   7->6)
+  6 : [91m53B◼[0m [35m46C◻[0m [35m48C◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   7->6) (skyfall ⟳ 6)
+  7 : [91m53B◼[0m [35m48D◻[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  ( ⟳ 6) ( ⟳ 7)
+  8 : [91m53B◼[0m [35m48C◻[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  ( ⟳ 6)
+  9 : [91m53B◼[0m [35m48D◻[0m [35m46C◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7)
+ 10 : [91m53B◼[0m [35m46C◻[0m [91m52A◼[0m [35m48D◻[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   7->5)
+ 11 : [91m53B◼[0m [35m46C◻[0m [91m52B◼[0m [35m48C◻[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   7->5) (block ⟳ 6) (skyfall ⟳ 5)
+ 12 : [91m52B◼[0m [91m53B◼[0m [35m46C◻[0m [35m48C◻[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   7->5) (block ⟳ 6) (skyfall ⟳ 5) (8<-6   )
+ 13 : [91m53B◼[0m [91m52B◼[0m [35m46C◻[0m [35m48C◻[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   7->5) (block ⟳ 6) (skyfall ⟳ 5) (7<-6   )
+ 14 : [91m53B◼[0m [35m48D◻[0m [91m52B◼[0m [35m46D◻[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   6->5) (block ⟳ 6) (skyfall ⟳ 5)
+ 15 : [91m52B◼[0m [91m53B◼[0m [35m48D◻[0m [35m46D◻[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   6->5) (block ⟳ 6) (skyfall ⟳ 5) (8<-6   )
+ 16 : [91m53B◼[0m [91m52B◼[0m [35m48D◻[0m [35m46D◻[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   6->5) (block ⟳ 6) (skyfall ⟳ 5) (7<-6   )
+ 17 : [91m53B◼[0m [35m48D◻[0m [91m52A◼[0m [35m46C◻[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   6->5)
+ 18 : [91m53B◼[0m [35m48C◻[0m [35m46D◻[0m [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  ( ⟳ 4) ( ⟳ 6)
+ 19 : [91m53B◼[0m [35m48D◻[0m [35m46C◻[0m [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  ( ⟳ 4) ( ⟳ 7)
+ 20 : [91m53B◼[0m [35m48C◻[0m [35m46C◻[0m [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  ( ⟳ 4)
+ 21 : [91m53B◼[0m [35m48D◻[0m [91m52A◼[0m [35m47B⬓[0m [35m46C◻[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   6->4)
+ 22 : [91m53B◼[0m [35m46C◻[0m [35m48D◻[0m [91m52A◼[0m [91m54A◼[0m [35m47B⬓[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   7->6) (4<-3   )
+ 23 : [91m53B◼[0m [35m46C◻[0m [35m48C◻[0m [91m52A◼[0m [91m54A◼[0m [35m47B⬓[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   7->6) (skyfall ⟳ 6) (4<-3   )
+ 24 : [91m53B◼[0m [35m48D◻[0m [35m46C◻[0m [91m52A◼[0m [91m54A◼[0m [35m47B⬓[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   4->3)
+ 25 : [91m53B◼[0m [35m46C◻[0m [91m52A◼[0m [35m48D◻[0m [91m54A◼[0m [35m47B⬓[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   7->5) (4<-3   )
+ 26 : [91m53B◼[0m [35m46C◻[0m [91m52B◼[0m [35m48C◻[0m [91m54A◼[0m [35m47B⬓[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   7->5) (block ⟳ 6) (skyfall ⟳ 5) (4<-3   )
+ 27 : [91m53B◼[0m [35m48D◻[0m [91m52B◼[0m [35m46D◻[0m [91m54A◼[0m [35m47B⬓[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   6->5) (block ⟳ 6) (skyfall ⟳ 5) (4<-3   )
+ 28 : [91m53B◼[0m [35m48D◻[0m [91m52A◼[0m [35m46C◻[0m [91m54A◼[0m [35m47B⬓[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   6->5) (4<-3   )
+ 29 : [91m53B◼[0m [35m46C◻[0m [35m48D◻[0m [91m54A◼[0m [91m52A◼[0m [35m47B⬓[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   7->6) (5<-3   )
+ 30 : [91m53B◼[0m [35m46C◻[0m [35m48C◻[0m [91m54A◼[0m [91m52A◼[0m [35m47B⬓[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   7->6) (skyfall ⟳ 6) (5<-3   )
+ 31 : [91m53B◼[0m [35m48D◻[0m [35m46C◻[0m [91m54A◼[0m [91m52A◼[0m [35m47B⬓[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (5<-3   )
+ 32 : [91m53B◼[0m [35m48D◻[0m [91m54A◼[0m [35m46C◻[0m [91m52A◼[0m [35m47B⬓[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   4->3) (6<-4   )
+ 33 : [91m53B◼[0m [35m46C◻[0m [91m52A◼[0m [91m54A◼[0m [35m48D◻[0m [35m47B⬓[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   7->5) (5<-3   )
+ 34 : [91m53B◼[0m [35m46C◻[0m [91m52B◼[0m [91m54A◼[0m [35m48C◻[0m [35m47B⬓[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   7->5) (block ⟳ 6) (skyfall ⟳ 5) (5<-3   )
+ 35 : [91m53B◼[0m [35m48D◻[0m [91m52B◼[0m [91m54A◼[0m [35m46D◻[0m [35m47B⬓[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   6->5) (block ⟳ 6) (skyfall ⟳ 5) (5<-3   )
+ 36 : [91m53B◼[0m [35m48D◻[0m [91m52A◼[0m [91m54A◼[0m [35m46C◻[0m [35m47B⬓[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   6->5) (5<-3   )
+ 37 : [91m53B◼[0m [35m48D◻[0m [35m46C◻[0m [91m52A◼[0m [91m54B◼[0m [35m47A⬓[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   4->3) (block ⟳ 4) (skyfall ⟳ 3)
+ 38 : [91m53B◼[0m [35m48D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [35m46C◻[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   6->4) (4<-3   )
+ 39 : [91m53B◼[0m [35m48D◻[0m [91m52A◼[0m [91m54A◼[0m [35m47B⬓[0m [35m46C◻[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   6->4) (5<-3   )
+ 40 : [91m53B◼[0m [35m48D◻[0m [91m52A◼[0m [35m47D◻[0m [35m46D◻[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   6->4) ( ✱ 5) (skyfall ⟳ 4)
+ 41 : [91m53B◼[0m [35m48D◻[0m [91m52A◼[0m [35m47C◻[0m [35m46D◻[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   6->4) ( ✱ 5) (skyfall ⟳ 4)
+ 42 : [91m53B◼[0m [35m48D◻[0m [91m52A◼[0m [35m47D◻[0m [91m54A◼[0m [35m46D◻[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   6->4) ( ✱ 5) (skyfall ⟳ 4) (4<-3   )
+ 43 : [91m53B◼[0m [35m48D◻[0m [91m52A◼[0m [35m47C◻[0m [91m54A◼[0m [35m46D◻[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   6->4) ( ✱ 5) (skyfall ⟳ 4) (4<-3   )
+ 44 : [91m53B◼[0m [35m48D◻[0m [91m52A◼[0m [91m54A◼[0m [35m47D◻[0m [35m46D◻[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   6->4) ( ✱ 5) (skyfall ⟳ 4) (5<-3   )
+ 45 : [91m53B◼[0m [35m48D◻[0m [91m52A◼[0m [91m54A◼[0m [35m47C◻[0m [35m46D◻[0m [91m51B◻[0m [35m50C◻[0m [35m49A⬓[0m  (dodge ⟳ 7) (   6->4) ( ✱ 5) (skyfall ⟳ 4) (5<-3   )
+Choose deck variant to play: The new deck to play is:
+      [35m49A⬓[0m [91m53B◼[0m [35m48C◻[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m 
+{'hero': 1.0, 'monster': 3.0}
+Playing 50C (assassin, exhausted, skyfall ⟳):
+  row 1:  pay dodge 3 -> ↩ flip
+  row 2:  pay dodge 1 -> -> quicken 2 ally
+  row 3:  maneuver any ally
+Menu:
+  0 : [35m49A⬓[0m [91m53B◼[0m [35m48C◻[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m  (None)
+  1 : [91m53D⬓[0m [35m49B⬓[0m [35m48D◻[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m  (dodge ⟳ 6) (   8->7) (block ↩ 8) (skyfall ⟳ 7)
+  2 : [91m53D⬓[0m [35m49B⬓[0m [35m48C◻[0m [35m46C◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m  (dodge ⟳ 5) (   8->7) (block ↩ 8) (skyfall ⟳ 7)
+  3 : [35m49A⬓[0m [91m53B◼[0m [35m46D◻[0m [35m48D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m  (dodge ⟳ 6) (   6->5)
+  4 : [35m49A⬓[0m [91m53B◼[0m [35m46D◻[0m [35m48C◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m  (dodge ⟳ 6) (   6->5) (skyfall ⟳ 5)
+  5 : [35m49A⬓[0m [91m53B◼[0m [35m46C◻[0m [35m48C◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m  (dodge ⟳ 5) (   6->5)
+  6 : [91m53B◼[0m [35m48D◻[0m [35m49B⬓[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m  (dodge ⟳ 6) (   8->6) (skyfall ⟳ 6)
+  7 : [91m53B◼[0m [35m48D◻[0m [35m49A⬓[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m  (dodge ⟳ 6) (   8->6)
+  8 : [35m49A⬓[0m [91m53B◼[0m [35m48D◻[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m  (dodge ⟳ 6)
+  9 : [91m53B◼[0m [35m49A⬓[0m [35m48D◻[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m  (dodge ⟳ 6) (   8->7)
+ 10 : [35m49B⬓[0m [91m53B◼[0m [35m48C◻[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m  ( ⟳ 8)
+ 11 : [91m53B◼[0m [35m48C◻[0m [35m49B⬓[0m [35m46C◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m  (dodge ⟳ 5) (   8->6) (skyfall ⟳ 6)
+ 12 : [91m53B◼[0m [35m48C◻[0m [35m49A⬓[0m [35m46C◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m  (dodge ⟳ 5) (   8->6)
+ 13 : [35m49A⬓[0m [91m53B◼[0m [35m48C◻[0m [35m46C◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m  (dodge ⟳ 5)
+ 14 : [91m53B◼[0m [35m49A⬓[0m [35m48C◻[0m [35m46C◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m  (dodge ⟳ 5) (   8->7)
+ 15 : [35m49A⬓[0m [91m53B◼[0m [35m46D◻[0m [91m52A◼[0m [35m48D◻[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m  (dodge ⟳ 6) (   6->4)
+ 16 : [35m49A⬓[0m [91m53B◼[0m [35m46D◻[0m [91m52B◼[0m [35m48C◻[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m  (dodge ⟳ 6) (   6->4) (block ⟳ 5) (skyfall ⟳ 4)
+ 17 : [35m49A⬓[0m [91m53B◼[0m [35m46C◻[0m [91m52A◼[0m [35m48C◻[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m  (dodge ⟳ 5) (   6->4)
+ 18 : [35m49A⬓[0m [91m53B◼[0m [35m48C◻[0m [91m52B◼[0m [35m46D◻[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m  (dodge ⟳ 5) (   5->4) (block ⟳ 5) (skyfall ⟳ 4)
+ 19 : [35m49A⬓[0m [91m53B◼[0m [35m48D◻[0m [91m52A◼[0m [35m46D◻[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m  (dodge ⟳ 6) (   5->4)
+ 20 : [35m49A⬓[0m [91m53B◼[0m [35m48C◻[0m [91m52A◼[0m [35m46C◻[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m  (dodge ⟳ 5) (   5->4)
+ 21 : [35m49A⬓[0m [91m53B◼[0m [35m48C◻[0m [35m46D◻[0m [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m  ( ⟳ 3)
+ 22 : [35m49A⬓[0m [91m53B◼[0m [35m48D◻[0m [91m52A◼[0m [35m47B⬓[0m [35m46D◻[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m  (dodge ⟳ 6) (   5->3)
+ 23 : [35m49A⬓[0m [91m53B◼[0m [35m48C◻[0m [91m52A◼[0m [35m47B⬓[0m [35m46C◻[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m  (dodge ⟳ 5) (   5->3)
+ 24 : [35m49A⬓[0m [91m53B◼[0m [35m48D◻[0m [35m46D◻[0m [91m52A◼[0m [91m54A◼[0m [35m47B⬓[0m [91m51B◻[0m [35m50C◻[0m  (dodge ⟳ 6) (   3->2)
+ 25 : [35m49A⬓[0m [91m53B◼[0m [35m48C◻[0m [35m46C◻[0m [91m52A◼[0m [91m54A◼[0m [35m47B⬓[0m [91m51B◻[0m [35m50C◻[0m  (dodge ⟳ 5) (   3->2)
+ 26 : [35m49A⬓[0m [91m53B◼[0m [35m48D◻[0m [35m46D◻[0m [91m52A◼[0m [91m54B◼[0m [35m47A⬓[0m [91m51B◻[0m [35m50C◻[0m  (dodge ⟳ 6) (   3->2) (block ⟳ 3) (skyfall ⟳ 2)
+ 27 : [35m49A⬓[0m [91m53B◼[0m [35m48C◻[0m [35m46C◻[0m [91m52A◼[0m [91m54B◼[0m [35m47A⬓[0m [91m51B◻[0m [35m50C◻[0m  (dodge ⟳ 5) (   3->2) (block ⟳ 3) (skyfall ⟳ 2)
+ 28 : [35m49A⬓[0m [91m53B◼[0m [35m48C◻[0m [91m52A◼[0m [35m47D◻[0m [35m46D◻[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m  (dodge ⟳ 5) (   5->3) ( ✱ 4) (skyfall ⟳ 3)
+ 29 : [35m49A⬓[0m [91m53B◼[0m [35m48C◻[0m [91m52A◼[0m [35m47C◻[0m [35m46D◻[0m [91m54A◼[0m [91m51B◻[0m [35m50C◻[0m  (dodge ⟳ 5) (   5->3) ( ✱ 4) (skyfall ⟳ 3)
+Choose deck variant to play: The new deck to play is:
+      [35m50C◻[0m [91m53D⬓[0m [35m49B⬓[0m [35m48D◻[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51B◻[0m 
+{'hero': 1.0, 'monster': 2.5}
+Playing 51B (tangled-hair, exhausted, invulnerability, wall, block (none)):
+  row 1:  + heal ally (any distance)    ↩ flip
+Menu:
+  1 : [35m50C◻[0m [91m53A◼[0m [35m49B⬓[0m [35m48D◻[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51D◻[0m  ( + 7) ( ↩ 0)
+A single outcome evaluated. Proceeding automatically to a new deck...
+The new deck to play is:
+      [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m49B⬓[0m [35m48D◻[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m 
+{'hero': 1.0, 'monster': 3.0}
+Playing 54A (tangled-hair, healthy, block ⟳):
+Menu:
+  0 : [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m49B⬓[0m [35m48D◻[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m  ((None,)) ( + 7) ( ↩ 0)
+A single outcome evaluated. Proceeding automatically to a new deck...
+The new deck to play is:
+      [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m49B⬓[0m [35m48D◻[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m 
+{'hero': 1.0, 'monster': 3.0}
+Playing 47B (assassin, wounded, skyfall ⟳):
+  row 1:  pay dodge 2 -> poison, poison
+  row 2:  pay dodge 2 -> backstab
+  row 3:  <- delay 1 ally
+Menu:
+  0 : [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m49B⬓[0m [35m48D◻[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m  (None)
+  1 : [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m49A⬓[0m [35m48D◻[0m [35m46C◻[0m [91m52D⬓[0m [35m47B⬓[0m  (dodge ⟳ 2) (dodge ⟳ 4) ( ✱ 1)
+  2 : [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m49B⬓[0m [35m46D◻[0m [35m48D◻[0m [91m52A◼[0m [35m47B⬓[0m  (3<-2   )
+  3 : [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48D◻[0m [35m49B⬓[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m  (4<-3   )
+  4 : [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [35m49B⬓[0m [91m53A◼[0m [35m48D◻[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m  (5<-4   )
+  5 : [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m49A⬓[0m [35m48D◻[0m [35m46C◻[0m [91m52A◼[0m [35m47B⬓[0m  (dodge ⟳ 2) (dodge ⟳ 4)
+  6 : [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48C◻[0m [35m49D◻[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m  (4<-3   ) ( ✱ 3) (skyfall ⟳ 4)
+  7 : [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48C◻[0m [35m49C◻[0m [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m  (4<-3   ) ( ✱ 3) (skyfall ⟳ 4)
+  8 : [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m49D◻[0m [35m48D◻[0m [35m46C◻[0m [91m52A◼[0m [35m47B⬓[0m  (dodge ⟳ 2) (dodge ⟳ 4) ( ✱ 4)
+  9 : [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m49C◻[0m [35m48D◻[0m [35m46C◻[0m [91m52A◼[0m [35m47B⬓[0m  (dodge ⟳ 2) (dodge ⟳ 4) ( ✱ 4)
+Choose deck variant to play: The new deck to play is:
+      [35m47B⬓[0m [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48C◻[0m [35m49D◻[0m [35m46D◻[0m [91m52A◼[0m 
+{'hero': 0.5, 'monster': 3.0}
+Playing 52A (tangled-hair, healthy, heavy, block ⟳):
+Menu:
+  0 : [35m47B⬓[0m [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48C◻[0m [35m49D◻[0m [35m46D◻[0m [91m52A◼[0m  ((None,)) (4<-3   ) ( ✱ 3) (skyfall ⟳ 4)
+A single outcome evaluated. Proceeding automatically to a new deck...
+The new deck to play is:
+      [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48C◻[0m [35m49D◻[0m [35m46D◻[0m 
+{'hero': 0.5, 'monster': 3.0}
+Playing 46D (assassin, exhausted, dodge ⟳):
+  row 1:  pay dodge 3 -> ↩ flip
+  row 2:  pay dodge 2 -> backstab
+  row 3:  maneuver any ally    maneuver any ally
+Menu:
+  0 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48C◻[0m [35m49D◻[0m [35m46D◻[0m  (None)
+  1 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51D◻[0m [35m50D◻[0m [91m53A◼[0m [35m48D◻[0m [35m49D◻[0m [35m46D◻[0m  ( ⟳ 2) ( ⟳ 4)
+  2 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48D◻[0m [35m49D◻[0m [35m46D◻[0m  ( ⟳ 2)
+  3 : [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48D◻[0m [35m49D◻[0m [35m46D◻[0m  ( ⟳ 2) ( ⟳ 7)
+  4 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51D◻[0m [35m50D◻[0m [91m53A◼[0m [35m48C◻[0m [35m49D◻[0m [35m46D◻[0m  ( ⟳ 4)
+  5 : [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51D◻[0m [35m50D◻[0m [91m53A◼[0m [35m48C◻[0m [35m49D◻[0m [35m46D◻[0m  ( ⟳ 4) ( ⟳ 7)
+  6 : [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48C◻[0m [35m49D◻[0m [35m46D◻[0m  ( ⟳ 7)
+  7 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48D◻[0m [35m49C◻[0m [35m46D◻[0m  (dodge ⟳ 1) (dodge ⟳ 2)
+  8 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51D◻[0m [35m50D◻[0m [91m53A◼[0m [35m48C◻[0m [35m49C◻[0m [35m46D◻[0m  ( ⟳ 1) ( ⟳ 4)
+  9 : [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48C◻[0m [35m49C◻[0m [35m46D◻[0m  ( ⟳ 1)
+ 10 : [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48C◻[0m [35m49C◻[0m [35m46D◻[0m  ( ⟳ 1) ( ⟳ 7)
+Choose deck variant to play: The new deck to play is:
+      [35m46D◻[0m [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48C◻[0m [35m49C◻[0m 
+{'hero': 0.5, 'monster': 3.0}
+Playing 49C (assassin, exhausted):
+  row 1:  pay dodge 2 -> poison, ⟳ rotate
+  row 2:  pay dodge 1 -> <- delay 2 enemy
+  row 3:  maneuver any ally
+Menu:
+  0 : [35m46D◻[0m [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48C◻[0m [35m49C◻[0m  (None)
+  1 : [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48D◻[0m [35m49D◻[0m  (dodge ⟳ 1) (dodge ⟳ 6) ( ⟳ 0)
+  2 : [35m46C◻[0m [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48D◻[0m [35m49D◻[0m  (dodge ⟳ 1) (dodge ⟳ 8) ( ⟳ 0)
+  3 : [35m46C◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48C◻[0m [35m49D◻[0m  (dodge ⟳ 6) (dodge ⟳ 8) ( ⟳ 0)
+  4 : [35m46D◻[0m [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48D◻[0m [35m49C◻[0m  (dodge ⟳ 1)
+  5 : [35m46D◻[0m [91m52A◼[0m [91m54A◼[0m [35m47A⬓[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48D◻[0m [35m49C◻[0m  (dodge ⟳ 1) (6<-5   )
+  6 : [35m46D◻[0m [91m54A◼[0m [91m52A◼[0m [35m47A⬓[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48D◻[0m [35m49C◻[0m  (dodge ⟳ 1) (7<-5   )
+  7 : [35m46D◻[0m [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51D◻[0m [35m50D◻[0m [91m53A◼[0m [35m48C◻[0m [35m49C◻[0m  ( ⟳ 3)
+  8 : [35m46D◻[0m [91m52A◼[0m [35m47B⬓[0m [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48C◻[0m [35m49C◻[0m  (dodge ⟳ 6)
+  9 : [35m46C◻[0m [91m52A◼[0m [35m47A⬓[0m [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48C◻[0m [35m49C◻[0m  (dodge ⟳ 8)
+ 10 : [35m46D◻[0m [91m52A◼[0m [91m54A◼[0m [35m47B⬓[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48C◻[0m [35m49C◻[0m  (dodge ⟳ 6) (6<-5   )
+ 11 : [35m46D◻[0m [91m54A◼[0m [91m52A◼[0m [35m47B⬓[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48C◻[0m [35m49C◻[0m  (dodge ⟳ 6) (7<-5   )
+ 12 : [35m46C◻[0m [91m52A◼[0m [91m54A◼[0m [35m47A⬓[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48C◻[0m [35m49C◻[0m  (dodge ⟳ 8) (6<-5   )
+ 13 : [35m46C◻[0m [91m54A◼[0m [91m52A◼[0m [35m47A⬓[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48C◻[0m [35m49C◻[0m  (dodge ⟳ 8) (7<-5   )
+ 14 : [35m46D◻[0m [91m52A◼[0m [35m47D◻[0m [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48D◻[0m [35m49D◻[0m  (dodge ⟳ 1) (dodge ⟳ 6) ( ✱ 6) ( ⟳ 0)
+ 15 : [35m46C◻[0m [91m52A◼[0m [35m47D◻[0m [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48D◻[0m [35m49D◻[0m  (dodge ⟳ 1) (dodge ⟳ 8) ( ✱ 6) ( ⟳ 0)
+ 16 : [35m46D◻[0m [91m52A◼[0m [35m47C◻[0m [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48D◻[0m [35m49D◻[0m  (dodge ⟳ 1) (dodge ⟳ 6) ( ✱ 6) ( ⟳ 0)
+ 17 : [35m46C◻[0m [91m52A◼[0m [35m47C◻[0m [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48D◻[0m [35m49D◻[0m  (dodge ⟳ 1) (dodge ⟳ 8) ( ✱ 6) ( ⟳ 0)
+ 18 : [35m46C◻[0m [91m52A◼[0m [35m47D◻[0m [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48C◻[0m [35m49D◻[0m  (dodge ⟳ 6) (dodge ⟳ 8) ( ✱ 6) ( ⟳ 0)
+ 19 : [35m46C◻[0m [91m52A◼[0m [35m47C◻[0m [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48C◻[0m [35m49D◻[0m  (dodge ⟳ 6) (dodge ⟳ 8) ( ✱ 6) ( ⟳ 0)
+Choose deck variant to play: The new deck to play is:
+      [35m49D◻[0m [35m46C◻[0m [91m52A◼[0m [35m47C◻[0m [91m54A◼[0m [91m51D◻[0m [35m50C◻[0m [91m53A◼[0m [35m48D◻[0m 
+{'hero': 0.0, 'monster': 3.0}
+23 : 48D53A50C51D54A47C52A46C49D : {'hero': 0.0, 'monster': 3.0} start deck: 47A52A46A53A49A54A48A50A51A length of game: 23

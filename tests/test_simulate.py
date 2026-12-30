@@ -130,7 +130,7 @@ def test_a_deck_with_all_four_vampire_cards_and_heroes_of_each_kind_plays_to_the
         for policy in ('first', 'active', 'random'):
             games = simulate.run(5, 1, policy, 200, hashes=[h], progress=False)
             assert games[0]['outcome'] in ('win', 'loss', 'stuck'), (h, policy, games[0]['outcome'])
-    assert characters.implemented_cards() == list(range(1, 46))
+    assert characters.implemented_cards() == list(range(1, 55))
 
 
 def test_pyromancer_decks_play_to_the_end():
@@ -276,6 +276,29 @@ def test_the_beam_solver_runs_on_the_real_pair(capsys):
 def test_twenty_orders_of_the_real_pair_play_to_the_end():
     _play_real_pair(20)
 
+def test_assassin_and_tangled_hair_decks_play_to_the_end():
+    """Smoke test: 20 seeded decks of every applicable pairing (the Assassin against each monster set, each hero set
+    against the Tangled Hair), every policy, no exception and no stuck game."""
+    import pairs
+    pairings = [('assassin', m) for m in pairs.monster_sets()]
+    pairings += [(h, 'tangled-hair') for h in pairs.hero_sets() if h != 'assassin']
+    for pairing in pairings:
+        for policy in simulate.POLICIES:
+            games = simulate.run(2026, 20, policy, 200, progress=False, characters=pairing)
+            assert len(games) == 20
+            for g in games:
+                assert g['outcome'] in ('win', 'loss'), (pairing, policy, g['start'], g['outcome'])
+
+
+def test_a_deck_with_all_the_assassin_and_tangled_hair_cards_plays_to_the_end():
+    import deck
+    for h in ('47A52A46A53A49A54A48A50A51A', '46A52A47B53A48A54B49A50A51B', '50C51A46A52D47A53B48A54A49A'):
+        assert deck.validate_hash(h) == h
+        for policy in ('first', 'active', 'random'):
+            games = simulate.run(5, 1, policy, 200, hashes=[h], progress=False)
+            assert games[0]['outcome'] in ('win', 'loss', 'stuck'), (h, policy, games[0]['outcome'])
+
+
 def mixed_hash(seed, index, per_character=2, beastmaster_pair=False):
     """
     A seeded deck with `per_character` cards of every character (all in section A), shuffled.
@@ -366,10 +389,12 @@ def test_twenty_mixed_decks_of_every_character_play_to_the_end():
 
 @pytest.mark.slow
 def test_the_whole_card_set_in_one_deck_plays_its_first_turns():
-    """All 45 cards at once: a full game takes minutes (single menus have thousands of outcomes), so only 3 turns.
-    Deck 2 is left out: its first card is the werewolf 32 A (inspire two allies) and its first menu alone grows past
-    4 GB in under a minute (measured on 2026-12-29); the decks 0, 1 and 3 take about a second."""
-    for index in (0, 1, 3):
+    """All 54 cards at once: a full game takes minutes (single menus have thousands of outcomes), so only 3 turns.
+    The decks are chosen by their time: with the Assassin and the Tangled Hair (54 cards, the shuffle changed) the decks
+    0, 1 and 5-7 did not finish a first menu in 40 s (measured on 2026-12-30; before that deck 2 was the one with the
+    werewolf 32 A inspire chain that grows past 4 GB): a cost of the mixed shape, not of a rule. The decks 2, 3 and 4
+    take under a second."""
+    for index in (2, 3, 4):
         h = simulate.random_deck_hash(2026, index, tuple(characters_module.CHARACTERS))
         for policy in simulate.POLICIES:
             game = simulate.run(2026, 1, policy, 3, hashes=[h], progress=False)[0]

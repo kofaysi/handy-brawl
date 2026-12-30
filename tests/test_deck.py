@@ -20,7 +20,7 @@ def test_normalize_hash(raw, expected):
     assert deck.normalize_hash(raw) == expected
 
 
-@pytest.mark.parametrize('bad', ['', '1A1A', '0A', '46A6A11A', '1E2A', 'xyz'])
+@pytest.mark.parametrize('bad', ['', '1A1A', '0A', '55A6A11A', '1E2A', 'xyz'])
 def test_validate_hash_rejects(bad):
     with pytest.raises(ValueError):
         deck.validate_hash(bad)

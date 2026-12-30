@@ -15,16 +15,18 @@ import pairs
 REAL_PAIRS = pairs.all_pairs()
 
 
-def test_all_pairs_are_twenty_five_and_hero_major():
-    assert len(REAL_PAIRS) == 25
+def test_all_pairs_are_thirty_six_and_hero_major():
+    assert len(REAL_PAIRS) == 36
     assert REAL_PAIRS[0] == ('warrior', 'ogre')
-    assert REAL_PAIRS[-1] == ('beastmaster', 'verdancy')
-    assert len(set(REAL_PAIRS)) == 25
+    assert REAL_PAIRS[-1] == ('assassin', 'tangled-hair')
+    assert len(set(REAL_PAIRS)) == 36
 
 
 def test_the_sets_come_from_the_implemented_characters(monkeypatch):
-    assert pairs.hero_sets() == ['warrior', 'huntress', 'pyromancer', 'werewolf', 'beastmaster']
-    assert pairs.monster_sets() == ['ogre', 'vampire', 'spider', 'demon', 'verdancy']
+    assert pairs.hero_sets() == ['warrior', 'huntress', 'pyromancer', 'werewolf', 'beastmaster',
+                                    'assassin']
+    assert pairs.monster_sets() == ['ogre', 'vampire', 'spider', 'demon', 'verdancy',
+                                      'tangled-hair']
     used = {name for pair in REAL_PAIRS for name in pair}
     assert used == characters.IMPLEMENTED
     monkeypatch.setattr(characters, 'IMPLEMENTED', {'warrior', 'ogre', 'huntress'})

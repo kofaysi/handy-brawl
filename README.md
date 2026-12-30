@@ -9,7 +9,7 @@ The game is represented as a flow of turns.
 If one possible turn is evaluated, that turn is made automatically and requires no user interaction.
 Otherwise, possible outcome variants are offered to the user to choose from by entering a number.
 
-At the current version, the cards of the warrior (1-5), the ogre (6-9), the huntress (10-14), the vampire (15-18), the pyromancer (19-23), the spider (24-27), the werewolf (28-32), the blood demon (33-36), the Beastmaster (37-41, with her animal cards 40 and 41) and the Sentient Verdancy (42-45) can be played.
+At the current version, the cards of the warrior (1-5), the ogre (6-9), the huntress (10-14), the vampire (15-18), the pyromancer (19-23), the spider (24-27), the werewolf (28-32), the blood demon (33-36), the Beastmaster (37-41, with her animal cards 40 and 41), the Sentient Verdancy (42-45), the Assassin (46-50) and the Tangled Hair (51-54) can be played.
 Other card numbers are refused with a message.
 To add an action, a reaction, a feature or a character, see [docs/extending-the-engine.md](docs/extending-the-engine.md).
 
@@ -57,6 +57,14 @@ that stops the damage stops the reaction too. `claws I` / `claws II` damage ever
 counted from the card after the acting one. `heavy` (Weight) cards cannot be moved by enemy cards. A healthy Verdancy
 card that is damaged may turn to either of its two wounded sections. At the start of a game with a Verdancy card, a
 short legend explains these words.
+The Assassin cards (46-50) pay their cost with the dodge of other cards (`pay dodge N -> ...`: N other cards that show a
+dodge turn over, shown as `dodge ⟳ card`). `backstab` damages the card in front of a card that paid, `poison` any wounded
+card; the block of the damaged card does not stop either. `skyfall`: a card that is moved over another card may stop and
+damage it (a block of that card stops the damage), then it turns over (`skyfall ⟳ card`). An Assassin card has no healthy
+side. The Tangled Hair is a monster set: card 51 is its timer (Invulnerable, a Wall that enemy cards cannot move anything
+over, exhausted on all its sections; A -> B -> D -> C, on C it is `death`), the cards 52-54 have mandatory rows (`!`, a
+rotate or a flip) and blocks that rotate or flip the card. In a real game card 51 starts at the bottom of the deck on
+side A (the random decks of `simulate.py`, `pairs.py` and `study.py` do it). A short legend of each explains these words.
 The Beastmaster cards (37-39) have placeholders: `slot (an action assist)` may become the action of an
 `assist -> ...` row of an animal card (40, 41) that is not the top card, and the reaction `slot (a block or dodge
 assist) -> ...` may become the block of card 40 or the dodge of card 41. The animal card pays the cost first (it
@@ -124,7 +132,7 @@ python play_a_game.py
 ## Reproducible simulation (no interaction)
 
 `simulate.py` plays complete games without a keyboard. The start decks are seeded shuffles of the cards 1-9 (or of the characters named with `--characters`,
-for example `--characters huntress,ogre`: the cards 6-14, `--characters warrior,vampire`, `--characters pyromancer,ogre`, `--characters warrior,spider`, `--characters werewolf,ogre`, `--characters warrior,demon`, `--characters huntress,verdancy`, or `--characters beastmaster,ogre`),
+for example `--characters huntress,ogre`: the cards 6-14, `--characters warrior,vampire`, `--characters pyromancer,ogre`, `--characters warrior,spider`, `--characters werewolf,ogre`, `--characters warrior,demon`, `--characters huntress,verdancy`, `--characters beastmaster,ogre`, or `--characters assassin,tangled-hair`),
 the menu choices are taken by a policy (`first`, `last`, `active`, `random`; the random one is seeded too).
 The results are written to JSON (the full menu of every turn included), so a later change of the code can be
 compared with an earlier run.
@@ -142,12 +150,12 @@ Stress test with all the characters: the mixed decks are for stress only, they a
 hero set against one monster set, 9 cards). Use `--cards-per-character 1` (10 cards):
 
 ```
-python simulate.py --seed 2026 --decks 20 --policy random --verify --characters warrior,huntress,pyromancer,werewolf,beastmaster,ogre,vampire,spider,demon,verdancy --cards-per-character 1
+python simulate.py --seed 2026 --decks 20 --policy random --verify --characters warrior,huntress,pyromancer,werewolf,beastmaster,ogre,vampire,spider,demon,verdancy,assassin,tangled-hair --cards-per-character 1
 ```
 
 `python sanity.py` runs this together with the slow tests and the baseline checks (see `tests/baseline/README.md`).
 
-Do not take all the cards of all 10 characters (45 cards). The engine lists every possible outcome of a turn, and for a
+Do not take all the cards of all 12 characters (54 cards). The engine lists every possible outcome of a turn, and for a
 hero row with two or three targeted actions their number grows with the third power of the deck size: one menu can
 have hundreds of thousands of outcomes (seconds each, gigabytes for a game), so 20 games of 200 turns do not finish.
 This holds for 2 cards of every character (20 cards) too: werewolf inspire chains in large mixed decks (a werewolf
