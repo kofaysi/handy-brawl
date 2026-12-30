@@ -87,10 +87,10 @@ Read the Circus Troupe rules (printed page 43), its help card, and every referen
 - Block reactions not followed by a Rotate (like the Vampire): when the block is used, which card rotates, whether it must be used, and what "the red set colour is like the condition colour" means for reading the cards (the arrow separates condition and action).
 - Every printed card row, target colour, section/life and mandatory marker.
 
-- [ ] Render and read the relevant book/help-card pages and printed cards 60-63.
-- [ ] Write Table R and Table C; record errata and doubts.
-- [ ] Commit `docs: rules check of the Circus Troupe`.
-- [ ] Ask and record any genuine doubts, one at a time; commit `docs: decisions for the Circus Troupe check`.
+- [x] Render and read the relevant book/help-card pages and printed cards 60-63. *(Done. Note: p. 43, help cards (pages 3-4), cards at 250 dpi, the suit symbols of the upside-down halves at 500 dpi. Symbols: 60 hearts, 61 diamonds, 62 clubs, 63 spades.)*
+- [x] Write Table R and Table C; record errata and doubts. *(Done. Note: `docs/rules/circus-troupe-check.md`; errata E54, E55; no doubt for the user. Finding: no new action or reaction exists; the engine work is the `symbol` property, the symbol condition and the existing bare block `shield=[]`; B, C, D of 60 and 61 hold Death, B, C, D of 62 and 63 hold Inspire.)*
+- [x] Commit `docs: rules check of the Circus Troupe`. *(Done. Note: see the git log.)*
+- [x] Ask and record any genuine doubts, one at a time; commit `docs: decisions for the Circus Troupe check`. *(Done. Note: no doubt for the user; the rulings are in the table (R2 next closest = behind the active card, R3 one row can match), committed together with the check.)*
 
 ## Task 3: Hypnosis (the temporary faction change)
 
