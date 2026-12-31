@@ -20,7 +20,7 @@ def test_characters_agree_with_card_data():
 def test_the_registry_lists_the_known_characters_in_card_order():
     assert list(characters.CHARACTERS) == ['warrior', 'ogre', 'huntress', 'vampire', 'pyromancer', 'spider',
                                            'werewolf', 'demon', 'beastmaster', 'verdancy', 'assassin',
-                                           'tangled-hair']
+                                           'tangled-hair', 'pied-piper', 'circus-troupe']
     assert characters.CHARACTERS['warrior'] == (1, 2, 3, 4, 5)
     assert characters.CHARACTERS['werewolf'] == (28, 29, 30, 31, 32)  # one set: the sun and the moon sections (p. 25)
     assert characters.CHARACTERS['demon'] == (33, 34, 35, 36)
@@ -28,6 +28,8 @@ def test_the_registry_lists_the_known_characters_in_card_order():
     assert characters.CHARACTERS['verdancy'] == (42, 43, 44, 45)
     assert characters.CHARACTERS['assassin'] == (46, 47, 48, 49, 50)
     assert characters.CHARACTERS['tangled-hair'] == (51, 52, 53, 54)
+    assert characters.CHARACTERS['pied-piper'] == (55, 56, 57, 58, 59)  # the Rats card 59 is in the set (p. 41)
+    assert characters.CHARACTERS['circus-troupe'] == (60, 61, 62, 63)
 
 
 def test_every_character_is_implemented():
@@ -56,8 +58,9 @@ def test_unimplemented_reason():
     assert characters.unimplemented_reason(50) is None
     assert characters.unimplemented_reason(51) is None
     assert characters.unimplemented_reason(54) is None
-    assert 'range 1 to 54' in characters.unimplemented_reason(55)
-    assert 'range 1 to 54' in characters.unimplemented_reason(0)
+    assert characters.unimplemented_reason(55) == 'Card 55 (pied-piper) is not implemented yet.'
+    assert 'range 1 to 63' in characters.unimplemented_reason(64)
+    assert 'range 1 to 63' in characters.unimplemented_reason(0)
 
 
 def test_validate_hash_refuses_unimplemented_card(monkeypatch):
@@ -104,8 +107,8 @@ def test_verdancy_cards_are_playable():
 
 
 def test_validate_hash_keeps_range_message():
-    with pytest.raises(ValueError, match='1 to 54'):
-        deck.validate_hash('55A')
+    with pytest.raises(ValueError, match='1 to 63'):
+        deck.validate_hash('64A')
     assert deck.validate_hash('37A') == '37A'
 
 
@@ -117,7 +120,7 @@ def test_the_animal_cards_carry_the_name_of_their_hero_set(monkeypatch):
         patched[n] = card(n, 'beastmaster', 'hero', *(sec(f, EXHAUSTED) for f in 'ABCD'))
     built = characters.build_characters(patched)
     assert built['beastmaster'] == (37, 38, 39, 40, 41)
-    assert list(built)[-3:] == ['verdancy', 'assassin', 'tangled-hair']
+    assert list(built)[-3:] == ['tangled-hair', 'pied-piper', 'circus-troupe']
     assert built['verdancy'] == (42, 43, 44, 45)
 
 
@@ -125,7 +128,7 @@ def test_a_gap_in_the_card_numbers_names_the_card(monkeypatch):
     # a card number below the last card without data (a character not written yet; none today) names the card
     monkeypatch.delitem(CARDS, 40)
     assert characters.unimplemented_reason(40) == 'Card 40 is not implemented yet.'
-    assert 'range 1 to 54' in characters.unimplemented_reason(55)
+    assert 'range 1 to 63' in characters.unimplemented_reason(64)
 
 
 def test_beastmaster_cards_are_playable():

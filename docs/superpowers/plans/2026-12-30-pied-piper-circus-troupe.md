@@ -126,14 +126,14 @@ Implement only what Task 2 confirmed. Add hand-built tests first (made-up cards 
 3. Circus Troupe card data and display text from Table C (cards 60-63, set name `circus-troupe` unless the data names say otherwise), with real-hash tests.
 
 - [x] Groups 1 and 2 *(Done. Note: `symbol` property, `stunt()` condition, `partner_suit`, `symbol_condition_deck`, display text and validation are in, with 10 mechanics tests in `tests/rules/test_circus_troupe_actions.py`. The block without a rotate needed no code: `shield=[]` already expresses it. Mutation checks caught a wrong `partner_suit`.)*
-- [ ] Group 3, the card data 60-63 and its printed-table test, lands together with the Piper data in Task 6/7 *(Note: adding 60-63 alone breaks the card-numbering and colour tests, which would need changing twice; the data and its tests are kept ready in the session scratchpad.)*
+- [x] Group 3, the card data 60-63 and its printed-table test *(Done with Task 6: both data sets landed together so the numbering and colour tests changed once, 1-63. Test: `test_the_circus_troupe_cards_match_the_printed_cards`.)*
 - [ ] Tests first for each group, run and see them fail for the intended reason, implement, run, gates, update the check-table statuses in the same commit. Commits: `feat: the circus troupe stunt with a partner`, `feat: circus troupe block without rotate` (only if needed), `feat: the circus troupe cards 60-63`.
 
 ## Task 6: Pied Piper cards, the Rats and data
 
-- [ ] Add cards 55-58 (Piper) and 59 (Rats) from Table C with the Rats' starting section as the book says, the `Summon the Rats` action, the Rats' side/faction, and the display text. Real-hash tests for every section (printed-table test as in `test_the_pyromancer_cards_match_the_printed_cards`).
-- [ ] The Rats count as a monster card for the win rule (user's reading, 2026-12-30). Test: a deck where every monster card is exhausted except the Rats is not won; a deck where the Rats and the monster set are exhausted is won. Use the existing werewolf side/faction code (`Deck.side(i)`, `Deck.faction(i)`); change `get_status` only if it does not already count a monster-side card of a hero set. If this changes play for cards 1-54, stop and ask first.
-- [ ] Commit `feat: the Pied Piper cards 55-59`.
+- [x] Add cards 55-58 (Piper) and 59 (Rats) from Table C with the Rats' starting section as the book says, the `Summon the Rats` action, the Rats' side/faction, and the display text. Real-hash tests for every section (printed-table test as in `test_the_pyromancer_cards_match_the_printed_cards`). *(Done. Note: `summon` action + `summon_deck` + event `summon`; `cardmodel.is_rats`; faction `pied-piper-rats` in `deck.faction_of`; `validate_card` checks the Rats with an exhausted face A; printed-table tests in `tests/rules/test_pied_piper_cards.py`; colours: pied-piper white, circus-troupe red.)*
+- [x] The Rats count as a monster card for the win rule (user's reading, 2026-12-30). Test: a deck where every monster card is exhausted except the Rats is not won; a deck where the Rats and the monster set are exhausted is won. Use the existing werewolf side/faction code (`Deck.side(i)`, `Deck.faction(i)`); change `get_status` only if it does not already count a monster-side card of a hero set. If this changes play for cards 1-54, stop and ask first. *(Done. Note: `test_the_rats_count_as_a_monster_card_for_the_win_rule`.)*
+- [x] Commit `feat: the Pied Piper cards 55-59` *(Done, together with the Circus Troupe data 60-63.)*
 
 ## Task 7: Register and close both sets
 

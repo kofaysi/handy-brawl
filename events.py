@@ -13,6 +13,7 @@ kinds:
     hit         the card `card` was hit                                  text ' ✱ 2'
     revive      the card `card` was turned back to its start face        text ' + 2'
     swap        the cards `card` and `to` changed their places           text '1<->3'
+    summon      the Rats card `card` was turned to their healthy face B  text ' summon 5'
     void        the card `card` was exhausted by Void (no reaction)      text ' void 2'
     death       the player lost by Death                                 text 'DEATH'
     none        "do nothing": the player used the option not to act      text 'None'
@@ -52,6 +53,8 @@ class Event:
             return f' \u2731 {self.card}'
         if kind == 'revive':
             return f' + {self.card}'
+        if kind == 'summon':
+            return f' summon {self.card}'
         if kind == 'swap':
             return f'{self.card}<->{self.to}'
         if kind == 'void':

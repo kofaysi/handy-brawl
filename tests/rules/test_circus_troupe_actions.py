@@ -3,16 +3,16 @@ Hand-built tests for the rules of the Circus Troupe (cards 60-63), see docs/rule
 (R1...) are in the comments. The expected decks are worked out by hand from the rulebook 2.5 (p. 43), the help card and
 the printed cards, not copied from the engine. A deck is written from the top card down, e.g. '60A61A56A'.
 
-The card data of the Circus Troupe is written later (Task 5, group 3). Until then these tests use small made-up cards,
-put into cards.CARDS with monkeypatch: a Circus Troupe card (`circus`) is a monster with a suit in every section; the
-hero is a made-up Piper card (helpers.piper: A healthy, hit -> D wounded).
+The mechanics tests use small made-up cards, put into cards.CARDS with monkeypatch: a Circus Troupe card (`circus`) is a
+monster with a suit in every section; the hero is a made-up Piper card (helpers.piper). The last two tests read the
+printed card data (cards 60-63, Table C).
 """
 import pytest
 
 import cards
 import handybrawl as hb
-from cardmodel import (ALLY, ENEMY, EXHAUSTED, HEALTHY, MONSTER, WOUNDED, card, death, hit, hypnosis, inspire, rotate,
-                       sec, stunt, validate_card)
+from cardmodel import (ALLY, ENEMY, EXHAUSTED, HEALTHY, MONSTER, WOUNDED, card, claws, death, heal, hit, hypnosis,
+                       inspire, pull, push, rotate, sec, stunt, validate_card)
 from helpers import monster, outcomes, piper
 
 HEARTS, DIAMONDS, CLUBS, SPADES = 'hearts', 'diamonds', 'clubs', 'spades'
@@ -135,3 +135,67 @@ def test_a_hypnotized_circus_card_plays_no_row(monkeypatch):
     circus(monkeypatch, 61, DIAMONDS)
     assert outcomes('60D61A56A') == ['60D61A56A', '60D61A56D']
     assert outcomes('55A60D61A56A') == ['55A60D61A56A']
+
+
+# ---------------------------------------------------------------- the card data (Table C, printed cards v2.5)
+
+# the actions as the printed cards show them (circus-troupe-check.md, "Notation of Table C")
+TOKENS = {'hit inf': hit('inf', ENEMY), 'hit 6': hit(6, ENEMY), 'hit 3': hit(3, ENEMY), 'hit 4': hit(4, ENEMY),
+          'push inf': push('inf', ENEMY), 'pull 5': pull(5, ALLY), 'heal': heal(ALLY), 'claws 3': claws(3, ENEMY),
+          'claws 4': claws(4, ENEMY), 'rot': rotate(), 'death': death(), 'inspire': inspire(ALLY)}
+SUIT = {'H': 'hearts', 'D': 'diamonds', 'C': 'clubs', 'S': 'spades'}
+LIFE = {'A': HEALTHY, 'B': HEALTHY, 'C': WOUNDED, 'D': EXHAUSTED}
+PRINTED = {   # number: (suit, {face: rows}), a row is 'suit: action, action'; only A has the block (no rotate)
+    60: ('H', {'A': ['D: hit inf, rot', 'C: hit 6, push inf', 'S: hit 3, heal'],
+               'B': ['D: death', 'C: hit 6, push inf', 'S: hit 3, heal'],
+               'C': ['D: death', 'C: hit 6, push inf', 'S: hit 4, heal'],
+               'D': ['D: death', 'C: hit 6, push inf', 'S: hit 4, heal']}),
+    61: ('D', {'A': ['H: hit inf, rot', 'C: claws 3', 'S: hit 3, pull 5'],
+               'B': ['H: death', 'C: claws 3', 'S: hit 3, pull 5'],
+               'C': ['H: death', 'C: claws 4', 'S: hit 4, pull 5'],
+               'D': ['H: death', 'C: claws 4', 'S: hit 4, pull 5']}),
+    62: ('C', {'A': ['H: hit 6, push inf', 'D: claws 3', 'S: hit inf, rot'],
+               'B': ['H: hit 6, push inf', 'D: claws 3', 'S: inspire'],
+               'C': ['H: hit 6, push inf', 'D: claws 4', 'S: inspire'],
+               'D': ['H: hit 6, push inf', 'D: claws 4', 'S: inspire']}),
+    63: ('S', {'A': ['H: heal, hit 3', 'D: hit 3, pull 5', 'C: hit inf, rot'],
+               'B': ['H: heal, hit 3', 'D: hit 3, pull 5', 'C: inspire'],
+               'C': ['H: heal, hit 3', 'D: hit 3, pull 5', 'C: inspire'],
+               'D': ['H: heal, hit 3', 'D: hit 3, pull 5', 'C: inspire']}),
+}
+
+
+def printed_row(text):
+    suit, actions = text.split(': ')
+    return [stunt(SUIT[suit], *(TOKENS[token] for token in actions.split(', ')))]
+
+
+def test_the_circus_troupe_cards_match_the_printed_cards():
+    # C1-C16: the rows, the lives, the suit on every section, and the one reaction: the block of A without a rotate
+    wrong = []
+    for number, (suit, faces) in PRINTED.items():
+        c = cards.CARDS[number]
+        if (c.name, c.side) != ('circus-troupe', MONSTER):
+            wrong.append(f'{number} name/side')
+        assert validate_card(c) == [], number
+        for face, rows in faces.items():
+            section = c.sections[face]
+            if [list(row) for row in section.rows] != [printed_row(text) for text in rows]:
+                wrong.append(f'{number}{face} rows')
+            if section.life != LIFE[face]:
+                wrong.append(f'{number}{face} life')
+            if section.props != {'symbol': SUIT[suit]} or section.features or section.side is not None:
+                wrong.append(f'{number}{face} symbol/feature/side')
+            if section.reactions != ({'shield': ()} if face == 'A' else {}):
+                wrong.append(f'{number}{face} reaction')
+    assert wrong == []
+
+
+def test_the_four_circus_troupe_cards_show_four_different_suits():
+    # R1: "different cards have different symbols"; every card has a row for each of the three other suits
+    suits = [cards.CARDS[n].sections['A'].props['symbol'] for n in range(60, 64)]
+    assert sorted(suits) == sorted(SUIT.values())
+    for n in range(60, 64):
+        for face in 'ABCD':
+            row_suits = sorted(row[0].amount for row in cards.CARDS[n].sections[face].rows)
+            assert row_suits == sorted(set(suits) - {cards.CARDS[n].sections[face].props['symbol']})

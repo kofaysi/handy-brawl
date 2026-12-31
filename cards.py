@@ -12,8 +12,8 @@ This module must not import the engine or colorama (the engine imports this modu
 from cardmodel import (HERO, MONSTER, HEALTHY, WOUNDED, EXHAUSTED, ANY, ENEMY, ALLY, BOTH, INF,
                        hit, delay, quicken, push, pull, heal, resurrect, maneuver, rotate, flip, arrow, inspire,
                        teleport, ablaze, fireball, claws, claws_odd, claws_even, void, death, pay_fire, pay_dodge,
-                       backstab, poison, rage_count,
-                       exhausted_count, swarm, slot_action, assist_action, assist_reaction, sec, card)
+                       backstab, poison, rage_count, hypnosis, summon,
+                       exhausted_count, swarm, stunt, slot_action, assist_action, assist_reaction, sec, card)
 
 CARDS = {c.number: c for c in (
     # card 1
@@ -442,4 +442,82 @@ CARDS = {c.number: c for c in (
         sec('B', HEALTHY, [rotate()], features=('heavy',), shield=[flip()]),
         sec('C', EXHAUSTED, [rotate()]),
         sec('D', WOUNDED, shield=[rotate()])),
+    # cards 55-58. The Pied Piper (pied-piper-check.md C1-C16): A and B healthy, C exhausted, D wounded. Every section
+    # has a modifier reaction (mod=N, the actions after it: a mandatory rotate, or none on C: the bare modifier, E52).
+    # A hit with a 0 has range 0 (a modifier gives it range); a rotate inside a row is a plain row action.
+    card(55, 'pied-piper', HERO,
+        sec('A', HEALTHY, [arrow(1)], [teleport(ENEMY), maneuver()], modifier=[rotate()], mod=-2),
+        sec('B', HEALTHY, [hypnosis(), rotate()], [hit(0, ANY), rotate()], [quicken(2, ALLY)],
+            modifier=[rotate()], mod=1),
+        sec('C', EXHAUSTED, [hypnosis()], [summon()], [teleport(ENEMY), maneuver()], modifier=[], mod=1),
+        sec('D', WOUNDED, [hypnosis()], [arrow(1), teleport(ENEMY)], [maneuver()], modifier=[rotate()], mod=1)),
+    card(56, 'pied-piper', HERO,
+        sec('A', HEALTHY, [hypnosis(), rotate()], [summon(), teleport(ENEMY)], [maneuver()],
+            modifier=[rotate()], mod=-2),
+        sec('B', HEALTHY, [arrow(1), delay(1, ALLY)], [hit(0, ANY), quicken(1, ENEMY)],
+            [maneuver(), maneuver(), rotate()], modifier=[rotate()], mod=1),
+        sec('C', EXHAUSTED, [arrow(1), quicken(1, ENEMY)], [teleport(ENEMY), maneuver()], modifier=[], mod=-1),
+        sec('D', WOUNDED, [hypnosis()], [summon()], [teleport(ENEMY)], modifier=[rotate()], mod=-1)),
+    card(57, 'pied-piper', HERO,
+        sec('A', HEALTHY, [hit(0, ANY), quicken(1, ENEMY)], [teleport(ENEMY), rotate()], modifier=[rotate()], mod=1),
+        sec('B', HEALTHY, [arrow(1), teleport(ENEMY)], [quicken(1, ALLY)], modifier=[rotate()], mod=-1),
+        sec('C', EXHAUSTED, [arrow(1), quicken(1, ENEMY)], [hit(0, ANY), maneuver()], modifier=[], mod=1),
+        sec('D', WOUNDED, [hypnosis()], [summon()], [hit(0, ANY), teleport(ENEMY)], modifier=[rotate()], mod=1)),
+    card(58, 'pied-piper', HERO,
+        sec('A', HEALTHY, [hypnosis(), quicken(2, ENEMY)], [summon(), delay(1, ALLY)], [quicken(1, ENEMY), maneuver()],
+            modifier=[rotate()], mod=1),
+        sec('B', HEALTHY, [teleport(ENEMY), arrow(1), rotate()], [delay(1, ALLY), maneuver()],
+            modifier=[rotate()], mod=-1),
+        sec('C', EXHAUSTED, [hypnosis()], [summon()], [hit(0, ANY), delay(1, ENEMY)], modifier=[], mod=-1),
+        sec('D', WOUNDED, [arrow(1), teleport(ENEMY)], [quicken(2, ENEMY), maneuver()], modifier=[rotate()], mod=-1)),
+    # card 59. The Rats (C17-C20): a monster card of the set. It starts on A, exhausted (p. 41), and Summon the Rats
+    # turns it to B. A, C, D: a mandatory row, the only row of its section, so a plain row. B: Death (E51).
+    card(59, 'pied-piper', MONSTER,
+        sec('A', EXHAUSTED, [claws(0, ENEMY)]),
+        sec('B', HEALTHY, [death()]),
+        sec('C', WOUNDED, [claws(2, ENEMY)]),
+        sec('D', WOUNDED, [hit(2, ENEMY), hit(2, ENEMY)])),
+    # cards 60-63. The Circus Troupe (circus-troupe-check.md C1-C16, book p. 43): A and B healthy, C wounded, D
+    # exhausted; every section shows the suit of its card (`symbol`); every row is a stunt: it is played if the next
+    # closest Circus Troupe card shows that suit. Only A has a reaction: a block with no rotate (shield=[]). The A row
+    # of the partner suit is "hit inf, rotate" (60: diamonds, 61: hearts, 62: spades, 63: clubs); on B, C and D the
+    # same row is Death (60, 61) or Inspire (62, 63).
+    card(60, 'circus-troupe', MONSTER,
+        sec('A', HEALTHY, [stunt('diamonds', hit(INF, ENEMY), rotate())],
+            [stunt('clubs', hit(6, ENEMY), push(INF, ENEMY))], [stunt('spades', hit(3, ENEMY), heal(ALLY))],
+            shield=[], symbol='hearts'),
+        sec('B', HEALTHY, [stunt('diamonds', death())], [stunt('clubs', hit(6, ENEMY), push(INF, ENEMY))],
+            [stunt('spades', hit(3, ENEMY), heal(ALLY))], symbol='hearts'),
+        sec('C', WOUNDED, [stunt('diamonds', death())], [stunt('clubs', hit(6, ENEMY), push(INF, ENEMY))],
+            [stunt('spades', hit(4, ENEMY), heal(ALLY))], symbol='hearts'),
+        sec('D', EXHAUSTED, [stunt('diamonds', death())], [stunt('clubs', hit(6, ENEMY), push(INF, ENEMY))],
+            [stunt('spades', hit(4, ENEMY), heal(ALLY))], symbol='hearts')),
+    card(61, 'circus-troupe', MONSTER,
+        sec('A', HEALTHY, [stunt('hearts', hit(INF, ENEMY), rotate())], [stunt('clubs', claws(3, ENEMY))],
+            [stunt('spades', hit(3, ENEMY), pull(5, ALLY))], shield=[], symbol='diamonds'),
+        sec('B', HEALTHY, [stunt('hearts', death())], [stunt('clubs', claws(3, ENEMY))],
+            [stunt('spades', hit(3, ENEMY), pull(5, ALLY))], symbol='diamonds'),
+        sec('C', WOUNDED, [stunt('hearts', death())], [stunt('clubs', claws(4, ENEMY))],
+            [stunt('spades', hit(4, ENEMY), pull(5, ALLY))], symbol='diamonds'),
+        sec('D', EXHAUSTED, [stunt('hearts', death())], [stunt('clubs', claws(4, ENEMY))],
+            [stunt('spades', hit(4, ENEMY), pull(5, ALLY))], symbol='diamonds')),
+    card(62, 'circus-troupe', MONSTER,
+        sec('A', HEALTHY, [stunt('hearts', hit(6, ENEMY), push(INF, ENEMY))], [stunt('diamonds', claws(3, ENEMY))],
+            [stunt('spades', hit(INF, ENEMY), rotate())], shield=[], symbol='clubs'),
+        sec('B', HEALTHY, [stunt('hearts', hit(6, ENEMY), push(INF, ENEMY))], [stunt('diamonds', claws(3, ENEMY))],
+            [stunt('spades', inspire(ALLY))], symbol='clubs'),
+        sec('C', WOUNDED, [stunt('hearts', hit(6, ENEMY), push(INF, ENEMY))], [stunt('diamonds', claws(4, ENEMY))],
+            [stunt('spades', inspire(ALLY))], symbol='clubs'),
+        sec('D', EXHAUSTED, [stunt('hearts', hit(6, ENEMY), push(INF, ENEMY))], [stunt('diamonds', claws(4, ENEMY))],
+            [stunt('spades', inspire(ALLY))], symbol='clubs')),
+    card(63, 'circus-troupe', MONSTER,
+        sec('A', HEALTHY, [stunt('hearts', heal(ALLY), hit(3, ENEMY))],
+            [stunt('diamonds', hit(3, ENEMY), pull(5, ALLY))], [stunt('clubs', hit(INF, ENEMY), rotate())],
+            shield=[], symbol='spades'),
+        sec('B', HEALTHY, [stunt('hearts', heal(ALLY), hit(3, ENEMY))],
+            [stunt('diamonds', hit(3, ENEMY), pull(5, ALLY))], [stunt('clubs', inspire(ALLY))], symbol='spades'),
+        sec('C', WOUNDED, [stunt('hearts', heal(ALLY), hit(3, ENEMY))],
+            [stunt('diamonds', hit(3, ENEMY), pull(5, ALLY))], [stunt('clubs', inspire(ALLY))], symbol='spades'),
+        sec('D', EXHAUSTED, [stunt('hearts', heal(ALLY), hit(3, ENEMY))],
+            [stunt('diamonds', hit(3, ENEMY), pull(5, ALLY))], [stunt('clubs', inspire(ALLY))], symbol='spades')),
 )}

@@ -17,7 +17,7 @@ It has no terminal display code and needs no colorama; colours and symbols live 
 import itertools
 from dataclasses import replace
 
-from cardmodel import ASSIST_COSTS, ASSIST_REACTIONS, CONDITIONS, INF, MODIFIABLE_ACTIONS
+from cardmodel import ASSIST_COSTS, ASSIST_REACTIONS, CONDITIONS, INF, MODIFIABLE_ACTIONS, is_rats
 from cards import CARDS
 import registry
 from registry import handler, play_action
@@ -1073,6 +1073,25 @@ def hypnosis_deck(d, actor=0):
     return ds_new
 
 
+def summon_deck(d, actor=0):
+    """
+    The Pied Piper's Summon the Rats (book p. 41, pied-piper-check.md R5): turn the Rats card to its healthy section B.
+    Only the Rats card can be targeted. If the Rats are on B already nothing changes and no deck is offered.
+
+    :param d: the current deck
+    :param actor: the place of the card that acts (the Piper)
+    :return: the new decks (at most one: there is one Rats card)
+    """
+    ds_new = []
+    for i in range(actor + 1, len(d)):
+        if is_rats(CARDS[d.cards[i][0]]) and d.cards[i][1] != 'B':
+            d_new = make_next(d)
+            d_new.set_face(i, 'B')
+            d_new.add_action([Event('summon', card=i)])
+            ds_new.append(d_new)
+    return ds_new
+
+
 def walk_chain(turns, last):
     """
     Walk back from the deck hash `last` to the start deck of the game: turns[result] = origin.
@@ -1970,6 +1989,11 @@ def _play_maneuver(d, a, actor):
 @handler('inspire')
 def _play_inspire(d, a, actor):
     return inspire_deck(d, t=a.target)
+
+
+@handler('summon')
+def _play_summon(d, a, actor):
+    return summon_deck(d, actor)  # the Rats card turns to its healthy section (p. 41)
 
 
 @handler('hypnosis')

@@ -157,6 +157,13 @@ the symbol of the first card below the actor that shows one (a hero, the Rats or
 plays the actions after it like the other conditions (`_play_after_condition`); no partner gives no result, so no row is
 activated. `symbol` is in `cardmodel.CONDITIONS`, so a hypnotized card skips such rows.
 
+The Rats of the Pied Piper (card 59, book p. 41, `pied-piper-check.md` R1-R5) are a monster card of the Piper set: the
+same name `pied-piper`, side monster (`cardmodel.is_rats`). `deck.faction_of` gives them a faction of their own,
+`pied-piper-rats`, so they are enemies of the Piper hero cards and of every other monster; the win rule counts them as a
+monster (`get_status` reads the side). Their face A is exhausted, not healthy (`validate_card` checks that for the Rats
+instead of the usual face A healthy), a deck starts them on A. The action `summon` (`summon_deck`, event `summon`) turns
+the Rats card to face B; the other healing and reviving actions take them to face A as for any card.
+
 The reactions of a card are offered by one function, `handybrawl.reaction_results(d, i, kind)` (`kind` `shield`,
 `dodge` or `fire`): every call site (hit, push and pull, arrow, claws, trap, fireball and ablaze, the fire cost) asks it
 and decides itself when the reaction may be used and whether it is a must. A new reaction source goes there. The

@@ -4,6 +4,7 @@ Definition of the deck class.
 import re
 
 import characters
+from cardmodel import is_rats
 from cards import CARDS
 
 
@@ -17,9 +18,12 @@ def side_of(number, face):
 def faction_of(number, face):
     """
     The set a face-up card belongs to, for "ally" and "enemy" (book p. 5, p. 26): the side ('hero' or 'monster'), except
-    for the werewolf, whose hero sections and monster sections are two different sets, both enemies of every other set.
+    for the werewolf, whose hero sections and monster sections are two different sets, both enemies of every other set,
+    and the Rats of the Pied Piper (p. 41), a set of their own: an enemy of the hero and of every other monster.
     """
     side = side_of(number, face)
+    if is_rats(CARDS[number]):
+        return 'pied-piper-rats'
     return 'werewolf-' + side if CARDS[number].name == 'werewolf' else side
 
 

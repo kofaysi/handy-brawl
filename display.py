@@ -39,6 +39,8 @@ card_colours = dict(warrior=Fore.BLUE,
                     verdancy=Fore.CYAN,
                     assassin=Fore.MAGENTA)   # the pink border of her cards
 card_colours['tangled-hair'] = Fore.LIGHTRED_EX   # the light brown border of her cards (a name with a hyphen)
+card_colours['pied-piper'] = Fore.WHITE           # the light blue cards of the Piper and the Rats
+card_colours['circus-troupe'] = Fore.RED
 
 card_status_symbols = dict(healthy='◼', wounded='⬓', exhausted='◻')
 
@@ -111,6 +113,8 @@ def action_text(action):
             return name
         if name == 'poison':  # any wounded card in the deck (p. 38)
             return name
+        if name == 'summon':  # the Rats card turns to its healthy section (p. 41)
+            return 'summon the Rats'
         if name == 'hypnosis':  # an exhausted enemy card of the player's choice acts for the hero (p. 41)
             return 'hypnosis (an exhausted enemy)'
         if name == 'claws' and rng in ('odd', 'even'):  # Claws I / II (Verdancy, p. 34): places, not a range

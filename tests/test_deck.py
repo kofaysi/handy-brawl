@@ -20,7 +20,7 @@ def test_normalize_hash(raw, expected):
     assert deck.normalize_hash(raw) == expected
 
 
-@pytest.mark.parametrize('bad', ['', '1A1A', '0A', '55A6A11A', '1E2A', 'xyz'])
+@pytest.mark.parametrize('bad', ['', '1A1A', '0A', '64A6A11A', '1E2A', 'xyz'])
 def test_validate_hash_rejects(bad):
     with pytest.raises(ValueError):
         deck.validate_hash(bad)
@@ -38,8 +38,8 @@ def test_validate_hash_message_for_unimplemented_cards(monkeypatch):
 
 
 def test_validate_hash_message_for_a_card_number_out_of_range():
-    with pytest.raises(ValueError, match='range 1 to 54'):
-        deck.validate_hash('55A6A11A')
+    with pytest.raises(ValueError, match='range 1 to 63'):
+        deck.validate_hash('64A6A11A')
 
 
 def test_validate_hash_message_for_a_card_number_without_data(monkeypatch):

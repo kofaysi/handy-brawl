@@ -143,6 +143,7 @@ ACTION_SPECS = {s.name: s for s in (
     _spec('claws', 'int inf parity', (ENEMY,)),
     _spec('void', 'any', (ENEMY,)),
     _spec('death', 'all', (ENEMY,)),
+    _spec('summon', 'none', (ENEMY,)),    # the Pied Piper (p. 41): turn the Rats card to its healthy section B
     _spec('hypnosis', 'any', (ENEMY,)),   # the Pied Piper (p. 41): like inspire, but an exhausted enemy of any distance
     _spec('pay fire', 'int', nested=True),
     _spec('pay dodge', 'int', nested=True),
@@ -185,6 +186,7 @@ def claws_even(): return Action('claws', EVEN, ENEMY)   # Claws II: the even pla
 def void(): return Action('void', ANYWHERE, ENEMY)
 def death(): return Action('death', ALL, ENEMY)
 def hypnosis(): return Action('hypnosis', ANYWHERE, ENEMY)  # the Pied Piper (p. 41): an exhausted enemy acts
+def summon(): return Action('summon', None, ENEMY)         # the Pied Piper (p. 41): the Rats card turns to B
 
 
 # the conditions: an amount and the actions that follow
@@ -221,6 +223,12 @@ def assist_reaction(cost, kind):
     'rotate' or 'flip'). It has no actions of its own: the row after the arrow is the one of the placeholder (p. 33).
     """
     return Action('assist reaction', cost, kind)
+
+
+def is_rats(card):
+    """True for the Rats (card 59, book p. 41): a monster card of the Pied Piper set. Its starting section A is
+    exhausted, not healthy, and it is a set of its own (deck.faction_of)."""
+    return card.name == 'pied-piper' and card.side == MONSTER
 
 
 def sec(face, life, *rows, features=(), **named):
@@ -294,7 +302,7 @@ def validate_card(card):
         problems.append(f'{who}: the sections must be A, B, C, D, found {sorted(card.sections)}')
     # an animal card (the Beastmaster, p. 31) shows the empty paw on all four sections: it starts exhausted and never
     # changes that state, so face A need not be healthy and not every life appears; every other check stays
-    if not card.is_animal:
+    if not card.is_animal and not is_rats(card):
         start = card.sections.get('A')
         lives = {section.life for section in card.sections.values()}
         # a hero of the Assassin (assassin-check.md R10) has no healthy section: A and B wounded, C and D exhausted
@@ -302,6 +310,11 @@ def validate_card(card):
         if start is not None and start.life != (WOUNDED if no_healthy else HEALTHY):
             problems.append(f'{who}: face A must be healthy (a revive returns the card to A)')
         if lives != set(LIVES) and not no_healthy:
+            problems.append(f'{who}: the faces must show every life (healthy, wounded, exhausted)')
+    elif is_rats(card):   # the Rats (p. 41): they start exhausted on A, and every life appears
+        if card.sections['A'].life != EXHAUSTED:
+            problems.append(f'{who}: the Rats start on an exhausted face A (their starting section is not healthy)')
+        if {section.life for section in card.sections.values()} != set(LIVES):
             problems.append(f'{who}: the faces must show every life (healthy, wounded, exhausted)')
     for face, section in card.sections.items():
         where = f'{who} {face}'
