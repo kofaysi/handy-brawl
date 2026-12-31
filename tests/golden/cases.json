@@ -50,5 +50,9 @@
   {
     "name": "assassin",
     "stdin": "y\n47A52A46A53A49A54A48A50A51A\n16\n2\n18\n7\n14\n5\n31\n1\n8\n1\n6\n10\n17\n"
+  },
+  {
+    "name": "piper",
+    "stdin": "y\n55A60A56A61A57A62A58A63A59A\n12\n3\n2\n29\n1\n19\n1\n2\n1\n15\n7\n2\n2\n4\n3\n11\n"
   }
 ]

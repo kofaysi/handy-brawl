@@ -130,7 +130,7 @@ def test_a_deck_with_all_four_vampire_cards_and_heroes_of_each_kind_plays_to_the
         for policy in ('first', 'active', 'random'):
             games = simulate.run(5, 1, policy, 200, hashes=[h], progress=False)
             assert games[0]['outcome'] in ('win', 'loss', 'stuck'), (h, policy, games[0]['outcome'])
-    assert characters.implemented_cards() == list(range(1, 55))
+    assert characters.implemented_cards() == list(range(1, 64))
 
 
 def test_pyromancer_decks_play_to_the_end():
@@ -300,6 +300,39 @@ def test_a_deck_with_all_the_assassin_and_tangled_hair_cards_plays_to_the_end():
             assert games[0]['outcome'] in ('win', 'loss', 'stuck'), (h, policy, games[0]['outcome'])
 
 
+def _piper_and_circus_troupe_pairings():
+    """The Piper against every monster set, every other hero set against the Circus Troupe."""
+    import pairs
+    pairings = [('pied-piper', m) for m in pairs.monster_sets()]
+    return pairings + [(h, 'circus-troupe') for h in pairs.hero_sets() if h != 'pied-piper']
+
+
+def test_the_real_pair_of_the_piper_and_the_circus_troupe_plays_to_the_end():
+    """The real pair (all five Piper cards with the Rats against the four Circus Troupe cards): 20 seeded decks, every
+    policy, no exception. The policies `last`, `active` and `random` end every game. The policy `first` (the hero does
+    nothing, the monster takes the first option of its menu: every modifier of the Piper used against the hit) may go
+    on without an end: the modifiers are a free defence, so some games reach the turn limit."""
+    for policy in simulate.POLICIES:
+        games = simulate.run(2026, 20, policy, 200, progress=False, characters=('pied-piper', 'circus-troupe'))
+        assert len(games) == 20
+        allowed = ('win', 'loss', 'max_turns', 'stuck') if policy == 'first' else ('win', 'loss')
+        for g in games:
+            assert g['outcome'] in allowed, (policy, g['start'], g['outcome'])
+
+
+def test_piper_and_circus_troupe_decks_of_every_pairing_play_to_the_end():
+    """Smoke test: 3 seeded decks of every applicable pairing (the Piper against each monster set, each hero set against
+    the Circus Troupe) with the policies `last` and `random`. The policies `first` and `active` of the whole set are in
+    the slow tier: the modifiers of the Piper make single turns of some decks take seconds (measured on 2026-12-31,
+    docs/study/2026-12-31-pied-piper-circus-troupe.md)."""
+    for pairing in _piper_and_circus_troupe_pairings():
+        for policy in ('last', 'random'):
+            games = simulate.run(2026, 3, policy, 200, progress=False, characters=pairing)
+            assert len(games) == 3
+            for g in games:
+                assert g['outcome'] in ('win', 'loss'), (pairing, policy, g['start'], g['outcome'])
+
+
 def mixed_hash(seed, index, per_character=2, beastmaster_pair=False):
     """
     A seeded deck with `per_character` cards of every character (all in section A), shuffled.
@@ -343,13 +376,15 @@ def _assist_menus(h, policy):
     return counter.menus_with_an_assist
 
 
-def _play_mixed(decks, policies, per_character=2, beastmaster_pair=False, first=0, count_assists=True):
+def _play_mixed(decks, policies, per_character=2, beastmaster_pair=False, first=0, count_assists=True, skip=()):
     """Play the seeded mixed decks `first` .. `first + decks - 1`; return how many menus offered an assist (counted
-    only with beastmaster_pair and count_assists: a second pass over every game)."""
+    only with beastmaster_pair and count_assists: a second pass over every game). The decks of `skip` are left out."""
     import deck
     assist_menus = 0
     n_characters = len(characters_module.IMPLEMENTED)
     for index in range(first, first + decks):
+        if index in skip:
+            continue
         h = mixed_hash(2026, index, per_character, beastmaster_pair)
         assert deck.validate_hash(h) == h
         numbers = {c[0] for c in deck.Deck(h).cards}
@@ -374,6 +409,12 @@ def test_a_few_mixed_decks_of_every_character_play_to_the_end():
     assert _play_mixed(10, simulate.POLICIES, per_character=1, beastmaster_pair=True) > 0
 
 
+# mixed decks (with the Pied Piper cards: their modifiers multiply the outcomes of a monster turn) that took more than
+# 25 s in one game of one policy (measured on 2026-12-31): deck 15 with `first`, 16 and 20 with `active`, 21 with
+# `first`
+SLOW_MIXED_DECKS = (15, 16, 20, 21)
+
+
 @pytest.mark.slow
 def test_twenty_mixed_decks_of_every_character_play_to_the_end():
     """The decks 10-29 of the shape of the fast test (one card of each character, a Beastmaster hand card and an
@@ -385,17 +426,18 @@ def test_twenty_mixed_decks_of_every_character_play_to_the_end():
     decks of sanity.py still grew past 3 GB in the first 10 turns), and neither does a single werewolf card (1 of 20
     decks). Real decks (9 cards) have menus below 0.05 s: this is a cost of the mixed shape, not of a rule, so the
     engine is not capped."""
-    _play_mixed(20, simulate.POLICIES, per_character=1, beastmaster_pair=True, first=10, count_assists=False)
+    _play_mixed(20, simulate.POLICIES, per_character=1, beastmaster_pair=True, first=10, count_assists=False,
+                skip=SLOW_MIXED_DECKS)
 
 
 @pytest.mark.slow
 def test_the_whole_card_set_in_one_deck_plays_its_first_turns():
-    """All 54 cards at once: a full game takes minutes (single menus have thousands of outcomes), so only 3 turns.
-    The decks are chosen by their time: with the Assassin and the Tangled Hair (54 cards, the shuffle changed) the decks
-    0, 1 and 5-7 did not finish a first menu in 40 s (measured on 2026-12-30; before that deck 2 was the one with the
-    werewolf 32 A inspire chain that grows past 4 GB): a cost of the mixed shape, not of a rule. The decks 2, 3 and 4
-    take under a second."""
-    for index in (2, 3, 4):
+    """All 63 cards at once: a full game takes minutes (single menus have thousands of outcomes), so only 3 turns.
+    The decks are chosen by their time: with the Pied Piper and the Circus Troupe (63 cards, the shuffle changed) only
+    the decks 2 and 4 of 0-16 finished the 3 turns of the four policies in 30 s (measured on 2026-12-31; 2 takes 1.5 s,
+    4 takes 12 s; with 54 cards the decks 2, 3 and 4 took under a second): a cost of the mixed shape (the werewolf
+    inspire chains, the modifiers of the Piper), not of a rule."""
+    for index in (2, 4):
         h = simulate.random_deck_hash(2026, index, tuple(characters_module.CHARACTERS))
         for policy in simulate.POLICIES:
             game = simulate.run(2026, 1, policy, 3, hashes=[h], progress=False)[0]

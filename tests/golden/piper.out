@@ -1,0 +1,647 @@
+Do you wish to start a game with your own deck? ([Y]es/no) (In case of 'no', you will be served by the deck saved within the script): This application is a hobby type of project by Milan Žroutík <zroutik@e.email>.
+
+This application is simulating the Handy Brawl game designed by Igor Zuber.
+A card overview is required to play the game properly.
+The actions of the card that is played are shown before every menu (one line per row).
+Download the cards and the rules from the files section at https://boardgamegeek.com/boardgame/362692/handy-brawl.
+
+The hash for a deck is a string consisting of alternating integers and characters [A, B, C, D].
+The hash is written from the top card to the bottom card.
+The screen shows the deck the other way: the top card is on the right.
+Card numbers are represented by integers and the sections of the cards by letters.
+Lower case letters are allowed. Spaces are allowed.
+Missing letters represent the section 'A' of the card.
+    (Spaces between numbers are required in such case.)
+Use card numbers from 1 to 63, each card once: the warrior 1-5, the ogre 6-9, the huntress 10-14, the vampire 15-18,
+the pyromancer 19-23, the spider 24-27, the werewolf 28-32, the blood demon 33-36,
+the Beastmaster 37-41 (40 and 41 are her animal cards), the Sentient Verdancy 42-45,
+the Assassin 46-50 and the Tangled Hair 51-54 (a real game starts with card 51 at the bottom),
+the Pied Piper 55-59 (59 are the Rats, a monster card) and the Circus Troupe 60-63.
+Some examples of a valid hash (top card of the deck first, bottom card of the deck last):
+    - 1A6A2A7A3A8A4A9A5A
+    - 1A 6A 2A 7A 3A 8A 4A 9A 5A
+    - 1 6 2 7 3 8 4 9 5
+    - 10A6A11A7A12A8A13A9A14A (the huntress and the ogre)
+    - 37A42A38A43A39A44A40A45A41A (the Beastmaster and the Sentient Verdancy)
+    - 46A52A47A53A48A54A49A50A51A (the Assassin and the Tangled Hair)
+    - 55A60A56A61A57A62A58A63A59A (the Pied Piper and the Circus Troupe)
+To type a deck as the screen shows it, start the line with < and write the top card last:
+    - < 5 9 4 8 3 7 2 6 1
+A deck line copied from the screen (the line with the symbols ◼ ⬓ ◻) can be pasted as it is. No < is needed.
+Paste the line after "The new deck to play is:" to continue from that point.
+A menu line shows the deck before the top card goes to the bottom.
+
+Enter a hash for the deck to play (top card first, or start with < for the order of the screen): The accepted hash:  55A60A56A61A57A62A58A63A59A
+Welcome to the new game with the following deck.
+Each colour represents one of the characters.
+The life status is represented by square symbols:
+{'healthy': '◼', 'wounded': '⬓', 'exhausted': '◻'}
+The action is described by card indexes (0, 1,...) and symbols at the and of the line:
+{'hit': '✱', 'block': '⛨', 'heal': '+', 'rotate': '⟳', 'delay': '<-', 'quicken': '->', 'flip': '↩', 'dodge': 'X', 'push': '>>', 'pull': '<<'}
+The Pied Piper:
+  modifier +N / -N (a reaction): before an action with a number (hit, delay, quicken, push, pull, claws) of any card is resolved you may use the modifier of a Piper card: the number changes by N (never below 0, infinity stays) and the card rotates, shown as ' ⟳ card' (the modifier of an exhausted side does not rotate). Each card modifies an action once; each action of a row is modified on its own. An enemy chooses its row before the modifiers.
+  hit 0: a hit with the range 0 reaches no card until a modifier raises the number.
+  hypnosis: an exhausted enemy card of your choice acts for you as an inspired card; your cards are its allies, and its conditional rows are skipped.
+  summon the Rats: the Rats card (59) turns to its healthy side B (shown as ' summon card'). The Rats are a monster card of their own: they start exhausted on side A, you win only when they are exhausted too, and on side B they are Death.
+The circus troupe:
+  Every card has a suit (♥ ♦ ♣ ♠). A row starts with a suit: 'if the next Circus card is ♥ -> ...'. The row is played only if the next closest Circus Troupe card behind the active card shows that suit; with no other Circus Troupe card behind it no row is played.
+  block: the block on side A is not followed by a rotate: it stops the damage and nothing more.
+      [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57A◼[0m [31m61A◼[0m [37m56A◼[0m [31m60A◼[0m [37m55A◼[0m 
+{'hero': 4.0, 'monster': 4.0}
+Playing -2A (pied-piper, healthy, modifier -2 ⟳):
+  row 1:  arrow 1 enemy
+  row 2:  teleport 2 enemies    maneuver any ally
+Menu:
+  0 : [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57A◼[0m [31m61A◼[0m [37m56A◼[0m [31m60A◼[0m [37m55A◼[0m  (None)
+  1 : [37m59A◻[0m [31m60A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57A◼[0m [31m61A◼[0m [37m56B◼[0m [31m63A◼[0m [37m55A◼[0m  (1<->7) ( ⟳ 2)
+  2 : [37m59A◻[0m [31m60A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57B◼[0m [31m61A◼[0m [37m56A◼[0m [31m63A◼[0m [37m55A◼[0m  (1<->7) ( ⟳ 4)
+  3 : [37m59A◻[0m [31m60A◼[0m [37m58B◼[0m [31m62A◼[0m [37m57A◼[0m [31m61A◼[0m [37m56A◼[0m [31m63A◼[0m [37m55A◼[0m  (1<->7) ( ⟳ 6)
+  4 : [37m59A◻[0m [31m60A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57A◼[0m [31m61A◼[0m [37m56A◼[0m [31m63A◼[0m [37m55A◼[0m  (1<->7)
+  5 : [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [37m57A◼[0m [31m61A◼[0m [37m56B◼[0m [31m62A◼[0m [37m55A◼[0m  (1<->5) ( ⟳ 2)
+  6 : [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [37m57B◼[0m [31m61A◼[0m [37m56A◼[0m [31m62A◼[0m [37m55A◼[0m  (1<->5) ( ⟳ 4)
+  7 : [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [37m57A◼[0m [31m61A◼[0m [37m56A◼[0m [31m62A◼[0m [37m55A◼[0m  (1<->5) ( ⟳ 6)
+  8 : [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [37m57A◼[0m [31m61A◼[0m [37m56A◼[0m [31m62A◼[0m [37m55A◼[0m  (1<->5)
+  9 : [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57A◼[0m [31m60A◼[0m [37m56B◼[0m [31m61A◼[0m [37m55A◼[0m  (1<->3) ( ⟳ 2)
+ 10 : [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57B◼[0m [31m60A◼[0m [37m56A◼[0m [31m61A◼[0m [37m55A◼[0m  (1<->3) ( ⟳ 4)
+ 11 : [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m [31m62A◼[0m [37m57A◼[0m [31m60A◼[0m [37m56A◼[0m [31m61A◼[0m [37m55A◼[0m  (1<->3) ( ⟳ 6)
+ 12 : [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57A◼[0m [31m60A◼[0m [37m56A◼[0m [31m61A◼[0m [37m55A◼[0m  (1<->3)
+ 13 : [37m59A◻[0m [31m61A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57A◼[0m [31m63A◼[0m [37m56B◼[0m [31m60A◼[0m [37m55A◼[0m  (3<->7) ( ⟳ 2)
+ 14 : [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m61A◼[0m [37m57A◼[0m [31m62A◼[0m [37m56B◼[0m [31m60A◼[0m [37m55A◼[0m  (3<->5) ( ⟳ 2)
+ 15 : [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m [31m63A◼[0m [37m57A◼[0m [31m61A◼[0m [37m56B◼[0m [31m60A◼[0m [37m55A◼[0m  (5<->7) ( ⟳ 2)
+ 16 : [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57A◼[0m [31m61A◼[0m [37m56B◼[0m [31m60A◼[0m [37m55A◼[0m  ( ⟳ 2)
+ 17 : [31m63A◼[0m [37m59A◻[0m [37m58A◼[0m [31m62A◼[0m [37m57A◼[0m [31m61A◼[0m [37m56B◼[0m [31m60A◼[0m [37m55A◼[0m  (7<->8) ( ⟳ 2)
+ 18 : [31m62A◼[0m [31m63A◼[0m [37m58A◼[0m [37m59A◻[0m [37m57A◼[0m [31m61A◼[0m [37m56B◼[0m [31m60A◼[0m [37m55A◼[0m  (5<->8) ( ⟳ 2)
+ 19 : [31m61A◼[0m [31m63A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57A◼[0m [37m59A◻[0m [37m56B◼[0m [31m60A◼[0m [37m55A◼[0m  (3<->8) ( ⟳ 2)
+ 20 : [37m59A◻[0m [31m61A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57B◼[0m [31m63A◼[0m [37m56A◼[0m [31m60A◼[0m [37m55A◼[0m  (3<->7) ( ⟳ 4)
+ 21 : [37m59A◻[0m [31m61A◼[0m [37m58B◼[0m [31m62A◼[0m [37m57A◼[0m [31m63A◼[0m [37m56A◼[0m [31m60A◼[0m [37m55A◼[0m  (3<->7) ( ⟳ 6)
+ 22 : [37m59A◻[0m [31m61A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57A◼[0m [31m63A◼[0m [37m56A◼[0m [31m60A◼[0m [37m55A◼[0m  (3<->7)
+ 23 : [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m61A◼[0m [37m57B◼[0m [31m62A◼[0m [37m56A◼[0m [31m60A◼[0m [37m55A◼[0m  (3<->5) ( ⟳ 4)
+ 24 : [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m [31m61A◼[0m [37m57A◼[0m [31m62A◼[0m [37m56A◼[0m [31m60A◼[0m [37m55A◼[0m  (3<->5) ( ⟳ 6)
+ 25 : [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m61A◼[0m [37m57A◼[0m [31m62A◼[0m [37m56A◼[0m [31m60A◼[0m [37m55A◼[0m  (3<->5)
+ 26 : [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m [31m63A◼[0m [37m57B◼[0m [31m61A◼[0m [37m56A◼[0m [31m60A◼[0m [37m55A◼[0m  (5<->7) ( ⟳ 4)
+ 27 : [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57B◼[0m [31m61A◼[0m [37m56A◼[0m [31m60A◼[0m [37m55A◼[0m  ( ⟳ 4)
+ 28 : [31m63A◼[0m [37m59A◻[0m [37m58A◼[0m [31m62A◼[0m [37m57B◼[0m [31m61A◼[0m [37m56A◼[0m [31m60A◼[0m [37m55A◼[0m  (7<->8) ( ⟳ 4)
+ 29 : [31m62A◼[0m [31m63A◼[0m [37m58A◼[0m [37m59A◻[0m [37m57B◼[0m [31m61A◼[0m [37m56A◼[0m [31m60A◼[0m [37m55A◼[0m  (5<->8) ( ⟳ 4)
+ 30 : [37m59A◻[0m [31m62A◼[0m [37m58B◼[0m [31m63A◼[0m [37m57A◼[0m [31m61A◼[0m [37m56A◼[0m [31m60A◼[0m [37m55A◼[0m  (5<->7) ( ⟳ 6)
+ 31 : [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m [31m63A◼[0m [37m57A◼[0m [31m61A◼[0m [37m56A◼[0m [31m60A◼[0m [37m55A◼[0m  (5<->7)
+ 32 : [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m [31m62A◼[0m [37m57A◼[0m [31m61A◼[0m [37m56A◼[0m [31m60A◼[0m [37m55A◼[0m  ( ⟳ 6)
+ 33 : [31m63A◼[0m [37m59A◻[0m [37m58B◼[0m [31m62A◼[0m [37m57A◼[0m [31m61A◼[0m [37m56A◼[0m [31m60A◼[0m [37m55A◼[0m  (7<->8) ( ⟳ 6)
+ 34 : [31m63A◼[0m [37m59A◻[0m [37m58A◼[0m [31m62A◼[0m [37m57A◼[0m [31m61A◼[0m [37m56A◼[0m [31m60A◼[0m [37m55A◼[0m  (7<->8)
+ 35 : [31m62A◼[0m [31m63A◼[0m [37m58B◼[0m [37m59A◻[0m [37m57A◼[0m [31m61A◼[0m [37m56A◼[0m [31m60A◼[0m [37m55A◼[0m  (5<->8) ( ⟳ 6)
+ 36 : [31m62A◼[0m [31m63A◼[0m [37m58A◼[0m [37m59A◻[0m [37m57A◼[0m [31m61A◼[0m [37m56A◼[0m [31m60A◼[0m [37m55A◼[0m  (5<->8)
+ 37 : [31m61A◼[0m [31m63A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57B◼[0m [37m59A◻[0m [37m56A◼[0m [31m60A◼[0m [37m55A◼[0m  (3<->8) ( ⟳ 4)
+ 38 : [31m61A◼[0m [31m63A◼[0m [37m58B◼[0m [31m62A◼[0m [37m57A◼[0m [37m59A◻[0m [37m56A◼[0m [31m60A◼[0m [37m55A◼[0m  (3<->8) ( ⟳ 6)
+ 39 : [31m61A◼[0m [31m63A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57A◼[0m [37m59A◻[0m [37m56A◼[0m [31m60A◼[0m [37m55A◼[0m  (3<->8)
+ 40 : [31m60A◼[0m [31m63A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57A◼[0m [31m61A◼[0m [37m56B◼[0m [37m59A◻[0m [37m55A◼[0m  (1<->8) ( ⟳ 2)
+ 41 : [31m60A◼[0m [31m63A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57B◼[0m [31m61A◼[0m [37m56A◼[0m [37m59A◻[0m [37m55A◼[0m  (1<->8) ( ⟳ 4)
+ 42 : [31m60A◼[0m [31m63A◼[0m [37m58B◼[0m [31m62A◼[0m [37m57A◼[0m [31m61A◼[0m [37m56A◼[0m [37m59A◻[0m [37m55A◼[0m  (1<->8) ( ⟳ 6)
+ 43 : [31m60A◼[0m [31m63A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57A◼[0m [31m61A◼[0m [37m56A◼[0m [37m59A◻[0m [37m55A◼[0m  (1<->8)
+ 44 : [37m59A◻[0m [31m63A◼[0m [37m58D⬓[0m [31m62A◼[0m [37m57A◼[0m [31m61A◼[0m [37m56A◼[0m [31m60A◼[0m [37m55A◼[0m  ( ✱ 6)
+Choose deck variant to play: The new deck to play is:
+      [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57A◼[0m [31m60A◼[0m [37m56A◼[0m [31m61A◼[0m 
+{'hero': 4.0, 'monster': 4.0}
+Playing 61A (circus-troupe, healthy, suit ♦, block (none)):
+  row 1:  if the next Circus card is ♥ -> ✱ hit inf enemy, ⟳ rotate
+  row 2:  if the next Circus card is ♣ -> claws 3 enemy
+  row 3:  if the next Circus card is ♠ -> ✱ hit 3 enemy, << pull 5 ally
+Menu:
+  1 : [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m [31m62A◼[0m [37m57B◼[0m [31m60A◼[0m [37m56D⬓[0m [31m61B◼[0m  (modifier ⟳ 3) (modifier ⟳ 5) (modifier ⟳ 8) ( ✱ 1) ( ⟳ 0)
+  2 : [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m [31m62A◼[0m [37m57B◼[0m [31m60A◼[0m [37m56D⬓[0m [31m61B◼[0m  (modifier ⟳ 3) (modifier ⟳ 5) ( ✱ 1) ( ⟳ 0)
+  3 : [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57B◼[0m [31m60A◼[0m [37m56D⬓[0m [31m61B◼[0m  (modifier ⟳ 3) (modifier ⟳ 8) ( ✱ 1) ( ⟳ 0)
+  4 : [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57B◼[0m [31m60A◼[0m [37m56D⬓[0m [31m61B◼[0m  (modifier ⟳ 3) ( ✱ 1) ( ⟳ 0)
+  5 : [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m [31m62A◼[0m [37m57A◼[0m [31m60A◼[0m [37m56D⬓[0m [31m61B◼[0m  (modifier ⟳ 5) (modifier ⟳ 8) ( ✱ 1) ( ⟳ 0)
+  6 : [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m [31m62A◼[0m [37m57A◼[0m [31m60A◼[0m [37m56D⬓[0m [31m61B◼[0m  (modifier ⟳ 5) ( ✱ 1) ( ⟳ 0)
+  7 : [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57A◼[0m [31m60A◼[0m [37m56D⬓[0m [31m61B◼[0m  (modifier ⟳ 8) ( ✱ 1) ( ⟳ 0)
+  8 : [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57A◼[0m [31m60A◼[0m [37m56D⬓[0m [31m61B◼[0m  ( ✱ 1) ( ⟳ 0)
+Choose deck variant to play: The new deck to play is:
+      [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57B◼[0m [31m60A◼[0m [37m56D⬓[0m 
+{'hero': 3.5, 'monster': 4.0}
+Playing -1D (pied-piper, wounded, modifier -1 ⟳):
+  row 1:  hypnosis (an exhausted enemy)
+  row 2:  summon the Rats
+  row 3:  teleport 2 enemies
+Menu:
+  0 : [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57B◼[0m [31m60A◼[0m [37m56D⬓[0m  (None)
+  1 : [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m60A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57B◼[0m [31m63A◼[0m [37m56D⬓[0m  (1<->5)
+  2 : [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [37m57B◼[0m [31m62A◼[0m [37m56D⬓[0m  (1<->3)
+  3 : [31m60A◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57B◼[0m [31m61B◼[0m [37m56D⬓[0m  (1<->8)
+  4 : [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m [31m63A◼[0m [37m57B◼[0m [31m60A◼[0m [37m56D⬓[0m  (3<->5)
+  5 : [37m59A◻[0m [37m55B◼[0m [31m61B◼[0m [31m63A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57B◼[0m [31m60A◼[0m [37m56D⬓[0m  (6<->8)
+  6 : [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [31m61B◼[0m [37m58A◼[0m [31m62A◼[0m [37m57B◼[0m [31m60A◼[0m [37m56D⬓[0m  (5<->8)
+  7 : [31m61B◼[0m [37m55B◼[0m [31m63A◼[0m [37m59A◻[0m [37m58A◼[0m [31m62A◼[0m [37m57B◼[0m [31m60A◼[0m [37m56D⬓[0m  (5<->6)
+  8 : [31m62A◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m61B◼[0m [37m57B◼[0m [31m60A◼[0m [37m56D⬓[0m  (3<->8)
+  9 : [31m61B◼[0m [37m55B◼[0m [31m62A◼[0m [31m63A◼[0m [37m58A◼[0m [37m59A◻[0m [37m57B◼[0m [31m60A◼[0m [37m56D⬓[0m  (3<->6)
+ 10 : [31m61B◼[0m [37m55B◼[0m [31m60A◼[0m [31m63A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57B◼[0m [37m59A◻[0m [37m56D⬓[0m  (1<->6)
+ 11 : [31m61B◼[0m [37m55B◼[0m [37m59B◼[0m [31m63A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57B◼[0m [31m60A◼[0m [37m56D⬓[0m  ( summon 6)
+Choose deck variant to play: The new deck to play is:
+      [37m56D⬓[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [37m57B◼[0m [31m62A◼[0m 
+{'hero': 3.5, 'monster': 4.0}
+Playing 62A (circus-troupe, healthy, suit ♣, block (none)):
+  row 1:  if the next Circus card is ♥ -> ✱ hit 6 enemy, >> push inf enemy
+  row 2:  if the next Circus card is ♦ -> claws 3 enemy
+  row 3:  if the next Circus card is ♠ -> ✱ hit inf enemy, ⟳ rotate
+Menu:
+  1 : [37m57B◼[0m [37m56D⬓[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [31m62A◼[0m  (modifier ⟳ 3) (8<-1   )
+  2 : [37m57A◼[0m [37m56D⬓[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [31m62A◼[0m  (modifier ⟳ 1) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 3) (8<-1   )
+  3 : [37m57B◼[0m [37m56D⬓[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [31m62A◼[0m  (modifier ⟳ 3) (modifier ⟳ 6) (8<-1   )
+  4 : [37m57A◼[0m [37m56D⬓[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [31m62A◼[0m  (modifier ⟳ 1) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 3) (modifier ⟳ 6) (8<-1   )
+  5 : [37m57B◼[0m [37m56D⬓[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [31m62A◼[0m  (8<-1   )
+  6 : [37m57A◼[0m [37m56D⬓[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [31m62A◼[0m  (modifier ⟳ 1) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (8<-1   )
+  7 : [37m57B◼[0m [37m56D⬓[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [31m62A◼[0m  (modifier ⟳ 6) (8<-1   )
+  8 : [37m57A◼[0m [37m56D⬓[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [31m62A◼[0m  (modifier ⟳ 1) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (8<-1   )
+  9 : [37m57D⬓[0m [37m56D⬓[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [31m62A◼[0m  ( ✱ 1) (modifier ⟳ 3) (8<-1   )
+ 10 : [37m57B◼[0m [37m56C◻[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [31m62A◼[0m  (modifier ⟳ 1) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 8) (modifier ⟳ 1) (modifier ⟳ 3) (8<-1   )
+ 11 : [37m57A◼[0m [37m56C◻[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [31m62A◼[0m  (modifier ⟳ 1) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 8) (modifier ⟳ 3) (8<-1   )
+ 12 : [37m57D⬓[0m [37m56D⬓[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [31m62A◼[0m  ( ✱ 1) (modifier ⟳ 3) (modifier ⟳ 6) (8<-1   )
+ 13 : [37m57B◼[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [31m62A◼[0m  (modifier ⟳ 1) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 8) (modifier ⟳ 1) (modifier ⟳ 3) (modifier ⟳ 6) (8<-1   )
+ 14 : [37m57A◼[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [31m62A◼[0m  (modifier ⟳ 1) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 8) (modifier ⟳ 3) (modifier ⟳ 6) (8<-1   )
+ 15 : [37m57D⬓[0m [37m56D⬓[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [31m62A◼[0m  ( ✱ 1) (8<-1   )
+ 16 : [37m57B◼[0m [37m56C◻[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [31m62A◼[0m  (modifier ⟳ 1) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 8) (modifier ⟳ 1) (8<-1   )
+ 17 : [37m57A◼[0m [37m56C◻[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [31m62A◼[0m  (modifier ⟳ 1) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 8) (8<-1   )
+ 18 : [37m57D⬓[0m [37m56D⬓[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [31m62A◼[0m  ( ✱ 1) (modifier ⟳ 6) (8<-1   )
+ 19 : [37m57B◼[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [31m62A◼[0m  (modifier ⟳ 1) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 8) (modifier ⟳ 1) (modifier ⟳ 6) (8<-1   )
+ 20 : [37m57A◼[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [31m62A◼[0m  (modifier ⟳ 1) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 6) (modifier ⟳ 8) (modifier ⟳ 6) (8<-1   )
+ 21 : [37m57C◻[0m [37m56D⬓[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [31m62A◼[0m  ( ✱ 1) (modifier ⟳ 1) (modifier ⟳ 3) (8<-1   )
+ 22 : [37m57D⬓[0m [37m56C◻[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [31m62A◼[0m  ( ✱ 1) (modifier ⟳ 3) (modifier ⟳ 8) (8<-1   )
+ 23 : [37m57C◻[0m [37m56D⬓[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [31m62A◼[0m  ( ✱ 1) (modifier ⟳ 1) (modifier ⟳ 3) (modifier ⟳ 6) (8<-1   )
+ 24 : [37m57D⬓[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [31m62A◼[0m  ( ✱ 1) (modifier ⟳ 3) (modifier ⟳ 6) (modifier ⟳ 8) (8<-1   )
+ 25 : [37m57C◻[0m [37m56D⬓[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [31m62A◼[0m  ( ✱ 1) (modifier ⟳ 1) (8<-1   )
+ 26 : [37m57D⬓[0m [37m56C◻[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [31m62A◼[0m  ( ✱ 1) (modifier ⟳ 8) (8<-1   )
+ 27 : [37m57C◻[0m [37m56D⬓[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [31m62A◼[0m  ( ✱ 1) (modifier ⟳ 1) (modifier ⟳ 6) (8<-1   )
+ 28 : [37m57D⬓[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [31m62A◼[0m  ( ✱ 1) (modifier ⟳ 6) (modifier ⟳ 8) (8<-1   )
+ 29 : [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [31m62A◼[0m  ( ✱ 1) (modifier ⟳ 1) (modifier ⟳ 3) (modifier ⟳ 8) (8<-1   )
+ 30 : [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [31m62A◼[0m  ( ✱ 1) (modifier ⟳ 1) (modifier ⟳ 3) (modifier ⟳ 6) (modifier ⟳ 8) (8<-1   )
+ 31 : [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [31m62A◼[0m  ( ✱ 1) (modifier ⟳ 1) (modifier ⟳ 8) (8<-1   )
+ 32 : [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [31m62A◼[0m  ( ✱ 1) (modifier ⟳ 1) (modifier ⟳ 6) (modifier ⟳ 8) (8<-1   )
+Choose deck variant to play: The new deck to play is:
+      [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m 
+{'hero': 2.0, 'monster': 4.0}
+Playing 60A (circus-troupe, healthy, suit ♥, block (none)):
+  row 1:  if the next Circus card is ♦ -> ✱ hit inf enemy, ⟳ rotate
+  row 2:  if the next Circus card is ♣ -> ✱ hit 6 enemy, >> push inf enemy
+  row 3:  if the next Circus card is ♠ -> ✱ hit 3 enemy, + heal ally (any distance)
+Menu:
+  1 : [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m  (modifier ⟳ 4)
+  2 : [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m  (modifier ⟳ 1) (modifier ⟳ 4) (modifier ⟳ 4)
+  3 : [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m  (modifier ⟳ 1) (modifier ⟳ 4) (modifier ⟳ 4) (modifier ⟳ 4) (modifier ⟳ 4) (modifier ⟳ 4)
+  4 : [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58D⬓[0m [31m60A◼[0m  ( ✱ 1)
+  5 : [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58D⬓[0m [31m60A◼[0m  (modifier ⟳ 4) ( ✱ 1)
+Choose deck variant to play: The new deck to play is:
+      [31m60A◼[0m [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m 
+{'hero': 2.0, 'monster': 4.0}
+Playing -1B (pied-piper, healthy, modifier -1 ⟳):
+  row 1:  teleport 2 enemies    arrow 1 enemy    ⟳ rotate
+  row 2:  <- delay 1 ally    maneuver any ally
+Menu:
+  0 : [31m60A◼[0m [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m  (None)
+  1 : [31m60A◼[0m [31m61C⬓[0m [37m57C◻[0m [37m56C◻[0m [31m62A◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m  (4<->7) ( ✱ 7) ( ⟳ 0)
+  2 : [31m61C⬓[0m [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m [31m60A◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m  (4<->8) ( ✱ 8) ( ⟳ 0)
+  3 : [31m60A◼[0m [31m62A◼[0m [37m55B◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m  (6<-3   ) ( ⟳ 6)
+  4 : [31m60A◼[0m [31m62A◼[0m [37m55A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m  (6<-3   )
+  5 : [31m60A◼[0m [31m62A◼[0m [37m57C◻[0m [37m55B◼[0m [37m56C◻[0m [31m61B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m  (modifier ⟳ 0) (modifier ⟳ 3) (modifier ⟳ 0) (5<-3   )
+  6 : [31m60A◼[0m [31m62A◼[0m [37m57C◻[0m [37m55A◼[0m [37m56C◻[0m [31m61B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m  (5<-3   )
+  7 : [31m60A◼[0m [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m [37m55B◼[0m [31m61B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m  (modifier ⟳ 3) (4<-3   )
+  8 : [31m60A◼[0m [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m [37m55A◼[0m [31m61B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m  (4<-3   )
+  9 : [37m56C◻[0m [31m60A◼[0m [31m62A◼[0m [37m57C◻[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m  (8<-5   ) ( ⟳ 3)
+ 10 : [31m60A◼[0m [37m56C◻[0m [31m62A◼[0m [37m57C◻[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m  (modifier ⟳ 0) (modifier ⟳ 3) (modifier ⟳ 0) (7<-5   )
+ 11 : [31m60A◼[0m [31m62A◼[0m [37m56C◻[0m [37m57C◻[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m  (modifier ⟳ 3) (6<-5   )
+ 12 : [37m57C◻[0m [31m60A◼[0m [31m62A◼[0m [37m56C◻[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m  (modifier ⟳ 0) (modifier ⟳ 3) (modifier ⟳ 0) (8<-6   )
+ 13 : [31m60A◼[0m [37m57C◻[0m [31m62A◼[0m [37m56C◻[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m  (modifier ⟳ 3) (7<-6   )
+ 14 : [31m60A◼[0m [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m  ( ⟳ 3)
+ 15 : [37m56C◻[0m [31m60A◼[0m [31m62A◼[0m [37m57C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m  (8<-5   )
+ 16 : [31m60A◼[0m [37m56C◻[0m [31m62A◼[0m [37m57C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m  (7<-5   )
+ 17 : [31m60A◼[0m [31m62A◼[0m [37m56C◻[0m [37m57C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m  (6<-5   )
+ 18 : [37m57C◻[0m [31m60A◼[0m [31m62A◼[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m  (8<-6   )
+ 19 : [31m60A◼[0m [37m57C◻[0m [31m62A◼[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m  (7<-6   )
+ 20 : [31m60A◼[0m [37m59A◻[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [31m62A◼[0m [31m63A◼[0m [37m58A◼[0m  (2<->7) ( ⟳ 0)
+ 21 : [31m60A◼[0m [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m [37m59A◻[0m [37m55A◼[0m [31m61B◼[0m [31m63A◼[0m [37m58A◼[0m  (2<->4) ( ⟳ 0)
+ 22 : [37m59A◻[0m [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [31m60A◼[0m [31m63A◼[0m [37m58A◼[0m  (2<->8) ( ⟳ 0)
+ 23 : [31m60A◼[0m [31m62A◼[0m [37m57C◻[0m [37m55B◼[0m [37m56C◻[0m [31m61B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m  (modifier ⟳ 0) (modifier ⟳ 3) (modifier ⟳ 3) (5<-3   ) ( ⟳ 5)
+ 24 : [31m60A◼[0m [31m62A◼[0m [37m57C◻[0m [37m55A◼[0m [37m56C◻[0m [31m61B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m  (modifier ⟳ 0) (modifier ⟳ 3) (modifier ⟳ 3) (5<-3   )
+ 25 : [31m60A◼[0m [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m [37m55B◼[0m [31m61B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m  (modifier ⟳ 0) (modifier ⟳ 3) (4<-3   )
+ 26 : [31m60A◼[0m [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m [37m55A◼[0m [31m61B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m  (modifier ⟳ 0) (4<-3   )
+ 27 : [31m60A◼[0m [37m56C◻[0m [31m62A◼[0m [37m57C◻[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m  (modifier ⟳ 0) (modifier ⟳ 3) (modifier ⟳ 3) (7<-5   ) ( ⟳ 3)
+ 28 : [31m60A◼[0m [31m62A◼[0m [37m56C◻[0m [37m57C◻[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m  (modifier ⟳ 0) (modifier ⟳ 3) (6<-5   )
+ 29 : [37m57C◻[0m [31m60A◼[0m [31m62A◼[0m [37m56C◻[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m  (modifier ⟳ 0) (modifier ⟳ 3) (modifier ⟳ 3) (8<-6   ) ( ⟳ 3)
+ 30 : [31m60A◼[0m [37m57C◻[0m [31m62A◼[0m [37m56C◻[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m  (modifier ⟳ 0) (modifier ⟳ 3) (7<-6   )
+ 31 : [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m62A◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m  (4<->7) ( ⟳ 0)
+ 32 : [31m60A◼[0m [37m56C◻[0m [31m62A◼[0m [37m57C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m  (modifier ⟳ 0) (modifier ⟳ 3) (modifier ⟳ 3) (7<-5   )
+ 33 : [31m60A◼[0m [31m62A◼[0m [37m56C◻[0m [37m57C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m  (modifier ⟳ 0) (6<-5   )
+ 34 : [37m57C◻[0m [31m60A◼[0m [31m62A◼[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m  (modifier ⟳ 0) (modifier ⟳ 3) (modifier ⟳ 3) (8<-6   )
+ 35 : [31m60A◼[0m [37m57C◻[0m [31m62A◼[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m  (modifier ⟳ 0) (7<-6   )
+ 36 : [31m60A◼[0m [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m  ( ⟳ 0)
+ 37 : [31m62A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m  (7<->8) ( ⟳ 0)
+ 38 : [31m61B◼[0m [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m [31m60A◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m  (4<->8) ( ⟳ 0)
+ 39 : [31m60A◼[0m [31m63A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m  (1<->7) ( ⟳ 0)
+ 40 : [31m60A◼[0m [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m61B◼[0m [37m58A◼[0m  (1<->4) ( ⟳ 0)
+ 41 : [31m63A◼[0m [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m60A◼[0m [37m58A◼[0m  (1<->8) ( ⟳ 0)
+ 42 : [31m60A◼[0m [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [31m63A◼[0m [37m59A◻[0m [37m58A◼[0m  (1<->2) ( ⟳ 0)
+Choose deck variant to play: The new deck to play is:
+      [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [31m62A◼[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m 
+{'hero': 2.0, 'monster': 4.0}
+Playing 63A (circus-troupe, healthy, suit ♠, block (none)):
+  row 1:  if the next Circus card is ♥ -> + heal ally (any distance), ✱ hit 3 enemy
+  row 2:  if the next Circus card is ♦ -> ✱ hit 3 enemy, << pull 5 ally
+  row 3:  if the next Circus card is ♣ -> ✱ hit inf enemy, ⟳ rotate
+Menu:
+  1 : [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m62A◼[0m [31m63A◼[0m  (modifier ⟳ 2) (   5->1)
+  2 : [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m62A◼[0m [31m63A◼[0m  (modifier ⟳ 2) (modifier ⟳ 8) (   5->1)
+  3 : [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [31m63A◼[0m  (   5->1)
+  4 : [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [31m63A◼[0m  (modifier ⟳ 8) (   5->1)
+  5 : [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [31m62A◼[0m [37m56C◻[0m [37m55B◼[0m [37m59A◻[0m [31m61B◼[0m [31m63A◼[0m  (modifier ⟳ 2) (   3->1)
+  6 : [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [31m62A◼[0m [37m56C◻[0m [37m55B◼[0m [37m59A◻[0m [31m61B◼[0m [31m63A◼[0m  (modifier ⟳ 2) (modifier ⟳ 8) (   3->1)
+  7 : [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [31m62A◼[0m [37m56C◻[0m [37m55A◼[0m [37m59A◻[0m [31m61B◼[0m [31m63A◼[0m  (   3->1)
+  8 : [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [31m62A◼[0m [37m56C◻[0m [37m55A◼[0m [37m59A◻[0m [31m61B◼[0m [31m63A◼[0m  (modifier ⟳ 8) (   3->1)
+  9 : [37m58B◼[0m [37m57C◻[0m [31m62A◼[0m [37m56C◻[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m60A◼[0m [31m63A◼[0m  (modifier ⟳ 2) (modifier ⟳ 8) (modifier ⟳ 8) (   7->1)
+ 10 : [37m58B◼[0m [37m57C◻[0m [31m62A◼[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m60A◼[0m [31m63A◼[0m  (   7->1)
+ 11 : [37m58A◼[0m [37m57C◻[0m [31m62A◼[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m60A◼[0m [31m63A◼[0m  (modifier ⟳ 2) (modifier ⟳ 8) (modifier ⟳ 2) (   7->1)
+ 12 : [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [31m62A◼[0m [37m56C◻[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m  (modifier ⟳ 2)
+ 13 : [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [31m62A◼[0m [37m56C◻[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m  (modifier ⟳ 2) (modifier ⟳ 8)
+ 14 : [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [31m62A◼[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m  (modifier ⟳ 8)
+ 15 : [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55D⬓[0m [37m59A◻[0m [31m62A◼[0m [31m63A◼[0m  ( ✱ 2) (   5->1)
+ 16 : [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55D⬓[0m [37m59A◻[0m [31m62A◼[0m [31m63A◼[0m  ( ✱ 2) (modifier ⟳ 8) (   5->1)
+ 17 : [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [31m62A◼[0m [37m56C◻[0m [37m55D⬓[0m [37m59A◻[0m [31m61B◼[0m [31m63A◼[0m  ( ✱ 2) (   3->1)
+ 18 : [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [31m62A◼[0m [37m56C◻[0m [37m55D⬓[0m [37m59A◻[0m [31m61B◼[0m [31m63A◼[0m  ( ✱ 2) (modifier ⟳ 8) (   3->1)
+ 19 : [37m58B◼[0m [37m57C◻[0m [31m62A◼[0m [37m56C◻[0m [31m61B◼[0m [37m55D⬓[0m [37m59A◻[0m [31m60A◼[0m [31m63A◼[0m  (modifier ⟳ 8) ( ✱ 2) (modifier ⟳ 8) (   7->1)
+ 20 : [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [31m63A◼[0m  ( ✱ 2) (modifier ⟳ 2) (   5->1)
+ 21 : [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [31m63A◼[0m  ( ✱ 2) (modifier ⟳ 2) (modifier ⟳ 8) (   5->1)
+ 22 : [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [31m62A◼[0m [37m56C◻[0m [37m55C◻[0m [37m59A◻[0m [31m61B◼[0m [31m63A◼[0m  ( ✱ 2) (modifier ⟳ 2) (modifier ⟳ 8) (   3->1)
+ 23 : [37m58B◼[0m [37m57C◻[0m [31m62A◼[0m [37m56C◻[0m [31m61B◼[0m [37m55C◻[0m [37m59A◻[0m [31m60A◼[0m [31m63A◼[0m  ( ✱ 2) (modifier ⟳ 2) (   7->1)
+ 24 : [37m58A◼[0m [37m57C◻[0m [31m62A◼[0m [37m56C◻[0m [31m61B◼[0m [37m55C◻[0m [37m59A◻[0m [31m60A◼[0m [31m63A◼[0m  ( ✱ 2) (modifier ⟳ 2) (modifier ⟳ 8) (   7->1)
+Choose deck variant to play: The new deck to play is:
+      [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m62A◼[0m 
+{'hero': 2.0, 'monster': 4.0}
+Playing 62A (circus-troupe, healthy, suit ♣, block (none)):
+  row 1:  if the next Circus card is ♥ -> ✱ hit 6 enemy, >> push inf enemy
+  row 2:  if the next Circus card is ♦ -> claws 3 enemy
+  row 3:  if the next Circus card is ♠ -> ✱ hit inf enemy, ⟳ rotate
+Menu:
+  1 : [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m62A◼[0m  (modifier ⟳ 7)
+  2 : [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m  (modifier ⟳ 2)
+  3 : [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m  (modifier ⟳ 2) (modifier ⟳ 7)
+  4 : [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55D⬓[0m [37m59A◻[0m [31m62A◼[0m  ( ✱ 2)
+  5 : [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55D⬓[0m [37m59A◻[0m [31m62A◼[0m  (modifier ⟳ 7) ( ✱ 2)
+Choose deck variant to play: The new deck to play is:
+      [31m62A◼[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m 
+{'hero': 2.0, 'monster': 4.0}
+Playing 59A (pied-piper, exhausted):
+  row 1:  claws 0 enemy
+Menu:
+  0 : [31m62A◼[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m  (modifier ⟳ 2)
+A single outcome evaluated. Proceeding automatically to a new deck...
+The new deck to play is:
+      [37m59A◻[0m [31m62A◼[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m 
+{'hero': 2.0, 'monster': 4.0}
+Playing -2A (pied-piper, healthy, modifier -2 ⟳):
+  row 1:  arrow 1 enemy
+  row 2:  teleport 2 enemies    maneuver any ally
+Menu:
+  0 : [37m59A◻[0m [31m62A◼[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m  (None)
+  1 : [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m  (1<->6)
+  2 : [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m  (1<->6) ( ⟳ 5)
+  3 : [37m59A◻[0m [31m61B◼[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m62A◼[0m [37m55A◼[0m  (1<->7)
+  4 : [37m59A◻[0m [31m61B◼[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m62A◼[0m [37m55A◼[0m  (1<->7) ( ⟳ 5)
+  5 : [37m59A◻[0m [31m62A◼[0m [31m60A◼[0m [37m58B◼[0m [31m63A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m  (4<->6)
+  6 : [37m59A◻[0m [31m62A◼[0m [31m60A◼[0m [37m58A◼[0m [31m63A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m  (4<->6) ( ⟳ 5)
+  7 : [37m59A◻[0m [31m60A◼[0m [31m63A◼[0m [37m58B◼[0m [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m  (4<->7)
+  8 : [37m59A◻[0m [31m60A◼[0m [31m63A◼[0m [37m58A◼[0m [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m  (4<->7) ( ⟳ 5)
+  9 : [31m62A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m  (7<->8)
+ 10 : [37m59A◻[0m [31m63A◼[0m [31m62A◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m  (6<->7)
+ 11 : [31m63A◼[0m [31m62A◼[0m [37m59A◻[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m  (6<->8)
+ 12 : [37m59A◻[0m [31m62A◼[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m  ( ⟳ 5)
+ 13 : [31m62A◼[0m [37m59A◻[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m  (7<->8) ( ⟳ 5)
+ 14 : [37m59A◻[0m [31m63A◼[0m [31m62A◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m  (6<->7) ( ⟳ 5)
+ 15 : [31m63A◼[0m [31m62A◼[0m [37m59A◻[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m  (6<->8) ( ⟳ 5)
+ 16 : [31m60A◼[0m [31m62A◼[0m [31m63A◼[0m [37m58B◼[0m [37m59A◻[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m  (4<->8)
+ 17 : [31m60A◼[0m [31m62A◼[0m [31m63A◼[0m [37m58A◼[0m [37m59A◻[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55A◼[0m  (4<->8) ( ⟳ 5)
+ 18 : [37m59A◻[0m [31m62A◼[0m [31m63A◼[0m [37m58B◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m60A◼[0m [37m55A◼[0m  (1<->4)
+ 19 : [37m59A◻[0m [31m62A◼[0m [31m63A◼[0m [37m58A◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m60A◼[0m [37m55A◼[0m  (1<->4) ( ⟳ 5)
+ 20 : [31m61B◼[0m [31m62A◼[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [37m59A◻[0m [37m55A◼[0m  (1<->8)
+ 21 : [31m61B◼[0m [31m62A◼[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [37m59A◻[0m [37m55A◼[0m  (1<->8) ( ⟳ 5)
+Choose deck variant to play: The new deck to play is:
+      [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m 
+{'hero': 2.0, 'monster': 4.0}
+Playing 63A (circus-troupe, healthy, suit ♠, block (none)):
+  row 1:  if the next Circus card is ♥ -> + heal ally (any distance), ✱ hit 3 enemy
+  row 2:  if the next Circus card is ♦ -> ✱ hit 3 enemy, << pull 5 ally
+  row 3:  if the next Circus card is ♣ -> ✱ hit inf enemy, ⟳ rotate
+Menu:
+  0 : [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m  (1<->6)
+A single outcome evaluated. Proceeding automatically to a new deck...
+The new deck to play is:
+      [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m 
+{'hero': 2.0, 'monster': 4.0}
+Playing -1C (pied-piper, exhausted, modifier -1 (none)):
+  row 1:  arrow 1 enemy    -> quicken 1 enemy
+  row 2:  teleport 2 enemies    maneuver any ally
+Menu:
+  0 : [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (None)
+  1 : [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [31m61B◼[0m [37m56C◻[0m  (   4->1)
+  2 : [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [37m58B◼[0m [37m57C◻[0m [31m60A◼[0m [37m56C◻[0m  (modifier ⟳ 7) (   2->1)
+  3 : [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [37m58B◼[0m [37m57C◻[0m [31m60A◼[0m [37m56C◻[0m  (   2->1)
+  4 : [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [37m58A◼[0m [37m57C◻[0m [31m60A◼[0m [37m56C◻[0m  (modifier ⟳ 3) (modifier ⟳ 7) (   2->1)
+  5 : [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [37m58A◼[0m [37m57C◻[0m [31m60A◼[0m [37m56C◻[0m  (modifier ⟳ 3) (   2->1)
+  6 : [31m60A◼[0m [37m55B◼[0m [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [37m58B◼[0m [31m63A◼[0m [37m57C◻[0m [37m56C◻[0m  (2<->8) ( ⟳ 7)
+  7 : [31m60A◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [37m58B◼[0m [31m63A◼[0m [37m57C◻[0m [37m56C◻[0m  (2<->8)
+  8 : [31m60A◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [37m58A◼[0m [31m63A◼[0m [37m57C◻[0m [37m56C◻[0m  (2<->8) ( ⟳ 3)
+  9 : [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m  (   5->2)
+ 10 : [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [31m60A◼[0m [31m61B◼[0m [37m58B◼[0m [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m  (2<->5) ( ⟳ 7)
+ 11 : [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m60A◼[0m [31m61B◼[0m [37m58B◼[0m [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m  (2<->5)
+ 12 : [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m60A◼[0m [31m61B◼[0m [37m58A◼[0m [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m  (2<->5) ( ⟳ 3)
+ 13 : [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [31m62A◼[0m [37m58B◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m  (modifier ⟳ 3) (modifier ⟳ 7) (modifier ⟳ 3) (   4->2)
+ 14 : [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [37m58B◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m  (   4->2)
+ 15 : [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m  (modifier ⟳ 3) (modifier ⟳ 7) (modifier ⟳ 7) (   4->2)
+ 16 : [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [31m62A◼[0m [31m60A◼[0m [37m58B◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m  (2<->4) ( ⟳ 7)
+ 17 : [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [31m60A◼[0m [37m58B◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m  (2<->4)
+ 18 : [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [31m60A◼[0m [37m58A◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m  (2<->4) ( ⟳ 3)
+ 19 : [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [31m61B◼[0m [37m58B◼[0m [31m62A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (modifier ⟳ 3) (modifier ⟳ 7) (modifier ⟳ 3) (   5->3)
+ 20 : [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m61B◼[0m [37m58B◼[0m [31m62A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (   5->3)
+ 21 : [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m61B◼[0m [37m58A◼[0m [31m62A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (modifier ⟳ 3) (modifier ⟳ 7) (modifier ⟳ 7) (   5->3)
+ 22 : [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [31m62A◼[0m [37m58B◼[0m [31m61B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (modifier ⟳ 7) (   4->3)
+ 23 : [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [37m58B◼[0m [31m61B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (   4->3)
+ 24 : [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m [31m61B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (modifier ⟳ 3) (modifier ⟳ 7) (   4->3)
+ 25 : [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m [31m61B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (modifier ⟳ 3) (   4->3)
+ 26 : [31m63A◼[0m [37m55A◼[0m [31m62A◼[0m [31m61B◼[0m [37m58B◼[0m [37m59A◻[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (   6->3)
+ 27 : [31m61B◼[0m [37m55B◼[0m [37m59A◻[0m [31m62A◼[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (4<->8) ( ⟳ 7)
+ 28 : [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (4<->8)
+ 29 : [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [31m61B◼[0m [31m62A◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (modifier ⟳ 7) (   5->4)
+ 30 : [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m61B◼[0m [31m62A◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (   5->4)
+ 31 : [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [31m63A◼[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (   8->5)
+ 32 : [31m62A◼[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (5<->8) ( ⟳ 7)
+ 33 : [31m62A◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (5<->8)
+ 34 : [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [31m62A◼[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (modifier ⟳ 3) (modifier ⟳ 7) (modifier ⟳ 3) (   8->6)
+ 35 : [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [31m62A◼[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (   8->6)
+ 36 : [37m59A◻[0m [37m55B◼[0m [31m63A◼[0m [31m62A◼[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (6<->8) ( ⟳ 7)
+ 37 : [37m59A◻[0m [37m55A◼[0m [31m63A◼[0m [31m62A◼[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (6<->8)
+ 38 : [37m55B◼[0m [31m63A◼[0m [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (modifier ⟳ 7) (   8->7)
+ 39 : [37m55A◼[0m [31m63A◼[0m [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (   8->7)
+ 40 : [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ⟳ 7)
+ 41 : [31m63A◼[0m [37m55B◼[0m [31m62A◼[0m [37m59A◻[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (modifier ⟳ 7) (   6->5)
+ 42 : [31m63A◼[0m [37m55A◼[0m [31m62A◼[0m [37m59A◻[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (   6->5)
+ 43 : [31m63A◼[0m [37m55B◼[0m [31m61B◼[0m [31m62A◼[0m [37m59A◻[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (4<->6) ( ⟳ 7)
+ 44 : [31m63A◼[0m [37m55A◼[0m [31m61B◼[0m [31m62A◼[0m [37m59A◻[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (4<->6)
+ 45 : [31m63A◼[0m [37m55B◼[0m [31m62A◼[0m [31m61B◼[0m [37m59A◻[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (modifier ⟳ 3) (modifier ⟳ 7) (modifier ⟳ 3) (   6->4)
+ 46 : [31m63A◼[0m [37m55A◼[0m [31m62A◼[0m [31m61B◼[0m [37m59A◻[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (   6->4)
+ 47 : [31m61B◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (4<->8) ( ⟳ 3)
+ 48 : [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [31m61B◼[0m [31m62A◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (modifier ⟳ 3) (modifier ⟳ 7) (   5->4)
+ 49 : [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m61B◼[0m [31m62A◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (modifier ⟳ 3) (   5->4)
+ 50 : [31m62A◼[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [31m61B◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (5<->8) ( ⟳ 3)
+ 51 : [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [31m62A◼[0m [31m61B◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (modifier ⟳ 3) (modifier ⟳ 7) (modifier ⟳ 7) (   8->6)
+ 52 : [37m59A◻[0m [37m55A◼[0m [31m63A◼[0m [31m62A◼[0m [31m61B◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (6<->8) ( ⟳ 3)
+ 53 : [37m55B◼[0m [31m63A◼[0m [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (modifier ⟳ 3) (modifier ⟳ 7) (   8->7)
+ 54 : [37m55A◼[0m [31m63A◼[0m [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (modifier ⟳ 3) (   8->7)
+ 55 : [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ⟳ 3)
+ 56 : [31m63A◼[0m [37m55B◼[0m [31m62A◼[0m [37m59A◻[0m [31m61B◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (modifier ⟳ 3) (modifier ⟳ 7) (   6->5)
+ 57 : [31m63A◼[0m [37m55A◼[0m [31m62A◼[0m [37m59A◻[0m [31m61B◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (modifier ⟳ 3) (   6->5)
+ 58 : [31m63A◼[0m [37m55A◼[0m [31m61B◼[0m [31m62A◼[0m [37m59A◻[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (4<->6) ( ⟳ 3)
+ 59 : [31m63A◼[0m [37m55A◼[0m [31m62A◼[0m [31m61B◼[0m [37m59A◻[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  (modifier ⟳ 3) (modifier ⟳ 7) (modifier ⟳ 7) (   6->4)
+ 60 : [31m63A◼[0m [37m55B◼[0m [31m60A◼[0m [31m62A◼[0m [31m61B◼[0m [37m58B◼[0m [37m59A◻[0m [37m57C◻[0m [37m56C◻[0m  (2<->6) ( ⟳ 7)
+ 61 : [31m63A◼[0m [37m55A◼[0m [31m60A◼[0m [31m62A◼[0m [31m61B◼[0m [37m58B◼[0m [37m59A◻[0m [37m57C◻[0m [37m56C◻[0m  (2<->6)
+ 62 : [31m63A◼[0m [37m55A◼[0m [31m60A◼[0m [31m62A◼[0m [31m61B◼[0m [37m58A◼[0m [37m59A◻[0m [37m57C◻[0m [37m56C◻[0m  (2<->6) ( ⟳ 3)
+ 63 : [31m63A◼[0m [37m55D⬓[0m [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [37m58B◼[0m [37m57C◻[0m [31m60A◼[0m [37m56C◻[0m  ( ✱ 7) (   2->1)
+ 64 : [31m63A◼[0m [37m55D⬓[0m [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [37m58A◼[0m [37m57C◻[0m [31m60A◼[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 3) (   2->1)
+ 65 : [31m63A◼[0m [37m55D⬓[0m [37m59A◻[0m [31m62A◼[0m [37m58B◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (   4->2)
+ 66 : [31m63A◼[0m [37m55D⬓[0m [37m59A◻[0m [31m61B◼[0m [37m58B◼[0m [31m62A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (   5->3)
+ 67 : [31m63A◼[0m [37m55D⬓[0m [37m59A◻[0m [31m62A◼[0m [37m58B◼[0m [31m61B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (   4->3)
+ 68 : [31m63A◼[0m [37m55D⬓[0m [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m [31m61B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 3) (   4->3)
+ 69 : [31m63A◼[0m [37m55D⬓[0m [37m59A◻[0m [31m61B◼[0m [31m62A◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (   5->4)
+ 70 : [37m55D⬓[0m [37m59A◻[0m [31m63A◼[0m [31m62A◼[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (   8->6)
+ 71 : [37m55D⬓[0m [31m63A◼[0m [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (   8->7)
+ 72 : [31m63A◼[0m [37m55D⬓[0m [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7)
+ 73 : [31m63A◼[0m [37m55D⬓[0m [31m62A◼[0m [37m59A◻[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (   6->5)
+ 74 : [31m63A◼[0m [37m55D⬓[0m [31m62A◼[0m [31m61B◼[0m [37m59A◻[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (   6->4)
+ 75 : [31m63A◼[0m [37m55D⬓[0m [37m59A◻[0m [31m61B◼[0m [31m62A◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 3) (   5->4)
+ 76 : [37m55D⬓[0m [31m63A◼[0m [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 3) (   8->7)
+ 77 : [31m63A◼[0m [37m55D⬓[0m [31m62A◼[0m [37m59A◻[0m [31m61B◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 3) (   6->5)
+ 78 : [31m63A◼[0m [37m55C◻[0m [37m59A◻[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [31m62A◼[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 7) (   5->1)
+ 79 : [31m63A◼[0m [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [31m61B◼[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 7) (   4->1)
+ 80 : [31m63A◼[0m [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [31m61B◼[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 3) (modifier ⟳ 7) (   4->1)
+ 81 : [31m63A◼[0m [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [37m58B◼[0m [37m57C◻[0m [31m60A◼[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 7) (   2->1)
+ 82 : [31m63A◼[0m [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [37m58A◼[0m [37m57C◻[0m [31m60A◼[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 3) (modifier ⟳ 7) (   2->1)
+ 83 : [31m63A◼[0m [37m55C◻[0m [37m59A◻[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 7) (   5->2)
+ 84 : [31m63A◼[0m [37m55C◻[0m [37m59A◻[0m [31m61B◼[0m [37m58A◼[0m [31m60A◼[0m [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 3) (modifier ⟳ 7) (   5->2)
+ 85 : [31m63A◼[0m [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [37m58B◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 7) (   4->2)
+ 86 : [31m63A◼[0m [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 3) (modifier ⟳ 7) (   4->2)
+ 87 : [31m63A◼[0m [37m55C◻[0m [37m59A◻[0m [31m61B◼[0m [37m58B◼[0m [31m62A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 7) (   5->3)
+ 88 : [31m63A◼[0m [37m55C◻[0m [37m59A◻[0m [31m61B◼[0m [37m58A◼[0m [31m62A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 3) (modifier ⟳ 7) (   5->3)
+ 89 : [31m63A◼[0m [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [37m58B◼[0m [31m61B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 7) (   4->3)
+ 90 : [31m63A◼[0m [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m [31m61B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 3) (modifier ⟳ 7) (   4->3)
+ 91 : [31m63A◼[0m [37m55C◻[0m [31m62A◼[0m [31m61B◼[0m [37m58B◼[0m [37m59A◻[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 7) (   6->3)
+ 92 : [31m63A◼[0m [37m55C◻[0m [31m62A◼[0m [31m61B◼[0m [37m58A◼[0m [37m59A◻[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 3) (modifier ⟳ 7) (   6->3)
+ 93 : [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 7) (   8->4)
+ 94 : [31m63A◼[0m [37m55C◻[0m [37m59A◻[0m [31m61B◼[0m [31m62A◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 7) (   5->4)
+ 95 : [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [31m63A◼[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 7) (   8->5)
+ 96 : [37m55C◻[0m [37m59A◻[0m [31m63A◼[0m [31m62A◼[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 7) (   8->6)
+ 97 : [37m55C◻[0m [31m63A◼[0m [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 7) (   8->7)
+ 98 : [31m63A◼[0m [37m55C◻[0m [31m62A◼[0m [37m59A◻[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 7) (   6->5)
+ 99 : [31m63A◼[0m [37m55C◻[0m [31m62A◼[0m [31m61B◼[0m [37m59A◻[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 7) (   6->4)
+100 : [31m63A◼[0m [37m55C◻[0m [37m59A◻[0m [31m61B◼[0m [31m62A◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 3) (modifier ⟳ 7) (   5->4)
+101 : [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [31m63A◼[0m [31m61B◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 3) (modifier ⟳ 7) (   8->5)
+102 : [37m55C◻[0m [37m59A◻[0m [31m63A◼[0m [31m62A◼[0m [31m61B◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 3) (modifier ⟳ 7) (   8->6)
+103 : [37m55C◻[0m [31m63A◼[0m [37m59A◻[0m [31m62A◼[0m [31m61B◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 3) (modifier ⟳ 7) (   8->7)
+104 : [31m63A◼[0m [37m55C◻[0m [31m62A◼[0m [37m59A◻[0m [31m61B◼[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 3) (modifier ⟳ 7) (   6->5)
+105 : [31m63A◼[0m [37m55C◻[0m [31m62A◼[0m [31m61B◼[0m [37m59A◻[0m [37m58A◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 3) (modifier ⟳ 7) (   6->4)
+106 : [31m63A◼[0m [37m55C◻[0m [31m62A◼[0m [31m61B◼[0m [37m58B◼[0m [31m60A◼[0m [37m59A◻[0m [37m57C◻[0m [37m56C◻[0m  ( ✱ 7) (modifier ⟳ 7) (   6->2)
+Choose deck variant to play: The new deck to play is:
+      [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m 
+{'hero': 2.0, 'monster': 4.0}
+Playing +1C (pied-piper, exhausted, modifier +1 (none)):
+  row 1:  arrow 1 enemy    -> quicken 1 enemy
+  row 2:  ✱ hit 0 any    maneuver any ally
+Menu:
+  0 : [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  (None)
+  1 : [37m56C◻[0m [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [31m62A◼[0m [37m58B◼[0m [31m60A◼[0m [31m61C⬓[0m [37m57C◻[0m  (modifier ⟳ 6) (modifier ⟳ 3) ( ✱ 1)
+  2 : [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [37m58B◼[0m [31m60A◼[0m [31m61C⬓[0m [37m57C◻[0m  (modifier ⟳ 3) ( ✱ 1)
+  3 : [37m56C◻[0m [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m [31m60A◼[0m [31m61C⬓[0m [37m57C◻[0m  (modifier ⟳ 6) ( ✱ 1)
+  4 : [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m [31m60A◼[0m [31m61C⬓[0m [37m57C◻[0m  ( ✱ 1)
+  5 : [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [37m58B◼[0m [31m60A◼[0m [31m61B◼[0m [31m62A◼[0m [37m57C◻[0m  (modifier ⟳ 3) (   4->1)
+  6 : [37m56C◻[0m [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [37m58B◼[0m [31m60A◼[0m [31m62A◼[0m [31m61B◼[0m [37m57C◻[0m  (modifier ⟳ 6) (modifier ⟳ 3) (   4->2)
+  7 : [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [37m58B◼[0m [31m60A◼[0m [31m62A◼[0m [31m61B◼[0m [37m57C◻[0m  (modifier ⟳ 3) (   4->2)
+  8 : [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [37m58A◼[0m [31m60A◼[0m [31m62A◼[0m [31m61B◼[0m [37m57C◻[0m  (   4->2)
+  9 : [37m56C◻[0m [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [37m58B◼[0m [31m62A◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  (modifier ⟳ 6) (modifier ⟳ 3) (   4->3)
+ 10 : [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [37m58B◼[0m [31m62A◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  (modifier ⟳ 3) (   4->3)
+ 11 : [37m56C◻[0m [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [37m58A◼[0m [31m62A◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  (modifier ⟳ 6) (   4->3)
+ 12 : [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [37m58A◼[0m [31m62A◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  (   4->3)
+ 13 : [37m56C◻[0m [31m63A◼[0m [37m55B◼[0m [31m62A◼[0m [37m58B◼[0m [37m59A◻[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  (modifier ⟳ 6) (modifier ⟳ 3) (   5->3)
+ 14 : [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [31m62A◼[0m [37m58B◼[0m [37m59A◻[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  (modifier ⟳ 3) (   5->3)
+ 15 : [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [31m62A◼[0m [37m58A◼[0m [37m59A◻[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  (   5->3)
+ 16 : [37m56C◻[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  (modifier ⟳ 3) (   7->4)
+ 17 : [37m56C◻[0m [37m55B◼[0m [37m59A◻[0m [31m63A◼[0m [31m62A◼[0m [37m58B◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  (modifier ⟳ 6) (modifier ⟳ 3) (   7->5)
+ 18 : [37m56C◻[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [31m62A◼[0m [37m58B◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  (modifier ⟳ 3) (   7->5)
+ 19 : [37m56C◻[0m [37m55B◼[0m [31m63A◼[0m [37m59A◻[0m [31m62A◼[0m [37m58B◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  (modifier ⟳ 6) (modifier ⟳ 3) (   7->6)
+ 20 : [37m56C◻[0m [37m55A◼[0m [31m63A◼[0m [37m59A◻[0m [31m62A◼[0m [37m58B◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  (modifier ⟳ 3) (   7->6)
+ 21 : [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [37m58B◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ⟳ 3)
+ 22 : [37m56C◻[0m [31m63A◼[0m [37m55B◼[0m [31m62A◼[0m [37m59A◻[0m [37m58B◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  (modifier ⟳ 6) (modifier ⟳ 3) (   5->4)
+ 23 : [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [31m62A◼[0m [37m59A◻[0m [37m58B◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  (modifier ⟳ 3) (   5->4)
+ 24 : [37m56C◻[0m [37m55A◼[0m [37m59A◻[0m [31m63A◼[0m [31m62A◼[0m [37m58A◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  (   7->5)
+ 25 : [37m56C◻[0m [37m55B◼[0m [31m63A◼[0m [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  (modifier ⟳ 6) (   7->6)
+ 26 : [37m56C◻[0m [37m55A◼[0m [31m63A◼[0m [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  (   7->6)
+ 27 : [37m56C◻[0m [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ⟳ 6)
+ 28 : [37m56C◻[0m [31m63A◼[0m [37m55B◼[0m [31m62A◼[0m [37m59A◻[0m [37m58A◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  (modifier ⟳ 6) (   5->4)
+ 29 : [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [31m62A◼[0m [37m59A◻[0m [37m58A◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  (   5->4)
+ 30 : [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [31m62A◼[0m [37m58B◼[0m [31m60A◼[0m [37m59A◻[0m [31m61B◼[0m [37m57C◻[0m  (modifier ⟳ 3) (   5->2)
+ 31 : [37m56C◻[0m [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [31m62A◼[0m [37m58B◼[0m [31m61B◼[0m [31m60A◼[0m [37m57C◻[0m  (modifier ⟳ 6) (modifier ⟳ 3) (   2->1)
+ 32 : [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [37m58B◼[0m [31m61B◼[0m [31m60A◼[0m [37m57C◻[0m  (modifier ⟳ 3) (   2->1)
+ 33 : [37m56C◻[0m [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m [31m61B◼[0m [31m60A◼[0m [37m57C◻[0m  (modifier ⟳ 6) (   2->1)
+ 34 : [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m [31m61B◼[0m [31m60A◼[0m [37m57C◻[0m  (   2->1)
+ 35 : [37m56C◻[0m [31m63A◼[0m [37m55D⬓[0m [37m59A◻[0m [37m58B◼[0m [31m60A◼[0m [31m61B◼[0m [31m62A◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 3) (   4->1)
+ 36 : [37m56C◻[0m [31m63A◼[0m [37m55D⬓[0m [37m59A◻[0m [37m58B◼[0m [31m60A◼[0m [31m62A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 3) (   4->2)
+ 37 : [37m56C◻[0m [31m63A◼[0m [37m55D⬓[0m [37m59A◻[0m [37m58A◼[0m [31m60A◼[0m [31m62A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (   4->2)
+ 38 : [37m56C◻[0m [31m63A◼[0m [37m55D⬓[0m [37m59A◻[0m [37m58B◼[0m [31m62A◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 3) (   4->3)
+ 39 : [37m56C◻[0m [31m63A◼[0m [37m55D⬓[0m [37m59A◻[0m [37m58A◼[0m [31m62A◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (   4->3)
+ 40 : [37m56C◻[0m [31m63A◼[0m [37m55D⬓[0m [31m62A◼[0m [37m58B◼[0m [37m59A◻[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 3) (   5->3)
+ 41 : [37m56C◻[0m [31m63A◼[0m [37m55D⬓[0m [31m62A◼[0m [37m58A◼[0m [37m59A◻[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (   5->3)
+ 42 : [37m56C◻[0m [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [31m62A◼[0m [37m58D⬓[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  (modifier ⟳ 6) (modifier ⟳ 3) (modifier ⟳ 6) ( ✱ 3) ( ⟳ 6)
+ 43 : [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [37m58D⬓[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  (modifier ⟳ 6) (modifier ⟳ 3) (modifier ⟳ 6) ( ✱ 3)
+ 44 : [37m56C◻[0m [37m55D⬓[0m [37m59A◻[0m [31m62A◼[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 3) (   7->4)
+ 45 : [37m56C◻[0m [37m55D⬓[0m [37m59A◻[0m [31m63A◼[0m [31m62A◼[0m [37m58B◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 3) (   7->5)
+ 46 : [37m56C◻[0m [37m55D⬓[0m [31m63A◼[0m [37m59A◻[0m [31m62A◼[0m [37m58B◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 3) (   7->6)
+ 47 : [37m56C◻[0m [31m63A◼[0m [37m55D⬓[0m [31m62A◼[0m [37m59A◻[0m [37m58B◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 3) (   5->4)
+ 48 : [37m56C◻[0m [37m55D⬓[0m [37m59A◻[0m [31m63A◼[0m [31m62A◼[0m [37m58A◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (   7->5)
+ 49 : [37m56C◻[0m [37m55D⬓[0m [31m63A◼[0m [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (   7->6)
+ 50 : [37m56C◻[0m [31m63A◼[0m [37m55D⬓[0m [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6)
+ 51 : [37m56C◻[0m [31m63A◼[0m [37m55D⬓[0m [31m62A◼[0m [37m59A◻[0m [37m58A◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (   5->4)
+ 52 : [37m56C◻[0m [31m63A◼[0m [37m55D⬓[0m [31m62A◼[0m [37m58B◼[0m [31m60A◼[0m [37m59A◻[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 3) (   5->2)
+ 53 : [37m56C◻[0m [31m63A◼[0m [37m55D⬓[0m [37m59A◻[0m [31m62A◼[0m [37m58B◼[0m [31m61B◼[0m [31m60A◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 3) (   2->1)
+ 54 : [37m56C◻[0m [31m63A◼[0m [37m55D⬓[0m [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m [31m61B◼[0m [31m60A◼[0m [37m57C◻[0m  ( ✱ 6) (   2->1)
+ 55 : [37m56C◻[0m [31m63A◼[0m [37m55C◻[0m [37m59A◻[0m [37m58B◼[0m [31m60A◼[0m [31m61B◼[0m [31m62A◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 3) (modifier ⟳ 6) (   4->1)
+ 56 : [37m56C◻[0m [31m63A◼[0m [37m55C◻[0m [37m59A◻[0m [37m58A◼[0m [31m60A◼[0m [31m61B◼[0m [31m62A◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 6) (   4->1)
+ 57 : [37m56C◻[0m [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [37m58B◼[0m [31m60A◼[0m [31m63A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 3) (modifier ⟳ 6) (   7->2)
+ 58 : [37m56C◻[0m [31m63A◼[0m [37m55C◻[0m [37m59A◻[0m [37m58B◼[0m [31m60A◼[0m [31m62A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 3) (modifier ⟳ 6) (   4->2)
+ 59 : [37m56C◻[0m [31m63A◼[0m [37m55C◻[0m [37m59A◻[0m [37m58A◼[0m [31m60A◼[0m [31m62A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 6) (   4->2)
+ 60 : [37m56C◻[0m [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [37m58B◼[0m [31m63A◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 3) (modifier ⟳ 6) (   7->3)
+ 61 : [37m56C◻[0m [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m [31m63A◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 6) (   7->3)
+ 62 : [37m56C◻[0m [31m63A◼[0m [37m55C◻[0m [37m59A◻[0m [37m58B◼[0m [31m62A◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 3) (modifier ⟳ 6) (   4->3)
+ 63 : [37m56C◻[0m [31m63A◼[0m [37m55C◻[0m [37m59A◻[0m [37m58A◼[0m [31m62A◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 6) (   4->3)
+ 64 : [37m56C◻[0m [31m63A◼[0m [37m55C◻[0m [31m62A◼[0m [37m58B◼[0m [37m59A◻[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 3) (modifier ⟳ 6) (   5->3)
+ 65 : [37m56C◻[0m [31m63A◼[0m [37m55C◻[0m [31m62A◼[0m [37m58A◼[0m [37m59A◻[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 6) (   5->3)
+ 66 : [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m62A◼[0m [37m58C◻[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  (modifier ⟳ 6) (modifier ⟳ 3) (modifier ⟳ 6) ( ✱ 3) ( ⟳ 3)
+ 67 : [37m56C◻[0m [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [31m63A◼[0m [37m58B◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 3) (modifier ⟳ 6) (   7->4)
+ 68 : [37m56C◻[0m [37m55C◻[0m [37m59A◻[0m [31m63A◼[0m [31m62A◼[0m [37m58B◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 3) (modifier ⟳ 6) (   7->5)
+ 69 : [37m56C◻[0m [37m55C◻[0m [31m63A◼[0m [37m59A◻[0m [31m62A◼[0m [37m58B◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 3) (modifier ⟳ 6) (   7->6)
+ 70 : [37m56C◻[0m [31m63A◼[0m [37m55C◻[0m [31m62A◼[0m [37m59A◻[0m [37m58B◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 3) (modifier ⟳ 6) (   5->4)
+ 71 : [37m56C◻[0m [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [31m63A◼[0m [37m58A◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 6) (   7->4)
+ 72 : [37m56C◻[0m [37m55C◻[0m [37m59A◻[0m [31m63A◼[0m [31m62A◼[0m [37m58A◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 6) (   7->5)
+ 73 : [37m56C◻[0m [37m55C◻[0m [31m63A◼[0m [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 6) (   7->6)
+ 74 : [37m56C◻[0m [31m63A◼[0m [37m55C◻[0m [31m62A◼[0m [37m59A◻[0m [37m58A◼[0m [31m60A◼[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 6) (   5->4)
+ 75 : [37m56C◻[0m [31m63A◼[0m [37m55C◻[0m [31m62A◼[0m [37m58B◼[0m [31m60A◼[0m [37m59A◻[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 3) (modifier ⟳ 6) (   5->2)
+ 76 : [37m56C◻[0m [31m63A◼[0m [37m55C◻[0m [31m62A◼[0m [37m58A◼[0m [31m60A◼[0m [37m59A◻[0m [31m61B◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 6) (   5->2)
+ 77 : [37m56C◻[0m [31m63A◼[0m [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [37m58B◼[0m [31m61B◼[0m [31m60A◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 3) (modifier ⟳ 6) (   2->1)
+ 78 : [37m56C◻[0m [31m63A◼[0m [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m [31m61B◼[0m [31m60A◼[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 6) (   2->1)
+ 79 : [37m56C◻[0m [31m63A◼[0m [37m55C◻[0m [31m62A◼[0m [37m58B◼[0m [31m60A◼[0m [31m61B◼[0m [37m59A◻[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 3) (modifier ⟳ 6) (   5->1)
+ 80 : [37m56C◻[0m [31m63A◼[0m [37m55C◻[0m [31m62A◼[0m [37m58A◼[0m [31m60A◼[0m [31m61B◼[0m [37m59A◻[0m [37m57C◻[0m  ( ✱ 6) (modifier ⟳ 6) (   5->1)
+Choose deck variant to play: The new deck to play is:
+      [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [37m58B◼[0m [31m60A◼[0m [31m62A◼[0m [31m61B◼[0m 
+{'hero': 2.0, 'monster': 4.0}
+Playing 61B (circus-troupe, healthy, suit ♦):
+  row 1:  if the next Circus card is ♥ -> death
+  row 2:  if the next Circus card is ♣ -> claws 3 enemy
+  row 3:  if the next Circus card is ♠ -> ✱ hit 3 enemy, << pull 5 ally
+Menu:
+  1 : [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [37m58B◼[0m [31m60A◼[0m [31m62A◼[0m [31m61B◼[0m  (modifier ⟳ 5)
+  2 : [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [37m58A◼[0m [31m60A◼[0m [31m62A◼[0m [31m61B◼[0m  (modifier ⟳ 3) (modifier ⟳ 5)
+  3 : [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [37m58A◼[0m [31m60A◼[0m [31m62A◼[0m [31m61B◼[0m  (modifier ⟳ 3)
+  4 : [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [37m58D⬓[0m [31m60A◼[0m [31m62A◼[0m [31m61B◼[0m  ( ✱ 3)
+Choose deck variant to play: The new deck to play is:
+      [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [37m58A◼[0m [31m60A◼[0m [31m62A◼[0m 
+{'hero': 2.0, 'monster': 4.0}
+Playing 62A (circus-troupe, healthy, suit ♣, block (none)):
+  row 1:  if the next Circus card is ♥ -> ✱ hit 6 enemy, >> push inf enemy
+  row 2:  if the next Circus card is ♦ -> claws 3 enemy
+  row 3:  if the next Circus card is ♠ -> ✱ hit inf enemy, ⟳ rotate
+Menu:
+  1 : [37m58B◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [31m60A◼[0m [31m62A◼[0m  (modifier ⟳ 2) (8<-2   )
+  2 : [37m58A◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [31m60A◼[0m [31m62A◼[0m  (8<-2   )
+  3 : [37m58B◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m60A◼[0m [31m62A◼[0m  (modifier ⟳ 2) (modifier ⟳ 4) (8<-2   )
+  4 : [37m58A◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m60A◼[0m [31m62A◼[0m  (modifier ⟳ 4) (8<-2   )
+  5 : [37m58D⬓[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [31m60A◼[0m [31m62A◼[0m  ( ✱ 2) (8<-2   )
+  6 : [37m58D⬓[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m60A◼[0m [31m62A◼[0m  ( ✱ 2) (modifier ⟳ 4) (8<-2   )
+  7 : [37m58C◻[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [31m60A◼[0m [31m62A◼[0m  ( ✱ 2) (modifier ⟳ 2) (8<-2   )
+  8 : [37m58C◻[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m60A◼[0m [31m62A◼[0m  ( ✱ 2) (modifier ⟳ 2) (modifier ⟳ 4) (8<-2   )
+Choose deck variant to play: The new deck to play is:
+      [31m62A◼[0m [37m58A◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [31m60A◼[0m 
+{'hero': 2.0, 'monster': 4.0}
+Playing 60A (circus-troupe, healthy, suit ♥, block (none)):
+  row 1:  if the next Circus card is ♦ -> ✱ hit inf enemy, ⟳ rotate
+  row 2:  if the next Circus card is ♣ -> ✱ hit 6 enemy, >> push inf enemy
+  row 3:  if the next Circus card is ♠ -> ✱ hit 3 enemy, + heal ally (any distance)
+Menu:
+  1 : [31m62A◼[0m [37m58B◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55B◼[0m [37m59A◻[0m [31m60A◼[0m  (modifier ⟳ 7)
+  2 : [31m62A◼[0m [37m58B◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m60A◼[0m  (modifier ⟳ 2) (modifier ⟳ 7)
+  3 : [31m62A◼[0m [37m58A◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55A◼[0m [37m59A◻[0m [31m60A◼[0m  (modifier ⟳ 2)
+  4 : [31m62A◼[0m [37m58B◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55D⬓[0m [37m59A◻[0m [31m60A◼[0m  (modifier ⟳ 7) ( ✱ 2)
+  5 : [31m62A◼[0m [37m58A◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55D⬓[0m [37m59A◻[0m [31m60A◼[0m  ( ✱ 2)
+Choose deck variant to play: The new deck to play is:
+      [31m60A◼[0m [31m62A◼[0m [37m58B◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55D⬓[0m [37m59A◻[0m 
+{'hero': 1.5, 'monster': 4.0}
+Playing 59A (pied-piper, exhausted):
+  row 1:  claws 0 enemy
+Menu:
+  0 : [31m60A◼[0m [31m62A◼[0m [37m58B◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55D⬓[0m [37m59A◻[0m  (modifier ⟳ 7) ( ✱ 2)
+A single outcome evaluated. Proceeding automatically to a new deck...
+The new deck to play is:
+      [37m59A◻[0m [31m60A◼[0m [31m62A◼[0m [37m58B◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55D⬓[0m 
+{'hero': 1.5, 'monster': 4.0}
+Playing +1D (pied-piper, wounded, modifier +1 ⟳):
+  row 1:  hypnosis (an exhausted enemy)
+  row 2:  arrow 1 enemy    teleport 2 enemies
+  row 3:  maneuver any ally
+Menu:
+  0 : [37m59A◻[0m [31m60A◼[0m [31m62A◼[0m [37m58B◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55D⬓[0m  (None)
+  1 : [37m59A◻[0m [31m60A◼[0m [31m61B◼[0m [37m58B◼[0m [31m62A◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55D⬓[0m  (4<->6)
+  2 : [31m60A◼[0m [37m59A◻[0m [31m62A◼[0m [37m58B◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55D⬓[0m  (7<->8)
+  3 : [37m59A◻[0m [31m62A◼[0m [31m60A◼[0m [37m58B◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55D⬓[0m  (6<->7)
+  4 : [31m62A◼[0m [31m60A◼[0m [37m59A◻[0m [37m58B◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55D⬓[0m  (6<->8)
+  5 : [37m59A◻[0m [31m60A◼[0m [31m62A◼[0m [37m58A◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55D⬓[0m  ( ⟳ 5)
+  6 : [37m59A◻[0m [31m61B◼[0m [31m62A◼[0m [37m58B◼[0m [31m60A◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55D⬓[0m  (4<->7)
+  7 : [31m61B◼[0m [31m60A◼[0m [31m62A◼[0m [37m58B◼[0m [37m59A◻[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m [37m55D⬓[0m  (4<->8)
+  8 : [37m59A◻[0m [31m60A◼[0m [31m63A◼[0m [37m58B◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m62A◼[0m [37m55D⬓[0m  (1<->6)
+  9 : [37m59A◻[0m [31m60A◼[0m [31m62A◼[0m [37m58B◼[0m [31m63A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [37m55D⬓[0m  (1<->4)
+ 10 : [37m59A◻[0m [31m63A◼[0m [31m62A◼[0m [37m58B◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m60A◼[0m [37m55D⬓[0m  (1<->7)
+ 11 : [31m63A◼[0m [31m60A◼[0m [31m62A◼[0m [37m58B◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [37m59A◻[0m [37m55D⬓[0m  (1<->8)
+Choose deck variant to play: The new deck to play is:
+      [37m55D⬓[0m [37m59A◻[0m [31m62A◼[0m [31m60A◼[0m [37m58B◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m 
+{'hero': 1.5, 'monster': 4.0}
+Playing 63A (circus-troupe, healthy, suit ♠, block (none)):
+  row 1:  if the next Circus card is ♥ -> + heal ally (any distance), ✱ hit 3 enemy
+  row 2:  if the next Circus card is ♦ -> ✱ hit 3 enemy, << pull 5 ally
+  row 3:  if the next Circus card is ♣ -> ✱ hit inf enemy, ⟳ rotate
+Menu:
+  1 : [37m55D⬓[0m [37m59A◻[0m [31m60A◼[0m [37m58B◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m62A◼[0m [31m63A◼[0m  (   6->1)
+  2 : [37m55D⬓[0m [37m59A◻[0m [31m60A◼[0m [37m58A◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m62A◼[0m [31m63A◼[0m  (modifier ⟳ 4) (   6->1)
+  3 : [37m55D⬓[0m [37m59A◻[0m [31m62A◼[0m [31m60A◼[0m [37m58A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [31m63A◼[0m  (modifier ⟳ 4) (   3->1)
+  4 : [37m55D⬓[0m [37m59A◻[0m [31m62A◼[0m [37m58B◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m60A◼[0m [31m63A◼[0m  (   5->1)
+  5 : [37m55D⬓[0m [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m60A◼[0m [31m63A◼[0m  (modifier ⟳ 4) (   5->1)
+  6 : [37m55D⬓[0m [37m59A◻[0m [31m60A◼[0m [37m58D⬓[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m62A◼[0m [31m63A◼[0m  ( ✱ 4) (   6->1)
+  7 : [37m55C◻[0m [37m59A◻[0m [31m60A◼[0m [37m58B◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m62A◼[0m [31m63A◼[0m  (modifier ⟳ 8) (   6->1)
+  8 : [37m55C◻[0m [37m59A◻[0m [31m60A◼[0m [37m58A◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m62A◼[0m [31m63A◼[0m  (modifier ⟳ 4) (modifier ⟳ 8) (   6->1)
+  9 : [37m55D⬓[0m [37m59A◻[0m [31m62A◼[0m [31m60A◼[0m [37m58D⬓[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [31m63A◼[0m  ( ✱ 4) (   3->1)
+ 10 : [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [31m60A◼[0m [37m58B◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [31m63A◼[0m  (modifier ⟳ 8) (   3->1)
+ 11 : [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [31m60A◼[0m [37m58A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [31m63A◼[0m  (modifier ⟳ 8) (modifier ⟳ 4) (   3->1)
+ 12 : [37m55D⬓[0m [37m59A◻[0m [31m62A◼[0m [37m58D⬓[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m60A◼[0m [31m63A◼[0m  ( ✱ 4) (   5->1)
+ 13 : [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [37m58B◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m60A◼[0m [31m63A◼[0m  (modifier ⟳ 8) (   5->1)
+ 14 : [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [37m58A◼[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m60A◼[0m [31m63A◼[0m  (modifier ⟳ 4) (modifier ⟳ 8) (   5->1)
+ 15 : [37m55C◻[0m [37m59A◻[0m [31m60A◼[0m [37m58D⬓[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m62A◼[0m [31m63A◼[0m  ( ✱ 4) (modifier ⟳ 8) (   6->1)
+ 16 : [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [31m60A◼[0m [37m58D⬓[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [31m63A◼[0m  (modifier ⟳ 8) ( ✱ 4) (   3->1)
+ 17 : [37m55D⬓[0m [37m59A◻[0m [31m62A◼[0m [31m60A◼[0m [37m58C◻[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [31m63A◼[0m  ( ✱ 4) (modifier ⟳ 4) (   3->1)
+ 18 : [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [37m58D⬓[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m60A◼[0m [31m63A◼[0m  ( ✱ 4) (modifier ⟳ 8) (   5->1)
+ 19 : [37m55D⬓[0m [37m59A◻[0m [31m62A◼[0m [37m58C◻[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m60A◼[0m [31m63A◼[0m  ( ✱ 4) (modifier ⟳ 4) (   5->1)
+ 20 : [37m55D⬓[0m [37m59A◻[0m [31m62A◼[0m [31m60A◼[0m [37m58C◻[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m  ( ✱ 4) (modifier ⟳ 4)
+ 21 : [37m55C◻[0m [37m59A◻[0m [31m60A◼[0m [37m58C◻[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m62A◼[0m [31m63A◼[0m  ( ✱ 4) (modifier ⟳ 4) (modifier ⟳ 8) (   6->1)
+ 22 : [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [31m60A◼[0m [37m58C◻[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m [31m63A◼[0m  ( ✱ 4) (modifier ⟳ 4) (modifier ⟳ 8) (   3->1)
+ 23 : [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [37m58C◻[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m60A◼[0m [31m63A◼[0m  ( ✱ 4) (modifier ⟳ 4) (modifier ⟳ 8) (   5->1)
+ 24 : [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [31m60A◼[0m [37m58C◻[0m [31m61B◼[0m [37m57C◻[0m [37m56C◻[0m [31m63A◼[0m  (modifier ⟳ 8) ( ✱ 4) (modifier ⟳ 4)
+Choose deck variant to play: The new deck to play is:
+      [31m63A◼[0m [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [31m60A◼[0m [37m58A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m 
+{'hero': 1.0, 'monster': 4.0}
+Playing 61B (circus-troupe, healthy, suit ♦):
+  row 1:  if the next Circus card is ♥ -> death
+  row 2:  if the next Circus card is ♣ -> claws 3 enemy
+  row 3:  if the next Circus card is ♠ -> ✱ hit 3 enemy, << pull 5 ally
+Menu:
+  1 : [31m63A◼[0m [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [31m60A◼[0m [37m58A◼[0m [37m57C◻[0m [37m56C◻[0m [31m61B◼[0m  (DEATH)
+A single outcome evaluated. Proceeding automatically to a new deck...
+The new deck to play is:
+      [31m61B◼[0m [31m63A◼[0m [37m55C◻[0m [37m59A◻[0m [31m62A◼[0m [31m60A◼[0m [37m58A◼[0m [37m57C◻[0m [37m56C◻[0m 
+{'hero': 0.0, 'monster': 4.0}
+20 : 56C57C58A60A62A59A55C63A61B! : {'hero': 0.0, 'monster': 4.0} start deck: 55A60A56A61A57A62A58A63A59A length of game: 20

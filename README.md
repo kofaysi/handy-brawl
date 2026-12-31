@@ -9,7 +9,7 @@ The game is represented as a flow of turns.
 If one possible turn is evaluated, that turn is made automatically and requires no user interaction.
 Otherwise, possible outcome variants are offered to the user to choose from by entering a number.
 
-At the current version, the cards of the warrior (1-5), the ogre (6-9), the huntress (10-14), the vampire (15-18), the pyromancer (19-23), the spider (24-27), the werewolf (28-32), the blood demon (33-36), the Beastmaster (37-41, with her animal cards 40 and 41), the Sentient Verdancy (42-45), the Assassin (46-50) and the Tangled Hair (51-54) can be played.
+At the current version, the cards of the warrior (1-5), the ogre (6-9), the huntress (10-14), the vampire (15-18), the pyromancer (19-23), the spider (24-27), the werewolf (28-32), the blood demon (33-36), the Beastmaster (37-41, with her animal cards 40 and 41), the Sentient Verdancy (42-45), the Assassin (46-50), the Tangled Hair (51-54), the Pied Piper (55-59, with the Rats 59) and the Circus Troupe (60-63) can be played.
 Other card numbers are refused with a message.
 To add an action, a reaction, a feature or a character, see [docs/extending-the-engine.md](docs/extending-the-engine.md).
 
@@ -65,6 +65,14 @@ side. The Tangled Hair is a monster set: card 51 is its timer (Invulnerable, a W
 over, exhausted on all its sections; A -> B -> D -> C, on C it is `death`), the cards 52-54 have mandatory rows (`!`, a
 rotate or a flip) and blocks that rotate or flip the card. In a real game card 51 starts at the bottom of the deck on
 side A (the random decks of `simulate.py`, `pairs.py` and `study.py` do it). A short legend of each explains these words.
+The Pied Piper cards (55-58) have a modifier reaction (`modifier +N` or `-N`): before an action with a number (hit, delay,
+quicken, push, pull, claws) is resolved you may use the modifier of a Piper card; the number changes by N (never below 0,
+infinity stays) and the card rotates, shown as `⟳ card` (the modifier of an exhausted side does not rotate). A card modifies
+an action once, and an enemy chooses its row before the modifiers. `hypnosis` lets an exhausted enemy card act for you (its
+conditional rows are skipped), `summon the Rats` turns the Rats card (59, a monster card: you win only when it is exhausted
+too, on its healthy side it is `death`) to its healthy side. The Circus Troupe cards (60-63) have a suit; each row starts with
+a suit (`if the next Circus card is ♥ -> ...`) and is played only if the next closest Circus Troupe card shows that suit. A
+short legend of each explains these words too.
 The Beastmaster cards (37-39) have placeholders: `slot (an action assist)` may become the action of an
 `assist -> ...` row of an animal card (40, 41) that is not the top card, and the reaction `slot (a block or dodge
 assist) -> ...` may become the block of card 40 or the dodge of card 41. The animal card pays the cost first (it
@@ -132,7 +140,7 @@ python play_a_game.py
 ## Reproducible simulation (no interaction)
 
 `simulate.py` plays complete games without a keyboard. The start decks are seeded shuffles of the cards 1-9 (or of the characters named with `--characters`,
-for example `--characters huntress,ogre`: the cards 6-14, `--characters warrior,vampire`, `--characters pyromancer,ogre`, `--characters warrior,spider`, `--characters werewolf,ogre`, `--characters warrior,demon`, `--characters huntress,verdancy`, `--characters beastmaster,ogre`, or `--characters assassin,tangled-hair`),
+for example `--characters huntress,ogre`: the cards 6-14, `--characters warrior,vampire`, `--characters pyromancer,ogre`, `--characters warrior,spider`, `--characters werewolf,ogre`, `--characters warrior,demon`, `--characters huntress,verdancy`, `--characters beastmaster,ogre`, `--characters assassin,tangled-hair` or `--characters pied-piper,circus-troupe`),
 the menu choices are taken by a policy (`first`, `last`, `active`, `random`; the random one is seeded too).
 The results are written to JSON (the full menu of every turn included), so a later change of the code can be
 compared with an earlier run.
@@ -147,15 +155,15 @@ python simulate.py --seed 2026 --decks 20 --policy random --verify
 results. Ad-hoc results go to `results/` (not tracked by git).
 
 Stress test with all the characters: the mixed decks are for stress only, they are not real decks (a real deck is one
-hero set against one monster set, 9 cards). Use `--cards-per-character 1` (10 cards):
+hero set against one monster set, 9 cards). Use `--cards-per-character 1` (14 cards):
 
 ```
-python simulate.py --seed 2026 --decks 20 --policy random --verify --characters warrior,huntress,pyromancer,werewolf,beastmaster,ogre,vampire,spider,demon,verdancy,assassin,tangled-hair --cards-per-character 1
+python simulate.py --seed 2026 --decks 20 --policy random --verify --characters warrior,huntress,pyromancer,werewolf,beastmaster,ogre,vampire,spider,demon,verdancy,assassin,tangled-hair,pied-piper,circus-troupe --cards-per-character 1
 ```
 
 `python sanity.py` runs this together with the slow tests and the baseline checks (see `tests/baseline/README.md`).
 
-Do not take all the cards of all 12 characters (54 cards). The engine lists every possible outcome of a turn, and for a
+Do not take all the cards of all 14 characters (63 cards). The engine lists every possible outcome of a turn, and for a
 hero row with two or three targeted actions their number grows with the third power of the deck size: one menu can
 have hundreds of thousands of outcomes (seconds each, gigabytes for a game), so 20 games of 200 turns do not finish.
 This holds for 2 cards of every character (20 cards) too: werewolf inspire chains in large mixed decks (a werewolf

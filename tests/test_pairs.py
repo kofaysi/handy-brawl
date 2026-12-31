@@ -15,18 +15,18 @@ import pairs
 REAL_PAIRS = pairs.all_pairs()
 
 
-def test_all_pairs_are_thirty_six_and_hero_major():
-    assert len(REAL_PAIRS) == 36
+def test_all_pairs_are_forty_nine_and_hero_major():
+    assert len(REAL_PAIRS) == 49
     assert REAL_PAIRS[0] == ('warrior', 'ogre')
-    assert REAL_PAIRS[-1] == ('assassin', 'tangled-hair')
-    assert len(set(REAL_PAIRS)) == 36
+    assert REAL_PAIRS[-1] == ('pied-piper', 'circus-troupe')
+    assert len(set(REAL_PAIRS)) == 49
 
 
 def test_the_sets_come_from_the_implemented_characters(monkeypatch):
     assert pairs.hero_sets() == ['warrior', 'huntress', 'pyromancer', 'werewolf', 'beastmaster',
-                                    'assassin']
+                                    'assassin', 'pied-piper']
     assert pairs.monster_sets() == ['ogre', 'vampire', 'spider', 'demon', 'verdancy',
-                                      'tangled-hair']
+                                      'tangled-hair', 'circus-troupe']
     used = {name for pair in REAL_PAIRS for name in pair}
     assert used == characters.IMPLEMENTED
     monkeypatch.setattr(characters, 'IMPLEMENTED', {'warrior', 'ogre', 'huntress'})
@@ -44,6 +44,19 @@ def test_every_pair_is_a_full_nine_card_deck_that_validates():
         assert {face for _, face in cards} == {'A'}
         expected = sorted(characters.CHARACTERS[pair[0]] + characters.CHARACTERS[pair[1]])
         assert sorted(n for n, _ in cards) == expected
+
+
+def test_the_piper_is_a_hero_set_with_the_rats_and_the_circus_troupe_a_monster_set():
+    # book p. 41: the Piper set is 4 hero cards and the Rats, a monster card. pairs.py classifies a set by its first
+    # card
+    # (55, a hero), and every card of both sets is in the deck, so the Rats are in every deck of the Piper (as the
+    # werewolf's moon sections); the Piper pairs with every monster set, the Circus Troupe with every hero set.
+    assert 'pied-piper' in pairs.hero_sets() and 'circus-troupe' in pairs.monster_sets()
+    assert [pair for pair in REAL_PAIRS if 'pied-piper' in pair] == [('pied-piper', m) for m in pairs.monster_sets()]
+    assert [pair for pair in REAL_PAIRS if 'circus-troupe' in pair] == [(h, 'circus-troupe') for h in pairs.hero_sets()]
+    for pair in (('pied-piper', 'circus-troupe'), ('pied-piper', 'ogre')):
+        numbers = sorted(n for n, _ in deck.hash2deck(pairs.order_hash(2026, pair, 0)))
+        assert {55, 56, 57, 58, 59} <= set(numbers) and len(numbers) == 9
 
 
 def test_orders_are_seeded_and_a_longer_run_extends_a_shorter_one():

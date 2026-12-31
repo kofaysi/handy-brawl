@@ -65,6 +65,14 @@ New errata: E51 (R4), E52 (R9), E53 (R10). R9 and R10 were the two doubts for th
 | R11 | p. 42 Modifiers, the rest of the text. | None. | `tests/rules/test_pied_piper_modifiers.py` | fixed | (a) "after the enemy chooses which row to activate": a monster picks its row by the normal rule with the **printed** numbers, then the Piper player may modify the numbers; a modifier can never change which row is taken, also not when a modified action would have no target. (b) "You can't modify actions without a number such as Heal, Resurrect or Arrow" (so also Maneuver, Teleport, Summon, Hypnosis, Death, Rotate, Flip, and the odd/even claws of the Verdancy). (c) "You can't modify conditions" (rage 3+; a cost such as F2 is a payment, not an action number). (d) "Modifying an 'infinity' is allowed but doesn't actually change the value." (e) "If you modify a value to a negative number, it defaults to zero." (f) each action of a row is modified separately. (g) a used modifier is followed by its actions after the arrow (the rotate). (h) The modifier works on actions of any character (hit range, delay/quicken power, pull/push range, claws range, `hit` of the Piper itself) and also on nested (inspired, hypnotized) activations; the help card adds "allies or enemies". |
 | R12 | p. 42 Hypnosis target and the rest of the deck: the hypnotized card may have a block, a dodge, features. | `play_card(_tail(d, i))`. | Task 3 | ok | The activation of a hypnotized card is the activation of an inspired card (R6): no new rule. Its reactions (block, skyfall) work as on any other activation. |
 
+Known cost of R9-R11 (measured 2026-12-31, `docs/study/2026-12-31-pied-piper-circus-troupe.md`): a monster action with a number
+is played once for every way to use the modifier cards, including uses on an infinite number (`hit inf`: no number changes,
+the Piper card only turns). The menus of a monster turn grow (up to about 650 outcomes against the Spider, seconds per turn),
+and the policy `first` (the hero does nothing, every modifier used against each hit) can go on for ever. The engine keeps all
+the legal ways; dropping the uses on an infinite number would be faster but is a change of the rules for the player, so it is
+left as an open question for the user, not decided here. Also open by the same rule text: a heal that returns the wounded Rats
+to their starting section A (exhausted) is taken literally (R3).
+
 ## Table C: card data (printed cards v2.5; `cards.py` has the Piper and the Rats since Task 6)
 
 Piper 55-58: A, B healthy; C exhausted; D wounded (all `mod` reactions have a mandatory rotate except C). Rows: row 1 is the
