@@ -162,7 +162,8 @@ same name `pied-piper`, side monster (`cardmodel.is_rats`). `deck.faction_of` gi
 `pied-piper-rats`, so they are enemies of the Piper hero cards and of every other monster; the win rule counts them as a
 monster (`get_status` reads the side). Their face A is exhausted, not healthy (`validate_card` checks that for the Rats
 instead of the usual face A healthy), a deck starts them on A. The action `summon` (`summon_deck`, event `summon`) turns
-the Rats card to face B; the other healing and reviving actions take them to face A as for any card.
+the Rats card to face B. A heal or a resurrect never reaches the Rats (`revive_deck` skips them: a heal would send them to the
+exhausted face A, errata E56).
 
 The reactions of a card are offered by one function, `handybrawl.reaction_results(d, i, kind)` (`kind` `shield`,
 `dodge` or `fire`): every call site (hit, push and pull, arrow, claws, trap, fireball and ablaze, the fire cost) asks it

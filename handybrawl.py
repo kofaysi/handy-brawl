@@ -755,6 +755,7 @@ def revive_deck(d, a, t='ally'):
         Resurrect: Return closest ally card to its starting position (teal icon, the vampire); with the white
             icon (the pyromancer, p. 19): any exhausted card of the deck, the player chooses (E5).
         An animal card (Beastmaster, p. 31: all four sections exhausted) is never taken: it never changes that state.
+        Nor are the Rats (card 59): a heal would send them to their exhausted start A (errata E56).
         Feature: Venom
             Prevents an enemy card directly in front of this card from performing actions
             that change the side or rotation of cards: HIT, ARROW, MANEUVER, HEAL, RESURRECT, FIREBALL, ABLAZE, CLAWS.
@@ -769,6 +770,8 @@ def revive_deck(d, a, t='ally'):
     for i in range(1, len(d.cards)):
         if CARDS[d.cards[i][0]].is_animal:
             continue   # an animal card never changes its exhausted state (p. 31, user D2): no heal, no resurrect
+        if is_rats(CARDS[d.cards[i][0]]):
+            continue   # the Rats are never healed: their start A is exhausted (user 2026-12-31, errata E56)
         if not d.can_be_targeted(i):
             continue   # Invulnerability (p. 16): an enemy card that shows it cannot be targeted by a heal
         # black icon of the werewolf (p. 27): an enemy card; every other colour: a card of the own side as before

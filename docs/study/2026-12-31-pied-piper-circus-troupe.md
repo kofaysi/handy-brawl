@@ -54,4 +54,4 @@ The Spider cell of `active` (712 s, 3 games at the turn limit, one stuck) is the
 and delays, each modified. A mixed stress deck with one card of every character (14 cards) is not affected (8 s for 20
 games). The cost is the number of legal ways to use the modifiers, including the uses on an infinite number (a modifier
 on `hit inf` changes nothing but turns the Piper card). A pruning of those uses would make the engine faster but would take
-options away from the player, so it needs a decision of the rules (see `docs/rules/pied-piper-check.md` R11).
+options away from the player; the user decided to keep all of them (2026-12-31, `docs/rules/pied-piper-check.md` R11).

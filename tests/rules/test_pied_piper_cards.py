@@ -206,3 +206,20 @@ def test_damage_to_the_rats_goes_b_then_c_or_d_then_a(monkeypatch):
     assert outcomes('55A59C') == sorted(['55A59C', '55A59A'])
     assert outcomes('55A59D') == sorted(['55A59D', '55A59A'])
     assert outcomes('55A59A') == ['55A59A']
+
+
+# ---------------------------------------------------------------- healing the Rats (R3, errata E56, user 2026-12-31)
+
+def test_a_heal_never_reaches_the_rats():
+    # R3 / E56: the Rats cannot be healed (like an animal card): the Warrior's heal (2 B: "heal any, rotate") would send
+    # a wounded Rats card to its starting section A, which is exhausted, and so finish it off. The heal has no target:
+    # only the mandatory rotate (2 A) and the second row (quicken 2, 59 moves behind 60) are left.
+    for face in 'CD':
+        assert outcomes(f'2B59{face}60D') == sorted([f'2B59{face}60D', f'2A59{face}60D', f'2B60D59{face}'])
+
+
+def test_a_heal_still_reaches_a_wounded_card_of_another_monster_set(monkeypatch):
+    # the exception is the Rats only: a made-up monster 60 wounded on B returns to A (healthy)
+    monster(monkeypatch, 60)
+    assert '2A60A59A' in outcomes('2B60B59A')
+
