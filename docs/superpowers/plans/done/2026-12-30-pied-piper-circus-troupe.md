@@ -4,7 +4,7 @@
 >
 > **Keep this file up to date while you run it, not at the end.** Mark each step `- [x]` right after it is done and add a short italic note `*(Done. Note: ...)*` (a ruling, a correction, a finding, the commit). When the plan is done: `git mv` it to `docs/superpowers/plans/done/` and commit (`docs: mark pied-piper-circus-troupe plan done and move it to done`).
 >
-> **Status: plan only.** Written 2026-12-30. Nothing here has been built or run. No separate design spec: the check tables from Task 1 and Task 2 (`docs/rules/pied-piper-check.md`, `docs/rules/circus-troupe-check.md`) with their recorded decisions are the spec. Do not start Task 3 or Task 5 before the matching decisions commit exists.
+> **Status: done 2026-12-31.** Written 2026-12-30. No separate design spec: the check tables from Task 1 and Task 2 (`docs/rules/pied-piper-check.md`, `docs/rules/circus-troupe-check.md`) with their recorded decisions are the spec. Do not start Task 3 or Task 5 before the matching decisions commit exists.
 
 **Goal:** Make the Pied Piper hero set (4 hero cards and the Rats monster card) and the Circus Troupe monster set (4 cards) playable and correct against rulebook v2.5. The real pair is the full Piper set against the full Circus Troupe set.
 
@@ -127,7 +127,7 @@ Implement only what Task 2 confirmed. Add hand-built tests first (made-up cards 
 
 - [x] Groups 1 and 2 *(Done. Note: `symbol` property, `stunt()` condition, `partner_suit`, `symbol_condition_deck`, display text and validation are in, with 10 mechanics tests in `tests/rules/test_circus_troupe_actions.py`. The block without a rotate needed no code: `shield=[]` already expresses it. Mutation checks caught a wrong `partner_suit`.)*
 - [x] Group 3, the card data 60-63 and its printed-table test *(Done with Task 6: both data sets landed together so the numbering and colour tests changed once, 1-63. Test: `test_the_circus_troupe_cards_match_the_printed_cards`.)*
-- [ ] Tests first for each group, run and see them fail for the intended reason, implement, run, gates, update the check-table statuses in the same commit. Commits: `feat: the circus troupe stunt with a partner`, `feat: circus troupe block without rotate` (only if needed), `feat: the circus troupe cards 60-63`.
+- [x] Tests first for each group, run and see them fail for the intended reason, implement, run, gates, update the check-table statuses in the same commit. Commits: `feat: the circus troupe stunt with a partner`, `feat: circus troupe block without rotate` (only if needed), `feat: the circus troupe cards 60-63`. *(Done. Note: the block needed no code, and the data landed with the Piper in `b891cb0`.)*
 
 ## Task 6: Pied Piper cards, the Rats and data
 
@@ -144,7 +144,7 @@ Implement only what Task 2 confirmed. Add hand-built tests first (made-up cards 
 - [x] Run the slow test tier and the full fast gate. *(Done. Note: 7 slow tests pass, 885 fast. The mixed-deck slow tests needed new deck choices, the whole-set test only decks 2 and 4, because the Piper modifiers make single turns of some mixed decks take over 25 s.)*
 - [x] Run a small seeded `study.py` report for the real pair; describe it as a policy study, not a balance result (`docs/study/<date>-pied-piper-circus-troupe.md`). *(Done: `docs/study/2026-12-31-pied-piper-circus-troupe.md`, with the cost of the modifiers.)*
 - [x] Update README, the engine extension guide and the game legend (Hypnosis, Summon the Rats, modifiers, symbols). *(Done. Note: README, the legends in `play_a_game.py`, `docs/extending-the-engine.md`, `sanity.py` (14 characters).)*
-- [ ] Commit the playable-set changes, then move this plan to `docs/superpowers/plans/done/` in a separate documentation commit.
+- [x] Commit the playable-set changes, then move this plan to `docs/superpowers/plans/done/` in a separate documentation commit. *(Done: `4d53ef2`; the plan is in `done/`.)*
 
 ## Self-review notes
 
