@@ -88,11 +88,12 @@ def request_deck():
                    "Lower case letters are allowed. Spaces are allowed.\n" \
                    "Missing letters represent the section 'A' of the card.\n" \
                    "    (Spaces between numbers are required in such case.)\n" \
-                   "Use card numbers from 1 to 54, each card once: the warrior 1-5, the ogre 6-9, " \
+                   "Use card numbers from 1 to 63, each card once: the warrior 1-5, the ogre 6-9, " \
                    "the huntress 10-14, the vampire 15-18,\n" \
                    "the pyromancer 19-23, the spider 24-27, the werewolf 28-32, the blood demon 33-36,\n" \
                    "the Beastmaster 37-41 (40 and 41 are her animal cards), the Sentient Verdancy 42-45,\n" \
-                   "the Assassin 46-50 and the Tangled Hair 51-54 (a real game starts with card 51 at the bottom).\n" \
+                   "the Assassin 46-50 and the Tangled Hair 51-54 (a real game starts with card 51 at the bottom),\n" \
+                   "the Pied Piper 55-59 (59 are the Rats, a monster card) and the Circus Troupe 60-63.\n" \
                    "Some examples of a valid hash (top card of the deck first, bottom card of the deck last):\n" \
                    "    - 1A6A2A7A3A8A4A9A5A\n" \
                    "    - 1A 6A 2A 7A 3A 8A 4A 9A 5A\n" \
@@ -100,6 +101,7 @@ def request_deck():
                    "    - 10A6A11A7A12A8A13A9A14A (the huntress and the ogre)\n" \
                    "    - 37A42A38A43A39A44A40A45A41A (the Beastmaster and the Sentient Verdancy)\n" \
                    "    - 46A52A47A53A48A54A49A50A51A (the Assassin and the Tangled Hair)\n" \
+                   "    - 55A60A56A61A57A62A58A63A59A (the Pied Piper and the Circus Troupe)\n" \
                    "To type a deck as the screen shows it, start the line with < and write the top card last:\n" \
                    "    - < 5 9 4 8 3 7 2 6 1\n" \
                    "A deck line copied from the screen (the line with the symbols ◼ ⬓ ◻) can be pasted as it is. " \
@@ -313,6 +315,29 @@ TANGLED_HAIR_LEGEND = (
     "  block: a block that flips the card is shown as 'block ↩ card'."
 )
 
+PIPER_LEGEND = (
+    "The Pied Piper:\n"
+    "  modifier +N / -N (a reaction): before an action with a number (hit, delay, quicken, push, pull, claws) of any "
+    "card is resolved you may use the modifier of a Piper card: the number changes by N (never below 0, infinity "
+    "stays) and the card rotates, shown as ' ⟳ card' (the modifier of an exhausted side does not rotate). Each card "
+    "modifies an action once; each action of a row is modified on its own. An enemy chooses its row before the "
+    "modifiers.\n"
+    "  hit 0: a hit with the range 0 reaches no card until a modifier raises the number.\n"
+    "  hypnosis: an exhausted enemy card of your choice acts for you as an inspired card; your cards are its allies, "
+    "and its conditional rows are skipped.\n"
+    "  summon the Rats: the Rats card (59) turns to its healthy side B (shown as ' summon card'). The Rats are a "
+    "monster card of their own: they start exhausted on side A, you win only when they are exhausted too, and on "
+    "side B they are Death."
+)
+
+CIRCUS_TROUPE_LEGEND = (
+    "The circus troupe:\n"
+    "  Every card has a suit (♥ ♦ ♣ ♠). A row starts with a suit: 'if the next Circus card is ♥ -> ...'. The row is "
+    "played only if the next closest Circus Troupe card behind the active card shows that suit; with no other Circus "
+    "Troupe card behind it no row is played.\n"
+    "  block: the block on side A is not followed by a rotate: it stops the damage and nothing more."
+)
+
 
 class Printer(game.Listener):
     """Prints the game to the terminal. The texts and their order are pinned by tests/golden/*.out."""
@@ -359,6 +384,10 @@ class Printer(game.Listener):
             print(ASSASSIN_LEGEND)
         if any(CARDS[card[0]].name == 'tangled-hair' for card in start.cards):
             print(TANGLED_HAIR_LEGEND)
+        if any(CARDS[card[0]].name == 'pied-piper' for card in start.cards):
+            print(PIPER_LEGEND)
+        if any(CARDS[card[0]].name == 'circus-troupe' for card in start.cards):
+            print(CIRCUS_TROUPE_LEGEND)
         self._print_deck(start, hb.get_status(start))
 
     @staticmethod
